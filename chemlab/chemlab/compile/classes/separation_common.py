@@ -168,6 +168,10 @@ class SeparationAdapter(ClassAdapter):
             else:
                 ok = True
             shown = got if ('near' in r and isinstance(got, str)) else short(got, 60)
+            said = None if ok else self.world_requirement_detail(ctx, r['slot'])     # as ClassAdapter.requirements (E1)
+            if said:                    # the lab world's bridge knows what is physically behind this slot (its requirement_detail)
+                ctx.check(ok, r.get('code', 'NOT_READY'), said[0], said[1], label=r.get('label', r['slot']))
+                continue
             ctx.check(ok, r.get('code', 'NOT_READY'), r['message'].format(inst=self.instrument_id, value=shown),
                       r['fix'].format(inst=self.instrument_id, value=shown), label=r.get('label', r['slot']))
 
@@ -262,6 +266,26 @@ class SeparationAdapter(ClassAdapter):
                 js[role] = v
                 lines.append('%s: %s' % (label, fmtq(v, kind)))
         return (lines or ['(nothing to show yet; see `chemlab read %s`)' % self.instrument_id]), js
+
+    def _h_status(self, ctx, p):
+        """The class view, plus the member's "host_status" readouts (envfix 12-03b): read-only facts a person reads off the lab's own
+        equipment at the instrument, for which the contract gives agents no state slot - [{"role", "label", "slot", "kind", "round"}], the
+        slot read from the runtime as the lab sees it (the SFT-110's CO2 cylinder content, as a cylinder scale shows it).  The
+        lines are added after the class view; `--json` gets state[role] in SI units.  A readout that cannot be read is left out."""
+        r = super()._h_status(ctx, p)
+        for h in self.map.get('host_status') or []:
+            try:
+                obs = (ctx.core.backend.evaluator_read(self.instrument_id, [h['slot']]) or {}).get('observations') or {}
+                v = obs.get(h['slot'])
+                v = v.get('value') if isinstance(v, dict) else v
+            except Exception:                               # noqa: BLE001 - status never fails on an extra readout
+                continue
+            if not finite(v):
+                continue
+            shown = round(v, int(h['round'])) if h.get('round') is not None else v       # "round": decimals of the SI value shown
+            r['text'] += '  %s: %s\n' % (h.get('label', h['role']), fmtq(shown, h.get('kind')))
+            r['json'].setdefault('state', {})[h['role']] = v
+        return r
 
     # ------------------------------------------------------------------ verb factories
     def setter_verb(self, name, summary, kind, argname, example, *, off=False, heat=False, targets=(), details=None,

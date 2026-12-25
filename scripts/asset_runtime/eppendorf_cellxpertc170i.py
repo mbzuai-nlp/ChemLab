@@ -40,7 +40,7 @@ from pathlib import Path
 PROTOCOL_VERSION = "1.0.0"
 ASSET_TYPE_ID = "instrument.eppendorf_cellxpertc170i"
 CATALOG_ID = "CHEM-166"
-ASSET_VERSION = '1.2.0'
+ASSET_VERSION = '1.2.2'   # 1.2.1 (2026-10-27, fix): alarm settings readable (alarm.settings)
 ROOT = Path(__file__).resolve().parents[2]
 ASSET_DIR = ROOT / 'assets/expansion_batch04/t4_measure/eppendorf_cellxpertc170i'
 LIBS = {'media': 'media_library.json', 'cells': 'cell_line_library.json', 'vessels': 'vessel_library.json', 'equilibrium': 'equilibrium_model.json',
@@ -835,6 +835,12 @@ slot('water_tray.volume_m3', number('m3'), 'm3', 'process_truth', 'water_tray', 
 slot('water_tray.level_m', number('m'), 'm', 'process_truth', 'water_surface', '水盘水面高度真值（场景水面关节镜像）', 'evaluator', reference='水盘底面以上')
 slot('alarms.active', array(TEXT, 0, 40), '1', 'derived', 'touch_screen', '当前报警/错误代码')
 slot('alarm.sound', BOOL, '1', 'derived', 'touch_screen', '报警声音开着')
+_LIM = lambda unit: nullable(number(unit, 0.0, 10.0))                       # noqa: E731
+slot('alarm.settings', obj(dict(temperature=obj(dict(enabled=BOOL, low_k=_LIM('K'), high_k=_LIM('K'))),          # round H (2026-10-27)
+                                co2=obj(dict(enabled=BOOL, low=_LIM('1'), high=_LIM('1'))), o2=obj(dict(enabled=BOOL, low=_LIM('1'), high=_LIM('1'))),
+                                rh=obj(dict(enabled=BOOL, low=_LIM('1'), high=_LIM('1'))), door=obj(dict(enabled=BOOL, signal_s=number('s', 0.0, 600.0))),
+                                water_level=obj(dict(enabled=BOOL)))),
+     '1', 'setpoint', 'touch_screen', '报警设置（alarm.configure写入）：各报警开关与限值（温度K、CO2/O2/湿度为分数的偏差或下限）、门报警时间（s）；出厂值见手册p.79-81')
 slot('bms.relays', array(BOOL, 4, 4), '1', 'derived', 'rear_connectors', 'BMS继电器1–4（温度、CO2、O2、水位报警；关机或断电时4个继电器都处于报警位）')
 slot('htd.phase', enum(['idle', 'heating', 'holding', 'cooling', 'post_htd_cooling']), '1', 'derived', 'touch_screen', '高温消毒阶段')
 slot('htd.remaining_s', _PN('s'), 's', 'derived', 'touch_screen', '高温消毒估计剩余时间')
@@ -1062,7 +1068,7 @@ class EppendorfCellxpertC170iRuntime:
             'door.outer_state': self._door_state('outer'), 'door.inner_state': self._door_state('inner'), 'door.latched': self._latched(),
             'door.outer_open_s': (self.t - self.door['opened_at']) if self.door['open_flag'] else 0.0,
             'water_tray.volume_m3': self.tray['V'], 'water_tray.level_m': self.tray['V'] / TRAY_AREA,
-            'alarms.active': sorted(self.alarms), 'alarm.sound': self.sound, 'bms.relays': self._relays(),
+            'alarms.active': sorted(self.alarms), 'alarm.sound': self.sound, 'alarm.settings': copy.deepcopy(self.alarm_cfg), 'bms.relays': self._relays(),
             'htd.phase': self.htd['phase'], 'htd.remaining_s': self._htd_remaining(), 'htd.last_result': self.htd['last'],
             'contamination.status': self.contamination, 'tasks.due': self._tasks_due(),
             'vessels.in_chamber': [f'{k}@{self.vessels[k]["location"]}' for k in self._in_chamber()],
@@ -2760,11 +2766,11 @@ class EppendorfCellxpertC170iRuntime:
 # ---------------------------------------------------------------- session (agent / evaluator isolation, idempotency)
 ASYNC = {'htd.start'}
 VESSEL_SKILLS = ('vessel.place', 'vessel.remove', 'vessel.observe', 'vessel.discard')   # hand / robot handling of the culture vessels
-_OWNED_VESSEL = set()      # 1.2.0 (lead rule 10-19): handling vessels is a physical action - not owner-guarded; only the device's own preconditions refuse it
+_OWNED_VESSEL = set()      # 1.2.0 (rule 10-19): handling vessels is a physical action - not owner-guarded; only the device's own preconditions refuse it
 _AGENT_COMMANDS = {k for k, v in CAPS.items() if v['visibility'] == 'agent' and v['kind'] == 'device_command' and k not in UNSUPPORTED
                    and not k.startswith(('panel.', 'power.'))}
 REMOTE_CAPS = set(_AGENT_COMMANDS)                                 # 1.2.0: commands of the external-software interface (Enable remote access, p.77)
-# 1.2.0 (lead rule 10-19): commands of another agent that would stop or change a running high-temperature disinfection.  There are none: the device
+# 1.2.0 (rule 10-19): commands of another agent that would stop or change a running high-temperature disinfection.  There are none: the device
 # itself locks the set points, gas control and a second start during HTD (HTD_RUNNING), the HTD ends only by its owner's cancel (session.cancel,
 # owner-only), the door or the mains switch (both physical, never refused), and the incubator has no soft power-off.  Every other command follows
 # the device's own rules, on the touch screen and the direct path alike (the session and panel_invoke guards below stay for the rule's structure).
@@ -2982,7 +2988,7 @@ EFFECTS = {
     'power.set': _PWR, 'power.press_switch': _PWR,
     'temperature.set': ['setpoint.temperature_k'], 'co2.set': ['setpoint.co2_fraction'], 'o2.set': ['setpoint.o2_fraction'],
     'co2.control': ['control.co2_enabled'], 'o2.control': ['control.o2_enabled'], 'gas.pressure_monitor': ['gas.pressure_monitor_enabled'],
-    'gas.reset': ['status.co2_control_failed', 'status.o2_control_failed'] + _ALARM, 'alarm.mute': ['alarm.sound'],
+    'gas.reset': ['status.co2_control_failed', 'status.o2_control_failed'] + _ALARM, 'alarm.mute': ['alarm.sound'], 'alarm.configure': ['alarm.settings'],
     'htd.start': ['htd.phase', 'htd.remaining_s'] + _OPS, 'contamination.set_status': ['contamination.status'], 'task.configure': ['tasks.due'], 'task.complete': ['tasks.due'],
     'performance_check.record': ['tasks.due'], 'door.outer': ['door.outer_state'], 'door.latch': [], 'door.inner': ['door.inner_state'],
     'water_tray.fill': ['water_tray.volume_m3', 'water_tray.level_m', 'sensor.water_low', 'sensor.water_present', 'truth.water_temperature_k', 'tasks.due'],

@@ -5,9 +5,11 @@ vendor-neutral weighing commands: MT-SICS level 0/1 (Z zero, T tare, S stable we
 pp. 274, 254, 225) and the OHAUS ASCII set (Z, T, SP stable print, IP immediate print, xU unit; PX manual section 9.4.1,
 Scout RS232 kit manual p.7); SiLA 2 has the same split (Tare, Zero, StableWeightValue, ImmediateWeightValue).
 
-Class checks before anything is sent: power on; a stable reading for zero and tare (or wait for one with --wait); zero only
-within the zero range (contract parameter zero_capture_fraction, 2 % of capacity) - otherwise the fix is tare; tare not of a
-negative load; display units the balance offers and has enabled.  Masses are shown in grams to the balance's readability.
+Class checks before anything is sent: power on; no device fault that blocks the weight (the member's "fault" / "messages" slot
+and its "faults" table: the manual's error messages with their remedies as chemlab commands); a stable reading for zero and
+tare (or wait for one with --wait); zero only within the zero range (contract parameter zero_capture_fraction, 2 % of capacity) -
+otherwise the fix is tare; tare not of a negative load; display units the balance offers and has enabled.  Masses are shown in
+grams to the balance's readability.  `status` shows active faults and unacknowledged messages.
 """
 import math
 
@@ -42,6 +44,7 @@ class BalanceAdapter(ClassAdapter):
                           'use one of the enabled units (`chemlab run {inst} unit`).'),
         'SECURITY_LOCKED': ('LOCKED', '{inst} is locked by its security switch.', 'ask the lab operator to unlock it.'),
         'STANDBY': ('STANDBY', '{inst} is in standby.', 'wake it up: `chemlab run {inst} power on`.'),
+        'SYSTEM_ERROR': ('DEVICE_FAULT', '{inst} shows a system error; its keys do nothing.', 'see `chemlab run {inst} status` for the error and its fix.'),
     }
 
     # ------------------------------------------------------------------ helpers
@@ -85,17 +88,68 @@ class BalanceAdapter(ClassAdapter):
             return values.get(low.get(s.lower()))
         return values.v(s)
 
-    def doors_open(self, values):
-        slots = self.slot('doors') or []
+    def doors_open(self, values, sides_only=False):
+        slots = list(self.slot('doors') or [])
+        if not sides_only:                        # a door the hand opens (the XPR204E top door) counts too
+            slots += list(self.slot('manual_doors') or [])
         if not slots:
             return None
         vals = [values.get(s) if isinstance(values, dict) else values.v(s) for s in slots]
         return any(finite(x) and x > 1e-6 for x in vals)
 
-    def need_power(self, ctx):
+    def need_power(self, ctx, wake=True):
         on = ctx.v(self.slot('power'))
         ctx.check(bool(on), 'POWER_OFF', '%s is switched off.' % self.instrument_id,
                   'switch it on: `chemlab run %s power on` (give it a few seconds to settle).' % self.instrument_id, label='power on')
+        if wake and self.slot('standby') and ctx.v(self.slot('standby')) and 'standby.set' in self.lab.contract['capabilities']:
+            # on but in standby (XPR: display dark, terminal off; manual p.28 'ready immediately' when it exits standby): the first
+            # touch on the dark terminal wakes it, so the class wakes it before the command and says so (the direct balance.* calls are refused)
+            ctx.call('standby.set', {'active': False}, 'wake %s from standby (the display was dark)' % self.instrument_id,
+                     readback=lambda v: None if not ctx.v(self.slot('standby')) else 'still in standby')
+            ctx.notes.append('%s was in standby (display dark); it was woken first.' % self.instrument_id)
+
+    # ------------------------------------------------------------------ device faults and messages
+    def faults(self, values):
+        """Active faults and messages of the balance: [{'text', 'level', 'blocks', 'fix'}] from the member's "fault" slot (a
+        fault code, e.g. the PX's fault.code) and "messages" slot (status-bar messages, e.g. the XPR's device.messages: every
+        error-level message, warnings and information while unacknowledged), with the manual's remedy from the member's "faults"
+        table ({code or message text: {'text', 'blocks', 'fix'}}).  blocks = the balance cannot give a weight."""
+        table = self.map.get('faults') or {}
+        inst = self.instrument_id
+        out = []
+
+        def entry(key, text, level, default_blocks):
+            e = table.get(str(key)) or {}
+            fix = (e.get('fix') or '').replace('INST', inst) or None
+            return {'text': e.get('text') or text, 'level': level, 'blocks': bool(e.get('blocks', default_blocks)), 'fix': fix}
+        if self.slot('fault'):
+            code = self.val(values, 'fault')
+            if code not in (None, '', False):
+                out.append(entry(code, 'system error %s' % code, 'error', True))
+        if self.slot('messages'):
+            for m in self.val(values, 'messages') or []:
+                if not isinstance(m, dict):
+                    continue
+                level = str(m.get('level') or 'info')
+                if m.get('acknowledged') and level != 'error':
+                    continue
+                text = str(m.get('text') or m.get('key') or '?')
+                out.append(entry(text, text, level, False))
+        return out
+
+    def need_no_fault(self, ctx, doing):
+        """Refuse before sending anything while a fault blocks the weight (the balance would refuse or show --)."""
+        bad = [f for f in self.faults(ctx) if f['blocks']]
+        if bad:
+            ctx.fail(self.fault_error(bad[0], doing))
+        ctx.checks.append('no device fault')
+
+    def fault_error(self, f, doing):
+        inst = self.instrument_id
+        where = ('`chemlab read %s %s`' % (inst, self.slot('messages') or self.slot('fault')))
+        return refused('DEVICE_FAULT', '%s shows the error "%s", so it cannot %s (the weight cannot be determined until it is cleared).' % (
+            inst, f['text'], doing), f['fix'] or 'see %s; switching the balance off and on clears most errors.' % where,
+            detail={'fault': f['text']})
 
     def unstable_reason(self, ctx):
         if self.doors_open(ctx):
@@ -133,7 +187,8 @@ class BalanceAdapter(ClassAdapter):
             ctx.unchecked.append('stable reading within %.0f s' % wait_s)
             return
         door = self.doors_open(ctx)
-        fix = ('close the doors (`chemlab run %s door close`), then retry with --wait 30s.' % self.instrument_id if door else
+        side = ' --side top' if door and not self.doors_open(ctx, sides_only=True) else ''
+        fix = ('close the doors (`chemlab run %s door close%s`), then retry with --wait 30s.' % (self.instrument_id, side) if door else
                'wait a few seconds and retry, or add --wait 30s so chemlab waits for a stable reading.')
         ctx.fail(refused('UNSTABLE', 'the reading of %s is not stable%s (%s), so it cannot %s.' % (
             self.instrument_id, ' after %.0f s' % ctx.waited_s if ctx.waited_s else '', self.unstable_reason(ctx), doing), fix,
@@ -142,8 +197,13 @@ class BalanceAdapter(ClassAdapter):
     def explain_refusal(self, ctx, cap, args, response):
         """The runtime may only say PRECONDITION_FAILED (the XPR cell does): find the reason in the state."""
         code = (response.get('error') or {}).get('code')
-        if code == 'PRECONDITION_FAILED' and response.get('status') == 'rejected':
+        if response.get('status') == 'rejected':
             ctx.refresh()
+            bad = [f for f in self.faults(ctx) if f['blocks']]
+            if bad:                                                      # the XPR says PRECONDITION_FAILED, the PX SYSTEM_ERROR
+                return refused('DEVICE_FAULT', '%s shows the error "%s" and refused %s (%s).' % (self.instrument_id, bad[0]['text'], cap, code),
+                               self.fault_error(bad[0], cap).fix, detail={'fault': bad[0]['text']})
+        if code == 'PRECONDITION_FAILED' and response.get('status') == 'rejected':
             if not ctx.v(self.slot('power')):
                 return refused('POWER_OFF', '%s is switched off (it answered %s).' % (self.instrument_id, code),
                                'switch it on: `chemlab run %s power on`.' % self.instrument_id)
@@ -166,11 +226,22 @@ class BalanceAdapter(ClassAdapter):
         door = self.doors_open(values)
         if not on:
             return ['power off'], {'power': False}
-        line = 'net %s (%s) · gross %s · tare %s' % (self.g(net), 'stable' if stable else 'not stable', self.g(gross), self.g(tare))
-        more = 'power on · display unit %s%s' % (unit, '' if door is None else ' · doors %s' % ('open' if door else 'closed'))
-        js = {'power': True, 'net_kg': net, 'gross_kg': gross, 'tare_kg': tare, 'stable': stable, 'display_unit': unit,
-              'doors_open': door, 'readability_kg': self.readability_kg(), 'capacity_kg': self.capacity_kg()}
-        return [line, more], js
+        faults = self.faults(values)
+        blocking = [f for f in faults if f['blocks']]
+        if blocking:
+            line = 'net -- (no weight: the balance shows "%s") · tare %s' % (blocking[0]['text'], self.g(tare))
+        else:
+            line = 'net %s (%s) · gross %s · tare %s' % (self.g(net), 'stable' if stable else 'not stable', self.g(gross), self.g(tare))
+        standby = bool(self.slot('standby') and self.val(values, 'standby'))   # XPR standby (display dark) is not 'power on'
+        more = '%s · display unit %s%s' % ('standby (display dark; wake: `chemlab run %s power on`)' % self.instrument_id if standby else 'power on', unit,
+                                          '' if door is None else ' · doors %s' % ('open' if door else 'closed'))
+        lines = [line, more]
+        for f in faults:
+            lines.append('%s: %s%s' % ('ERROR' if f['level'] == 'error' else f['level'], f['text'], (' - fix: %s' % f['fix']) if f['fix'] else ''))
+        js = {'power': True, 'standby': standby, 'net_kg': None if blocking else net, 'gross_kg': None if blocking else gross, 'tare_kg': tare,
+              'stable': False if blocking else stable, 'display_unit': unit, 'doors_open': door, 'readability_kg': self.readability_kg(),
+              'capacity_kg': self.capacity_kg(), 'faults': faults}
+        return lines, js
 
     # ------------------------------------------------------------------ verbs
     def build_verbs(self):
@@ -180,15 +251,15 @@ class BalanceAdapter(ClassAdapter):
                           preconditions=['the balance has mains power'], errors=['NO_POWER (refused)'], example='chemlab run INST power on',
                           reference=REF),
             'zero': Verb('zero', 'set the zero point with the pan empty (clears the tare)', self.h_zero, options={'wait': wait},
-                         preconditions=['power on', 'reading stable (or --wait)', 'load within the zero range (2 % of capacity)'],
-                         errors=['POWER_OFF, UNSTABLE, ZERO_RANGE (refused)'], example='chemlab run INST zero --wait 20s', reference=REF),
+                         preconditions=['power on', 'no device fault (`status` shows it with its fix)', 'reading stable (or --wait)', 'load within the zero range (2 % of capacity)'],
+                         errors=['POWER_OFF, DEVICE_FAULT, UNSTABLE, ZERO_RANGE (refused)'], example='chemlab run INST zero --wait 20s', reference=REF),
             'tare': Verb('tare', 'take the current load (e.g. an empty container) as tare, so the net reads 0', self.h_tare, options={'wait': wait},
-                         preconditions=['power on', 'reading stable (or --wait)', 'load not negative'],
-                         errors=['POWER_OFF, UNSTABLE, TARE_RANGE (refused)'], example='chemlab run INST tare --wait 30s', reference=REF),
+                         preconditions=['power on', 'no device fault (`status` shows it with its fix)', 'reading stable (or --wait)', 'load not negative'],
+                         errors=['POWER_OFF, DEVICE_FAULT, UNSTABLE, TARE_RANGE (refused)'], example='chemlab run INST tare --wait 30s', reference=REF),
             'weigh': Verb('weigh', 'read the net mass now, or with --stable once the reading is stable', self.h_weigh,
                           options={'stable': Opt('wait for a stable reading (like MT-SICS S / OHAUS SP)', kind='flag'),
                                    'wait': Opt('longest wait for --stable (default 30 s)', kind='duration', metavar='TIME')},
-                          readonly=True, preconditions=['power on', 'with --stable: stable within the wait'], errors=['POWER_OFF, UNSTABLE (refused)'],
+                          readonly=True, preconditions=['power on', 'no device fault', 'with --stable: stable within the wait'], errors=['POWER_OFF, DEVICE_FAULT, UNSTABLE (refused)'],
                           example='chemlab run INST weigh --stable', reference=REF),
             'unit': Verb('unit', 'show the display unit and the units on offer, or set the display unit', self.h_unit,
                          positionals=[Arg('UNIT', 'g, mg, kg, ct, ... (see the list without UNIT)', required=False)],
@@ -197,7 +268,8 @@ class BalanceAdapter(ClassAdapter):
                          details='Only the panel display changes; `weigh` always reports g, mg and kg.', reference=REF),
             'door': Verb('door', 'open or close the draft-shield doors', self.h_door,
                          positionals=[Arg('open|close', 'open or close', choices=['open', 'close'])],
-                         options={'side': Opt('which door (balances with left/right doors)', metavar='SIDE', choices=['left', 'right', 'both'])},
+                         options={'side': Opt('which door (balances with left/right doors; top: a top door opened by hand)', metavar='SIDE',
+                                              choices=['left', 'right', 'both', 'top'])},
                          preconditions=['the balance has doors'], errors=['NOT_SUPPORTED (no draft shield)'],
                          example='chemlab run INST door close', reference=REF),
         }
@@ -206,6 +278,13 @@ class BalanceAdapter(ClassAdapter):
         m = self.vmap('power')
         want = p.pos[0] == 'on'
         cur = bool(ctx.v(self.slot('power')))
+        caps = self.lab.contract['capabilities']
+        if want and cur and 'standby.set' in caps and ctx.v('device.standby'):
+            # on, but in standby (the XPR's idle standby, standby key): power on wakes it, as a tap on the terminal does
+            ctx.call('standby.set', {'active': False}, 'wake from standby',
+                     readback=lambda v: None if not ctx.v('device.standby') else 'still in standby')
+            return {'text': 'ok: %s woke from standby\n' % self.instrument_id, 'json': {'power': True, 'changed': True, 'standby': False},
+                    'notes': ['the reading needs a few seconds to settle (`weigh --stable` waits).']}
         if cur == want:
             return {'text': 'ok: %s is already %s\n' % (self.instrument_id, p.pos[0]), 'json': {'power': want, 'changed': False}}
         ctx.call(m['cap'], {m['arg']: want}, 'switch %s' % p.pos[0],
@@ -216,6 +295,7 @@ class BalanceAdapter(ClassAdapter):
     def h_zero(self, ctx, p):
         m = self.vmap('zero')
         self.need_power(ctx)
+        self.need_no_fault(ctx, 'set the zero')
         self.need_stable(ctx, p.get('wait'), 'set the zero')
         gross, cap_kg = ctx.v(self.slot('gross')), self.capacity_kg()
         if finite(gross) and cap_kg:
@@ -229,6 +309,7 @@ class BalanceAdapter(ClassAdapter):
     def h_tare(self, ctx, p):
         m = self.vmap('tare')
         self.need_power(ctx)
+        self.need_no_fault(ctx, 'tare')
         self.need_stable(ctx, p.get('wait'), 'tare')
         gross = ctx.v(self.slot('gross'))
         if finite(gross):
@@ -241,7 +322,8 @@ class BalanceAdapter(ClassAdapter):
 
     def h_weigh(self, ctx, p):
         m = self.vmap('weigh')
-        self.need_power(ctx)
+        self.need_power(ctx, wake=False)                                       # a reading does not change the balance (also in standby)
+        self.need_no_fault(ctx, 'give a weight')
         if p.get('stable'):
             self.need_stable(ctx, p.get('wait') if p.get('wait') is not None else 30.0, 'give a stable weight', settle=True)
         net, gross, stable = ctx.v(self.slot('net')), ctx.v(self.slot('gross')), ctx.v(self.slot('stable'))
@@ -291,19 +373,41 @@ class BalanceAdapter(ClassAdapter):
         action = p.pos[0]
         side = p.get('side')
         style = m.get('style', 'operate')
+        manual = m.get('manual') or {}
         if style == 'operate':
             sides = m.get('sides') or ['both']
             side = side or m.get('default_side', sides[-1])
+            if side in manual:
+                return self.h_manual_door(ctx, manual[side], side, action)
             if side not in sides:
-                ctx.fail(invalid('BAD_SIDE', '%s has doors %s, not %s.' % (self.instrument_id, ', '.join(sides), side), 'use --side %s.' % '|'.join(sides)))
+                ctx.fail(invalid('BAD_SIDE', '%s has doors %s, not %s.' % (self.instrument_id, ', '.join(sides + list(manual)), side),
+                                 'use --side %s.' % '|'.join(sides + list(manual))))
             args = {m.get('side_arg', 'side'): side, m.get('action_arg', 'action'): action}
         else:
+            if side in manual:                                                 # the PX224E top door slides on its own
+                return self.h_manual_door(ctx, manual[side], side, action)
             if side and side != 'both':
-                ctx.fail(invalid('BAD_SIDE', '%s opens and closes its doors together.' % self.instrument_id, 'leave out --side.'))
+                ctx.fail(invalid('BAD_SIDE', '%s opens and closes its side doors together%s.' % (
+                    self.instrument_id, ''.join('; --side %s moves its %s door' % (s, s) for s in manual)),
+                    'leave out --side%s.' % ''.join(' (or use --side %s)' % s for s in manual)))
             args = {m['arg']: 1.0 if action == 'open' else 0.0}
         before = self.doors_open(ctx)
+        if style == 'operate' and ctx.v(self.slot('power')):
+            self.need_power(ctx)                                               # a door key on the dark (standby) terminal wakes it first
         ctx.call(m['cap'], args, '%s the door%s' % (action, '' if style != 'operate' or side != 'both' else 's'),
-                 readback=lambda v: None if (self.doors_open(ctx) == (action == 'open')) or side in ('left', 'right') else 'doors %s' % ('open' if self.doors_open(ctx) else 'closed'))
+                 readback=lambda v: None if (self.doors_open(ctx, sides_only=True) == (action == 'open')) or side in ('left', 'right') else 'doors %s' % (
+                     'open' if self.doors_open(ctx, sides_only=True) else 'closed'))
         note = ['the reading needs a few seconds to settle after the doors move (`weigh --stable` or `--wait` waits).'] if before != self.doors_open(ctx) else []
         return {'text': 'ok: %s door%s %s\n' % (self.instrument_id, '' if side in ('left', 'right') else 's', 'opened' if action == 'open' else 'closed'),
                 'json': {'action': action, 'side': side or 'all', 'doors_open': self.doors_open(ctx)}, 'notes': note}
+
+    def h_manual_door(self, ctx, spec, side, action):
+        """a shield door without a motor that the hand slides (the XPR204E top door: reference manual 3.4.1
+        "The top door can be opened manually"): the runtime's scene door travel, fully open or shut; no key, so no power needed."""
+        slot, want = spec['slot'], (float(spec['open_m']) if action == 'open' else 0.0)
+        before = self.doors_open(ctx)
+        ctx.call(spec['cap'], {spec.get('side_arg', 'side'): side, spec['arg']: want}, '%s the %s door by hand' % (action, side),
+                 readback=lambda v: None if abs(float(ctx.v(slot) or 0.0) - want) < 1e-6 else '%s door at %s m' % (side, ctx.v(slot)))
+        note = ['the reading needs a few seconds to settle after the doors move (`weigh --stable` or `--wait` waits).'] if before != self.doors_open(ctx) else []
+        return {'text': 'ok: %s %s door %s by hand\n' % (self.instrument_id, side, 'opened' if action == 'open' else 'closed'),
+                'json': {'action': action, 'side': side, 'doors_open': self.doors_open(ctx)}, 'notes': note}

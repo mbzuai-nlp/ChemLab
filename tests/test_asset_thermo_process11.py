@@ -333,4 +333,40 @@ class FixRoundB(unittest.TestCase):
         h=configured(hot=True);h.invoke('drive.set_enabled',enabled=True)
         with self.assertRaisesRegex(r.ActionRejected,'BUSY'):h.invoke('method.configure',**r.METHOD_EXAMPLE)
         h.invoke('drive.set_enabled',enabled=False);h.invoke('method.configure',**r.METHOD_EXAMPLE)
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled);
+    switched off they are refused with PRECONDITION_FAILED and nothing changes."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.thermo_process11 import ThermoProcess11Runtime as _Rt, ActionRejected as _Rej
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.thermo_process11 import ThermoProcess11Runtime as _Rt, ActionRejected as _Rej
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch04/t5_automation/thermo_process11/asset.contract.json').read_text())
+        h = _Rt()
+        for cap in ['drive.set_speed', 'feed.set_rate', 'die.set_temperature']:
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+
+
+class FixRound5WorldMaterial(unittest.TestCase):
+    """1.4.3 (chemlab material world): the trusted host fills the feeder hopper with a library material and refills it."""
+    def balanced(self,h):Process11Tests.assert_balanced(self,h)
+    def test_new_material_after_clear_and_refill(self):
+        h=running();h.step(25);self.balanced(h)
+        with self.assertRaises(r.ActionRejected):h.world_load_material('kollidon_va64',.01)        # another material while the drive runs
+        h.invoke('acquisition.stop');h.invoke('material.clear',accept_hot_residue=True)
+        out=h.world_load_material('kollidon_va64',.01);self.assertTrue(out['loaded']);self.assertEqual(h.material['reference_id'],'kollidon_va64');self.balanced(h)
+        h.world_load_material('kollidon_va64',.005);self.assertAlmostEqual(sum(h.hopper),.015,places=12);self.balanced(h)    # refill, same material
+        out=h.world_load_material('ace_plasdone_s630',0.);self.assertFalse(out['loaded']);self.assertIsNone(h.material);self.balanced(h)
+    def test_missing_density_must_be_given(self):
+        h=configured(material=False);before=h.debug_snapshot()
+        with self.assertRaises(r.ActionRejected):h.world_load_material('ace_plasdone_s630',.01)          # record without density / cp
+        self.assertEqual(before,h.debug_snapshot())
+        h.world_load_material('ace_plasdone_s630',.01,density_kg_m3=1206.,heat_capacity_j_kg_k=1620.);self.assertEqual(h.material['density_kg_m3'],1206.)
 if __name__=='__main__':unittest.main()

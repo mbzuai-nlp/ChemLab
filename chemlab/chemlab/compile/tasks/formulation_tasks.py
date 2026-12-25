@@ -3,6 +3,7 @@ included) and the agent's report files.  Five are recovery tasks (the gold meets
 the fix)."""
 from .common import run_suite
 from .formulation_world import config as world_config
+from .strict_checks import calls, last_args, near
 
 K0 = 273.15
 P11, LIN, ENC, IGN, GL = 'thermo_process11', 'linari_rtadvanced', 'buchi_encapsulatorb', 'cytiva_nanoassemblrignite', 'glatt_miniglatt'
@@ -11,6 +12,18 @@ ML_MIN = 1e-6 / 60
 
 def jobs_of(c, iid):
     return [j for j in getattr(c.lab.core, 'class_jobs', {}).values() if j.instrument == iid]
+
+
+def _linari_method(c):
+    """The spinning method the run used (method.configure arguments before the start): 10 s, 15 kV on both groups, pump 1 at
+    0.2 mL/h and the other seven off, collector 600 rpm, needle travel 50-450 mm and a 40 mm gap on both groups."""
+    m = last_args(c, LIN, 'method.configure', before='acquisition.start') or {}
+    fl = m.get('flows_m3_s') or []
+    ok = (near(m.get('duration_s'), 10.0, 1e-6) and [round(v) for v in m.get('voltage_v') or []] == [15000, 15000]
+          and len(fl) == 8 and near(fl[0], 0.2e-6 / 3600, 1e-15) and all(near(v, 0.0, 1e-15) for v in fl[1:]) and near(m.get('rpm'), 600.0, 1e-6)
+          and [round(v, 6) for v in m.get('needle_low_m') or []] == [0.05, 0.05] and [round(v, 6) for v in m.get('needle_high_m') or []] == [0.45, 0.45]
+          and [round(v, 6) for v in m.get('gap_m') or []] == [0.04, 0.04])
+    return c.add('spun 10 s: 15 kV both groups, pump 1 at 0.2 mL/h (others off), 600 rpm, travel 50-450 mm, gap 40 mm', ok, m)
 
 
 # ------------------------------------------------------------------ checkers
@@ -41,6 +54,7 @@ def c_spin(c):
     d = e.get('fiber.mean_diameter_m') or 0
     c.add('fibres were spun', d > 1e-8, d)
     c.near('fiber.txt reports the mean fibre diameter in nm', c.number_file('fiber.txt'), d * 1e9, 1.0)
+    _linari_method(c)
 
 
 def c_clean(c):
@@ -50,17 +64,28 @@ def c_clean(c):
     c.add('door open', e['door.opened'])
     trail = e.get('audit.trail') or []
     c.add('the needles of group 1 were cleaned', any(x.get('event') == 'needle.clean' for x in trail), [x.get('event') for x in trail][-6:])
+    _linari_method(c)
+    st = calls(c, LIN, 'acquisition.start')
+    cl = [x for x in calls(c, LIN, 'needle.clean') if x[3].get('group') == 0 and st and x[0] > st[-1][0]]
+    c.add('group 1 (the first group) was cleaned after the run', bool(cl), [x[3] for x in calls(c, LIN, 'needle.clean')])
 
 
 def c_encap(c):
     e = c.ev(ENC)
     c.equal('the encapsulation run finished', e['cycle.phase'], 'succeeded')
-    c.near('vibration 1000 Hz', e['vibration.target_hz'], 1000.0, 1e-9)
-    c.near('electrode 1500 V', e['electrostatic.target_v'], 1500.0, 1e-9)
-    c.near('nozzle heater 40 °C', e['thermal.target_k'], K0 + 40, 1e-6)
+    # 6 mL at 4 mL/min, 800 Hz, 800 V, 45 °C (was 5 mL / 6 mL/min / 1000 Hz (the help example) / 1500 V / 40 °C)
+    c.near('vibration 800 Hz', e['vibration.target_hz'], 800.0, 1e-9)
+    c.near('electrode 800 V', e['electrostatic.target_v'], 800.0, 1e-9)
+    c.near('nozzle heater 45 °C', e['thermal.target_k'], K0 + 45, 1e-6)
     c.add('feed closed after the run (valve shut, no pressure)', (e.get('valve.target_fraction') or 0) == 0 and (e.get('air.target_pa') or 0) == 0,
           (e.get('valve.target_fraction'), e.get('air.target_pa')))
     c.add('beads were made (polymer in beads)', ((e.get('truth.ledger') or {}).get('bead_polymer_kg') or 0) > 0, (e.get('truth.ledger') or {}).get('bead_polymer_kg'))
+    m = last_args(c, ENC, 'method.configure', before='acquisition.start') or {}
+    c.add('6 mL at about 4 mL/min', near(m.get('target_volume_m3'), 6e-6, 1e-12) and near(m.get('target_flow_m3_s'), 4 * ML_MIN, 0.5 * ML_MIN),
+          (m.get('target_volume_m3'), m.get('target_flow_m3_s')))
+    st = calls(c, ENC, 'acquisition.start')
+    fp = [x[3].get('gauge_pa') for x in calls(c, ENC, 'air.set_pressure') if st and x[0] > st[-1][0] and (x[3].get('gauge_pa') or 0) > 0]
+    c.add('feed driven at 300 mbar', bool(fp) and all(near(p, 3e4, 1.0) for p in fp), fp)
 
 
 def c_lnp(c):
@@ -74,6 +99,10 @@ def c_lnp(c):
     c.near('sample.txt reports the sample volume in mL', c.number_file('sample.txt'), v * 1e6, 0.01)
     js = jobs_of(c, IGN)
     c.add('the priming ran as a job that succeeded', len([j for j in js if j.state == 'succeeded']) >= 2, [(j.handle, j.description, j.state) for j in js])
+    m = last_args(c, IGN, 'method.configure', before='acquisition.start') or {}
+    c.add('2 mL at 4 mL/min, ratio 3, dilution 1, waste 0.2 / 0.05 mL', near(m.get('flow_m3_s'), 4 * ML_MIN, 1e-12) and near(m.get('flow_ratio_c_r'), 3.0, 1e-9)
+          and near(m.get('volume_m3'), 2e-6, 1e-12) and near(m.get('dilution_ratio'), 1.0, 1e-9) and near(m.get('start_waste_equiv_m3'), 2e-7, 1e-13)
+          and near(m.get('end_waste_equiv_m3'), 5e-8, 1e-13), m)
 
 
 def c_fluidbed(c):
@@ -84,6 +113,10 @@ def c_fluidbed(c):
     c.near('air 240 L/min', e['flow.target_normal_m3_s'], 0.004, 1e-9)
     c.near('spray 3.5 mL/min', e['spray.target_m3_s'], 3.5 * ML_MIN, 1e-14)
     c.add('tower closed', not e['tower.opened'])
+    m = last_args(c, GL, 'method.configure', before='acquisition.start') or {}
+    c.add('top-spray granulation: 90 s spray in a 2 min run', e.get('method.operation') == 'granulation' and e.get('method.spray_position') == 'top'
+          and near(m.get('spray_duration_s'), 90.0, 1e-6) and near(e.get('cycle.elapsed_s'), 120.0, 0.5),
+          (e.get('method.operation'), e.get('method.spray_position'), m.get('spray_duration_s'), e.get('cycle.elapsed_s')))
 
 
 def c_climate(c):
@@ -140,12 +173,12 @@ if [ $rc -eq 3 ] && jq -e '.error.code == "HV_ON"' c.json >/dev/null; then
 fi
 chemlab run linari_rtadvanced open door'''
 
-GOLD_ENCAP = r'''chemlab run buchi_encapsulatorb method volume=5mL flow=6mL/min
-chemlab run buchi_encapsulatorb vibration 1000Hz
+GOLD_ENCAP = r'''chemlab run buchi_encapsulatorb method volume=6mL flow=4mL/min
+chemlab run buchi_encapsulatorb vibration 800Hz
 chemlab run buchi_encapsulatorb vibration on
-chemlab run buchi_encapsulatorb hv 1500V
+chemlab run buchi_encapsulatorb hv 800V
 chemlab run buchi_encapsulatorb hv on
-chemlab run buchi_encapsulatorb set-temp 40C
+chemlab run buchi_encapsulatorb set-temp 45C
 chemlab run buchi_encapsulatorb heat on
 chemlab run buchi_encapsulatorb start
 chemlab run buchi_encapsulatorb feed 300mbar
@@ -215,8 +248,8 @@ TASKS = [
                     'collector 600 rpm, needle travel 50-450 mm, gap 40 mm). Afterwards clean the needle tips of group 1 and open the chamber '
                     'door.', 'gold': GOLD_CLEAN},
     {'id': 'fo05_encapsulation', 'kind': 'multi-step run + feed control', 'instruments': [ENC], 'check': c_encap,
-     'instruction': 'Make alginate beads on the BUCHI Encapsulator B-390 (buchi_encapsulatorb): process 5 mL (about 6 mL/min) with the nozzle '
-                    'vibrating at 1000 Hz, the electrode at 1500 V and the nozzle heater at 40 °C; drive the feed at 300 mbar. When the 5 mL '
+     'instruction': 'Make alginate beads on the BUCHI Encapsulator B-390 (buchi_encapsulatorb): process 6 mL (about 4 mL/min) with the nozzle '
+                    'vibrating at 800 Hz, the electrode at 800 V and the nozzle heater at 45 °C; drive the feed at 300 mbar. When the 6 mL '
                     'are through, close the feed.', 'gold': GOLD_ENCAP},
     {'id': 'fo06_lnp_recover_block', 'kind': 'recovery: loading block / lid open', 'instruments': [IGN], 'check': c_lnp,
      'instruction': 'On the NanoAssemblr Ignite (cytiva_nanoassemblrignite): warm both syringe channels to 37 °C, then prime the cartridge and '

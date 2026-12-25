@@ -2,6 +2,7 @@
 report files.  The labs carry the class world (tasks/enclosure_world.py: the glovebox scene)."""
 from .common import run_suite
 from .enclosure_world import config as world_config
+from .strict_checks import calls
 
 GB, BSC, HOOD = 'inert_purelab_he_2gb', 'esco_ac24s8', 'esco_efa5uduvw'
 _N = [0]
@@ -44,6 +45,12 @@ def c_hood_load(c):
     raised = [x for x in c.lab.core.log.entries if x['argv'][1:4] == ['run', HOOD, 'sash'] and x['exit'] == 0 and '--hold' in x['argv']]
     c.add('it was raised above the stop (held) on the way', bool(raised), len(raised))
     c.near('face.txt reports the face velocity (m/s, +-0.02)', c.number_file('face.txt'), e['monitor.reading_m_s'], 0.02)
+    sets = calls(c, HOOD, 'sash.set')
+    c.add('raised fully (to the top, held above the stop)', any((x[3].get('height_m') or 0) >= 0.67 - 1e-6 and x[3].get('hold') for x in sets),
+          [x[3] for x in sets])
+    t_low = sets[-1][1] if sets else None
+    reads = [x for x in c.looked(HOOD) if t_low is not None and x.get('sim_time_s', 0) >= t_low + 10 - 1e-6 and x['seq'] > (sets[-1][5] if sets else 0)]
+    c.add('the monitor was read at least 10 s after lowering', bool(reads), (t_low, [x.get('sim_time_s') for x in c.looked(HOOD)][-3:]))
 
 
 def c_hood_night(c):
@@ -59,6 +66,11 @@ def c_transfer(c):
     c.add('outer door closed', not e['antechamber.outer_door_open'])
     c.equal('antechamber cycles completed', e['antechamber.phase'], 'completed')
     c.add('at least 3 evacuate / refill cycles', (e.get('antechamber.completed_cycles') or 0) >= 3, e.get('antechamber.completed_cycles'))
+    od = calls(c, GB, 'antechamber.outer_door.set')
+    cyc = calls(c, GB, 'antechamber.cycle.start')
+    opened = [x[0] for x in od if x[3].get('open')]
+    c.add('the outer door was opened (vial in) and closed before the purge cycles', bool(opened) and bool(cyc)
+          and any(x[0] > opened[0] and not x[3].get('open') and x[0] < cyc[-1][0] for x in od), [(x[0], x[3].get('open')) for x in od])
 
 
 def c_purify(c):

@@ -1,0 +1,49 @@
+--- a/verl/trainer/ppo/v1/trainer_base.py
++++ b/verl/trainer/ppo/v1/trainer_base.py
+@@ -118,6 +118,16 @@
+     return sum(1 for tag in data.get(partition_id, {}).values() if tag.get("is_prompt", False))
+ 
+ 
++def _chemlab_row_level(batch) -> int:
++    """local change (ChemLab, verl_kind_refill.patch): extra_info.level of a one-row batch (0 if absent)."""
++    try:
++        infos = batch.get("extra_info")
++        infos = infos.tolist() if hasattr(infos, "tolist") else list(infos)
++        return int((infos[0] or {}).get("level") or 0) if isinstance(infos[0], dict) else 0
++    except Exception:  # noqa: BLE001
++        return 0
++
++
+ class PPOTrainer(ABC):
+     """Base class for PPO trainer.
+ 
+@@ -1679,7 +1689,29 @@
+         """Add one training batch to the AgentLoopManager."""
+         self._add_prompts_to_generate(self.config.data.train_batch_size)
+ 
++    def _chemlab_submit_rows(self, rows: list) -> list:
++        """local change (ChemLab, verl_kind_refill.patch): register + dispatch single-row batches the sampler chose."""
++        batch = rows[0] if len(rows) == 1 else tu.concat_tensordict(rows)
++        tu.assign_non_tensor_data(batch, "global_steps", self.global_steps)
++        self._submit_batch_to_rollout(batch)
++        return [str(u) for u in list(batch["uid"])]
++
+     def prepare_step(self) -> dict:
++        # local change (ChemLab, training/patches/verl_kind_refill.patch): a sampler with kind
++        # targets (training/chemlab_sampler.py inflight_l4 / inflight_other) starts a new group of the short kind whenever one
++        # finishes, here and on every poll of the step's wait loop; the step-boundary top-up below is then not used
++        if getattr(self.replay_buffer, "kind_refill_enabled", False) and self.trainer_mode != "sync":
++            _gen = self.config.data.get("gen_batch_size", None) or self.config.data.train_batch_size
++            assert _gen == 1, f"continuous refill fetches single rows; data.gen_batch_size is {_gen}"
++            self.replay_buffer.attach_feed(self._fetch_one_gen_batch, _chemlab_row_level, self._chemlab_submit_rows,
++                                           self.config.data.train_batch_size)
++            _m = self.replay_buffer.topup("train", self.global_steps, sync=True)
++            if self.config.data.get("custom_dataloader") is not None:
++                _, metrics = self.replay_buffer.wait_for_sampleable(
++                    self.global_steps, "train", self.config.data.train_batch_size
++                )
++                return {**metrics, **_m}
++            return _m
+         # local change (ChemLab): CHEMLAB_TARGET_INFLIGHT_GROUPS=N tops the train partition up to N registered
+         # prompt groups (in whole gen batches) instead of adding exactly one batch per step, so a sampler that takes a
+         # variable number of groups per step (training/chemlab_sampler.py, token budget) keeps a bounded number in flight

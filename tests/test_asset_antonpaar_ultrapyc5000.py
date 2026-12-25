@@ -110,4 +110,45 @@ class Tests(unittest.TestCase):
   open_cup(empty);call(empty,'method.configure',dict(empty.method,cell='small'));self.assertEqual(empty.cell,10e-6);self.ledger(empty)
  def test_24_completed_result_keeps_run_mass(self):
   h=finish(setup());old=call(h,'process.measure')['mean_density_kg_m3'];call(h,'sample.set_mass',{'mass_kg':.07});self.assertEqual(call(h,'process.measure')['mean_density_kg_m3'],old);h.step(30.);open_cup(h);call(h,'sample.unload');self.assertEqual(call(h,'process.measure')['mean_density_kg_m3'],old)
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled);
+    switched off they are refused with NOT_READY and nothing changes."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.antonpaar_ultrapyc5000 import AntonpaarUltrapyc5000Runtime as _Rt, ActionRejected as _Rej
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.antonpaar_ultrapyc5000 import AntonpaarUltrapyc5000Runtime as _Rt, ActionRejected as _Rej
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch03/t4_measure/antonpaar_ultrapyc5000/asset.contract.json').read_text())
+        h = _Rt()
+        for cap in ['thermal.set_temperature']:
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'NOT_READY', cap)
+
+
+class Round5WorldSample(unittest.TestCase):
+    """Material world (2026-10-28, 1.2.2): host_load_world_sample - a solid of the host's material model with its own skeletal density;
+    the measured density follows it, the sample.load preconditions and the cell-capacity rule apply, unload returns the mass."""
+    def test_world_density_measured(self):
+        h=setup(load=False);open_cup(h)
+        h.host_load_world_sample('blend',.03,1873.,open_pore_m3=8e-6,evidence='test')
+        call(h,'sample.set_mass',{'mass_kg':.03});close_cup(h);call(h,'power.set',{'enabled':True});finish(h)
+        self.assertEqual(h.phase,'succeeded',h.failure);self.assertAlmostEqual(call(h,'process.measure')['mean_density_kg_m3'],1873.,delta=.5)
+        open_cup(h);self.assertAlmostEqual(call(h,'sample.unload')['returned_mass_kg'],.03,12)
+    def test_world_preconditions_atomic(self):
+        h=setup(load=False);old=copy.deepcopy(h.__dict__)
+        with self.assertRaises(r.ActionRejected):h.host_load_world_sample('x',.03,1873.)                     # cup not raised
+        self.assertEqual(old,h.__dict__);open_cup(h);old=copy.deepcopy(h.__dict__)
+        for bad in [dict(true_mass_kg=-1.),dict(density_kg_m3=float('nan')),dict(density_kg_m3=True)]:
+            with self.assertRaises(r.ActionRejected):h.host_load_world_sample(**dict(dict(sample_id='x',true_mass_kg=.03,density_kg_m3=1873.),**bad))
+            self.assertEqual(old,h.__dict__)
+        with self.assertRaises(r.ActionRejected) as e:h.host_load_world_sample('x',.2,1000.)                 # 200 cm3 of solid > the cell
+        self.assertEqual(str(e.exception),'CELL_CAPACITY');self.assertIsNone(h.sample)
+
+
 if __name__=='__main__':unittest.main()

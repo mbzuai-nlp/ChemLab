@@ -448,7 +448,7 @@ def export_alicat_mc_contract_metadata(panel=True):
                 "completion_criterion_zh": "手势瞬时完成（不推进仿真时钟）；结果只说明是否被仪器接受，屏幕须用panel.capture查看" if gesture else "同步返回当前画面",
                 "model_effects": {"mode": "none", "binding_ids": [], "description_zh": "没有3D模型绑定：屏幕纹理与按键关节联动属于后续Matterix步骤"}}
     return {"asset_types": {ALICAT_MC_TYPE: {"catalog_id": "CHEM-180", "model": "Alicat Scientific MC, 1 SLPM, standard accuracy, Rev6 (2025-07)",
-        "asset_version": "1.4.1", "state_slots": slots, "capabilities": caps, "panel_capabilities": panel_caps,
+        "asset_version": "1.4.2", "state_slots": slots, "capabilities": caps, "panel_capabilities": panel_caps,   # 1.4.2 (round H): setpoint refusals name the cause
         "parameters": {
             "full_scale_standard_flow_m3_s": {"value": ALICAT_MC_FS_M3_S, "unit": "m^3/s", "evidence": "catalog"},
             "minimum_positive_control_m3_s": {"value": ALICAT_MC_MIN_M3_S, "unit": "m^3/s", "evidence": "catalog"},
@@ -1063,11 +1063,19 @@ class AlicatMCSession:
             value = args["flow_rate_m3_s"]
             if 0 < value < ALICAT_MC_MIN_M3_S:
                 return fail("INVALID_ARGUMENT")
-            if s["gas.selected_id"] is None:
-                return fail("PRECONDITION_FAILED")
             st = s["device.settings"]
-            if st["setpoint_source"] == "analog" or not st["setpoint_min_m3_s"] <= value <= st["setpoint_max_m3_s"] or st["control_variable"] == "valve_drive":
-                return fail("PRECONDITION_FAILED")                     # analog source ignores serial setpoints; setpoint limits (manual pp.13-14)
+            why = ("No gas is selected: select the gas the line carries first (gas.select, e.g. gas_n2); the setpoint is a standard flow of that gas."
+                   if s["gas.selected_id"] is None else
+                   "The setpoint source is the analog input (Setpoint Setup > Setpoint Source, manual p.13): serial / front-panel setpoints are ignored."
+                   if st["setpoint_source"] == "analog" else
+                   "The control variable is Valve Drive (manual p.14): set the drive with valve.set_drive_setpoint instead."
+                   if st["control_variable"] == "valve_drive" else
+                   "The setpoint is outside the setpoint limits of Setpoint Setup (manual pp.13-14: setpoint_min_m3_s .. setpoint_max_m3_s)."
+                   if not st["setpoint_min_m3_s"] <= value <= st["setpoint_max_m3_s"] else None)
+            if why:                                                        # 1.4.2 (round H): the refusal names its cause
+                r = fail("PRECONDITION_FAILED")
+                r["error"]["message"] = why
+                return r
             host._new_setpoint(s, inst, value)
         elif cid == "flow.zero":
             if not (s["gas.selected_id"] is not None and s["flow.setpoint_m3_s"] == 0 and s["truth.no_flow"] and s["truth.equilibrium"] and self.__host._boundaries_valid(s)):
@@ -1446,7 +1454,7 @@ def export_p702cv_contract_metadata(panel=True):
         'removed by fault.clear (servicing): the controller stops with the valve in its safe state (closed), every command except power, the evaluator '
         'functions and the analog input is refused, and it stays through a power cycle; the reading itself continues (assumption). Communication-loss, '
         'wink-command and fieldbus LED patterns need the absent fieldbus / host commands and do not occur.']
-    meta['asset_version'] = '1.3.1'  # 1.3.0 (2026-10-20): switch and LED parts in the 3D model; 1.3.1 (2026-10-21): case body under the top cap (geometry only)
+    meta['asset_version'] = '1.3.2'  # 1.3.0 (2026-10-20): switch and LED parts in the 3D model; 1.3.1 (2026-10-21): case body under the top cap (geometry only); 1.3.2 (2026-10-28, gas): trusted host_set_upstream
     if panel:
         meta['panel_capabilities'] = _p702cv_copy.deepcopy(_p702cv_panel()['caps'])
     return meta
@@ -1608,6 +1616,27 @@ class P702CVRuntime:
         state['control.status'] = ('power_off' if not state['power.enabled'] else 'program_stopped' if state['device.flash_mode'] else 'critical_error'
                                    if state['device.critical_error'] else 'manual' if state['control.mode'] == 'manual' else 'regulating' if valid else 'sensor_unavailable')
         state['process.outflow_mol_s'] = self._config['valve_conductance_mol_s_Pa'] * state['valve.opening'] * max(state['process.upstream_absolute_pressure_pa'] - state['process.downstream_absolute_pressure_pa'], 0.0)
+
+    def host_set_upstream(self, *, volume_m3=None, absolute_pressure_Pa=None):
+        """Trusted host (1.3.2, material world): the volume upstream of the controller (the gas line and vessels in front
+        of it, which the host's gas network knows) and/or its present absolute pressure; the upstream moles follow p V / (R T).  The
+        valve, the control loop and the clock are unchanged; no time advance.  Returns the new upstream state."""
+        with self._lock:
+            if volume_m3 is not None and (not _p702cv_number(volume_m3) or volume_m3 <= 0):
+                raise ValueError('A positive finite upstream volume is required')
+            if absolute_pressure_Pa is not None and (not _p702cv_number(absolute_pressure_Pa) or absolute_pressure_Pa < 0):
+                raise ValueError('A finite nonnegative absolute pressure is required')
+            state = _p702cv_copy.deepcopy(self._state)
+            if volume_m3 is not None:
+                self._config['upstream_volume_m3'] = float(volume_m3)
+                self._rt_over_v = P702CV_GAS_CONSTANT * self._config['temperature_K'] / float(volume_m3)
+            p = state['process.upstream_absolute_pressure_pa'] if absolute_pressure_Pa is None else float(absolute_pressure_Pa)
+            state['process.upstream_absolute_pressure_pa'] = p
+            state['process.upstream_moles_mol'] = p / self._rt_over_v
+            self._observe(state)
+            self._state = state
+            self._revision += 1
+            return {'upstream_volume_m3': self._config['upstream_volume_m3'], 'upstream_absolute_pressure_pa': p}
 
     def set_boundary(self, *, inflow_mol_s, downstream_absolute_pressure_Pa):
         """Trusted host updates fixed boundary for the next step; no time advance."""
@@ -1775,7 +1804,10 @@ class P702CVRuntime:
             if s['pressure.active_setpoint_pa'] is None:
                 s['pressure.active_setpoint_pa'] = args['pressure_Pa']
         elif cid == 'control.set_mode':
-            if args['mode'] == 'automatic' and (s['pressure.active_setpoint_pa'] is None or s['pressure.reading_pa'] is None):
+            # 1.3.2 (gas): a target is required, a valid reading is not - the controller is armed before the line is
+            # pressurised (EL-PRESS manual 9.17.101 PDF p.20: after power-up the valve acts on the last setpoint); below the
+            # measurement range the loop holds the valve (closed when armed) until the reading is valid (step())
+            if args['mode'] == 'automatic' and s['pressure.active_setpoint_pa'] is None:
                 return 'PRECONDITION_FAILED'
             s['control.control_mode'] = 0 if args['mode'] == 'automatic' else P702CV_INITIAL_CONTROL_MODE
             s['control.mode'] = args['mode']
@@ -2507,7 +2539,8 @@ def export_ziath_dp5_contract_metadata():
                 ('BUSY', '扫描资源正在使用。', 'none'), ('REQUEST_CONFLICT', '同一请求ID被用于不同参数。', 'none'),
                 ('UNSUPPORTED', '需要的场景回调尚未绑定。', 'none'), ('DEVICE_ERROR', '外部回调未确认；内部状态未提交，外部可能已部分改变。', 'unknown'),
                 ('UNKNOWN_OPERATION', '操作不存在或不属于当前实例和调用者。', 'none')]]}
-    return {'asset_type_id': ZIATH_DP5_TYPE, 'asset_version': '1.0.2', 'catalog_id': 'CHEM-179', 'state_slots': slots, 'capabilities': caps,
+    return {'asset_type_id': ZIATH_DP5_TYPE, 'asset_version': '1.0.4',   # 1.0.4 (2026-11-02): modelled tubes split into link tubes_96, hidden in the scene
+            'catalog_id': 'CHEM-179', 'state_slots': slots, 'capabilities': caps,
         'parameters': {'scan_time_s': {'value': 2.0, 'unit': 's', 'evidence': 'catalog_approximation', 'note_zh': '约2 s规格用于固定时长仿真近似。'},
             'supported_rack_capacities': {'value': list(ZIATH_DP5_FORMATS), 'unit': '1', 'evidence': 'catalog'},
             'rack_lift_limit_m': {'value': .10, 'unit': 'm', 'evidence': 'assumed'},
@@ -3497,7 +3530,7 @@ class IntelliXcapS1Session:
         active = self.__host._operations.get(inst["active_operation_id"]) if inst["active_operation_id"] is not None else None
         if cid == "power.set" and args["enabled"] is False and active is not None and active["principal_id"] != self.__principal_id \
                 and self.__principal_id != "__ixs_panel__" and self.__host._principals[self.__principal_id][0] not in ("debug", "evaluator"):
-            return fail("ACCESS_DENIED")                                     # no power-off under another caller's cycle (lead rule 2026-10-19)
+            return fail("ACCESS_DENIED")                                     # no power-off under another caller's cycle (rule 2026-10-19)
         hold_recap = cid == "cycle.start" and s["cycle.holding_cap"] and inst["active_operation_id"] is None and s["cycle.mode"] == "recap"
         if (inst["active_operation_id"] is not None or s["attachment.constraint_id"] is not None) and not hold_recap and cid != "cycle.set_time_setting":
             return fail("BUSY")
@@ -3711,7 +3744,7 @@ _AHS_LIMITATIONS = [
     '温度100–195°C、时间0.1–10s、板高3–60mm、膜宽75–85mm来自CHEM-176三表；SI接口采用K、s、m。',
     '热初始值和热速率没有缺省值；温度推进只采用宿主明确给定且附证据的线性接近设定值模型，无热容、功率、冷却曲线或PID推断。',
     'measurement.temperature_k为理想化过程代理且quality=estimated；target_reached只比较模型目标，不是实测稳定性或厂家互锁。±1K均匀性只作为规格，不作为目标公差。',
-    '压合q=0..0.074m、压头底z=.105-q、板顶z=.028+height和接触q=.077-height均是几何假设，非厂家行程或接触力学。',
+    '压合q=0..0.074m、压头底z=.123-q、板顶z=.046+height（载板在内位，几何1.2.3）和接触q=.077-height均是几何假设，非厂家行程或接触力学。',
     '一卷最多5000次是上限；宿主须提供实际剩余次数，默认null。每次已接受封膜消耗1次膜配额；取消或失败不退回膜。未推断膜长度或实际进给距离。',
     'film_roll_position_id与plate_adapter_id引用宿主装载的兼容配置；真实位置坐标和厂家适配器枚举未知，不生成任意假坐标。',
     'simulated_sealed仅表示配置、温度代理、压合接触与持续时间条件满足，不预测粘接强度、泄漏、耐溶剂性或真实密封质量。压力不可任意编程且未建模。',
@@ -4706,6 +4739,18 @@ _QT_LIMITATIONS = [
 ]
 
 
+_QT_EXEC_CAPS = []
+
+
+def _qt_exec_caps():
+    """The capability table QuantosQ2Session._execute checks every command and poll against: export_quantos_q2_contract_metadata()
+    ['capabilities'] (the latest definition of that function in this file), built once.  It is built from constants only and only read
+    (input schemas, observes); rebuilding it took about 15 ms per command / poll (2026-10-26, chemlab fix: same behaviour)."""
+    if not _QT_EXEC_CAPS:
+        _QT_EXEC_CAPS.append(export_quantos_q2_contract_metadata()['capabilities'])
+    return _QT_EXEC_CAPS[0]
+
+
 def export_quantos_q2_contract_metadata():
     slots = _qt_copy.deepcopy(_QT_SLOTS)
     for sid, slot in slots.items():
@@ -5077,7 +5122,7 @@ class QuantosQ2Session:
             return self._cached(instance_id,request_id,['invoke',capability_id,arguments],lambda:self._execute(instance_id,i,capability_id,arguments,request_id))
 
     def _execute(self, iid, i, cid, args, rid):
-        caps = export_quantos_q2_contract_metadata()['capabilities']
+        caps = _qt_exec_caps()
         fail = lambda code:self._error(iid,code,rid)
         if cid not in caps:
             return fail('UNKNOWN_CAPABILITY')
@@ -5317,7 +5362,7 @@ _ahs_export_metadata_v1b = export_azenta_heat_sealer_contract_metadata
 
 def _ahs_export_metadata_v2(panel=True):
     m = _ahs_export_metadata_v1b()
-    m['asset_version'] = '1.2.2'   # 1.2.2: slot ids = contract ids (lower case, 2026-10-22)
+    m['asset_version'] = '1.2.3'   # 1.2.2: slot ids = contract ids (lower case, 2026-10-22); 1.2.3: body rebuilt to the manual figures (2026-10-27)
     errors = m['capabilities']['power.set']['errors'] + [{'code': 'ACCESS_DENIED', 'description_zh': '协议密码或Administrator密码不正确；或另一会话的封膜进行中'
                                                           '（改温度/时间/协议被拒）。', 'side_effects': 'none'}]
     for cid, (props, outs, example, effects, kind, comps, desc, pre) in _AHS_PANEL_CAPS.items():
@@ -5439,7 +5484,7 @@ _AHS_RUN_CHANGES = ('thermal.set_temperature', 'configuration.set', 'sealing.set
 
 
 def _ahs_foreign_run(self, principal, item, cid, args):
-    """Another caller's seal is running: a change of its temperature, time or protocol is refused (lead rule 2026-10-19); the evaluator / debug
+    """Another caller's seal is running: a change of its temperature, time or protocol is refused (rule 2026-10-19); the evaluator / debug
     identities are unrestricted.  The device itself refuses these changes during a seal for everyone (BUSY).  The rear power switch (and
     power.set, which models it) is a hard mains switch: never refused, the seal stops as at a power loss."""
     if cid not in _AHS_RUN_CHANGES or not isinstance(args, dict) or item['state']['sealing.status'] != 'running':
@@ -6127,7 +6172,7 @@ def export_preciseflex400_contract_metadata():
             'execution_notes': {'mode': 'synchronous', 'time_domain': 'simulation', 'cancellable': False, 'completion_zh': 'succeeded只确认设定目标已写入；实际姿态由host_commit_pose确认。' if cid == 'motion.set_joints' else '宿主约束回调明确True且事件已登记。' if attach else '返回所声明result；不推进时间。', 'partial_failure_zh': '回调失败外部副作用unknown；置fault并保留现有登记，禁止自动重放。其他拒绝不改变状态。', 'retry_zh': '身份、实例、request_id相同且参数相同返回原响应，参数不同拒绝；无跨重启保证。'},
             'errors': [{'code': c, 'description_zh': d, 'side_effects': side} for c, d, side in [
                 ('INVALID_ARGUMENT', '参数类型、范围或额外字段错误。', 'none'), ('UNKNOWN_INSTANCE', '实例不在身份允许范围。', 'none'), ('UNKNOWN_CAPABILITY', '能力不存在。', 'none'), ('ACCESS_DENIED', '状态不可写或不可读。', 'none'), ('PRECONDITION_FAILED', '供电、姿态、拓扑、约束或载荷条件不满足。', 'none'), ('BUSY', '外部回调执行期间拒绝重入写入。', 'none'), ('REQUEST_CONFLICT', '同一请求ID参数不一致。', 'none'), ('UNSUPPORTED', '没有本项执行器。', 'none'), ('DEVICE_ERROR', '外部约束回调未确认；fault已登记。', 'unknown')]]}
-    return {'asset_type_id': PRECISEFLEX400_TYPE, 'asset_version': '1.0.1', 'catalog_id': 'CHEM-178', 'state_slots': slots, 'capabilities': caps,
+    return {'asset_type_id': PRECISEFLEX400_TYPE, 'asset_version': '1.0.3', 'catalog_id': 'CHEM-178', 'state_slots': slots, 'capabilities': caps,
         'kinematics': {'joint_limits': _pf400_copy.deepcopy(_PF400_JOINT_LIMITS), 'joint_limit_evidence_zh': 'PreciseFlex 400 Rev B网页索引；标准臂带servo gripper配置，完整尺寸图未可靠取得。', 'geometry': _pf400_copy.deepcopy(_PF400_GEOMETRY), 'direction_zh': 'z_m沿+Z；三个角关节按局部+Z右手正向（从上看逆时针）；代理零位全伸+X；FK x,y在台面固定基座坐标系。', 'scene_targets': {'z_m': 'pf400__j1_z.location.z', 'shoulder_rad': 'pf400__j2_shoulder.rotation_euler.z', 'elbow_rad': 'pf400__j3_elbow.rotation_euler.z', 'wrist_rad': 'pf400__j4_wrist.rotation_euler.z', 'tcp': 'pf400__tcp.matrix_world'}},
         'parameters': {k: {'value': v, 'unit': u, 'evidence': e} for k, v, u, e in [('z_travel_m', .4, 'm', 'catalog'), ('horizontal_reach_m', .579, 'm', 'catalog'), ('rated_payload_kg', .5, 'kg', 'catalog'), ('whole_machine_mass_kg', 20.0, 'kg', 'catalog'), ('typical_tcp_speed_m_s', .5, 'm/s', 'catalog'), ('maximum_tcp_acceleration_m_s2', 2.0, 'm/s^2', 'catalog'), ('repeatability_m', .00009, 'm', 'catalog'), ('manufacturer_upper_arm_length_m', None, 'm', 'unknown'), ('manufacturer_forearm_length_m', None, 'm', 'unknown'), ('manufacturer_wrist_to_tcp_offset_m', None, 'm', 'unknown'), ('link_mass_kg', None, 'kg', 'unknown'), ('link_inertia_kg_m2', None, 'kg*m^2', 'unknown'), ('gripper_force_N', None, 'N', 'unknown'), ('contact_friction', None, '1', 'unknown'), ('joint_speed_limits_rad_s', None, 'rad/s', 'unknown')]},
         'host_api': {name: {'entrypoint': 'PreciseFlex400Runtime.' + name, 'description_zh': desc} for name, desc in {
@@ -6747,7 +6792,7 @@ QUANTOS_FAULTS = {
     'Overload': ('Overload', 'p.92 (the weight on the pan exceeds the weighing capacity; reduce the weight)'),
     'Underload': ('Underload', 'p.92 (check that the weighing pan is positioned correctly)')}
 _QTP_FAULT_REFUSED = ('dosing.start', 'balance.tare', 'balance.zero', 'balance.adjust_internal', 'balance.test_internal', 'tapper.tap', 'head.set_content')
-# Commands that would change another caller's running dosing (lead rule 2026-10-19: refused ACCESS_DENIED, with dosing.abort and a power-off).
+# Commands that would change another caller's running dosing (rule 2026-10-19: refused ACCESS_DENIED, with dosing.abort and a power-off).
 _QTP_RUN_CHANGES = ('dosing.set_target', 'dosing.set_tolerance', 'dosing.set_tolerance_percent', 'dosing.set_samples', 'dosing.set_ids', 'head.select',
                     'head.set_lock', 'head.write_data', 'head.copy_data', 'container.select_position', 'tapper.tap', 'profile.select', 'settings.set_profile',
                     'settings.user_reset', 'settings.master_reset', 'balance.tare', 'balance.zero', 'balance.adjust_internal', 'balance.test_internal')
@@ -6937,7 +6982,8 @@ def export_quantos_q2_contract_metadata(panel=False):
                                           'description_zh': '宿主（场景）给出水平泡位置（以水平玻璃半径计，-1..1；0,0为水平）与依据；水平传感器据此报告balance.level_ok。'}
     for cid in ('fault.inject', 'fault.clear'):
         caps[cid]['visibility'] = 'evaluator'
-    meta['asset_version'] = '1.2.2'   # 1.2.1 (2026-10-22): dose residue below the numerical resolution ends the dosing; the clock always advances
+    meta['asset_version'] = '1.2.5'   # 1.2.5 (2026-11-02): the side doors are held by their motor in the embodied scene (Matterix only); 1.2.4 (2026-10-27, geometry): URDF mass budget (geometry only); 1.2.1 (2026-10-22): dose residue below the numerical resolution ends the dosing; the clock always advances
+    #                                   1.2.3 (2026-10-26): the command table is built once (cost of a command / poll; same behaviour)
     #                                   1.2.2 (2026-10-23): real front door (lever-lifted), left / right side doors with travel, open dosing head support
     caps['door.set_side']['model_effects'] = {'mode': 'coupled', 'binding_ids': ['side_door_left_slide', 'side_door_right_slide'],
                                               'description_zh': '两扇侧门的平移关节跟随door.side_opening_fraction（宿主镜像，apply_quantos_q2_scene_patch：位置=比例×0.16 m）。'}
@@ -7457,7 +7503,7 @@ def _qtp_fail(sess, iid, code, rid):
 
 
 def _qtp_foreign_run(sess, host, i, cid, args):
-    """Another caller's dosing is running and this command would abort it, power the instrument off or change the dosing (lead rule
+    """Another caller's dosing is running and this command would abort it, power the instrument off or change the dosing (rule
     2026-10-19: ACCESS_DENIED on the terminal and the direct path); the evaluator / debug identities are unrestricted."""
     opid, me = i['active_operation'], sess._QuantosQ2Session__principal
     if opid is None or host._operations[opid]['principal'] == me or me == _QuantosPanelHost.PRINCIPAL or host._principals[me][0] in ('debug', 'evaluator'):
@@ -8699,7 +8745,7 @@ _FTS_FOREIGN_MOTIONS = ('motion.move', 'sample.aspirate', 'sample.dispense', 'ti
 def _fts_foreign_run(self, principal, iid, cid, args):
     """Another caller's protocol run is set up, running, paused or awaiting recovery: its run commands (play / pause / stop / recover / setup
     steps or a new setup), the touchscreen restart / shut down / device reset, and - while it runs - direct motions and liquid handling are
-    refused (lead rule 2026-10-19: ACCESS_DENIED on the touchscreen and the direct path); the evaluator / debug identities are unrestricted.
+    refused (rule 2026-10-19: ACCESS_DENIED on the touchscreen and the direct path); the evaluator / debug identities are unrestricted.
     The rear power switch (power.set models it) is a hard switch: never refused, the run stops as at a power loss."""
     item = self._instances.get(iid) if isinstance(iid, str) else None
     run = item['ts']['run'] if item is not None and 'ts' in item else None
@@ -9246,7 +9292,7 @@ def export_vici_euta_contract_metadata(panel=False):
         '执行器设置已建模但阀拓扑仍是所装的6位选择阀：位置数或模式与阀不符时只能到1-6位；转动方向决定移动路径（valve.move_path）与移动时间（宿主给每步时间时），'
         '过渡中经过端口的瞬时流路不建模；偏移SO按手册p.16/p.22作用于串口/BCD位置编号：多位模式下valve.select_position只接受SO至SO+NP-1（SO为阀的1号位），'
         'valve.position_number报告此编号；遥控器按键与显示按阀本身的位置1..NP（手册未写遥控器显示是否加偏移，见panel_ui.json假设）；USB与BCD接口为选件，未装。']
-    meta['asset_version'] = '1.2.0'  # 1.2.0: manual remote 3D parts (screen + key joints, 2026-10-20 panel geometry)
+    meta['asset_version'] = '1.2.1'  # 1.2.1 (2026-10-27, round H): host principals, evaluator panel.frame; 1.2.0: manual remote 3D parts (screen + key joints, 2026-10-20 panel geometry)
     if panel:
         meta['panel_capabilities'] = _vr_copy_caps()
     return meta
@@ -9516,4 +9562,54 @@ ViciEutaValveRuntime.__init__ = _vr_init
 ViciEutaValveRuntime._invoke = _vr_invoke_numbered
 ViciEutaValveRuntime.describe = _vr_describe
 ViciEutaValveRuntime.panel = _vr_runtime_panel
+
+
+# 1.x round H (2026-10-27): trusted-host identities.  The runtime itself has no principals (one shared state; host_is_session hosts keep
+# working); a host may now register an evaluator and get a session that can also read the evaluator-only panel.frame (the remote's
+# structured frame); every other call goes to the runtime unchanged.
+class _ViciPrincipalSession:
+    def __init__(self, host, principal_id, visibility):
+        self._host, self._principal_id, self._visibility = host, principal_id, visibility
+
+    def describe(self, **kw):
+        return self._host.describe(**kw)
+
+    def read(self, **kw):
+        return self._host.read(**kw)
+
+    def write(self, **kw):
+        return self._host.write(**kw)
+
+    def invoke(self, *, capability_id, arguments, request_id, instance_id=None):
+        h = self._host
+        if capability_id == 'panel.frame' and self._visibility in ('evaluator', 'debug'):
+            with h._lock:
+                if not h._instance_ok(instance_id):
+                    return h._error('UNKNOWN_INSTANCE', request_id)
+                if not isinstance(request_id, str) or not request_id.strip() or not isinstance(arguments, dict) or arguments:
+                    return h._error('INVALID_ARGUMENT', request_id)
+                return h._envelope(request_id=request_id, result={'frame': h.panel().frame()})
+        return h.invoke(capability_id=capability_id, arguments=arguments, request_id=request_id, instance_id=instance_id)
+
+
+def _vr_register_principal(self, principal_id, *, visibility='agent'):
+    """Trusted host identity provisioning (never a capability argument)."""
+    if not isinstance(principal_id, str) or not principal_id or visibility not in ('agent', 'evaluator', 'debug'):
+        raise ValueError('Invalid principal or visibility')
+    with self._lock:
+        principals = self.__dict__.setdefault('_vr_principals', {})
+        if principal_id in principals:
+            raise ValueError('Principal already registered')
+        principals[principal_id] = visibility
+
+
+def _vr_session(self, principal_id):
+    principals = self.__dict__.get('_vr_principals', {})
+    if principal_id not in principals:
+        raise ValueError('Principal must first be registered by the trusted host')
+    return _ViciPrincipalSession(self, principal_id, principals[principal_id])
+
+
+ViciEutaValveRuntime.register_principal = _vr_register_principal
+ViciEutaValveRuntime.session = _vr_session
 # END CHEM-182 VICI EUTA MANUAL REMOTE

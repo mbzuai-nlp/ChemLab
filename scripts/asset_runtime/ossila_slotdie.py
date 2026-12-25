@@ -4,7 +4,7 @@ import copy, importlib.util, json, math
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-SLUG='ossila_slotdie'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-056'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.3.2'
+SLUG='ossila_slotdie'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-056'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.3.4'
 ASSET_DIR=ROOT/'assets/expansion_batch04/t5_automation/ossila_slotdie'
 TEMPLATE_REL='assets/reactions/ossila_slotdie_film_library/templates.json'
 BOOL={'type':'boolean'}; TEXT={'type':'string'}
@@ -385,6 +385,7 @@ class OssilaSlotdieRuntime:
     def invoke(self,capability,**a):
         if capability not in ALL_CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
         validate(ALL_CAPS[capability][0],a);orig=capability;used=None
+        if capability in ('thermal.set_temperature',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (contract precondition power.enabled)
         if capability=='panel.frame':return {'frame':self.panel.frame()}
         if capability=='panel.capture':return self._capture(a['display_id'])
         if capability=='panel.press':out=self._gesture(self.panel.press,a['input_id'],float(a.get('duration_s',.1)));self.revision+=1;return out
@@ -412,7 +413,7 @@ class OssilaSlotdieRuntime:
             self.ink_cfg=a.copy();self.fit=fit;self.syringe=[a['solvent_kg'],a['solute_kg']];self.initial=self.syringe.copy();self.pump_q=(5e-6-volume)/PISTON_AREA;out={'configured':True}
         elif capability in ('power.set','power.toggle'):
             enabled=a['enabled'] if capability=='power.set' else not self.power_switch
-            # lead rule 10-19: the rear power switch (power.set / power.toggle model it) is a hard switch - physical, never refused (a power loss)
+            # rule 10-19: the rear power switch (power.set / power.toggle model it) is a hard switch - physical, never refused (a power loss)
             if enabled and self.latched and (self.pressed or not self.reset_off):raise ActionRejected('PRECONDITION_FAILED')
             if enabled and not self.powered:self.power_epoch+=1;self.manual_volume=0.;self.crash_warning=self.secondary is not None   # manual p.43: switch off and on again
             self.power_switch=enabled
@@ -427,7 +428,7 @@ class OssilaSlotdieRuntime:
         elif capability=='emergency.release':self.pressed=False;out={'released':True}
         elif capability in ('thermal.set_temperature','thermal.set_enabled','thermal.set_offset'):
             if not self.plant:raise ActionRejected('PRECONDITION_FAILED')
-            if self._foreign_run():raise ActionRejected('ACCESS_DENIED')   # lead rule 10-19: no changing another agent's run (the hotplate under its coating)
+            if self._foreign_run():raise ActionRejected('ACCESS_DENIED')   # rule 10-19: no changing another agent's run (the hotplate under its coating)
             if capability in ('thermal.set_temperature','thermal.set_offset'):
                 target=a['temperature_k']+self.offset if capability=='thermal.set_temperature' else self.target_temp+a['offset_k']
                 fit=self._fit_for(self.ink_cfg,target) if self.ink_cfg and sum(self.syringe+self.line+self.bead)+sum(map(sum,self.film))>1e-15 else self.fit

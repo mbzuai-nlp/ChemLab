@@ -160,7 +160,9 @@ class ChromatographyAdapter(ClassAdapter):
                            '(`chemlab run {inst} run --wait-ready 10min`).'),
         'POWER_OFF': ('POWER_OFF', '{inst} is switched off.', 'switch it on: `chemlab run {inst} power on`.'),
         'NO_SAMPLE': ('NO_SAMPLE', 'no sample is loaded in {inst}.', 'load one first (`chemlab run {inst} load SAMPLE`).'),
-        'SAMPLE_PRESENT': ('SAMPLE_PRESENT', 'a sample is already loaded in {inst}.', 'run it, or unload it with `chemlab call {inst} sample.unload`.'),
+        'SAMPLE_PRESENT': ('SAMPLE_PRESENT', 'a sample is already loaded in {inst} (it stays there after a run).',
+                           'take it out first: `chemlab run {inst} unload` (opens and closes the door / lid itself; in a lab with a robot, open the '
+                           'lid and pick the vial up instead), then load the next one.'),
         'LID_ON': ('LID_ON', 'the lid of {inst} is on.', 'take it off first (`chemlab call {inst} lid.remove`).'),
         'NOT_RUNNING': ('NOT_RUNNING', 'nothing is running on {inst}.', 'nothing to stop; see `chemlab run {inst} status`.'),
         'VIAL_EMPTY': ('VIAL_EMPTY', 'the sample vial of {inst} is empty.', 'ask the lab operator for a new vial.'),
@@ -185,6 +187,11 @@ class ChromatographyAdapter(ClassAdapter):
                          preconditions=['not running', 'no sample loaded already (where the instrument holds one)', 'power on where needed'],
                          errors=['MISSING_ARGUMENT, MISSING_OPTION (usage)', 'BUSY, SAMPLE_PRESENT (refused)'],
                          example='chemlab run INST load mix1', reference=REF),
+            'unload': Verb('unload', 'take the loaded sample out of the injector / sample position (opens and closes the door or lid itself)',
+                           self.h_unload, preconditions=['not running', 'a sample is loaded'], errors=['BUSY, NO_SAMPLE (refused)'],
+                           example='chemlab run INST unload', reference=REF,
+                           details='The sample stays loaded after a run until it is taken out. In a lab with a robot the vial is a real '
+                                   'container: open the door / lid and pick it up (`chemlab robot pick ...`); taking it out unloads it too.'),
             'run': Verb('run', 'start the separation (returns job-N: chemlab status|wait|cancel job-N)', self.h_run, long_action=True,
                         options={'pos': Opt('sample position for instruments that inject from a tray, e.g. 1:5 (drawer:position)', metavar='POS'),
                                  'wait-ready': Opt('first wait up to TIME until the instrument is ready, then start', kind='duration', metavar='TIME')},
@@ -218,6 +225,47 @@ class ChromatographyAdapter(ClassAdapter):
                              errors=['OUT_OF_RANGE, UNKNOWN_ZONE (usage)', 'POWER_OFF (refused)'],
                              example='chemlab run INST set-temp 250C --zone inlet', reference=REF),
         }
+
+    # ------------------------------------------------------------------ labs with a material world (envfix 12-03d)
+    # In a lab with a material world (a robot) the sample is a vial the agent places, not something the lab's set-up put into the
+    # instrument: the texts that say otherwise are replaced there, and only there.  A lab without a world keeps every text.
+    WORLD_LOAD_ARG = 'the sample id the instrument knows the vial in its sample position by (in the reply when the vial is placed there)'
+    WORLD_LOAD_EXAMPLE = 'chemlab run INST load SAMPLE'
+
+    def bind(self, core):
+        lab = ClassAdapter.bind(self, core)
+        if not getattr(self, 'world_bound', False):
+            self.world_bound = True
+            if getattr(core.backend, 'world', None) is not None:
+                self.apply_world_texts()
+        return lab
+
+    def apply_world_texts(self):
+        """The member's "world" section over its mapping - {"unsupported": {verb: reason}, "notes": {verb: [lines]}} replace the
+        entries of the same verb - and the class's `load` help without a sample id of the lab's set-up."""
+        w = self.map.get('world') or {}
+        for key in ('unsupported', 'notes'):
+            if isinstance(w.get(key), dict):
+                self.map[key] = dict(self.map.get(key) or {}, **copy.deepcopy(w[key]))
+        v = self.table.get('load')
+        if v is not None:
+            v.example = self.WORLD_LOAD_EXAMPLE
+            for a in v.positionals:
+                if a.name == 'SAMPLE':
+                    a.help = self.WORLD_LOAD_ARG
+
+    def world_detail(self, ctx, hook, *a):
+        """(message, fix) from the lab world's bridge of this instrument: what is physically missing for a load (its
+        ``load_detail(sample)``) or a run (its ``run_detail(arguments)``); None: no material world, no such hook, nothing missing."""
+        world = getattr(ctx.core.backend, 'world', None)
+        b = (getattr(world, 'bridges', None) or {}).get(self.instrument_id) if world is not None else None
+        fn = getattr(b, hook, None)
+        if not callable(fn):
+            return None
+        try:
+            return fn(*a)
+        except Exception:                                   # noqa: BLE001 - a refusal text must never fail the command
+            return None
 
     # ------------------------------------------------------------------ state helpers
     def sv(self, values, spec):
@@ -492,6 +540,25 @@ class ChromatographyAdapter(ClassAdapter):
         """One KEY=VALUE -> the native value (declared unit for flat arguments, SI for settings objects)."""
         kind = spec.get('kind') or (KEYS[key][0] if key in KEYS else None)
         obj = bool(call.get('object'))
+        if kind == 'number':                      # a plain number; a ratio as N:1 (split=50:1, as the help and the GC software write it)
+            t = text.strip().replace(' ', '')     # 'number' is also a units kind, so this branch must come first
+            if ':' in t:
+                a, _, b = t.partition(':')
+                try:
+                    one = float(b) == 1.0
+                except ValueError:
+                    one = False
+                if not one:
+                    ctx.fail(invalid('BAD_SETTING', '%s=%s is not a ratio N:1.' % (key, text),
+                                     'write the ratio as N:1 or just N, e.g. %s=50:1 or %s=50.' % (key, key)))
+                t = a
+            try:
+                v = float(t)
+            except ValueError:
+                ctx.fail(invalid('BAD_SETTING', '%s=%s is not a number.' % (key, text), 'write a plain number, e.g. %s=50%s.' % (key, ' or %s=50:1' % key if key == 'split' else '')))
+            if not math.isfinite(v):
+                ctx.fail(invalid('BAD_SETTING', '%s=%s is not a finite number.' % (key, text), 'write a plain number, e.g. %s=50.' % key))
+            return int(v) if (schema or {}).get('type') == 'integer' and v.is_integer() else v
         if kind in units.KINDS:
             if obj or not schema:
                 return units.parse(text, kind, what=key)
@@ -502,14 +569,6 @@ class ChromatographyAdapter(ClassAdapter):
                 return [one] * n
             v = units.parse_for(text, schema, kind, what=key)
             return int(round(v)) if schema.get('type') == 'integer' and abs(v - round(v)) < 1e-9 else v
-        if kind == 'number':
-            t = text.strip()
-            t = t[:-2] if t.endswith(':1') else t
-            try:
-                v = float(t)
-            except ValueError:
-                ctx.fail(invalid('BAD_SETTING', '%s=%s is not a number.' % (key, text), 'write e.g. %s=50.' % key))
-            return int(v) if schema.get('type') == 'integer' and v.is_integer() else v
         if kind == 'choice':
             allowed = list((spec.get('values') or {}).keys()) or list(schema.get('enum') or [])
             hit = [a for a in allowed if str(a).lower() == text.strip().lower()]
@@ -648,6 +707,7 @@ class ChromatographyAdapter(ClassAdapter):
         self.need_idle(ctx, 'change the method')
         self.requirements(ctx, 'method')
         plan, kept, defaults, shown = [], {}, {}, {}
+        sent = {}               # native argument -> the value an earlier call of this plan sends from the caller's settings
         for i, call in enumerate(calls):
             got = assign[i]
             if not got:
@@ -681,6 +741,8 @@ class ChromatographyAdapter(ClassAdapter):
                         spec['like'] = (self.lab.contract['capabilities'][cap].get('example_arguments') or {}).get(native)
                     val = self.value_for(ctx, k, text, spec, call, arg_schema)
                 (body if call.get('object') else args)[native] = val
+                if not call.get('object'):
+                    sent.setdefault(native, val)
                 shown[k] = text
             if call.get('object'):
                 args[call['object']] = body
@@ -690,6 +752,11 @@ class ChromatographyAdapter(ClassAdapter):
                     if r in args:
                         continue
                     keep = (call.get('keep') or {}).get(r)
+                    if keep and r in sent and not validate(props.get(r) or {}, sent[r], r):
+                        # an earlier call of this plan sets it from the caller's settings (Integrion method.update
+                        # then method.configure): the kept value would be read before that call runs - send the new one instead
+                        args[r] = copy.deepcopy(sent[r])
+                        continue
                     v = self.keep_value(ctx, cap, r, keep, props.get(r) or {}) if keep else None
                     last = (getattr(self, 'last_method', {}).get(cap) or {})
                     if v is not None:
@@ -814,15 +881,43 @@ class ChromatographyAdapter(ClassAdapter):
         s = self.slot('sample')
         if s and m.get('single', True):
             v = self.sv(ctx, s)
-            ctx.check(not v, 'SAMPLE_PRESENT', 'a sample (%s) is already loaded in %s.' % (short(self.sv(ctx, self.slot('sample_id')) or v, 40), inst),
-                      'run it first, or take it out with `chemlab call %s sample.unload`.' % inst, label='no sample loaded yet')
+            how = ('`chemlab run %s unload` (it opens and closes the door / lid itself; in a lab with a robot open the lid and pick the vial up)'
+                   % inst if self.supported('unload') else 'the instrument\'s own unload (`chemlab describe %s`)' % inst)
+            ctx.check(not v, 'SAMPLE_PRESENT', 'a sample (%s) is already loaded in %s (it stays there after a run).' % (
+                short(self.sv(ctx, self.slot('sample_id')) or v, 40), inst),
+                'take it out first with %s, then load the next one.' % how, label='no sample loaded yet')
         self.requirements(ctx, 'load')
+        said = self.world_detail(ctx, 'load_detail', sample)       # envfix 12-03d: the lab world knows what is not in the instrument
+        if said:
+            ctx.check(False, 'NO_SAMPLE', said[0], said[1])
         self.steps(ctx, m.get('before'), 'make the sample position accessible')
         ctx.call(m['cap'], args, 'load %s' % (sample or 'the sample'))
         self.steps(ctx, m.get('after'), 'close up after loading')
         return {'text': 'ok: %s loaded into %s%s\n  steps: %s\n' % (sample or 'the sample', inst, ''.join(
             ' %s %s' % (k, v) for k, v in args.items() if k not in (m.get('sample_arg'), m.get('provided_arg'))), '; '.join(ctx.done)),
                 'json': {'sample': sample, 'arguments': args}}
+
+    def h_unload(self, ctx, p):
+        m = self.vmap('unload')
+        inst = self.instrument_id
+        self.need_idle(ctx, 'take the sample out')
+        s = self.slot('sample')
+        sid = self.sv(ctx, self.slot('sample_id')) if self.slot('sample_id') else None
+        if s:
+            ctx.check(bool(self.sv(ctx, s)), 'NO_SAMPLE', 'no sample is loaded in %s; nothing to take out.' % inst,
+                      'load one with `chemlab run %s load SAMPLE` when you need it.' % inst, label='a sample loaded')
+        self.requirements(ctx, 'unload')
+        self.steps(ctx, m.get('before'), 'make the sample position accessible')
+        ctx.call(m['cap'], dict(m.get('args') or {}), 'unload %s from the instrument' % (sid or 'the sample'))
+        self.steps(ctx, m.get('after'), 'close up after unloading')
+        # the instrument no longer counts the sample as loaded; a real vial (a lab with a robot) is still in its position
+        vial = sid or 'VIAL'
+        return {'text': 'ok: %s unloaded from %s (the instrument no longer has a sample loaded)\n  steps: %s\n'
+                        'note: in a lab with a robot the vial itself is still in its position: take it out with the robot '
+                        '(`chemlab robot pick %s`; open the lid / door first if it is closed) before you place another one there.\n'
+                        % (sid or 'the sample', inst, '; '.join(ctx.done), vial),
+                'json': {'sample': sid, 'unloaded': True, 'vial_still_in_place': True,
+                         'robot_route': 'chemlab robot pick %s (lid / door open)' % vial}}
 
     # ------------------------------------------------------------------ run / stop
     def h_run(self, ctx, p):
@@ -840,6 +935,9 @@ class ChromatographyAdapter(ClassAdapter):
         self.need_power(ctx)
         self.need_idle(ctx, 'start another run')
         self.requirements(ctx, 'run')
+        said = self.world_detail(ctx, 'run_detail', dict(args))    # envfix 12-03d: the lab world knows which vial is not there
+        if said:
+            ctx.check(False, 'NO_SAMPLE', said[0], said[1])
         ok, why = self.ready(ctx)
         strict = (m.get('ready') or {}).get('strict', True)
         if not ok and p.get('wait-ready'):
@@ -902,6 +1000,10 @@ class ChromatographyAdapter(ClassAdapter):
                 lv = ad.sv(c, last)
                 if isinstance(lv, dict) and lv.get('aborted'):
                     return 'cancelled', 'the run was aborted', {'state': lv}
+                if isinstance(lv, dict):                                 # say that the run ended and where its result is
+                    took = (' after %s s' % short(lv['elapsed_s'], 12)) if finite(lv.get('elapsed_s')) else ''
+                    return 'succeeded', 'the run finished%s (%s = %s); its result: `chemlab run %s chromatogram`' % (
+                        took, rs, short(v, 60), ad.instrument_id), {'state': v}
             return 'succeeded', '%s = %s' % (rs, short(v, 60)), {'state': v}
 
         def stop(c):
@@ -991,14 +1093,19 @@ class ChromatographyAdapter(ClassAdapter):
             if t is not None:
                 x, y = t.get(m['x']) or [], t.get(sig) or []
                 trace_peaks = t.get(m['trace_peaks']) if m.get('trace_peaks') else None
+        elif m.get('trace_from'):                                        # a recorded trace inside a slot value (8890: gc.last_run#trace)
+            sid, _, key = m['trace_from'].partition('#')
+            tr = dig(res.get(sid), key)
+            tr = tr if isinstance(tr, dict) else {}
+            x, y = tr.get(m['x']) or [], tr.get(sig) or []
         elif m.get('x'):
             x, y = base.get(m['x']) or [], base.get(sig) or []
-        trace = {'x': x, 'y': y, 'x_unit': m.get('x_unit', 's'), 'y_unit': m.get('y_unit', ''), 'y_name': sig} if x else None
         def getp(path):
             if '#' in path:
                 sid, _, key = path.partition('#')
                 return dig(res.get(sid), key)
             return dig(base, path)
+        trace = {'x': x, 'y': y, 'x_unit': m.get('x_unit', 's'), 'y_unit': m.get('y_unit', ''), 'y_name': sig} if x else None
         peaks_raw = getp(m['peaks']) if m.get('peaks') else (trace_peaks if m.get('traces') else None)
         peaks, source = [], 'none'
         if isinstance(peaks_raw, list) and peaks_raw:

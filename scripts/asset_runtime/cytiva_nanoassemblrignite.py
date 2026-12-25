@@ -90,9 +90,10 @@ SLOTS={};SLOT_ZH={}
 def slot(k,s,u,z,o='derived',v='agent',c='body',w=None):SLOTS[k]=(s,u,o,v,[c],w);SLOT_ZH[k]=z
 for k in ['plant','method']:slot(k+'.configured',BOOL,'1',k+'已配置','setpoint')
 slot('power.enabled',BOOL,'1','主电源','setpoint',c='power_inlet',w=('power.set','enabled'))
+LID_OPEN_RAD=1.75  # OI NIN1134 AA PDF p.46 (4.1.2): minimum bench area for operating 40 x 44 x 73 cm -> about 100 deg with this lid (e3_lid_open_fix.py); was 1.4 (assumption)
 for k,c in [('lid','lid'),('block','rotating_block')]:
     slot(k+'.opened',BOOL,'1','顶盖/加载块开合','scene',c=c,w=(k+'.set','opened'))
-    slot(k+'.angle_rad',number('rad',0,1.4),'rad','向后上翻角','scene',c=c)
+    slot(k+'.angle_rad',number('rad',0,LID_OPEN_RAD if k=='lid' else 1.4),'rad','向后上翻角','scene',c=c)
 for k,z in [('cartridge.present','芯片已附着'),('cartridge.used','一次性配制已使用'),('cartridge.dilution','下游稀释入口存在'),('tubes.present','宿主样品/废液管已安装'),('heating.installed','可选双热块已安装'),('heating.enabled','加热使能')]:slot(k,BOOL,'1',z,'scene' if k.endswith(('present','installed')) else 'setpoint')
 for i,c in enumerate(CHANNELS):
     slot('paddle.'+c+'_m',number('m',0,.16),'m','推杆位置，回零不改变活塞消耗','scene',c='paddle_'+c)
@@ -119,7 +120,7 @@ for k in CAPS:
 # ---------------------------------------------------------------- touch-screen software (terminal layer; NanoAssemblr Ignite Operating Instructions NIN1134 AA, 'manual p.N')
 # Main menu (information bar, heater control icon, cartridge indicator), Recipes (10 slots: edit, run, delete), Quick Run, the formulation screen
 # (PRIME, START, STOP, RESET, status, progress), History (last 800 runs, re-run), Settings (Date & Time, Syringes, Software version).
-ASSET_VERSION='1.1.2'
+ASSET_VERSION='1.1.7'  # 1.1.7: the host's cartridge.install / cartridge.remove no longer need the block rotated up (OI NIN1134 AA p.90 / p.104: the cartridge goes in and out with the block in its default, down position; the position rule is the world bridge's); 1.1.6 (2026-11-03, assets-6): .blend / previews at lid 1.75 rad; 1.1.5 (2026-11-03, world-text-3): lid opens to 1.75 rad (operating height 73 cm, OI p.46); 1.1.4 (2026-11-02): the modelled cartridge, syringes and tubes hidden in the Matterix scene (scene metadata only)
 ASSET_DIR=ROOT/'assets/expansion_batch04/t5_automation/cytiva_nanoassemblrignite'
 SOFTWARE_VERSION='1.0.0'                                                   # not published (assumption)
 CLOCK_START='2026-01-01T00:00:00'                                         # instrument clock at simulation time 0 (assumption)
@@ -362,7 +363,7 @@ class CytivaNanoassemblrigniteRuntime:
     def _flow(self):return self.method['flow_m3_s'] if self.phase=='running' and self.stage=='dispensing' else 0.
     def read(self,visibility='agent'):
         if visibility not in ('agent','debug','evaluator'):raise ActionRejected('ACCESS_DENIED')
-        v={'plant.configured':self.plant is not None,'method.configured':self.method is not None,'power.enabled':self.powered,'lid.opened':self.lid,'lid.angle_rad':1.4 if self.lid else 0.,'block.opened':self.block,'block.angle_rad':1.35 if self.block else 0.,'cartridge.present':self.cartridge is not None,'cartridge.used':self.used,'cartridge.dilution':bool(self.cartridge and self.cartridge['dilution']),'tubes.present':self.tubes,'heating.installed':self.heater_installed,'heating.enabled':self.heating,'arm.position_m':self.arm,'cycle.phase':self.phase,'cycle.stage':self.stage,'cycle.elapsed_s':self.elapsed_s,'flow.total_m3_s':self._flow(),'flow.ratio_c_r':self.method['flow_ratio_c_r'] if self.method else 0.,'volume.dispensed_m3':self.dispensed,'volume.sample_m3':sum(self.vols['sample']),'volume.waste_m3':sum(self.vols['waste']),'mixing.index':self.mixing,'safety.warning':self.warning,'truth.ledger':self._product()}
+        v={'plant.configured':self.plant is not None,'method.configured':self.method is not None,'power.enabled':self.powered,'lid.opened':self.lid,'lid.angle_rad':LID_OPEN_RAD if self.lid else 0.,'block.opened':self.block,'block.angle_rad':1.35 if self.block else 0.,'cartridge.present':self.cartridge is not None,'cartridge.used':self.used,'cartridge.dilution':bool(self.cartridge and self.cartridge['dilution']),'tubes.present':self.tubes,'heating.installed':self.heater_installed,'heating.enabled':self.heating,'arm.position_m':self.arm,'cycle.phase':self.phase,'cycle.stage':self.stage,'cycle.elapsed_s':self.elapsed_s,'flow.total_m3_s':self._flow(),'flow.ratio_c_r':self.method['flow_ratio_c_r'] if self.method else 0.,'volume.dispensed_m3':self.dispensed,'volume.sample_m3':sum(self.vols['sample']),'volume.waste_m3':sum(self.vols['waste']),'mixing.index':self.mixing,'safety.warning':self.warning,'truth.ledger':self._product()}
         for i,c in enumerate(CHANNELS):v['paddle.'+c+'_m']=self.paddle[i];v['plunger.'+c+'_m']=self._consumed(i)
         for i,c in enumerate(CHANNELS[1:]):v['thermal.'+c+'_k']=self.temperature[i];v['thermal.target_'+c+'_k']=self.targets[i]
         v.update(self._terminal_values())
@@ -381,6 +382,18 @@ class CytivaNanoassemblrigniteRuntime:
         if self.phase=='running':self.phase='cancelled';self.stage='interrupted'
     def _move(self,src,dst):
         for i in range(3):self.vols[dst][i]+=self.vols[src][i];self.vols[src][i]=0.
+    def world_rebind_channel(self,channel):
+        """Trusted host entry (1.1.3, chemlab material world; not a capability): release the source binding of a channel whose syringe is
+        out.  syringe.load binds what a channel delivers (source_tag, density, solute) for the session, so the host cannot silently change it
+        (SOURCE_REBIND_FORBIDDEN).  When the world's robot takes the old syringe out of the rotating block (the host unloads it with
+        syringe.unload) and sets in a new syringe with another liquid (manual NIN1134 AA p.94-96: one syringe per reagent, disposed of after the
+        run, p.104), the host releases the binding here before it loads the new one.  Refused while a procedure runs (BUSY) or while a syringe is
+        still loaded on the channel (PRECONDITION_FAILED); a refusal changes nothing."""
+        if isinstance(channel,bool) or channel not in (0,1,2):raise ActionRejected('INVALID_ARGUMENT')
+        if self.phase=='running':raise ActionRejected('BUSY')
+        if self.syringes[channel] is not None:raise ActionRejected('PRECONDITION_FAILED')
+        self.sources[channel]=None;self.revision+=1
+        return dict(channel=channel,released=True)
     def _invoke(self,k,a):
         if k=='formulation.measure':return dict(phase=self.phase,stage=self.stage,flow_m3_s=self._flow(),flow_ratio_c_r=self.method['flow_ratio_c_r'] if self.method else 0.,dispensed_base_m3=self.dispensed,sample_m3=sum(self.vols['sample']),waste_m3=sum(self.vols['waste']),temperature_k=list(self.temperature),mixing_index=self.mixing,evidence='synthetic_ideal_readout_not_online_DLS',particle_size_mapping_available=False)
         if k=='product.read':return self._product()
@@ -405,11 +418,12 @@ class CytivaNanoassemblrigniteRuntime:
             self.plant=copy.deepcopy(a);self.temperature=[a['ambient_k']]*2;self.targets=list(self.temperature);self.effective=list(self.temperature);self.heater_input=0.;self.thermal_loss=0.;return dict(configured=True)
         if k=='cartridge.install':
             self._access()
-            if not self.block or not a['accept_host_attachment'] or self.cartridge is not None or not a['cartridge_id'] or a['cartridge_id'] in self.used_cartridge_ids:raise ActionRejected('PRECONDITION_FAILED')
+            # 1.1.7: no block-position guard here (it was 'block up', the opposite of OI NIN1134 AA p.90 step 3 / p.91 step 4: cartridge in with the block in its default, down position, block rotated up afterwards); the lid must be open (_access). The material world enforces the position (chemlab world/bridges_form.py); the default lab's host set-up attaches the previous user's cartridge without moving the block.
+            if not a['accept_host_attachment'] or self.cartridge is not None or not a['cartridge_id'] or a['cartridge_id'] in self.used_cartridge_ids:raise ActionRejected('PRECONDITION_FAILED')
             self.cartridge=copy.deepcopy(a);self.used=False;self.primed=False;return dict(installed=True)
         if k=='cartridge.remove':
             self._access()
-            if not self.block or self.cartridge is None:raise ActionRejected('PRECONDITION_FAILED')
+            if self.cartridge is None:raise ActionRejected('PRECONDITION_FAILED')  # 1.1.7: no block-position guard (OI p.104 step 5: the cartridge comes out with the block back in the default position)
             self._move('mixer','discarded');self._move('dilution','discarded');self.cartridge=None;return dict(attachment_event='cartridge.release_and_dispose')
         if k=='syringe.load':
             self._access();i=a['channel']

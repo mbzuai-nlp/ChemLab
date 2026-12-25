@@ -558,6 +558,18 @@ JASCO_FTIR4700_LID_MAX_RAD = _ftir_math.pi / 2
 JASCO_FTIR4700_WAVENUMBER_MIN_M_INV = 35000.0
 JASCO_FTIR4700_WAVENUMBER_MAX_M_INV = 780000.0
 JASCO_FTIR4700_MIN_RESOLUTION_M_INV = 40.0
+# round H (2026-10-27): a scan takes lab time.  Moving-mirror speed with Scan speed = Auto and the standard DLATGS (TGS-type) detector:
+# 2.0 mm/s (operating manual FT/IR-4000/6000 2004, Table 4.4, printed p.40; brochure LFT1309 'Drive speed: AUTO DLATGS 2.0 mm/sec').  It is
+# the mirror speed: the auto filter frequency of Table 4.5 (p.40, 2.0 mm/s -> 3.12 kHz) equals 2 v nu_max at 7800 cm-1.  One scan records an
+# optical path difference of 1 / resolution (Griffiths & de Haseth, Fourier Transform Infrared Spectrometry, 2nd ed., Wiley 2007, ch. 2:
+# resolution = 1 / maximum retardation), i.e. a mirror travel of 1 / (2 resolution); assumption: the mirror returns at the same speed with
+# no turn-around or settling time, so one scan takes 1 / (resolution * v) (4 cm-1: 1.25 s; 16 scans: 20 s).
+JASCO_FTIR4700_SCAN_SPEED_M_S = 0.002
+
+
+def jasco_ftir4700_scan_time_s(resolution_m_inv, scan_count):
+    """Lab time of an acquisition (sample or background): scan_count scans at the method resolution (see the constant above)."""
+    return float(scan_count) / (float(resolution_m_inv) * JASCO_FTIR4700_SCAN_SPEED_M_S)
 
 
 def _ftir_number(value):
@@ -641,12 +653,12 @@ def export_jasco_ftir4700_contract_metadata():
             ["method." + key for key in method] + background_effects, ["optical_module"],
             ["Power enabled.", "start_wavenumber_m_inv < stop_wavenumber_m_inv.",
              "Resolution and scan count are stored settings only; fixed synthetic grid is independent of them."], False),
-        "background.acquire": ({}, {"background": _ftir_background_schema()}, {},
-            background_effects + ["background.count"], ["optical_module", "accessory_slot"],
-            ["Power enabled; lid fully closed (<= 1e-6 rad assumed tolerance); accessory installed; no sample loaded."], False),
-        "measure": ({}, {"spectrum": _ftir_spectrum_schema()}, {},
-            ["measurement.spectrum", "measurement.count"], ["optical_module", "accessory_slot"],
-            ["Power enabled; lid fully closed; accessory installed; registered sample loaded; current-method background ready."], False),
+        "background.acquire": ({}, {"background": _ftir_background_schema(), "duration_s": _ftir_numeric("s", 0)}, {},
+            background_effects + ["background.count", "measurement.phase", "measurement.duration_s"], ["optical_module", "accessory_slot"],
+            ["Power enabled; lid fully closed (<= 1e-6 rad assumed tolerance); accessory installed; no sample loaded; no scan running."], False),
+        "measure": ({}, {"spectrum": _ftir_spectrum_schema(), "duration_s": _ftir_numeric("s", 0)}, {},
+            ["measurement.spectrum", "measurement.count", "measurement.phase", "measurement.duration_s"], ["optical_module", "accessory_slot"],
+            ["Power enabled; lid fully closed; accessory installed; registered sample loaded; current-method background ready; no scan running."], False),
     }
     capabilities = {}
     for cid, (inputs, outputs, example, effects, components, preconditions, scene_required) in definitions.items():
@@ -683,7 +695,9 @@ def export_jasco_ftir4700_contract_metadata():
     add("background.count", _ftir_numeric("1", 0, integer=True), "1", "derived")
     add("measurement.spectrum", {"anyOf": [_ftir_spectrum_schema(), {"type": "null"}]}, "1", "derived")
     add("measurement.count", _ftir_numeric("1", 0, integer=True), "1", "derived")
-    return {"asset_type_id": JASCO_FTIR4700_TYPE, "asset_version": "1.1.2", "catalog_id": "CHEM-072", "model": "JASCO FT/IR-4700",
+    add("measurement.phase", {"type": "string", "enum": ["idle", "scanning_background", "scanning_sample"]}, "1", "derived")
+    add("measurement.duration_s", {"anyOf": [_ftir_numeric("s", 0), {"type": "null"}]}, "s", "derived")
+    return {"asset_type_id": JASCO_FTIR4700_TYPE, "asset_version": "1.1.4", "catalog_id": "CHEM-072", "model": "JASCO FT/IR-4700",  # 1.1.4 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only)
         "capabilities": capabilities, "state_slots": slots,
         "parameters": {
             "wavenumber_min_m_inv": {"value": 35000, "unit": "m^-1", "evidence": "catalog"},
@@ -691,7 +705,11 @@ def export_jasco_ftir4700_contract_metadata():
             "highest_resolution_m_inv": {"value": 40, "unit": "m^-1", "evidence": "catalog", "conditions": "0.4 cm^-1 highest resolution; setpoint validation only, not a lineshape model"},
             "signal_to_noise_ratio": {"value": 35000, "unit": "1", "evidence": "catalog", "conditions": "Conditional vendor specification; source conditions must be preserved, not simulated noise"},
             "optional_fast_scan_frequency_hz": {"value": 10, "unit": "Hz", "evidence": "catalog", "conditions": "Optional fast scan at 16 cm^-1 = 1600 m^-1; unsupported by runtime"},
-            "measurement_duration_s": {"value": None, "unit": "s", "evidence": "unknown"},
+            "measurement_duration_s": {"value": None, "unit": "s", "evidence": "derived",
+                "conditions": "scan_count / (resolution * scan_speed_m_s) per acquisition (round H); see scan_speed_m_s"},
+            "scan_speed_m_s": {"value": JASCO_FTIR4700_SCAN_SPEED_M_S, "unit": "m/s", "evidence": "manual",
+                "conditions": "moving-mirror speed, Scan speed Auto with the DLATGS detector (operation manual 2004 Table 4.4, p.40; brochure LFT1309 Drive speed); "
+                              "OPD per scan = 1/resolution; return stroke at the same speed, no turn-around time (assumption)"},
             "sample_path_length_m": {"value": None, "unit": "m", "evidence": "unknown"},
             "atr_penetration_depth_m": {"value": None, "unit": "m", "evidence": "unknown"},
             "maximum_lid_angle_rad": {"value": JASCO_FTIR4700_LID_MAX_RAD, "unit": "rad", "evidence": "assumption"},
@@ -741,7 +759,8 @@ class JascoFTIR4700:
             "method.start_wavenumber_m_inv": 35000.0, "method.stop_wavenumber_m_inv": 780000.0,
             "method.resolution_m_inv": 400.0, "method.scan_count": 16, "method.output_mode": "absorbance",
             "background.ready": False, "background.spectrum": None, "background.count": 0,
-            "measurement.spectrum": None, "measurement.count": 0}
+            "measurement.spectrum": None, "measurement.count": 0, "measurement.phase": "idle", "measurement.duration_s": None}
+        self._scan = None           # round H: the acquisition in progress {kind, ends_s, data}; its result is published when it ends
         self._revision = 0
         self._samples = {}
         self._principals = {"__agent__": "agent"}
@@ -815,6 +834,32 @@ class JascoFTIR4700:
     @staticmethod
     def _public_scene_state(state):
         return _ftir_copy.deepcopy({key: value for key, value in state.items() if key != "sample.truth"})
+
+    def _sync(self):
+        """Round H: publish a finished acquisition (the lab clock passed its end): the background or the sample spectrum appears, the
+        phase returns to idle.  Called before every read / invoke and by host_update() after each lab clock step."""
+        scan = self._scan
+        if scan is None or self._time() < scan["ends_s"] - 1e-9:
+            return False
+        state = self._state
+        if scan["kind"] == "background":
+            state.update({"background.spectrum": scan["data"], "background.ready": True, "background.count": state["background.count"] + 1})
+        else:
+            state.update({"measurement.spectrum": scan["data"], "measurement.count": state["measurement.count"] + 1})
+        state["measurement.phase"] = "idle"
+        self._scan = None
+        self._revision += 1
+        if self._scene_adapter is not None:                           # the scene sees the published result (a clock event: no error path)
+            try:
+                self._scene_adapter(self.instance_id, self._public_scene_state(state))
+            except Exception:
+                pass
+        return True
+
+    def host_update(self):
+        """Clock hook (chemlab runs it after every lab clock step): finish the acquisition in progress when its time is up."""
+        with self._lock:
+            self._sync()
 
     def _time(self):
         value = self._clock()
@@ -909,6 +954,7 @@ class JascoFTIR4700Session:
                 return self._response("rejected", code="INVALID_ARGUMENT")
             if any(not self._visible(sid) for sid in state_ids):
                 return self._response("rejected", code="ACCESS_DENIED")
+            self._host._sync()                                            # round H: a scan whose time is up is published first
             now = self._host._time()
             observations = {}
             for sid in state_ids:
@@ -975,13 +1021,21 @@ class JascoFTIR4700Session:
             if record is None:
                 return self._response("rejected", request_id=request_id, code="INVALID_ARGUMENT")
             return self._response(request_id=request_id, result=record)
+        host._sync()
         state = _ftir_copy.deepcopy(host._state)
         def reject(why):  # the code stays PRECONDITION_FAILED, the message names the cause
             return self._response("rejected", request_id=request_id, code="PRECONDITION_FAILED", message=why)
         if capability_id in ("method.configure", "background.acquire", "measure") and not state["power.enabled"]:
             return reject("The spectrometer is switched off (power.set enabled=true).")
+        scan, aborted = host._scan, False
+        if scan is not None and capability_id in ("lid.set_angle", "accessory.install", "sample.load", "sample.unload", "method.configure",
+                                                  "background.acquire", "measure"):
+            return reject("A %s scan is running (%.1f s left of %.1f s): wait until it ends (measurement.phase idle)."
+                          % (scan["kind"], max(0.0, scan["ends_s"] - host._time()), state["measurement.duration_s"] or 0.0))
         if capability_id == "power.set":
             state["power.enabled"] = arguments["enabled"]
+            if scan is not None and not arguments["enabled"]:          # switched off mid-scan: the acquisition is lost
+                state["measurement.phase"], aborted = "idle", True
             result = {"enabled": arguments["enabled"]}
         elif capability_id == "lid.set_angle":
             state["lid.angle_rad"] = float(arguments["angle_rad"])
@@ -1025,23 +1079,29 @@ class JascoFTIR4700Session:
                 return reject("Close the sample-compartment lid (lid.set_angle 0) before scanning.")
             if state["accessory.mode"] == "none":
                 return reject("No sampling accessory is installed (accessory.install).")
+            # round H: the acquisition takes scan_count scans at the method resolution (jasco_ftir4700_scan_time_s); the reply carries the
+            # result of the scan now started (the lab record), the instrument publishes it when the lab clock has passed the scan time
+            duration = jasco_ftir4700_scan_time_s(state["method.resolution_m_inv"], state["method.scan_count"])
             if capability_id == "background.acquire":
                 if state["sample.loaded"]:
                     return reject("A background is taken with no sample loaded; unload the sample first.")
-                state["background.spectrum"] = host._background(state)
-                state["background.ready"] = True
-                state["background.count"] += 1
-                result = {"background": state["background.spectrum"]}
+                data = host._background(state)
+                state["background.spectrum"], state["background.ready"] = None, False
+                result = {"background": data, "duration_s": duration}
+                scan = {"kind": "background", "data": data}
             else:
                 if not state["sample.loaded"]:
                     return reject("No sample is loaded.")
                 if not state["background.ready"]:
                     return reject("No valid background: acquire one (background.acquire) after the last power, accessory or method change.")
-                state["measurement.spectrum"] = host._spectrum(state)
-                if state["measurement.spectrum"] is None:
+                data = host._spectrum(state)
+                if data is None:
                     return reject("The configured wavenumber range misses the coverage of the sample's reference spectrum; widen it (method.configure).")
-                state["measurement.count"] += 1
-                result = {"spectrum": state["measurement.spectrum"]}
+                state["measurement.spectrum"] = None
+                result = {"spectrum": data, "duration_s": duration}
+                scan = {"kind": "sample", "data": data}
+            scan["ends_s"] = host._time() + duration
+            state["measurement.phase"], state["measurement.duration_s"] = "scanning_" + scan["kind"], duration
         else:
             return self._response("unsupported", request_id=request_id, code="UNSUPPORTED")
         if capability_id != "measure":
@@ -1055,6 +1115,10 @@ class JascoFTIR4700Session:
             except Exception:
                 return self._response("failed", request_id=request_id, code="DEVICE_ERROR", side_effects="unknown")
         host._state = state
+        if capability_id in ("background.acquire", "measure"):
+            host._scan = scan
+        elif aborted:
+            host._scan = None
         host._revision += 1
         return self._response(request_id=request_id, result=result)
 
@@ -1341,6 +1405,21 @@ def export_agilent_gc8890b_contract_metadata():
     return _gc8890b_templates.extend_metadata(_gc8890b_export_metadata_base())
 
 
+# 1.6.4 (fix, G1): the vial host register_sample() gives without peaks = the FID checkout standard of the 8890/8850 Operation Manual
+# (Chapter 17, p.251 Table 41 'FID checkout 5188-5372'; p.252-255 'To Check FID Performance', Table 42: HP-5 30 m x 0.32 mm x 0.25 um,
+# 6.5 mL/min constant flow, splitless 250 C, oven 75 C 0.5 min, 20 C/min to 190 C, FID 300 C, 1 uL injection).  Composition: Agilent part
+# 5188-5372 'FID MDL checkout sample' (Agilent store page https://www.agilent.com/store/en_US/Prod-5188-5372/5188-5372: n-hexadecane 23.6 mg/L,
+# n-pentadecane 23.6 mg/L, n-tetradecane 2.36 mg/L, n-tridecane 2.36 mg/L; certificates of analysis lots CD-3031 / CF-0175: solvent isooctane
+# (2,2,4-trimethylpentane), 3 x 0.5 mL ampoules).  Isooctane mass = 0.5 mL x 0.692 g/mL (density at 20 C, CRC Handbook 2,2,4-trimethylpentane);
+# one ampoule (0.5 mL) in the vial is an assumption; injection_fraction = 1 uL / 0.5 mL.
+GC8890B_CHECKOUT_STANDARD = {
+    "part_number": "5188-5372", "volume_m3": 0.5e-6,
+    "composition_kg": {"isooctane": 0.5e-6 * 692.0, "tridecane": 2.36e-3 * 0.5e-6, "tetradecane": 2.36e-3 * 0.5e-6,
+                       "pentadecane": 23.6e-3 * 0.5e-6, "hexadecane": 23.6e-3 * 0.5e-6},
+    "injection_fraction": 1e-9 / 0.5e-6,
+}
+
+
 class AgilentGC8890B(HachDR6000):
     """Per-instance public adapter; trusted host owns private fixtures and process."""
     def __init__(self, instance_id, *, scene_adapter=None):
@@ -1360,11 +1439,20 @@ class AgilentGC8890B(HachDR6000):
         return AgilentGC8890BSession(self, principal_id)
 
     def register_sample(self, sample_id, *, peaks=None, truth=None):
-        """Trusted fixture registration: peaks=(retention_s, width_s, height_A)."""
+        """Trusted vial registration.  Without peaks (1.6.4, fix, G1): the Agilent FID checkout standard 5188-5372 (GC8890B_CHECKOUT_STANDARD:
+        n-C13 and n-C14 2.36 mg/L, n-C15 and n-C16 23.6 mg/L in isooctane, 0.5 mL) registered as a template vial, so its chromatogram follows the
+        Active Method (oven program, inlet, column flow) like every template vial; 1 uL is injected (manual Table 42).  Before 1.6.4 it was three
+        fixed Gaussians at 60 / 125 / 220 s whatever the method.  With peaks=[(retention_s, width_s, height_A), ...]: a synthetic test signal for
+        host tests, whose peaks stay at the given times whatever the method (no chemistry behind it)."""
+        if peaks is None:
+            if truth is not None and not isinstance(truth, dict):
+                raise ValueError("Invalid sample fixture")
+            return self.register_template_sample(sample_id, composition_kg=dict(GC8890B_CHECKOUT_STANDARD["composition_kg"]),
+                                                 injection_fraction=GC8890B_CHECKOUT_STANDARD["injection_fraction"],
+                                                 truth=dict(truth or {}, standard=GC8890B_CHECKOUT_STANDARD["part_number"]))
         with self._lock:
             if not isinstance(sample_id, str) or not sample_id or sample_id in self._samples:
                 raise ValueError("A new nonempty sample ID is required")
-            peaks = [(60.0, 4.0, 1e-10), (125.0, 8.0, 6e-11), (220.0, 12.0, 8e-11)] if peaks is None else peaks
             if not isinstance(peaks, (list, tuple)) or len(peaks) > 32 or (truth is not None and not isinstance(truth, dict)):
                 raise ValueError("Invalid sample fixture")
             for peak in peaks:
@@ -1425,10 +1513,15 @@ class AgilentGC8890B(HachDR6000):
         """Oven program for a template run; the CHEM-096 layer has none (isothermal at the oven setpoint)."""
         return None
 
+    def _template_inlet(self):
+        """Inlet settings for a template run; the CHEM-096 layer has none (gc_runtime defaults, split 20:1)."""
+        return None
+
     def _chromatogram(self, state):
         if "template" in self._samples[state["sample.id"]]:  # None => FID cannot be lit at the setpoint
             from scripts.basic40_templates import agilent_gc8890b as _gc8890b_templates
-            return _gc8890b_templates.chromatogram(self._samples[state["sample.id"]]["template"], state, self._template_oven_program())
+            return _gc8890b_templates.chromatogram(self._samples[state["sample.id"]]["template"], state, self._template_oven_program(),
+                                                   self._template_inlet())
         peaks = self._samples[state["sample.id"]]["peaks"]
         axis = [float(i) for i in range(301)]
         current = [sum(height * _dr6000_math.exp(-0.5 * ((time - center) / width) ** 2)
@@ -1496,17 +1589,21 @@ class AgilentGC8890BSession(HachDR6000Session):
             process.perform("door", open=not state["lid.closed"])
             result = {"angle_rad": state["lid.angle_rad"], "closed": state["lid.closed"]}
         elif capability_id in ("sample.load", "sample.unload"):
+            # round H (2026-10-27): the refusals name the failed precondition (as the FT-IR / DR6000 loads do); no sample truth in the text
             if state["lid.angle_rad"] < _dr6000_math.pi / 3:
-                return self._response("rejected", request_id=request_id, code="PRECONDITION_FAILED")
+                return self._refused(request_id, "Open the oven lid to the vial position first (lid.set_angle >= pi/3 rad, 60 degrees).")
             loading = capability_id == "sample.load"
             if loading:
                 sample = host._samples.get(arguments["sample_id"])
-                if state["sample.loaded"] or sample is None:
-                    return self._response("rejected", request_id=request_id, code="PRECONDITION_FAILED")
+                if state["sample.loaded"]:
+                    return self._refused(request_id, "A vial (%s) is already in the vial position; unload it first (sample.unload)." % state["sample.id"])
+                if sample is None:
+                    return self._refused(request_id, "Unknown sample_id %r: no such vial is registered at the instrument (an id the lab has "
+                                                     "replaced by a newer registration is no longer valid; use the current one)." % arguments["sample_id"])
                 state.update({"sample.loaded": True, "sample.id": arguments["sample_id"], "sample.truth": _dr6000_copy.deepcopy(sample["truth"])})
             else:
                 if not state["sample.loaded"]:
-                    return self._response("rejected", request_id=request_id, code="PRECONDITION_FAILED")
+                    return self._refused(request_id, "No vial is loaded.")
                 state.update({"sample.loaded": False, "sample.id": None, "sample.truth": None})
             result = {"loaded": loading, "sample_id": state["sample.id"]}
         elif capability_id == "thermal.set_temperature":
@@ -1514,6 +1611,8 @@ class AgilentGC8890BSession(HachDR6000Session):
                 process.perform("set_temperature", **arguments)
             except ValueError:
                 return self._response("rejected", request_id=request_id, code="INVALID_ARGUMENT")
+            if not state["power.enabled"]:     # fix: switched off the GC takes no set point (manual p.24, p.54: setpoints on the running GC)
+                return self._response("rejected", request_id=request_id, code="PRECONDITION_FAILED")
             result = {"zone": arguments["zone"], "temperature_K": float(arguments["temperature_K"])}
         elif capability_id == "template.read":
             from scripts.basic40_templates import agilent_gc8890b as _gc8890b_templates
@@ -2161,7 +2260,7 @@ def export_agilent_hplc1260_contract_metadata():
     angle = n("rad", 0, AGILENT_HPLC1260_DOOR_MAX_RAD)
     gradient = {"type": "array", "minItems": 1, "maxItems": 100, "items": o({"time_s": n("s", 0, 86400), "fraction_b": n("1", 0, 1)})}
     method = {"flow_m3_s": n("m3/s", AGILENT_HPLC1260_FLOW_MIN_M3_S, AGILENT_HPLC1260_FLOW_MAX_M3_S),
-        "injection_volume_m3": n("m3", 1e-10, 1e-7), "column_temperature_K": n("K", 0, 358.15),
+        "injection_volume_m3": n("m3", 1e-10, 1e-7), "column_temperature_K": n("K", 277.15, 358.15),   # 1.1.1: G7116A 4..85 C (compendium p.100)
         "pressure_limit_Pa": {**positive("Pa"), "maximum": AGILENT_HPLC1260_PRESSURE_MAX_PA},
         "wavelength_m": positive("m"), "gradient": gradient,
         "run_duration_s": {**positive("s"), "maximum": 86400}, "sample_interval_s": positive("s"),
@@ -2222,7 +2321,7 @@ def export_agilent_hplc1260_contract_metadata():
     add("run.elapsed_s", n("s", 0), "s", "derived")
     add("measurement.chromatogram", nullable(_hplc_chromatogram_schema()), "1", "derived")
     add("measurement.count", {"type": "integer", "minimum": 0, "x-unit": "1"}, "1", "derived")
-    return {"asset_type_id": AGILENT_HPLC1260_TYPE, "asset_version": "1.1.0", "catalog_id": "CHEM-097",
+    return {"asset_type_id": AGILENT_HPLC1260_TYPE, "asset_version": "1.1.2", "catalog_id": "CHEM-097",   # 1.1.2 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); 1.1.1 (2026-10-26): column temperature minimum 4 C
         "model": "Agilent | 1260 Infinity III LC", "capabilities": caps, "state_slots": slots,
         "parameters": {
             "flow_minimum_m3_s": {"value": AGILENT_HPLC1260_FLOW_MIN_M3_S, "unit": "m3/s", "evidence": "catalog"},
@@ -3574,7 +3673,7 @@ import bisect as _g8_bisect
 import dataclasses as _g8_dataclasses
 import textwrap as _g8_textwrap
 
-GC8890B_ASSET_VERSION = "1.6.0"  # 1.6.0 (2026-10-23): oven program in the template path + chromatography.set_oven_program implemented (contract gains a capability: Y); 1.5.2 (2026-10-23): the shared GC library holds the whole C8-C20 n-alkane standard; 1.4.0 (2026-10-20): the 8890 front panel in the 3D model; 1.5.0 (2026-10-21): body lowered to the 8890 proportions (geometry only); 1.5.1: oven-interior limitation documented
+GC8890B_ASSET_VERSION = "1.6.8"  # 1.6.8 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); 1.6.7 (2026-11-01): oven door hinge without joint friction, damping 0.9 (joint data only); 1.6.6 (2026-10-28): trusted-host inlet front end (host_inlet_injection / host_ready_for_injection, the PY-3030D pyrolyzer); 1.6.5 (2026-10-27, fix): sample.load / unload refusals name the cause; 1.6.4 (2026-10-27, fix, G1): the default vial (host register_sample without peaks) is the FID checkout standard 5188-5372 as a template vial, so its run follows the method (oven program, inlet, column flow); template runs use the column flow; gc.last_run keeps the recorded FID trace; 1.6.3 (2026-10-26, fix, F6): set points need the GC switched on; 1.6.2 (2026-10-26): template runs use the Active Method inlet (split ratio, mode, purge); 1.6.1 (2026-10-26): cheaper host step / read copies, same state; 1.6.0 (2026-10-23): oven program in the template path + chromatography.set_oven_program implemented (contract gains a capability: Y); 1.5.2 (2026-10-23): the shared GC library holds the whole C8-C20 n-alkane standard; 1.4.0 (2026-10-20): the 8890 front panel in the 3D model; 1.5.0 (2026-10-21): body lowered to the 8890 proportions (geometry only); 1.5.1: oven-interior limitation documented
 GC8890B_ASSET_DIR = _AT_ROOT / "assets/basic40_batch02/t3_analytical/agilent_gc8890b"
 _G8_ML = 1e-6 / 60.0                                     # m3/s per mL/min
 _G8_PSI = 6894.757293168                                 # Pa per psi
@@ -4292,6 +4391,15 @@ def _g8_begin_run(host, dev, process, state, t, kind="run", slot=None):
     _g8_apply_temperatures(dev, process)
 
 
+def _g8_run_peaks(chrom, elapsed):
+    """Peaks of a run's chromatogram that eluted before the run ended; a template chromatogram also gives height and half-height width
+    (1.6.4, G1)."""
+    if chrom.get("peaks"):
+        return [dict(retention_time_s=p["retention_time_s"], area_C=p["area_C"], height_A=p["height_A"], width_half_height_s=p["width_half_height_s"])
+                for p in chrom["peaks"] if p["retention_time_s"] <= elapsed]
+    return [dict(retention_time_s=rt, area_C=a) for rt, a in zip(chrom["retention_time_s"], chrom["peak_area_C"]) if rt <= elapsed]
+
+
 def _g8_end_run(host, dev, process, t, aborted=False):
     run, dev["run"] = dev["run"], None
     m = dev["method"]
@@ -4309,9 +4417,9 @@ def _g8_end_run(host, dev, process, t, aborted=False):
     if run["kind"] == "column_comp" and not aborted:
         dev["column_comp"][str(run["slot"])] = dict(time=_at_now(dev, t), points=len(run["trace"]), trace=run["trace"][-600:])
     dev["last_run"] = dict(kind=run["kind"], start=run["start"], length_s=run["length_s"], elapsed_s=elapsed, aborted=aborted,
-                           sample_id=run["sample_id"], peaks=None if not run.get("chrom") else
-                           [dict(retention_time_s=rt, area_C=a) for rt, a in zip(run["chrom"]["retention_time_s"], run["chrom"]["peak_area_C"])
-                            if rt <= elapsed], cooldown=True)
+                           sample_id=run["sample_id"], peaks=None if not run.get("chrom") else _g8_run_peaks(run["chrom"], elapsed), cooldown=True,
+                           trace=dict(time_s=[x[0] for x in run["trace"]], signal_A=[x[1] for x in run["trace"]]))   # 1.6.4 (G1): the FID
+                           # output recorded every 1 s sub-step of the run (what a data system records; the last 7200 points)
     _g8_sync_process(dev, process)
     _g8_apply_temperatures(dev, process)
     dev["idle_since"] = t
@@ -4349,6 +4457,34 @@ def _g8_run_tick(host, dev, process, t):
 
 
 # ---------------------------------------------------------------- clock-driven behaviour
+def _g8_copy_device(dev):
+    """copy.deepcopy(dev) for the transaction of a host step, with the [time, value] points of the status plot and of the running trace
+    shared between the old and the new device: those points are only appended or dropped, never changed in place, so the copy holds the
+    same values (2026-10-26, chemlab fix: the up to 3600 plot points were deep-copied in every step)."""
+    plot, run, last = dev["plot"], dev["run"], dev["last_run"]
+    data, trace = plot["data"], (run["trace"] if run is not None else None)
+    last_trace = last.get("trace") if last is not None else None      # 1.6.4 (G1): the recorded trace of the last run, never changed in place
+    plot["data"] = []
+    if run is not None:
+        run["trace"] = []
+    if last_trace is not None:
+        last["trace"] = None
+    try:
+        new = _dr6000_copy.deepcopy(dev)
+    finally:
+        plot["data"] = data
+        if run is not None:
+            run["trace"] = trace
+        if last_trace is not None:
+            last["trace"] = last_trace
+    new["plot"]["data"] = list(data)
+    if run is not None:
+        new["run"]["trace"] = list(trace)
+    if last_trace is not None:
+        new["last_run"]["trace"] = last_trace
+    return new
+
+
 def _g8_tick(host, dev, process, state, t0, t1):
     """After the process advanced to t1: readiness dwell, flame ignition and shutdowns, runs, diagnostics, maintenance, scheduler, EMF, plot."""
     dt = t1 - t0
@@ -5327,6 +5463,40 @@ class AgilentGC8890B(_G8BaseRuntime):
             self._device, self._process = dev, process
             self._revision += 1
 
+    # 1.6.6 (2026-10-28): an inlet front end - the Frontier EGA/PY-3030D pyrolyzer mounted on the
+    # split/splitless inlet (its interface needle through the septum nut, PY-3030D operation manual v1.29 sec. 3.3-3.4) that sends GC
+    # START over the remote cable when its cup drops (sec. 3.5.3, 4.3.1 step 7).  Trusted-host methods only; no agent capability changes.
+    def host_ready_for_injection(self):
+        """Trusted host: the GC could take a front-end injection now (no run going and no not-ready reason)."""
+        with self._lock:
+            return bool(self._device["run"] is None and _g8_status(self._device, self._process, self._process.time_s)["ready"])
+
+    def host_inlet_injection(self, composition_kg, column="nonpolar", start_run=True, source=None):
+        """Trusted host: a front end on the inlet delivers composition_kg (spectral-library compound ids -> kg, all of it: injection
+        fraction 1) and the run starts now, as on the remote START, with the Active Method; the template chromatogram of the delivered
+        mixture is computed like a vial's (register_template_sample).  The vial position is not used: a vial standing there stays loaded.
+        Refused (ValueError NOT_READY) while a run is going or when the GC is not ready; start_run=False is not supported (the front end
+        always starts the run).  Returns the front-end sample id and the run length."""
+        if not start_run:
+            raise ValueError("A front-end injection starts the run (start_run=True)")
+        with self._lock:
+            self._front_end_n = getattr(self, "_front_end_n", 0) + 1
+            sid = "frontend-%d" % self._front_end_n
+        self.register_template_sample(sid, composition_kg=composition_kg, column=column, injection_fraction=1.0,
+                                      truth={"source": str(source or "front end")})
+        with self._lock:
+            dev, process, state = (_dr6000_copy.deepcopy(x) for x in (self._device, self._process, self._state))
+            if dev["run"] is not None or not _g8_status(dev, process, process.time_s)["ready"]:
+                self._samples.pop(sid, None)
+                raise ValueError("NOT_READY")
+            saved = {k: state[k] for k in ("sample.loaded", "sample.id", "sample.truth")}
+            state.update({"sample.loaded": True, "sample.id": sid, "sample.truth": {"source": str(source or "front end")}})
+            _g8_begin_run(self, dev, process, state, process.time_s)
+            state.update(saved)
+            self._device, self._process, self._state = dev, process, state
+            self._revision += 1
+            return {"running": True, "sample_id": sid, "run_length_s": dev["run"]["length_s"]}
+
     def store_method(self, name, method=None):
         """Trusted host (a data-system download): the SLEEP / WAKE / CONDITION methods the scheduler loads (p.76, p.202-204).  method: a
         complete Active Method in the gc.method layout, or None to remove it."""
@@ -5346,7 +5516,8 @@ class AgilentGC8890B(_G8BaseRuntime):
         with self._lock:
             if not _dr6000_number(dt_s) or dt_s <= 0:
                 raise ValueError("dt_s must be finite positive seconds")
-            process, dev, state = (_dr6000_copy.deepcopy(x) for x in (self._process, self._device, self._state))
+            process, state = (_dr6000_copy.deepcopy(x) for x in (self._process, self._state))
+            dev = _g8_copy_device(self._device)
             t, end = process.time_s, process.time_s + dt_s
             while t < end - 1e-9:
                 process.step(min(_G8_STEP_S, end - t))
@@ -5367,8 +5538,8 @@ class AgilentGC8890B(_G8BaseRuntime):
         values.update({
             "gc.status": _g8_status(dev, p, t), "gc.method": _dr6000_copy.deepcopy(dev["method"]), "gc.actuals": _g8_actuals(self, dev, p, self._state),
             "gc.run": None if run is None else {k: run[k] for k in ("kind", "start", "elapsed_s", "length_s", "sample_id", "slot")},
-            "gc.last_run": _dr6000_copy.deepcopy(dev["last_run"]),
-            "gc.plot": _dr6000_copy.deepcopy(dev["plot"]), "gc.status_params": list(dev["status_params"]),
+            "gc.last_run": _g8_last_run_copy(dev["last_run"]),
+            "gc.plot": dict(dev["plot"], data=[list(x) for x in dev["plot"]["data"]]), "gc.status_params": list(dev["status_params"]),
             "gc.alerts": _dr6000_copy.deepcopy(dev["alerts"]),
             "gc.diagnostics": dict(running=None if dev["diag"] is None else dict(dev["diag"], remaining_s=max(0.0, dev["diag"]["until_s"] - t)),
                                    results=_dr6000_copy.deepcopy(dev["diag_results"])),
@@ -5432,6 +5603,13 @@ class AgilentGC8890B(_G8BaseRuntime):
         """1.6.0: a template run (chromatography.measure or the run at Start) follows the Active Method oven program when it has ramps."""
         return _g8_active_oven_program(self._device)
 
+    def _template_inlet(self):
+        """1.6.2 (fix, E17): a template run uses the inlet the process runs with - the Active Method's mode, split ratio and
+        purge (synced by _g8_sync_process; with a split vent restriction the effective ratio the vent really delivers)."""
+        m = self._process.method
+        return dict(mode=m.mode, split_ratio=m.split_ratio, purge_time_s=m.purge_time_s, purge_flow_m3_s=m.purge_flow_m3_s,
+                    column_flow_m3_s=m.column_flow_m3_s)    # 1.6.4 (fix, G1): the column flow of the method (retention scales with it)
+
     def _chromatogram(self, state):
         """The recorded FID signal carries the detector's electrometer leakage (evaluator error, default 0) like the live signal; peak areas
         are baseline-corrected and unchanged."""
@@ -5456,6 +5634,20 @@ class AgilentGC8890B(_G8BaseRuntime):
             if dev["run"] is None:
                 _g8_apply_temperatures(dev, p)
             self._refresh_thermal(self._state, p)
+
+
+def _g8_last_run_copy(last):
+    """gc.last_run for a read: a fresh copy whose trace lists are copied as lists of floats (1.6.4, G1; no deepcopy of up to 2 x 7200 floats)."""
+    if last is None:
+        return None
+    tr = last.get("trace")
+    out = _dr6000_copy.deepcopy({k: v for k, v in last.items() if k != "trace"})
+    if "trace" in last:
+        out["trace"] = None if tr is None else dict(time_s=list(tr["time_s"]), signal_A=list(tr["signal_A"]))
+    return out
+
+
+_G8_FRESH_VALUES = frozenset(("gc.plot", "gc.last_run"))      # slots whose AgilentGC8890B._values() value is a fresh copy (not copied again by read)
 
 
 class AgilentGC8890BSession(_G8BaseSession):
@@ -5491,16 +5683,18 @@ class AgilentGC8890BSession(_G8BaseSession):
             observations = {}
             for sid in state_ids:
                 slot, value = host._metadata["state_slots"][sid], values[sid]
-                observations[sid] = {"value": _dr6000_copy.deepcopy(value), "unit": slot["unit"],
+                observations[sid] = {"value": value if sid in _G8_FRESH_VALUES else _dr6000_copy.deepcopy(value), "unit": slot["unit"],
                                      "quality": "unavailable" if value is None else ("estimated" if slot["origin"] == "derived" else "valid"),
                                      "sample_time_s": now, "sample_window_s": None}
                 if value is None:
                     observations[sid]["reason"] = "No value has been established for this state."
-            return self._response(observations=observations)
+            response = self._response()                       # the observations are copies already (same envelope as _response(observations=...))
+            response["observations"] = observations
+            return response
 
     def _g8_foreign(self, cap, args):
         """Another caller's run, diagnostic test or maintenance procedure would be stopped or changed by cap, or the touchscreen would restart /
-        shut the GC down under it (lead rule 2026-10-19: ACCESS_DENIED on the touchscreen and the direct path); the evaluator / debug identities
+        shut the GC down under it (rule 2026-10-19: ACCESS_DENIED on the touchscreen and the direct path); the evaluator / debug identities
         and the firmware's own timers are unrestricted.  The power switch (power.set models it) is a hard switch: never refused."""
         host, me = self._host, self._principal_id
         dev = getattr(host, "_device", None)
@@ -5605,7 +5799,8 @@ class AgilentGC8890BSession(_G8BaseSession):
 # data system stand-in, the touchscreen Stop prompt, sequence actions, diagnostic tests, tray and EPC calibration, service mode with factory
 # reset, EMF counters, logs and the front panel (panel_ui.json run by scripts/asset_runtime/_panel_ui.py).  The CHEM-108 capabilities keep
 # their meaning.  Time comes from the host clock; host_update() processes the events up to its current time.
-HS8697_ASSET_VERSION = "1.4.1"  # 1.4.0 (2026-10-20): front-control parts in the 3D model (geometry only); 1.4.1: sequence.start effects (2026-10-22)
+HS8697_ASSET_VERSION = "1.4.3"  # 1.4.0 (2026-10-20): front-control parts in the 3D model (geometry only); 1.4.1: sequence.start effects (2026-10-22)
+#                                 1.4.2 (2026-10-27, fix): hs.method mirrors the setpoint slots of its four write_via fields
 HS8697_ASSET_DIR = _AT_ROOT / "assets/basic40_batch02/t3_analytical/agilent_hs8697"
 _HS_ML = 1e-6 / 60.0
 _HS_PSI = 6894.757293168
@@ -5719,6 +5914,20 @@ def _hs_new_device():
                                                                                      resets=[]) for k, (_, t) in G_HS_EMF.items()},
                 logs={"event": [], "maintenance": []}, alerts=[], alert_seq=0, prompt=None, on_time_s=0.0, last_t=None, message=None,
                 vials={}, transfer=None)
+
+
+_HS_METHOD_MIRROR = {"oven_K": "thermal.oven.setpoint_k", "loop_K": "thermal.loop_valve.setpoint_k",
+                     "transfer_K": "thermal.transfer_line.setpoint_k", "equilibration_s": "method.equilibration_time_s"}
+
+
+def _hs_method_view(dev, state):
+    """hs.method as the Method > Headspace page shows it (fix, 2026-10-27): the four fields written by their own commands
+    (thermal.set_temperature, method.set_equilibration_time; write_via in G_HS_METHOD) are the setpoint slots those commands set, not the
+    stale defaults in dev["method"] (pilotH: after thermal.set_temperature the mirror still showed oven_K 333.15)."""
+    m = dict(dev["method"])
+    for key, sid in _HS_METHOD_MIRROR.items():
+        m[key] = state[sid]
+    return m
 
 
 def _hs_log(dev, t, text, kind="event"):
@@ -6660,7 +6869,7 @@ class AgilentHS8697(_HSBaseRuntime):
             zones[z] = dict(actual_K=None if k is None else round(k, 2), target_K=None if dev["zones"][z] is None else dev["zones"][z]["sp"])
         seq = dev["sequence"]
         values.update({
-            "hs.status": _hs_status(dev, self._state, t), "hs.method": dict(dev["method"]), "hs.zones": zones, "hs.settings": dict(dev["settings"]),
+            "hs.status": _hs_status(dev, self._state, t), "hs.method": _hs_method_view(dev, self._state), "hs.zones": zones, "hs.settings": dict(dev["settings"]),
             "hs.tray": dict(parked=dev["parked"], racks_installed=dev["racks"]),
             "hs.sequence": None if seq is None else dict(id=seq["id"], started=seq["started"], paused=seq["paused"], jobs=[
                 {k: j[k] for k in ("tray_slot", "sample_id", "slot", "state", "done", "extractions", "result", "leak_rate_m3_s")} for j in seq["jobs"]]),
@@ -6781,7 +6990,7 @@ class AgilentHS8697Session(_HSBaseSession):
             return self._response(observations=observations, now=now)
 
     def _hs_foreign(self, cid, args):
-        """Another caller's sequence, diagnostic test or tray calibration would be stopped, paused or changed by cid (lead rule 2026-10-19:
+        """Another caller's sequence, diagnostic test or tray calibration would be stopped, paused or changed by cid (rule 2026-10-19:
         ACCESS_DENIED on the touchscreen and the direct path); the evaluator / debug identities and the firmware's own sequence steps are
         unrestricted.  The On/Standby switch (power.set models it) and the Park button are physical: never refused."""
         host, me = self._host, self._principal_id
@@ -6878,7 +7087,7 @@ class AgilentHS8697Session(_HSBaseSession):
 # clean-screen lock, standby and the front panel (panel_ui.json run by scripts/asset_runtime/_panel_ui.py).  The CHEM-010 capabilities keep
 # their meaning; a run started from the panel goes through centrifuge.measure.  Rotor radius for rcf = the largest slot radius of the trusted
 # host's synthetic rotor.
-EPP5910_ASSET_VERSION = "1.2.3"  # 1.2.3 (2026-10-22): PRECONDITION_FAILED refusals name their cause, the rotor speed limit included
+EPP5910_ASSET_VERSION = "1.2.6"  # 1.2.6 (2026-11-02): hollow buckets, primitives (geometry / scene only); 1.2.5 (2026-10-27, fix): programs.list set points carry the rcf; 1.2.4 (2026-10-27): radius line below the speed field (panel render); 1.2.3 (2026-10-22): PRECONDITION_FAILED refusals name their cause, the rotor speed limit included
 EPP5910_ASSET_DIR = _AT_ROOT / "assets/basic40_batch02/t3_analytical/eppendorf_5910ri"
 _EPP_RPM = 2 * _epp_math.pi / 60.0
 _EPP_G = 9.80665
@@ -6989,6 +7198,13 @@ def _epp_rcf(speed_rad_s, radius_m):
     return speed_rad_s ** 2 * radius_m / _EPP_G
 
 
+def _epp_program_set_points(sp, rmax):
+    """A stored program's set points as programs.list shows them: like centrifuge.set_points, the rcf follows from the stored speed and the
+    radius (the program's own radius, else the rotor's maximum radius; None without a rotor).  Fix (2026-10-27): the list showed the
+    internal placeholder rcf = null while centrifuge.set_points showed 2500 x g for the same set points (pilotH)."""
+    return dict(sp, rcf=None if rmax is None and sp.get("radius_m") is None else _epp_rcf(sp["speed_rad_s"], sp.get("radius_m") or rmax))
+
+
 def _epp_method_args(sp):
     return {"speed_rad_s": sp["speed_rad_s"], "temperature_k": sp["temperature_k"], "duration_s": 359940.0 if sp["continuous"] else sp["duration_s"],
             "acceleration_level": sp["accel"] + 1, "braking_level": sp["brake"] + 1}
@@ -7093,7 +7309,7 @@ def _epp_privileged(rt, who):
 
 def _epp_own(rt, op):
     """A running run is stopped or changed only by the caller that started it (as the direct centrifuge.stop / cancel); the evaluator is
-    unrestricted (lead rule 2026-10-19)."""
+    unrestricted (rule 2026-10-19)."""
     who = _epp_caller(rt)
     _at_need(op["owner"] == who or _epp_privileged(rt, who), "ACCESS_DENIED")
 
@@ -7785,7 +8001,7 @@ class Eppendorf5910Ri(_EPPBaseRuntime):
                                       clean_lock=dev["clean_lock"] is not None, booting=self._booting_until is not None,
                                       rotor=EPP_ROTORS.get(st["rotor.configuration"])),
             "favorites.list": _epp_copy.deepcopy(dev["favorites"]),
-            "programs.list": [dict(number=int(n), name=p["name"], locked=p["locked"], set_points=dict(p["sp"]),
+            "programs.list": [dict(number=int(n), name=p["name"], locked=p["locked"], set_points=_epp_program_set_points(p["sp"], rmax),
                                    compatible=self._profiles.get(st["rotor.configuration"]) is not None and
                                    p["sp"]["speed_rad_s"] <= self._profiles[st["rotor.configuration"]]["operating_speed_limit_rad_s"])
                               for n, p in sorted(dev["programs"].items(), key=lambda x: int(x[0]))],
@@ -7927,9 +8143,9 @@ class Eppendorf5910RiSession(_EPPBaseSession):
                     return self._response("rejected", request_id=request_id, code="STANDBY")
             op = h._operations.get(h._state["run.operation_id"])
             if capability_id == "centrifuge.stop" and isinstance(arguments, dict) and not arguments and op is not None and op["status"] == "running" \
-                    and op["owner"] != self._principal_id and _epp_privileged(h, self._principal_id):   # another caller's run (lead rule 2026-10-19):
+                    and op["owner"] != self._principal_id and _epp_privileged(h, self._principal_id):   # another caller's run (rule 2026-10-19):
                 return Eppendorf5910RiSession(h, op["owner"])._invoke_once(capability_id, arguments, request_id)   # the evaluator stops it for its owner
-            # power.set models the mains switch, a hard switch (lead clarification 2026-10-19): never refused; the rotor coasts down as at a power loss
+            # power.set models the mains switch, a hard switch (clarification 2026-10-19): never refused; the rotor coasts down as at a power loss
             response = super()._invoke_once(capability_id, arguments, request_id)
             if response["status"] in ("succeeded", "accepted") and capability_id in ("power.set", "centrifuge.set_method"):
                 h._after_base(capability_id, arguments, h._state)
@@ -8008,7 +8224,7 @@ import functools as _dr_functools
 import json as _dr_json
 import random as _dr_random
 
-DR6000_ASSET_VERSION = "1.4.1"  # 1.4.1 (2026-10-22): PRECONDITION_FAILED refusals name their cause; 1.4.0 (2026-10-21): the real 7-inch WVGA window (152.4 x 91.44 mm, plain glass) in the 3D model (geometry only)
+DR6000_ASSET_VERSION = "1.4.4"  # 1.4.4 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); 1.4.3 (2026-10-27, fix, J3): trusted-host register_template_mixture (sum of Beer-Lambert absorbances); 1.4.2 (2026-10-27): Single Wavelength entry and spectroscopy.set_wavelength set one wavelength; 1.4.1 (2026-10-22): PRECONDITION_FAILED refusals name their cause; 1.4.0 (2026-10-21): the real 7-inch WVGA window (152.4 x 91.44 mm, plain glass) in the 3D model (geometry only)
 DR6000_ASSET_DIR = _AT_ROOT / "assets/basic40_batch02/t3_analytical/hach_dr6000"
 _DR_LIBRARY = _AT_ROOT / "assets/reactions/hach_dr6000_colorimetric_library/templates.json"
 _DR_STARTUP_S = 45.0                                    # startup with the logo and melody (p.21)
@@ -8160,7 +8376,37 @@ def _dr_new_device():
                          dilution=dict(on=False, interval_days=7, factor=2.0, tolerance_pct=5.0), pipettes=[], pending=None, last={}),
                 service=dict(enabled=False, last_date=None, interval_days=365), timer=None, checks={}, drift=None, check_log=[],
                 kit=dict(placed=None, nominal=_at_copy.deepcopy(_DR_KIT_NOMINAL)), verification=None, errors=dict(_DR_ERRORS0), ratios=[],
-                notice=None, last_activity_s=0.0)
+                notice=None, last_activity_s=0.0, scanning=None)
+
+
+# fix (J3, 2026-10-27): a wavelength scan takes the instrument's scanning time - DR6000 user manual DOC022.53.90367 technical data,
+# PDF p.7: 'Scanning speed 900 nm/min (in 1-nm steps)'.  Assumptions: the zero (baseline) scan of a range takes as long as the sample scan;
+# a step below 1 nm takes at least the time of a 1-nm step per point.  Single-wavelength, multi-wavelength and stored-program readings
+# have no printed duration and stay instantaneous.
+DR_SCAN_SPEED_M_S = 900e-9 / 60.0
+
+
+def _dr_scan_seconds(start_m, stop_m, step_m):
+    n = int(_at_math.floor((stop_m - start_m) / step_m + 1e-8)) + 1
+    return max(stop_m - start_m, (n - 1) * 1e-9) / DR_SCAN_SPEED_M_S
+
+
+def _dr_scan_done(rt, dev, state, t):
+    """The running scan (zero or read) ends at its due time: its points become the zero / the scan data (fix, J3)."""
+    sc = dev.get("scanning")
+    if sc is None or t < sc["until"] - 1e-9:
+        return
+    dev["scanning"] = None
+    _dr_record(rt, state, sc["axis"], sc["values"])
+    if sc["kind"] == "zero":
+        dev.update(zero=dict(wavelengths_m=sc["axis"], abs=sc["values"], time=_at_now(dev, sc["until"])), scan_data=None, result=None)
+        return
+    if dev["zero"] is None or len(dev["zero"]["abs"]) != len(sc["values"]):
+        return                                                                  # the zero changed under the scan: no data
+    rel = [v - z for v, z in zip(sc["values"], dev["zero"]["abs"])]
+    dev["scan_data"] = dict(wavelength_m=sc["axis"], absorbance=rel, time=_at_now(dev, sc["until"]), start_m=sc["start_m"], step_m=sc["step_m"],
+                            sample_id=sc["sample_label"])
+    _dr_after_reading(dev, sc["until"])
 
 
 def _dr_event_now(dev, t):
@@ -8546,14 +8792,41 @@ def _dr_c_start(rt, dev, state, a, t):
     if kind in ("stored", "user"):
         _at_need("number" in a, "INVALID_ARGUMENT")
     mode = _dr_program_def(rt, dev, kind, a.get("number"))
-    dev.update(mode=mode, zero=None, result=None, scan_data=None, tc=None, free=None, std_add=None)
+    dev.update(mode=mode, zero=None, result=None, scan_data=None, tc=None, free=None, std_add=None, scanning=None)
+    if kind == "single":
+        _dr_set_measurement_wavelength(state, mode["wavelengths_m"][0])
     return {"mode": kind, "number": a.get("number"), "wavelengths_m": list(mode["wavelengths_m"])}
+
+
+def _dr_set_measurement_wavelength(state, wl):
+    """One monochromator: the Single Wavelength mode's wavelength (Options > Wavelength, p.98) is the instrument's measurement wavelength,
+    the quantity the direct spectroscopy.set_wavelength sets (measurement.wavelength_m, single-point scan.start_m = scan.stop_m).  Round H
+    2026-10-27: the terminal and the direct path update the same state (HachDR6000Session._invoke_once mirrors the direct command into
+    dr.mode_settings / dr.mode).  A changed wavelength clears the cached direct spectrum, as spectroscopy.set_wavelength does."""
+    new = {"measurement.wavelength_m": float(wl), "scan.start_m": float(wl), "scan.stop_m": float(wl)}
+    if any(state[k] != v for k, v in new.items()):
+        state.update(new)
+        state["measurement.spectrum"] = None
+
+
+def _dr_single_from_direct(dev, wl, rt=None):
+    """The direct spectroscopy.set_wavelength sets the Single Wavelength mode's retained wavelength; in Single Wavelength mode the running
+    mode follows and, as for Options > Wavelength (p.106: a new wavelength needs a new zero), the zero and the result end."""
+    wl = float(wl)
+    if abs(dev["single"]["wavelength_m"] - wl) <= 1e-15:
+        return
+    dev["single"] = dict(dev["single"], wavelength_m=wl)
+    mode = dev["mode"]
+    if mode is not None and mode["kind"] == "single":
+        keep = {k: mode[k] for k in ("std_adjust",) if k in mode}
+        dev["mode"] = dict(_dr_program_def(rt, dev, "single", None), **keep)
+        dev.update(zero=None, result=None, scan_data=None)
 
 
 def _dr_c_exit(rt, dev, state, a, t):
     """Back to the Main Menu: the program's temporary options (reagent blank, chemical form, standard adjust) end (p.59-60)."""
     _at_need(dev["mode"] is not None, "NO_PROGRAM")
-    dev.update(mode=None, zero=None, result=None, scan_data=None, tc=None, free=None, std_add=None)
+    dev.update(mode=None, zero=None, result=None, scan_data=None, tc=None, free=None, std_add=None, scanning=None)
     return {"mode": None}
 
 
@@ -8609,6 +8882,8 @@ def _dr_c_options(rt, dev, state, a, t):
         dev[kind] = s
         keep = {k: mode[k] for k in ("std_adjust",) if k in mode}
         dev["mode"] = dict(_dr_program_def(rt, dev, kind, None), **keep)
+        if kind == "single":
+            _dr_set_measurement_wavelength(state, s["wavelength_m"])                     # the same wavelength as spectroscopy.set_wavelength
         if changed:
             dev.update(zero=None, result=None, scan_data=None)                             # a new zero / baseline is needed (p.106)
         elif kind in ("single", "multi") and dev["result"] is not None:
@@ -8665,14 +8940,16 @@ def _dr_c_zero(rt, dev, state, a, t):
     kind = mode["kind"]
     _at_need(kind != "barcode", "NO_BARCODE")
     _at_need(not (dev["tc"] and dev["tc"]["running"]), "BUSY")
+    _at_need(dev.get("scanning") is None, "BUSY")                                # a scan is running (fix, J3)
     if kind == "scan":
         s = dev["scan"]
         _at_need(state["lid.closed"], "COVER_OPEN")
         _dr_lamps_for(rt, dev, [s["start_m"], s["stop_m"]], t)
         axis, values = _dr_scan_absorbance(rt, state, s["start_m"], s["stop_m"], s["step_m"])
-        _dr_record(rt, state, axis, values)
-        dev.update(zero=dict(wavelengths_m=axis, abs=values, time=_at_now(dev, t)), scan_data=None, result=None)
-        return {"zeroed": True, "points": len(axis)}
+        dur = _dr_scan_seconds(s["start_m"], s["stop_m"], s["step_m"])
+        dev.update(scan_data=None, result=None, scanning=dict(kind="zero", start_s=t, until=t + dur, axis=axis, values=values, sample_label=None,
+                                                              start_m=s["start_m"], step_m=s["step_m"]))
+        return {"zeroed": False, "started": True, "points": len(axis), "scan_s": dur}
     if kind == "user" and mode["program"]["type"] == "free":
         steps, _ = _DR_PROCESS_STEPS[mode["program"]["process"]]
         values = _dr_measure(rt, dev, state, t, [mode["wavelengths_m"][j - 1] for _, j in steps[0][1]])
@@ -8715,6 +8992,7 @@ def _dr_c_read(rt, dev, state, a, t):
     kind = mode["kind"]
     _at_need(kind != "barcode", "NO_BARCODE")
     _at_need(not (dev["tc"] and dev["tc"]["running"]), "BUSY")
+    _at_need(dev.get("scanning") is None, "BUSY")                                # a scan is running (fix, J3)
     if kind == "user" and mode["program"]["type"] == "free":
         return _dr_read_free(rt, dev, state, mode, t)
     _at_need(dev["zero"] is not None, "ZERO_FIRST")
@@ -8723,13 +9001,10 @@ def _dr_c_read(rt, dev, state, a, t):
         _at_need(state["lid.closed"], "COVER_OPEN")
         _dr_lamps_for(rt, dev, [s["start_m"], s["stop_m"]], t)
         axis, values = _dr_scan_absorbance(rt, state, s["start_m"], s["stop_m"], s["step_m"])
-        _dr_record(rt, state, axis, values)
-        rel = [v - z for v, z in zip(values, dev["zero"]["abs"])]
-        dev["scan_data"] = dict(wavelength_m=axis, absorbance=rel, time=_at_now(dev, t), start_m=s["start_m"], step_m=s["step_m"],
-                                sample_id=_dr_sample_label(dev))
-        _dr_after_reading(dev, t)
-        k = max(range(len(rel)), key=lambda i: rel[i])
-        return {"points": len(axis), "max_abs": rel[k], "max_wavelength_m": axis[k]}
+        dur = _dr_scan_seconds(s["start_m"], s["stop_m"], s["step_m"])
+        dev.update(scan_data=None, scanning=dict(kind="read", start_s=t, until=t + dur, axis=axis, values=values,
+                                                 sample_label=_dr_sample_label(dev), start_m=s["start_m"], step_m=s["step_m"]))
+        return {"started": True, "points": len(axis), "scan_s": dur}
     if kind == "time":
         s = dev["time"]
         values = _dr_measure(rt, dev, state, t, [s["wavelength_m"]])
@@ -9607,6 +9882,7 @@ def _dr_tick(rt, dev, state, t, last):
                         dev["notice"] = "Next service is due!"
         else:
             break
+    _dr_scan_done(rt, dev, state, t)                                           # fix (J3): a scan ends at its due time
     if lamps["uv_on"] and lamps["uv_since"] is not None:
         lamps["uv_hours_s"] += max(0.0, t - max(last, lamps["uv_since"]))
     if lamps["vis_on"]:
@@ -9688,7 +9964,8 @@ def _dr_slots():
 
 
 _DR_E_MODE = ["dr.mode", "dr.zero", "dr.result", "dr.scan", "dr.time_course", "dr.std_addition", "dr.mode_settings"]
-_DR_E_READ = ["dr.zero", "dr.result", "dr.scan", "dr.time_course", "dr.data_log", "dr.ids", "dr.lamps", "dr.aqa", "dr.aqa_log", "dr.std_addition",
+_DR_E_MODE_WL = _DR_E_MODE + ["measurement.wavelength_m", "scan.start_m", "scan.stop_m", "measurement.spectrum"]   # Single Wavelength = the measurement wavelength
+_DR_E_READ =["dr.zero", "dr.result", "dr.scan", "dr.time_course", "dr.data_log", "dr.ids", "dr.lamps", "dr.aqa", "dr.aqa_log", "dr.std_addition",
               "dr.programs", "measurement.spectrum", "measurement.count"]
 _DR_NUM = lambda unit, lo=None, hi=None: _at_num(unit, lo, hi)  # noqa: E731
 _DR_NULLNUM = lambda unit, lo=None, hi=None: {"anyOf": [_at_num(unit, lo, hi), {"type": "null"}]}  # noqa: E731
@@ -9711,21 +9988,23 @@ _DR_CAPDEFS = {
                       ("number", "password"), {"mode": _AT_STR, "number": {"anyOf": [_at_num("1", 1, 9099, True), {"type": "null"}]},
                                                "wavelengths_m": {"type": "array", "items": _at_num("m")}},
                       {"kind": "stored", "number": 490}, "主菜单启动程序或模式（存储程序、用户程序、收藏、单/多波长、波长扫描、时间过程、条码程序）；"
-                      "受保护的功能需安全密码（p.24、p.31、p.56）", _DR_E_MODE, "device_command"),
+                      "受保护的功能需安全密码（p.24、p.31、p.56）；单波长模式把仪器测量波长（measurement.wavelength_m）设为该模式保留的波长",
+                      _DR_E_MODE_WL, "device_command"),
     "program.exit": ({}, (), {"mode": {"type": "null"}}, {}, "返回主菜单：程序的临时选项（试剂空白、化学形式、标准调整）结束（p.59-60）", _DR_E_MODE,
                      "device_command"),
     "program.options": ({"settings": _DR_OPTIONS_SCHEMA}, (), {"settings": _AT_ANY}, {"settings": {"dilution": 2.0}},
                         "当前程序/模式的Options：结果模式%T/Conc/Abs、稀释因子、试剂空白、多次测定、读数模式、化学形式、波长、吸光度公式与K、浓度因子/单位/"
-                        "分辨率、扫描范围/步长/单位/标尺/光标/积分/参比、时间过程总时间/间隔/波长（表4、12-14、16）", _DR_E_MODE, "configuration"),
+                        "分辨率、扫描范围/步长/单位/标尺/光标/积分/参比、时间过程总时间/间隔/波长（表4、12-14、16）；单波长模式的波长即仪器测量波长"
+                        "（measurement.wavelength_m，与直接spectroscopy.set_wavelength同一个量）", _DR_E_MODE_WL, "configuration"),
     "program.standard_adjust": ({"action": {"type": "string", "enum": ["adjust", "off"]}, "standard": _at_num("1", -1e6, 1e6)}, ("standard",),
                                 {"factor": _at_num("1")}, {"action": "adjust", "standard": 0.5},
                                 "Standard Adjust：读取已知标准后按标准值调整校准（限值内，p.59）", ["dr.mode", "dr.result"], "configuration"),
-    "reading.zero": ({}, (), {"zeroed": _AT_BOOL, "points": _at_num("1", 0, None, True)}, {},
+    "reading.zero": ({}, (), {"zeroed": _AT_BOOL, "points": _at_num("1", 0, None, True), "started": _AT_BOOL, "scan_s": _at_num("s", 0)}, {},
                      "Zero：零溶液比色皿在模式波长下读数（扫描为基线，自由编程为测量过程第一步），之后Read才可用（p.60、p.100、p.107、p.112）",
                      _DR_E_READ, "device_command"),
     "reading.read": ({}, (), {"abs": {"type": "array"}, "conc": _DR_NULLNUM("1"), "warnings": {"type": "array"}, "points": _at_num("1", 0, None, True),
                               "max_abs": _at_num("1"), "max_wavelength_m": _at_num("m"), "started": _AT_BOOL, "step": _at_num("1", 0, None, True),
-                              "complete": _AT_BOOL}, {}, "Read：样品相对零点读数并计算结果（浓度、Abs、%T），或波长扫描，或启动时间过程（p.60、p.100、p.107、p.112）",
+                              "complete": _AT_BOOL, "scan_s": _at_num("s", 0)}, {}, "Read：样品相对零点读数并计算结果（浓度、Abs、%T），或波长扫描，或启动时间过程（p.60、p.100、p.107、p.112）",
                      _DR_E_READ, "device_command"),
     "timecourse.control": ({"action": {"type": "string", "enum": ["mark", "stop"]}}, (), {"running": _AT_BOOL}, {"action": "mark"},
                            "时间过程运行中的Mark（标记下一点）与Stop（p.112）", ["dr.time_course"], "device_command"),
@@ -10042,6 +10321,8 @@ def _dr_texts(host, dev, st):
         if mode["kind"] == "scan":
             s = dev["scan"]
             tx["scan_info"] = f"{s['start_m'] * 1e9:.0f} - {s['stop_m'] * 1e9:.0f} nm  step {s['step_m'] * 1e9:g} nm"
+            if dev.get("scanning"):                                             # fix (J3): the scan in progress (900 nm/min, p.7)
+                tx["scan_info"] = "Scanning ... %.0f s" % max(0.0, dev["scanning"]["until"] - host._time())
             tx["wavelength"] = tx["scan_info"]
         else:
             tx["wavelength"] = "  ".join(f"{w * 1e9:.1f} nm" for w in wl)
@@ -10084,7 +10365,9 @@ def _dr_values(host):
     values.update({
         "dr.status": dict(phase=dev["phase"], fault=dev["fault"], notice=dev["notice"], language=dev["language"],
                           ready=dev["phase"] == "ready" and st["power.enabled"], remaining_s=None if dev["phase_until"] is None else
-                          max(0.0, dev["phase_until"] - host._time())),
+                          max(0.0, dev["phase_until"] - host._time()),
+                          reading="running" if dev.get("scanning") else "idle",                  # fix (J3): a scan in progress
+                          scan_remaining_s=None if not dev.get("scanning") else max(0.0, dev["scanning"]["until"] - host._time())),
         "dr.mode": None if dev["mode"] is None else _at_copy.deepcopy(dev["mode"]),
         "dr.zero": _at_copy.deepcopy(dev["zero"]), "dr.result": _at_copy.deepcopy(dev["result"]),
         "dr.scan": None if dev["scan_data"] is None else dict(_at_copy.deepcopy(dev["scan_data"]), integral_abs_nm=integral,
@@ -10155,6 +10438,17 @@ class HachDR6000(_DRBaseRuntime):
             out["device"] = _at_copy.deepcopy(self._device)
             return out
 
+    def register_template_mixture(self, sample_id, *, components, path_length_m=0.01, truth=None):
+        """Trusted host (fix, J3): a cuvette holding several absorbers - components [{'template_id': NIST UV id | pcad_*,
+        'concentration_mol_m3': c}, ...]; the spectrum is the sum of their Beer-Lambert absorbances (additivity, stated in the result's
+        limitations).  Same rules as register_template_sample (new sample id, optional truth dictionary)."""
+        from scripts.basic40_templates import hach_dr6000 as _dr6000_templates
+        with self._lock:
+            if not isinstance(sample_id, str) or not sample_id or sample_id in self._samples or (truth is not None and not isinstance(truth, dict)):
+                raise ValueError("A new sample ID and optional truth dictionary are required")
+            template = _dr6000_templates.validate_mixture(components, path_length_m=path_length_m)
+            self._samples[sample_id] = {"kind": "sample", "peaks": [], "baseline": 0.0, "truth": _at_copy.deepcopy(truth or {}), "template": template}
+
     def _raw_spectrum(self, state):
         """The CHEM-071 spectrum model of the cuvette (ideal optics)."""
         return _DRBaseRuntime._spectrum(self, state)
@@ -10197,7 +10491,7 @@ class HachDR6000(_DRBaseRuntime):
                        scan_data=None, tc=None, free=None, std_add=None, timer=None, drift=None, last_activity_s=t, operator=None)
             dev["lamps"].update(uv_on=False, uv_since=None, vis_on=False)
         elif was_on and not on:
-            dev.update(phase="off", phase_until=None, tc=None, drift=None, timer=None, mode=None)
+            dev.update(phase="off", phase_until=None, tc=None, drift=None, timer=None, mode=None, scanning=None)
             if dev.get("injected") in _DR_FAULTS and not _DR_FAULTS[dev["injected"]][3]:
                 dev["injected"] = None                                         # 'switch the instrument off and back on' (p.141)
             dev["lamps"].update(uv_on=False, uv_since=None, vis_on=False)
@@ -10441,6 +10735,11 @@ class HachDR6000Session(_DRBaseSession):
                 response = super()._invoke_once(capability_id=capability_id, arguments=arguments, request_id=request_id, instance_id=instance_id)
                 if response["status"] == "succeeded" and capability_id == "power.set":
                     h._after_power(was_on)
+                if response["status"] == "succeeded" and capability_id == "lid.set_angle" and not h._state["lid.closed"] and h._device.get("scanning"):
+                    h._device["scanning"] = None                                       # the cover opened during a scan: the scan is lost (fix;
+                    h._device["notice"] = "Scan cancelled: the cell compartment cover was opened."   # message text: assumption)
+                if response["status"] == "succeeded" and capability_id == "spectroscopy.set_wavelength":
+                    _dr_single_from_direct(h._device, h._state["measurement.wavelength_m"], h)   # one wavelength for both paths (round H)
                 return response
             if not self._target(instance_id):
                 return self._response("rejected", request_id=request_id, code="UNKNOWN_INSTANCE")
@@ -10467,7 +10766,7 @@ class HachDR6000Session(_DRBaseSession):
             return response
 
     def _dr_foreign(self, cap, args):
-        """Another caller's time course, drift check or timer would be stopped or changed by cap (lead rule 2026-10-19: ACCESS_DENIED on the
+        """Another caller's time course, drift check or timer would be stopped or changed by cap (rule 2026-10-19: ACCESS_DENIED on the
         touch screen and the direct path); the evaluator / debug identities and the firmware's own timers are unrestricted.  The power switch
         (power.set models it) is a hard switch: never refused."""
         h, me = self._host, self._principal_id

@@ -169,4 +169,39 @@ class FixRoundB(unittest.TestCase):
   self.assertAlmostEqual(h.change_reference,h._mass(),places=15)
   text=rt.export_surface_dvsresolution_contract_metadata()['capabilities']['balance.tare']['function_zh']
   self.assertIn('含样品',text);self.assertIn('空盘去皮',text)
+class FixRoundE(unittest.TestCase):
+ """chemlab fix (2026-10-26): set points are refused while the instrument is switched off (NOT_READY with a message, state
+ unchanged); the same set points are taken once it is on."""
+ def test_set_points_need_power(self):
+  h=rt.SurfaceDvsresolutionRuntime();h.invoke('plant.configure',**dict(rt.PLANT_EXAMPLE))
+  s=h.session('agent');n=[0]
+  def inv(cap,args):
+   n[0]+=1;return s.invoke(instance_id=h.instance_id,capability_id=cap,arguments=args,request_id='e3_%d'%n[0])
+  meta=rt.export_surface_dvsresolution_contract_metadata()['capabilities']
+  caps=['thermal.set_temperature', 'humidity.set', 'vapor.set_pressure', 'gas.set_flow']
+  for cap in caps:
+   ex=meta[cap]['example_arguments'];args=copy.deepcopy(ex[0] if isinstance(ex,list) else ex)
+   before=copy.deepcopy(h.__dict__);r=inv(cap,args)
+   self.assertEqual((r['status'],r['error']['code']),('rejected','NOT_READY'),cap);self.assertIn('switched off',r['error']['message'])
+   self.assertEqual({k:v for k,v in before.items() if k not in ('_requests','_owners')},{k:v for k,v in h.__dict__.items() if k not in ('_requests','_owners')})
+  h.invoke('power.set',enabled=True)
+  for cap in caps:
+   ex=meta[cap]['example_arguments'];args=copy.deepcopy(ex[0] if isinstance(ex,list) else ex)
+   self.assertEqual(inv(cap,args)['status'],'succeeded',cap)
+class FixRound5WorldSample(unittest.TestCase):
+ """Material world (2026-10-28, asset 1.1.3): trusted host load_world_sample - a material-world solid with its true water
+ sorption curve (here a deliquescent salt: a film below 75.3 % RH, a solution above) drives the balance like a library isotherm."""
+ RH=[0.,.5,.7528,.7529,.8,.9];UP=[0.,2e-4,3e-4,2.78,3.42,6.3]
+ def test_world_salt_deliquesces_above_its_humidity(self):
+  h=setup(sample={'dry_mass_kg':1e-7},gas={'amount_mol':10.},water={'mass_kg':.01});expose(h);call(h,'sample.remove')
+  h.load_world_sample(dry_mass_kg=1e-6,initial_water_kg=0.,relative_humidity=self.RH,uptake_kg_kg=self.UP,temperature_k=298.15,sorption_tau_s=.5,desorption_tau_s=1.,label='salt',source='world')
+  call(h,'chamber.set_position',distance_m=0.);call(h,'door.set',opened=False);call(h,'gas.open',enabled=True)
+  call(h,'method.configure',**dict(rt.METHOD_EXAMPLE,relative_humidity_steps=[.5,.8],maximum_dwell_s=3000.,dm_dt_kg_s=1e-12));call(h,'acquisition.start');r=finish(h,7000)
+  self.assertEqual(r['phase'],'succeeded',r['error_code']);self.assertIn('material world',r['evidence']+json.dumps(h.reference))
+  self.assertLess(h.water/1e-6,3.6);self.assertGreater(h.water/1e-6,3.0);self.assertLess(r['points'][0]['mass_kg']-r['points'][0]['mass_kg'],1e-9)
+ def test_world_refusals_atomic(self):
+  h=setup();before=copy.deepcopy(h.__dict__)
+  with self.assertRaisesRegex(rt.ActionRejected,'SAMPLE_ACCESS'):h.load_world_sample(dry_mass_kg=1e-6,initial_water_kg=0.,relative_humidity=self.RH,uptake_kg_kg=self.UP,temperature_k=298.15)
+  with self.assertRaisesRegex(rt.ActionRejected,'INVALID_REFERENCE'):h.load_world_sample(dry_mass_kg=1e-6,initial_water_kg=0.,relative_humidity=self.RH[::-1],uptake_kg_kg=self.UP,temperature_k=298.15)
+  self.assertEqual(before,h.__dict__)
 if __name__=='__main__':unittest.main()

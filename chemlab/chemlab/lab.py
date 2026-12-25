@@ -35,7 +35,7 @@ def build_client(force=False):
         raise RuntimeError('a C compiler (cc, gcc or clang; or set CC) is needed once to build the chemlab command-line client '
                            '%s into %s. Install one (e.g. "apt install gcc"), or build it elsewhere and copy the binary there.'
                            % (CLIENT_SRC, out))
-    tmp = out.with_suffix('.tmp')
+    tmp = out.with_name('chemlab.%d.tmp' % os.getpid())     # its own file: several labs may start for the first time at once
     r = subprocess.run([cc, '-O2', '-Wall', '-static', '-o', str(tmp), str(CLIENT_SRC)], capture_output=True, text=True)
     if r.returncode != 0:
         r = subprocess.run([cc, '-O2', '-Wall', '-o', str(tmp), str(CLIENT_SRC)], capture_output=True, text=True)

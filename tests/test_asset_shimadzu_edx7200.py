@@ -233,4 +233,25 @@ class CrmLibraryTests(unittest.TestCase):
    x=acquire(h,STANDARD_EXAMPLE|dict(template_id=rid,phase='solid'));obs.append(dict(reference_id=rid,reference_fraction=1.,acquisition_signature=x['acquisition_signature'],line_observations=x['assays'][0]['line_observations']))
   with self.assertRaisesRegex(ActionRejected,'REFERENCE_NOT_CALIBRATION_ELIGIBLE'):h.invoke('calibration.fit',curve_id='co',observations=obs,accept_same_matrix_response=True)
 
+class Round5T1Quant(unittest.TestCase):
+ """material world (2026-10-28): host-registered samples and certified references (trusted host methods, not capabilities)."""
+ def test_host_sample_against_registered_references(self):
+  h=configured();acquire(h,BLANK_EXAMPLE);els=sorted({h._line(k)['element'] for k in h.method['selected_lines']})
+  h.register_reference(template_id='w_ref',element_mass_fractions={e:.02 for e in els},evidence='test certificate',name='ref')
+  obs=[]
+  for f in [.25,.5,1.]:          # the reference diluted in a binder: its share is the observation's reference fraction
+   h.register_template_sample(template_id='w_std%g'%f,element_mass_fractions={e:.02*f for e in els},evidence='test')
+   r=acquire(h,STANDARD_EXAMPLE|dict(template_id='w_std%g'%f,kind='standard'))
+   obs.append(dict(reference_id='w_ref',reference_fraction=f,acquisition_signature=r['acquisition_signature'],line_observations=r['assays'][0]['line_observations']))
+  h.invoke('calibration.fit',curve_id='w',observations=obs,accept_same_matrix_response=True);h.invoke('calibration.select',curve_id='w')
+  h.register_template_sample(template_id='w_s',element_mass_fractions={els[0]:.013},evidence='test')
+  r=acquire(h,SAMPLE_EXAMPLE|dict(template_id='w_s'));got={c['element']:c['mass_fraction'] for c in r['mass_fractions'] if c.get('mass_fraction') is not None}
+  self.assertAlmostEqual(got[els[0]]/.013,1.,places=2)
+  with self.assertRaises(ActionRejected) as cm:h.invoke('template.read',substance_id='w_s')
+  self.assertEqual(str(cm.exception),'UNKNOWN_REFERENCE')
+  with self.assertRaises(ActionRejected) as cm:h.invoke('calibration.fit',curve_id='x',observations=[dict(o,reference_id='w_std1') for o in obs],accept_same_matrix_response=True)
+  self.assertEqual(str(cm.exception),'REFERENCE_NOT_CALIBRATION_ELIGIBLE')
+  with self.assertRaises(ActionRejected):h.register_template_sample(template_id='w9',element_mass_fractions={'Xx':.1},evidence='x')
+  with self.assertRaises(ActionRejected):h.register_template_sample(template_id='w8',element_mass_fractions={els[0]:.7,els[-1]:.7},evidence='x')
+
 if __name__=='__main__':unittest.main()

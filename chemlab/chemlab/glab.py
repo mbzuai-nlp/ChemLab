@@ -19,6 +19,7 @@ import sys
 import time
 from pathlib import Path
 
+from . import waitwatch
 from .generic import GenericCore
 from .lab import ShellResult, build_client
 from .labbackend import LabBackend, load_config
@@ -30,6 +31,14 @@ NO_SANDBOX_WARNING = ('WARNING: chemlab is running WITHOUT the agent sandbox (--
                       'network. Use this only for local, trusted use; never for evaluating an agent.')
 
 
+class LabCore(GenericCore):
+    """The generic core of a lab: its `chemlab wait SECONDS` / `chemlab wait op-N` end at the first new safety or spill event
+    (waitwatch.py; job waits and the class verbs' waits do so in compile/jobs.py and compile/ctx.py)."""
+
+    def _wait(self, req):
+        return waitwatch.generic_wait(self, req, super()._wait)
+
+
 class GenericLab:
     def __init__(self, run_dir, config=None, *, callers=('agent',), setup=True, step_s=None, adapters=None, max_wait_s=86400.0,
                  sandbox=True):
@@ -38,8 +47,8 @@ class GenericLab:
         self.work.mkdir(parents=True, exist_ok=True)
         cfg = load_config(config)
         self.backend = LabBackend(cfg, run_dir=self.run_dir, callers=callers, step_s=step_s, setup=setup)
-        self.core = GenericCore(self.backend, work_dir=self.work, log_path=str(self.run_dir / 'core_log.jsonl'), adapters=adapters,
-                                max_wait_s=max_wait_s)
+        self.core = LabCore(self.backend, work_dir=self.work, log_path=str(self.run_dir / 'core_log.jsonl'), adapters=adapters,
+                            max_wait_s=max_wait_s)
         self.tokens = {c: secrets.token_hex(16) for c in callers}
         self.server = LabServer(self.core, self.run_dir, {t: c for c, t in self.tokens.items()})
         self.sandbox = bool(sandbox)
@@ -96,8 +105,11 @@ class GenericLab:
         return r
 
     def chemlab(self, *args, caller='agent'):
-        """The same core in-process (no sandbox, no socket): for tests and the trusted host."""
-        return self.core.handle(['chemlab'] + list(args), caller)
+        """The same core in-process (no sandbox, no socket): for tests and the trusted host.  The host's waits run to their end:
+        ending a wait at a safety or spill event (waitwatch.py) is for the agent, whose requests come through the socket,
+        the MCP shell or the rl tool mode (core.handle)."""
+        with self.core._mutex, waitwatch.host(self.backend):
+            return self.core.handle(['chemlab'] + list(args), caller)
 
 
 def single(instrument_ids, config=None):

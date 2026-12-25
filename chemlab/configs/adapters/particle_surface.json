@@ -688,7 +688,7 @@
        "arg": "distance_m",
        "to": "min",
        "slot": "sample.lift_m",
-       "label": "lower the vial into the measuring chamber"
+       "label": "lower the vial holder into the measuring chamber"
       }
      ]
     },
@@ -803,17 +803,32 @@
      "label": "scans done"
     }
    ],
+   "params": {
+    "operator_wording": false
+   },
    "requires": {
     "start": [
      {
       "slot": "sample.present",
       "code": "NO_SAMPLE",
       "label": "vial in place",
-      "message": "there is no vial in {inst}.",
-      "fix": "the lab operator must put the sample in (`chemlab run {inst} unload` opens the access for it), then `chemlab run {inst} load`.",
+      "message": "{inst} has no sample to scan: there is no vial with a dispersion in its measuring chamber.",
+      "fix": "a filled vial goes into the measuring chamber with the access open (`chemlab run {inst} unload`); `chemlab run {inst} load` closes it.",
       "value": true
      }
     ]
+   },
+   "codes": {
+    "NO_SAMPLE": {
+     "code": "NO_SAMPLE",
+     "message": "{inst} has no sample to scan: there is no vial with a dispersion in its measuring chamber.",
+     "fix": "a filled vial goes into the measuring chamber with the access open (`chemlab run {inst} unload`); `chemlab run {inst} load` closes it."
+    },
+    "method.configure:NO_SAMPLE": {
+     "code": "NO_SAMPLE",
+     "message": "{inst} cannot check the method: there is no vial with a dispersion in its measuring chamber, and the scan range is checked against the fill height of that vial.",
+     "fix": "a filled vial goes into the measuring chamber with the access open (`chemlab run {inst} unload`); `chemlab run {inst} load` closes it."
+    }
    },
    "unsupported": {
     "prepare": "no separate preparation: the sample is scanned as it is (temperature: `set-temp`)",

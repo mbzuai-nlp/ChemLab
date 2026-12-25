@@ -263,4 +263,32 @@ class CrmLibraryTests(unittest.TestCase):
   with self.assertRaisesRegex(m.ActionRejected,'CALIBRATION_REFERENCE_REQUIRED'):r.invoke('sample.load',**dict(m.STANDARD_EXAMPLE,template_id='crm_nist_srm_1643f'))
   self.assertEqual(before,r.debug_snapshot())
 
+class Round5T1Quant(unittest.TestCase):
+ """material world (2026-10-28): host-registered solutions, certified references and the piped argon supply (trusted host methods)."""
+ def load(self,r,kind,tid):
+  if r.sample:r.invoke('sample.unload',recipient_id='host')
+  r.invoke('sample.load',**dict(m.SAMPLE_EXAMPLE,sample_id=kind+tid,template_id=tid,kind=kind,dilution_factor=1.,background_relative=0.,background_slope=0.))
+ def run_(self,r):
+  r.invoke('measurement.start');r.step(sum(r.method[k] for k in ['stabilization_s','integration_s','flush_s'])*r.method['repeats']+.02);return r.invoke('result.read')
+ def test_host_solution_measured_against_a_registered_reference(self):
+  r=ready();r.register_template_sample(template_id='w_blank',element_concentrations_kg_m3={},evidence='test: dilute HNO3');self.load(r,'blank','w_blank');self.run_(r)
+  self.assertTrue(r._blank_valid())
+  r.register_reference(template_id='cuzn_ws',element_concentrations_kg_m3={'Cu':.1,'Zn':.1},evidence='test certificate',name='Cu, Zn 100 mg/L')
+  obs=[]
+  for i,d in enumerate([100.,50.,20.]):                         # made 3 % too weak: the curve follows the stated dilution
+   r.register_template_sample(template_id='w_std%d'%i,element_concentrations_kg_m3={'Cu':.1/d*.97,'Zn':.1/d*.97},evidence='test')
+   self.load(r,'standard','w_std%d'%i);res=self.run_(r)
+   obs.append(dict(reference_id='cuzn_ws',dilution_factor=d,line_integrals=[x for x in res['assays'][0]['line_integrals'] if x['line_id'] in r.method['line_ids']]))
+  r.invoke('calibration.fit',curve_id='w',observations=obs,accept_same_response_conditions=True);r.invoke('calibration.select',curve_id='w')
+  r.register_template_sample(template_id='w_s',element_concentrations_kg_m3={'Cu':2.5e-3},evidence='test')   # no Zn: reads ~0
+  self.load(r,'sample','w_s');res=self.run_(r);got={c['element']:c['concentration_kg_m3'] for c in res['concentrations']}
+  self.assertAlmostEqual(got['Cu']/(2.5e-3/.97),1.,places=2)
+  with self.assertRaisesRegex(m.ActionRejected,'UNKNOWN_REFERENCE'):r.invoke('template.read',substance_id='w_s')
+  with self.assertRaisesRegex(m.ActionRejected,'CALIBRATION_REFERENCE_REQUIRED'):r.invoke('calibration.fit',curve_id='x',observations=[dict(o,reference_id='w_std0') for o in obs],accept_same_response_conditions=True)
+  with self.assertRaisesRegex(m.ActionRejected,'UNKNOWN_ELEMENT'):r.register_template_sample(template_id='w9',element_concentrations_kg_m3={'Xx':1.},evidence='x')
+ def test_supply_gas(self):
+  r=ready();n0=r.gas['remaining'];r.step(30.);used=n0-r.gas['remaining'];self.assertGreater(used,0.)
+  r.supply_gas(argon_mol=used,evidence='test');self.assertAlmostEqual(r.gas['remaining'],n0,places=12)
+  l=r.invoke('product.read');self.assertLess(abs(l['argon_mol']['residual']) if 'argon_mol' in l else 0.,1e-9)
+
 if __name__=='__main__':unittest.main()

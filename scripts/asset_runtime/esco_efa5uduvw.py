@@ -39,7 +39,7 @@ from pathlib import Path
 PROTOCOL_VERSION = "1.0.0"
 ASSET_TYPE_ID = "instrument.esco_efa5uduvw"
 CATALOG_ID = "CHEM-199"
-ASSET_VERSION = '1.1.1'
+ASSET_VERSION = '1.1.7'   # 1.1.5 (2026-11-02): sash handle = the brochure's full-width aerofoil profile with a grip lip (geometry / port position only); 1.1.4 (2026-11-02): worktop_rim collision = its three lip strips (geometry only); 1.1.3 (2026-11-01): sash bottom-rail / handle collision; 457 mm stop = Matterix joint limit (geometry / scene only); 1.1.2 (2026-10-31): sash_stopper collision = the two bumpers (geometry only)
 ROOT = Path(__file__).resolve().parents[2]
 ASSET_DIR = ROOT / 'assets/expansion_batch05/t2_vacuum/esco_efa5uduvw'
 LIBS = {'instrument': 'instrument_model.json', 'vapours': 'vapour_templates.json'}

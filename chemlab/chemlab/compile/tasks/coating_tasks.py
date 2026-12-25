@@ -2,6 +2,7 @@
 cycle states, set points) and the agent's report files."""
 from .coating_world import config as world_config
 from .common import run_suite
+from .strict_checks import last_args, near
 
 K0 = 273.15
 RPM = 0.10471975511965977
@@ -48,14 +49,21 @@ def c_dip(c):
     c.near('clamp closed on the 1 mm slide', e.get('clamp.gap_m'), 0.001, 1e-9)
     led = _led(e)
     c.add('the slide carries a film', (led.get('coated_area_m2') or 0) > 0 and (led.get('film_solute_kg', 0) + led.get('solid_solute_kg', 0)) > 0, led.get('coated_area_m2'))
+    p = e.get('programs.state') or {}
+    c.add('one cycle: in at 10 mm/s, 10 s dwell, out at 1 mm/s', p.get('cycles') == 1 and near(p.get('immersion_speed_m_s'), 0.01, 1e-9)
+          and near(p.get('dwell_s'), 10.0, 1e-6) and near(p.get('withdrawal_initial_m_s'), 0.001, 1e-9) and near(p.get('withdrawal_final_m_s'), 0.001, 1e-9), p)
+    m = last_args(c, DIP, 'method.configure', before='acquisition.start') or {}
+    c.near('coating length 40 mm', m.get('coating_length_m'), 0.04, 1e-9)
 
 
 def c_blade(c):
     e = c.ev(BLADE)
     c.equal('blade coating finished', e.get('cycle.phase'), 'succeeded')
-    c.near('gap 100 µm left', e.get('gap.left_target_m'), 1e-4, 1e-12)
-    c.near('gap 100 µm right', e.get('gap.right_target_m'), 1e-4, 1e-12)
-    c.near('travelled 200 mm', e.get('stage.position_m'), 0.2, 1e-6)
+    c.near('gap 75 µm left', e.get('gap.left_target_m'), 75e-6, 1e-12)
+    c.near('gap 75 µm right', e.get('gap.right_target_m'), 75e-6, 1e-12)
+    c.near('travelled 190 mm', e.get('stage.position_m'), 0.19, 1e-6)
+    st = (e.get('programs.state') or {}).get('steps') or []
+    c.add('one stroke of 190 mm at 20 mm/s', len(st) == 1 and near(st[0].get('length_m'), 0.19, 1e-9) and near(st[0].get('speed_m_s'), 0.02, 1e-9), st)
 
 
 def c_blade_step(c):
@@ -69,9 +77,14 @@ def c_blade_step(c):
 def c_slot(c):
     e = c.ev(SLOT)
     c.equal('slot-die coating finished', e.get('cycle.phase'), 'succeeded')
-    c.near('bed set to 40 °C', e.get('thermal.target_k'), K0 + 40, 1e-6)
+    c.near('bed set to 70 °C', e.get('thermal.target_k'), K0 + 70, 1e-6)
     c.add('heater on', e.get('thermal.enabled'))
     c.add('a film on the substrate', _led(e).get('film_solute_kg', 0) > 0, _led(e).get('film_solute_kg'))
+    c.add('die gap 75 µm', near(e.get('gap.left_target_m'), 75e-6, 1e-12) and near(e.get('gap.right_target_m'), 75e-6, 1e-12),
+          (e.get('gap.left_target_m'), e.get('gap.right_target_m')))
+    st = (e.get('programs.state') or {}).get('steps') or []
+    c.add('110 mm at 5 mm/s with 0.8 mL/min of ink', len(st) == 1 and near(st[0].get('length_m'), 0.11, 1e-9) and near(st[0].get('speed_m_s'), 0.005, 1e-9)
+          and near(st[0].get('rate_m3_s'), 0.8e-6 / 60, 1e-12), st)
 
 
 def c_sputter(c):
@@ -81,6 +94,9 @@ def c_sputter(c):
     c.add('metal deposited on the samples', sum(lots[0].get('sample_kg') or [0]) > 0, lots[0].get('sample_kg'))
     c.add('chamber vented and open', e.get('chamber.opened'))
     c.near('thickness.txt reports the monitor thickness in nm (±0.05)', c.number_file('thickness.txt'), (e.get('ftm.thickness_m') or 0) * 1e9, 0.05)
+    m = last_args(c, SPUT, 'method.configure', before='acquisition.start') or {}
+    c.add('sputtered at 50 mA for 60 s', near(m.get('sputter_current_a'), 0.05, 1e-9) and near(e.get('cycle.deposition_s'), 60.0, 0.5),
+          (m.get('sputter_current_a'), e.get('cycle.deposition_s')))
 
 
 def c_cvd_purge(c):
@@ -95,6 +111,7 @@ def c_ald(c):
     c.equal('5 cycles done', e.get('cycle.completed'), 5)
     c.add('alumina film grown', (_led(e).get('film_mol') or {}).get('Al2O3', 0) > 0, _led(e).get('film_mol'))
     c.add('door closed', not e.get('door.opened'))
+    c.near('reactor at 250 °C', e.get('reactor.setpoint_k'), K0 + 250, 1e-6)
 
 
 def c_jet(c):
@@ -103,6 +120,12 @@ def c_jet(c):
     c.add('drops printed', (e.get('jet.drop_count') or 0) >= 5, e.get('jet.drop_count'))
     c.near('platen at 40 °C set point', e.get('thermal.platen_target_k'), K0 + 40, 1e-6)
     c.add('ink deposited', _led(e).get('deposit_solute_kg', 0) > 0, _led(e).get('deposit_solute_kg'))
+    pa = last_args(c, JET, 'pattern.configure', before='acquisition.start') or {}
+    c.add('pattern 010/111/010 at x = 50 mm, y = 50 mm', [str(r) for r in pa.get('rows') or []] == ['010', '111', '010']
+          and near(pa.get('x_m'), 0.05, 1e-9) and near(pa.get('y_m'), 0.05, 1e-9), pa)
+    m = last_args(c, JET, 'method.configure', before='acquisition.start') or {}
+    c.add('20 µm drop spacing at 24 V', near(m.get('drop_spacing_m'), 2e-5, 1e-12) and near(m.get('voltage_v'), 24.0, 1e-9),
+          (m.get('drop_spacing_m'), m.get('voltage_v')))
 
 
 # ------------------------------------------------------------------ gold solutions
@@ -130,8 +153,8 @@ if [ $rc -eq 3 ]; then
 fi
 chemlab wait "$(jq -r .job s.json)" --max 30min'''
 
-GOLD_C04 = r'''chemlab run ossila_doctorblade gap 100um
-chemlab run ossila_doctorblade method distance=200mm speed=10mm/s
+GOLD_C04 = r'''chemlab run ossila_doctorblade gap 75um
+chemlab run ossila_doctorblade method distance=190mm speed=20mm/s
 job=$(chemlab run ossila_doctorblade start --json | jq -r .job)
 chemlab wait "$job" --max 10min
 chemlab run ossila_doctorblade result'''
@@ -142,13 +165,13 @@ if [ $rc -eq 2 ] && jq -e '.error.code == "BAD_STEP"' g.json >/dev/null; then
   chemlab run ossila_doctorblade gap 88um
 fi'''
 
-GOLD_C06 = r'''chemlab run ossila_slotdie gap 100um
-chemlab run ossila_slotdie set-temp 40C
-chemlab run ossila_slotdie method distance=120mm speed=10mm/s flow=1.2mL/min
+GOLD_C06 = r'''chemlab run ossila_slotdie gap 75um
+chemlab run ossila_slotdie set-temp 70C
+chemlab run ossila_slotdie method distance=110mm speed=5mm/s flow=0.8mL/min
 chemlab run ossila_slotdie start --json > s.json; rc=$?
 jq -r '.error.code + ": " + .error.fix' s.json
 if [ $rc -eq 3 ] && jq -e '.error.code == "NOT_PRIMED"' s.json >/dev/null; then
-  chemlab run ossila_slotdie prime 100uL
+  chemlab run ossila_slotdie prime 200uL
   chemlab run ossila_slotdie start --json > s.json
 fi
 chemlab wait "$(jq -r .job s.json)" --max 30min'''
@@ -204,14 +227,15 @@ TASKS = [
      'instruction': 'Dip-coat the 1 mm thick slide that is in the Ossila dip coater (ossila_dipcoater): 40 mm coating length, immersion at '
                     '10 mm/s, withdrawal at 1 mm/s, 10 s dwell, one cycle. Wait until it has finished.', 'gold': GOLD_C03},
     {'id': 'co04_blade_coat', 'kind': 'multi-step + job', 'instruments': [BLADE], 'check': c_blade,
-     'instruction': 'Blade-coat the substrate on the Ossila doctor blade coater (ossila_doctorblade) with a 100 µm blade gap, over 200 mm at '
-                    '10 mm/s, and wait until it has finished.', 'gold': GOLD_C04},
+     'instruction': 'Blade-coat the substrate on the Ossila doctor blade coater (ossila_doctorblade) with a 75 µm blade gap, over 190 mm at '
+                    '20 mm/s, and wait until it has finished.', 'gold': GOLD_C04},
     {'id': 'co05_blade_recover_step', 'kind': 'recovery: usage error (whole µm)', 'instruments': [BLADE], 'check': c_blade_step,
      'instruction': 'Set the blade gap of the Ossila doctor blade coater (ossila_doctorblade) to 87.5 µm on both sides; if the coater does not '
                     'take that value, use the nearest value it accepts.', 'gold': GOLD_C05},
     {'id': 'co06_slotdie_recover_prime', 'kind': 'recovery: die not primed', 'instruments': [SLOT], 'check': c_slot,
-     'instruction': 'Slot-die coat the substrate on the Ossila slot-die coater (ossila_slotdie) with a 100 µm die gap, the bed at 40 °C, over '
-                    '120 mm at 10 mm/s with 1.2 mL/min of ink. Wait until the coating has finished.', 'gold': GOLD_C06},
+     'instruction': 'Slot-die coat the substrate on the Ossila slot-die coater (ossila_slotdie) with a 75 µm die gap, the bed at 70 °C, over '
+                    '110 mm at 5 mm/s with 0.8 mL/min of ink. If the die has to be primed first, prime it with 200 µL. Wait until the '
+                    'coating has finished.', 'gold': GOLD_C06},
     {'id': 'co07_sputter_vent_open', 'kind': 'job + record + chamber handling', 'instruments': [SPUT], 'check': c_sputter,
      'instruction': 'Sputter-coat the samples in the Quorum Q150T ES (quorum_q150tes) at 50 mA for 60 s. Write the film thickness of the '
                     'thickness monitor in nm into thickness.txt, then vent the chamber and open it.', 'gold': GOLD_C07},

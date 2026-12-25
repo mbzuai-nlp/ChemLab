@@ -4,6 +4,7 @@ import json
 
 from .common import run_suite
 from .extraction_world import config as world
+from .strict_checks import calls, last_args, near
 
 K0 = 273.15
 MLMIN = 1e-6 / 60
@@ -44,6 +45,9 @@ def c_sfe_vent(c):
     c.add('not extracting any more', e['cycle.phase'] != 'running', e['cycle.phase'])
     c.add('pressure released (below 10 mbar gauge)', (e.get('pressure.indicated_gauge_pa') or 0) <= 1000.0, e.get('pressure.indicated_gauge_pa'))
     c.add('it ran about 5 minutes first', (e.get('cycle.elapsed_s') or 0) >= 250, e.get('cycle.elapsed_s'))
+    st, sp = calls(c, SFE, 'acquisition.start'), calls(c, SFE, 'acquisition.stop')
+    dt = [x[1] - st[0][1] for x in sp if st and x[0] > st[0][0]]
+    c.add('ended early: stopped 4-7 min after the start', bool(dt) and 240.0 <= dt[0] <= 420.0, dt[:1])
 
 
 def c_spe(c):
@@ -51,6 +55,11 @@ def c_spe(c):
     c.equal('method run completed', e['method.status'], 'completed')
     c.equal('6 strokes (3 steps x 2 repetitions)', e['method.completed_strokes'], 6)
     c.near('positive pressure 1 bar', e['pressure.target_pa'], 1e5, 1e-6)
+    m = last_args(c, SPE, 'method.configure', before='method.start') or {}
+    got = [(x.get('phase'), round((x.get('volume_m3') or 0) * 1e6, 6), round((x.get('flow_m3_s') or 0) / MLMIN, 6),
+            round((x.get('drain_flow_m3_s') or 0) / MLMIN, 6), x.get('repetitions')) for x in m.get('steps') or []]
+    c.equal('load, wash, elute: 1 mL each at 6 mL/min, drain 3 mL/min, 2 repetitions', got,
+            [(ph, 1.0, 6.0, 3.0, 2) for ph in ('load', 'wash', 'elute')])
 
 
 def c_prime(c):
@@ -66,6 +75,12 @@ def c_fllex(c):
     c.equal('no breakthrough or fault', e['cycle.fault'], '')
     c.add('residual pressure released', (e.get('pressure.bpr_gauge_pa') or 0) < 1000.0, e.get('pressure.bpr_gauge_pa'))
     c.equal('depressurized', e['cycle.stage'], 'depressurized')
+    sp = {}
+    st = calls(c, FLLEX, 'acquisition.start')
+    for x in calls(c, FLLEX, 'pressure.setpoint'):
+        if st and x[0] < st[-1][0]:
+            sp[x[3].get('setpoint')] = x[3].get('value_pa')
+    c.add('back pressure 3 bar and cross-membrane 100 mbar for the run', near(sp.get('main'), 3e5, 1e-3) and near(sp.get('cmp'), 1e4, 1e-3), sp)
 
 
 def c_ed_method(c):
@@ -74,6 +89,10 @@ def c_ed_method(c):
     c.near('current 20 mA', e['electrical.current_target_a'], 0.02, 1e-9)
     c.near('voltage limit 15 V', e['electrical.voltage_target_v'], 15.0, 1e-9)
     c.near('loop flow 0.6 L/min', e['flow.target_m3_s'], 1e-5, 1e-12)
+    m = last_args(c, ED, 'method.configure') or {}
+    c.add('constant current, 30 min, timeout 40 min, end at 0.05 mS/cm', m.get('mode') == 'constant_current' and near(m.get('duration_s'), 1800.0, 1e-6)
+          and near(m.get('timeout_s'), 2400.0, 1e-6) and near(m.get('endpoint_conductivity_s_m'), 0.005, 1e-9),
+          (m.get('mode'), m.get('duration_s'), m.get('timeout_s'), m.get('endpoint_conductivity_s_m')))
 
 
 def c_ed_run(c):
@@ -107,6 +126,7 @@ def c_tff(c):
     e = c.ev(TFF)
     c.equal('stopped', e['cycle.phase'], 'cancelled')
     c.add('ran about 5 minutes', (e.get('cycle.elapsed_s') or 0) >= 290, e.get('cycle.elapsed_s'))
+    c.add('stopped after about 5 minutes (not later than 5.5 min)', (e.get('cycle.elapsed_s') or 1e9) <= 330, e.get('cycle.elapsed_s'))
     c.near('permeate.txt = permeate collected (mL)', c.number_file('permeate.txt'), (e.get('volume.permeate_m3') or 0) * 1e6, 0.5)
 
 

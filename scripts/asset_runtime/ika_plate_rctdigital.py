@@ -39,7 +39,7 @@ from pathlib import Path
 
 PROTOCOL_VERSION = "1.0.0"
 ASSET_TYPE_ID = "instrument.ika_plate_rctdigital"
-ASSET_VERSION = '1.3.0'
+ASSET_VERSION = '1.3.2'
 CATALOG_ID = "CHEM-008"
 ROOT = Path(__file__).resolve().parents[2]
 ASSET_DIR = ROOT / 'assets/expansion_batch05/t4_measure/ika_plate_rctdigital'

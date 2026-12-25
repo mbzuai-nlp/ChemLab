@@ -1,6 +1,6 @@
 """Generator of chemlab/default_world.py (the default lab's per-instrument set-up), from the class packages' worlds.
 
-    <matterix python> -m chemlab.default_world_gen [--out FILE]
+    python -m chemlab.default_world_gen [--out FILE]
 
 Two sources, both diffed against the bring-up-only lab (make_config.build(default_lab=False)):
   * class worlds written as lab config: each lowering module's ``config()`` (one class world per instrument: the entry whose id is

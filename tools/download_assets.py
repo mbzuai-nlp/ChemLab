@@ -1,4 +1,4 @@
-"""Fetch ChemLab-Assets models and data from Hugging Face into this repository.
+"""Fetch ChemLab models and data from Hugging Face into this repository.
 
     python tools/download_assets.py                      # all instruments (about 1.9 GB)
     python tools/download_assets.py esco_efa5uduvw mt_xpr204e
@@ -13,10 +13,10 @@ from pathlib import Path
 
 from huggingface_hub import snapshot_download
 
-REPO = "MBZUAI/ChemLab-Assets"
+REPO = "Ziruibest/ChemLab"
 ROOT = Path(__file__).resolve().parents[1]
-SHARED = ["assets/reactions/*", "assets/physics_annotations.json", "assets/initial_state.json", "release_manifest.json"]
-HEAVY = ["*.blend", "*.glb", "*.obj", "*.mtl", "*/meshes/*", "*/textures/*", "*/variants/*", "*/particle_images/*"]
+SHARED = ["outputs/*", "assets/reactions/*", "assets/physics_annotations.json", "assets/initial_state.json", "release_manifest.json"]
+HEAVY = ["*.blend", "*.glb", "*.obj", "*.mtl", "*/meshes/*", "*/textures/*", "*/variants/*"]
 
 
 def main():
@@ -36,7 +36,7 @@ def main():
         if args.previews:
             allow += ["previews/" + r["id"].split(".", 1)[1] + "/*" for r in sel]
     else:
-        allow = ["assets/*", "release_manifest.json"] + (["previews/*"] if args.previews else [])
+        allow = ["assets/*", "outputs/*", "release_manifest.json"] + (["previews/*"] if args.previews else [])
     path = snapshot_download(REPO, repo_type="dataset", local_dir=ROOT, allow_patterns=allow,
                              ignore_patterns=HEAVY if args.data_only else None)
     print("assets are in", Path(path) / "assets")

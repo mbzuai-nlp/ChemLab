@@ -1,0 +1,30 @@
+# Evaluation of one model, on one card (evaluate.sh; more cards: it passes trainer.n_gpus_per_node).  The same agent loop,
+# environment server and prompt as training, through veRL's own validation; the model is a folder in Hugging Face form (evaluate.sh
+# merges a training checkpoint first).  Nothing is trained: the model for the update stays in the machine's memory.
+defaults:
+  - train
+  - _self_
+
+actor_rollout_ref:
+  actor:
+    fsdp_config:
+      param_offload: true
+      optimizer_offload: true
+      ulysses_sequence_parallel_size: 1
+  ref:
+    fsdp_config:
+      param_offload: true
+      ulysses_sequence_parallel_size: 1
+  rollout:
+    gpu_memory_utilization: 0.90          # nothing else on the card
+    engine_kwargs:
+      sglang:
+        max_mamba_cache_size: 640         # 128 requests at a time
+        cuda_graph_max_bs_decode: 160
+
+trainer:
+  n_gpus_per_node: 1
+  val_only: true
+  val_before_train: true
+  save_freq: -1
+  resume_mode: disable

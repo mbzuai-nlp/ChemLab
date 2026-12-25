@@ -43,8 +43,8 @@ class Rig:
         self.h.register_principal('judge', visibility='evaluator')
         self.A, self.E = self.h.session('__agent__'), self.h.session('judge')
         self.n = 0
-        if sample:
-            self.h.register_sample('fixture')
+        if sample:     # explicit peaks: the synthetic test signal at fixed times (1.6.4: without peaks it is the FID checkout standard)
+            self.h.register_sample('fixture', peaks=[(60.0, 4.0, 1e-10), (125.0, 8.0, 6e-11), (220.0, 12.0, 8e-11)])
         if gases:
             self.h.set_gas_supply(carrier=True, hydrogen=True, air=True, makeup=True)
         if warm:
@@ -1175,6 +1175,77 @@ class FixRoundD2(unittest.TestCase):
         c = r.cells('method_oven_form')
         self.assertEqual((c['Oven temperature'], c['Initial time'], c['Rate 1'], c['Run time']), ('100.00 °C', '10.00 min', '0.00 °C/min', '10.00 min'))
         self.assertNotIn('Final temperature 1', c)
+
+
+class FixRoundG(unittest.TestCase):
+    """2026-10-27, 1.6.4 (G1): the default vial (host register_sample without peaks) is the FID checkout standard 5188-5372 as a template
+    vial, so a run follows the Active Method oven program (before: peaks at 60 / 125 / 220 s whatever the program); gc.last_run keeps the
+    recorded FID trace (1 s points) and the peak heights."""
+
+    def run_program(self, prog):
+        r = Rig(sample=False)
+        r.h.register_sample('std')
+        r.call(r.A, 'method.configure', component='detector', settings={'h2_on': True, 'air_on': True, 'makeup_on': True, 'flame_on': True})
+        r.call(r.A, 'chromatography.set_oven_program', **prog)
+        r.call(r.A, 'lid.set_angle', angle_rad=1.4)
+        r.call(r.A, 'sample.load', sample_id='std')
+        r.call(r.A, 'lid.set_angle', angle_rad=0.0)
+        r.ready()
+        r.call(r.A, 'run.start')
+        length = r.val('gc.run')['length_s']
+        r.step(length + 5)
+        last = r.val('gc.last_run')
+        self.assertFalse(last['aborted'])
+        self.assertEqual(len(last['trace']['time_s']), len(last['trace']['signal_A']))
+        self.assertAlmostEqual(last['trace']['time_s'][-1], length - 1.0, delta=1.0)
+        self.assertTrue(all(p['height_A'] > 0 for p in last['peaks']))
+        apex = max(range(len(last['trace']['signal_A'])), key=last['trace']['signal_A'].__getitem__)
+        self.assertAlmostEqual(last['trace']['time_s'][apex], last['peaks'][0]['retention_time_s'], delta=1.5)   # the solvent apex is in the trace
+        return [p['retention_time_s'] for p in last['peaks']]
+
+    def test_default_vial_retention_follows_the_oven_program(self):
+        a = self.run_program(dict(initial_temperature_K=333.15, initial_hold_s=60.0,
+                                  ramps=[{'rate_K_s': 20 / 60, 'final_temperature_K': 493.15, 'final_hold_s': 120.0}]))
+        b = self.run_program(dict(initial_temperature_K=313.15, initial_hold_s=60.0,
+                                  ramps=[{'rate_K_s': 30 / 60, 'final_temperature_K': 473.15, 'final_hold_s': 60.0}]))
+        self.assertNotEqual(a[:1], [60.0])
+        self.assertEqual(len(a), 5)                    # isooctane and C13..C16 within the 11 min of program a
+        self.assertEqual(len(b), 2)                    # 40 C start, 200 C after 6.3 min, run 7.3 min: the solvent and C13 only
+        self.assertGreater(b[0], a[0] + 15.0)          # the solvent elutes later from the colder start
+
+
+class Round5FrontEnd(unittest.TestCase):
+    """2026-10-28, 1.6.6: trusted-host inlet front end (Frontier PY-3030D pyrolyzer): host_ready_for_injection /
+    host_inlet_injection start the run with the delivered composition; the vial position and the agent capabilities are unchanged."""
+
+    def test_front_end_injection_starts_a_run_of_the_delivered_mixture(self):
+        r = Rig(sample=False)
+        r.h.register_sample('std')
+        r.call(r.A, 'method.configure', component='detector', settings={'h2_on': True, 'air_on': True, 'makeup_on': True, 'flame_on': True})
+        r.call(r.A, 'chromatography.set_oven_program', initial_temperature_K=313.15, initial_hold_s=120.0,
+               ramps=[{'rate_K_s': 20 / 60, 'final_temperature_K': 573.15, 'final_hold_s': 300.0}])
+        r.call(r.A, 'lid.set_angle', angle_rad=1.4)
+        r.call(r.A, 'sample.load', sample_id='std')
+        r.call(r.A, 'lid.set_angle', angle_rad=0.0)
+        r.ready()
+        self.assertTrue(r.h.host_ready_for_injection())
+        with self.assertRaises(ValueError):
+            r.h.host_inlet_injection({'styrene': 2e-8}, start_run=False)
+        with self.assertRaises(ValueError):
+            r.h.host_inlet_injection({'not_a_compound': 2e-8})
+        out = r.h.host_inlet_injection({'styrene': 3e-8, 'toluene': 1e-9}, source='frontier_egapy')
+        self.assertTrue(out['running'])
+        self.assertFalse(r.h.host_ready_for_injection())
+        with self.assertRaises(ValueError):
+            r.h.host_inlet_injection({'styrene': 2e-8})                       # a run is going: NOT_READY
+        self.assertEqual(r.val('sample.id'), 'std')                           # the vial position is untouched
+        r.step(out['run_length_s'] + 5)
+        last = r.val('gc.last_run')
+        self.assertEqual(last['sample_id'], out['sample_id'])
+        self.assertFalse(last['aborted'])
+        self.assertEqual(len(last['peaks']), 2)                              # toluene, then styrene (NIST RI 773 / 893 on the model column)
+        self.assertGreater(last['peaks'][1]['area_C'], last['peaks'][0]['area_C'])
+        self.assertEqual(rt.GC8890B_ASSET_VERSION, '1.6.8')     # 1.6.7 (2026-11-01): oven door hinge data only
 
 
 if __name__ == '__main__':

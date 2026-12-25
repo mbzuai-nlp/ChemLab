@@ -245,7 +245,7 @@
    "notes": {
     "technique": [
      "the Gamry plays the waveform as discrete points: cv / lsv sweep in --step increments at --rate (interval = step / rate); at most 10000 points",
-     "measured current and potential channels of this twin are null (it records the commanded series only); the lab's template cell is for electrochem.template_cv",
+     "with a complete cell (the lab's cell, or in a material-world lab a cell in the stand with the leads on its working, reference and counter electrodes) the played program records the cell current; electrochem.template_cv computes the same cell's CV (it takes the scan's lab time); with the working lead on the rotator's tip the disk current is read on the rotator (chemlab call pine_wavevortex10 process.measure)",
      "IUPAC sign convention (anodic current positive)"
     ],
     "connect": [

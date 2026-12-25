@@ -1,0 +1,70 @@
+{
+ "about": "Ledger sidecar of inventory_lab1v2.json (read by Chemistry-Sim/chemlab/chemlab/lab_inventory.py when CHEMLAB_INVENTORY points at it; 2026-11-23). Adds the lab's waste containers as records, so what is poured to waste is kept in a record. These records are NOT yet bodies in the 3D room (the layout script does not read this file): open item. Container types are existing catalog products; positions are free positions of the places.",
+ "stations": {},
+ "containers": [
+  {
+   "id": "waste_org_rotavap",
+   "type": "labware.duran_gl45_1000ml_clear",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "ika_rv10_digital_v",
+    "thalesnano_hcube"
+   ],
+   "waste": {
+    "stream": "non-halogenated organic solvent waste (rotavap distillate: ethyl acetate / ethanol / methanol / ether)",
+    "max_fill_ml": 900
+   },
+   "source": "specific product: DWK DURAN Original GL 45 laboratory bottle 1000 mL clear, PP screw cap (DWK 218015455; catalog type labware.duran_gl45_1000ml_clear); collecting bottle for the rotavap receiving-flask distillate in the fume hood; <= 1 L flammable at a bench place; fill limit 90 % of the bottle (common waste-container rule)",
+   "location": {
+    "place": "ws_rotavap",
+    "position": "P6"
+   },
+   "label": "WASTE - organic solvents, non-halogenated, flammable",
+   "provenance": {
+    "source": "specific product: DWK DURAN Original GL 45 laboratory bottle 1000 mL clear, PP screw cap (DWK 218015455; catalog type labware.duran_gl45_1000ml_clear); collecting bottle for the rotavap receiving-flask distillate in the fume hood; <= 1 L flammable at a bench place (segregation rule S1 of check_inventory.py); fill limit 90 % of the bottle (common waste-container rule)",
+    "note": "where the record comes from; not shown by chemlab"
+   }
+  },
+  {
+   "id": "waste_aq_recryst",
+   "type": "labware.nalgene_nm_hdpe_1000ml",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "radleys_mya4",
+    "binder_vd56"
+   ],
+   "waste": {
+    "stream": "aqueous waste (recrystallisation mother liquor, quench and wash water, traces of acetic acid / acetanilide)",
+    "max_fill_ml": 900
+   },
+   "source": "specific product: Thermo Scientific Nalgene narrow-mouth HDPE bottle 1000 mL, cat. 312089-0032 (catalog type labware.nalgene_nm_hdpe_1000ml; HDPE resists dilute acids / bases and water-miscible solvents); collecting bottle beside the work-up / filtration place; fill limit 90 % of the bottle (common waste-container rule)",
+   "location": {
+    "place": "ws_recryst",
+    "position": "P6"
+   },
+   "label": "WASTE - aqueous, organic traces"
+  },
+  {
+   "id": "waste_halo_1",
+   "type": "labware.duran_gl45_1000ml_clear",
+   "contents": [],
+   "storage_class": "toxic",
+   "for": [
+    "magritek_spinsolve80",
+    "ika_rv10_digital_v"
+   ],
+   "waste": {
+    "stream": "halogenated organic waste (dichloromethane, CDCl3 from NMR tubes) - kept apart from the non-halogenated stream",
+    "max_fill_ml": 900
+   },
+   "source": "specific product: DWK DURAN Original GL 45 laboratory bottle 1000 mL clear, PP screw cap (DWK 218015455; catalog type labware.duran_gl45_1000ml_clear); glass (halogenated solvents attack HDPE slowly); stands beside dcm_2_5l in the ventilated lockable chemical cabinet; fill limit 90 % of the bottle (common waste-container rule)",
+   "location": {
+    "place": "toxics_cabinet",
+    "position": "S1-03"
+   },
+   "label": "WASTE - halogenated organic solvents, toxic"
+  }
+ ]
+}

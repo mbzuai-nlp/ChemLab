@@ -29,9 +29,33 @@ from .ctx import Ctx
 from .errors import CompileError, from_pilot, invalid, refused, unexpected, unsupported
 from .verbs import Verb, parse_args
 
+# stock runtime texts that only restate the code (e.g. 'Declared operation preconditions are not satisfied.'): not passed on
+STOCK_REFUSAL_RE = re.compile(r'^(Declared operation preconditions|Operation preconditions|Required |Arguments do not|.*前提未满足)', re.I)
+
 
 class MappingError(Exception):
     pass
+
+
+# envfix 12-03b: instruments (asset slugs) whose dry run tries each planned native call on a throw-away copy of the runtime, so that
+# `--dry-run` reports the refusal the real call would get (ClassAdapter.dry_refusal).  Add one only after checking that its runtime
+# host can be copied and that a call on the copy touches nothing outside it.
+DRY_TRIAL = ('sft_sft110', 'thermo_dionexintegrion')
+
+
+def _copy_host(src):
+    """A deep copy of a runtime host for a dry-run trial.  Members of the runtime that cannot be copied (the SFT-110's CoolProp state
+    object, which the runtime only uses as a calculator: update, then read) are shared with the original."""
+    try:
+        return copy.deepcopy(src)
+    except TypeError:
+        memo = {}
+        for v in vars(src.host).values():
+            try:
+                copy.deepcopy(v)
+            except TypeError:
+                memo[id(v)] = v
+        return copy.deepcopy(src, memo)
 
 
 def short(v, n=80):
@@ -76,10 +100,56 @@ class ClassAdapter(InstrumentAdapter):
 
     def shadow(self, ctx, cap, args):
         """Dry-run: update ctx.view as the call would (default: the contract's write_via slots of this capability)."""
+        self.dry_refusal(ctx, cap, args)
         for sid, s in self.lab.contract['state_slots'].items():
             wv = s.get('write_via') or {}
             if isinstance(wv, dict) and wv.get('capability_id') == cap and wv.get('argument') in args:
                 ctx.view[sid] = args[wv['argument']]
+
+    def dry_refusal(self, ctx, cap, args):
+        """envfix 12-03b: a dry run refuses a planned native call as the real run would, with nothing sent to the instrument.
+        (1) The lab world's bridge of this instrument says what it would refuse before the call (its side-effect-free
+        ``dry_invoke(cap, args)``: raises as its before_invoke would; returns False when it would prepare the runtime for this
+        call itself, so the runtime alone cannot be asked; only bridges that have one).  (2) For the instruments in DRY_TRIAL the
+        call is tried on a throw-away copy of the runtime (the real one is not touched; later calls of the same dry run go to the
+        same copy, so a sequence is checked in order).  A refusal found here goes through explain_refusal like a real one.  Anything
+        that goes wrong in here leaves the dry run as it was before (a plan without this check)."""
+        if any(p.get('capability') is None for p in ctx.plan):      # a planned wait comes first: the state at the call is not known now
+            return
+        r, trial = None, self.asset in DRY_TRIAL
+        world = getattr(ctx.core.backend, 'world', None)
+        b = (getattr(world, 'bridges', None) or {}).get(self.instrument_id) if world is not None else None
+        fn = getattr(b, 'dry_invoke', None)
+        if callable(fn):
+            try:
+                if fn(cap, copy.deepcopy(args)) is False:
+                    trial = False
+            except Exception as exc:                        # noqa: BLE001 - the envelope labbackend.invoke builds for a bridge refusal
+                if not hasattr(exc, 'code') or not hasattr(exc, 'fix'):
+                    return
+                r = {'protocol_version': '1.0.0', 'request_id': None, 'operation_id': None, 'status': 'rejected', 'result': {},
+                     'observations': {}, 'raised': type(exc).__name__,
+                     'error': {'code': exc.code, 'message': exc.message, 'retryable': False, 'side_effects': 'none'}}
+        if r is None and trial:
+            r = self.dry_trial(ctx, cap, args)
+        if isinstance(r, dict) and r.get('status') in ('rejected', 'failed') and (r.get('error') or {}).get('code'):
+            ctx.fail(self.explain_refusal(ctx, cap, args, r), cap, r)
+
+    def dry_trial(self, ctx, cap, args):
+        """The response of ``cap`` on a copy of this instrument's runtime host (made at the first planned call of a dry run and kept
+        for its later calls), or None when the runtime cannot be copied or the trial itself fails."""
+        backend = ctx.core.backend
+        try:
+            host = getattr(ctx, 'trial_host', None)
+            if host is None:
+                with backend._lock:
+                    src = backend.instruments[self.instrument_id].host
+                    src.flush()
+                    host = ctx.trial_host = _copy_host(src)
+            r = host.invoke(backend._principal(ctx.caller), cap, copy.deepcopy(args), 'dry-run-%s-%d' % (ctx.req.request_id, len(ctx.plan)))
+            return r if isinstance(r, dict) else None
+        except Exception:                                   # noqa: BLE001 - a dry run never fails on its own check
+            return None
 
     # ------------------------------------------------------------------ mapping access
     MAP_ALIASES = {'close': 'open'}  # a verb that reads another verb's mapping (open/close share the parts table)
@@ -96,8 +166,25 @@ class ClassAdapter(InstrumentAdapter):
         for r in (self.map.get('requires') or {}).get(verb, []):
             got = self.requirement_value(ctx, r)
             ok = self.requirement_ok(got, r)
+            said = None if ok else self.world_requirement_detail(ctx, r['slot'])
+            if said:                    # the lab world knows what is physically missing behind this slot
+                ctx.check(ok, r.get('code', 'NOT_READY'), said[0], said[1], label=r.get('label', r['slot']))
+                continue
             ctx.check(ok, r.get('code', 'NOT_READY'), r['message'].format(inst=self.instrument_id, value=got),
                       r['fix'].format(inst=self.instrument_id, value=got), label=r.get('label', r['slot']))
+
+    def world_requirement_detail(self, ctx, slot):
+        """(message, fix) from the lab world's bridge of this instrument for a failed "requires" slot (its
+        ``requirement_detail(slot)``), or None: then the mapping's own text stands."""
+        world = getattr(ctx.core.backend, 'world', None)
+        b = (getattr(world, 'bridges', None) or {}).get(self.instrument_id) if world is not None else None
+        fn = getattr(b, 'requirement_detail', None)
+        if not callable(fn):
+            return None
+        try:
+            return fn(slot)
+        except Exception:                                   # noqa: BLE001 - a refusal text must never fail the refusal
+            return None
 
     @staticmethod
     def requirement_value(ctx, r):
@@ -331,6 +418,10 @@ class ClassAdapter(InstrumentAdapter):
         for name in self.map.get('unsupported') or {}:
             if name not in self.table:
                 problems.append('unsupported.%s: not a %s verb' % (name, self.CLASS))
+        for key, m in (self.map.get('codes') or {}).items():                  # envfix 12-03b: "conditions" of a code text (unmet_condition)
+            for r in (m.get('conditions') or []) if isinstance(m, dict) else []:
+                if str(r.get('slot', '')).split('#', 1)[0].lower() not in visible:
+                    problems.append('codes.%s.conditions: no visible state slot %s' % (key, r.get('slot')))
         problems += self.check_paths(lab)
         return problems
 
@@ -557,9 +648,12 @@ class ClassAdapter(InstrumentAdapter):
         err = response.get('error') or {}
         code = err.get('code') or 'NO_CODE'
         status = response.get('status')
-        fill = {'inst': self.instrument_id, 'cap': cap, 'code': code}
+        fill = {'inst': self.instrument_id, 'cap': cap, 'code': code, 'detail': (err.get('message') or code).rstrip('.')}   # detail: the runtime's own words
         m = (self.map.get('codes') or {}).get('%s:%s' % (cap, code)) or (self.map.get('codes') or {}).get(code)
+        if not m and code not in self.CODES:
+            m = self.sibling_code(cap, code)
         if m:
+            m = self.unmet_condition(ctx, m, fill, response) or m
             return CompileError(m.get('kind', 'refused'), m.get('code', code), m['message'].format(**fill), (m.get('fix') or '').format(**fill) or None)
         if code in self.CODES:
             c2, msg, fix = self.CODES[code]
@@ -572,22 +666,57 @@ class ClassAdapter(InstrumentAdapter):
                               'check `chemlab run %s status` before going on.' % self.instrument_id)
         # a generic code: say what the instrument checks, with the state already read
         pre = (self.lab.contract['capabilities'].get(cap) or {}).get('preconditions') or []
-        ids, texts = [], []
+        ids = []
         for p in pre:
-            texts.append(p.get('description_zh') or '')
             for sid in p.get('state_ids') or []:
                 if sid in self.lab.view.slots:
                     if sid not in ids:
                         ids.append(sid)
         now = ', '.join('%s=%s' % (s, short(ctx.v(s), 40)) for s in ids[:8])
         msg = '%s refused %s (%s).' % (self.instrument_id, cap, code)
+        said = (err.get('message') or '').strip()
+        if said and said.rstrip('.') != code and not STOCK_REFUSAL_RE.search(said):   # the runtime named the failed condition - pass it on (not a bare repeat of the code)
+            msg = '%s refused %s (%s): %s' % (self.instrument_id, cap, code, said if said.endswith('.') else said + '.')
+        if response.get('raised') and said:     # the lab world refused the call before it reached the instrument (labbackend.invoke):
+            return refused(code, msg, None)     # its reason stands alone, the runtime's own preconditions were not what failed
         if now:
             msg += ' It checks %s; now %s.' % (', '.join(ids[:8]), now)
-        why = '; '.join(t for t in texts if t)
-        fix = ('the instrument\'s own conditions (zh): %s. ' % why if why else '') + \
-              'Check them with `chemlab read %s%s` and see `chemlab help %s %s`.' % (self.instrument_id, (' ' + ' '.join(ids[:8])) if ids else '',
-                                                                                   self.instrument_id, cap)
+        # envfix 12-03b: the contract's condition text is Chinese prose (description_zh) and is not put into a refusal any more; what
+        # the contract gives in a form that can be shown is the state the condition reads, with its values now (in msg above)
+        if ids:
+            fix = 'Check them with `chemlab read %s %s` and see `chemlab help %s %s`.' % (self.instrument_id, ' '.join(ids[:8]),
+                                                                                         self.instrument_id, cap)
+        else:
+            fix = 'See `chemlab read %s` and `chemlab help %s %s`.' % (self.instrument_id, self.instrument_id, cap)
         return refused(code, msg, fix)
+
+    def sibling_code(self, cap, code):
+        """envfix 12-03b: on a composite instrument, the "CAP:CODE" text of another part's mapping - a class fragment can explain the
+        refusal of a capability that a shared verb (open / close / power ...) calls on its member.  Only asked when neither this
+        part's own "codes" nor its class table knows the code (the case that used to end in the generic text below)."""
+        for p in getattr(getattr(self, 'composite', None), 'parts', None) or ():
+            if p is not self:
+                m = ((getattr(p, 'map', None) or {}).get('codes') or {}).get('%s:%s' % (cap, code))
+                if m:
+                    return m
+        return None
+
+    def unmet_condition(self, ctx, m, fill, response):
+        """envfix 12-03b: a "codes" entry may list the "conditions" the instrument checks for that call ("requires"-style entries:
+        slot + test + code / message / fix); the first one the state read now does not meet names the cause ({value}: that slot's
+        value).  None when the entry has none, all are met, or the lab world refused the call (its own reason stands)."""
+        if response.get('raised'):
+            return None
+        for r in m.get('conditions') or []:
+            try:
+                got = self.requirement_value(ctx, r)
+                if self.requirement_ok(got, r):
+                    continue
+                fill['value'] = short(got, 60)
+                return r
+            except Exception:                               # noqa: BLE001 - a refusal text must never fail the refusal
+                continue
+        return None
 
     # ------------------------------------------------------------------ describe / help / read
     def class_section(self, taken=()):
@@ -675,6 +804,9 @@ class ClassAdapter(InstrumentAdapter):
             text += '\n'.join(lines) + '\n'
         out = dict(r['json'])
         out['class'] = js
+        from .. import reply_style as _RS
+        if _RS.compact() and getattr(self, 'composite', None) is None:     # a composite's describe makes its compact text itself
+            text = core._describe_compact_text(self.instrument_id, out)
         return {'text': text, 'json': out}
 
     def friendly_read(self, core, req):

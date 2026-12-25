@@ -147,9 +147,53 @@ class MonowaveTests(unittest.TestCase):
   self.assertEqual(before,h.debug_snapshot())
   h.invoke('sample.configure',**dict(EXAMPLE,substance_id=missing[0],fit_id=r['cold_start_fit_ids'][0],heat_capacity_j_kg_k=1900.));self.assertEqual(h.sample['heat_capacity_source'],'host_input')
  def test_20_low_temperature_fit_never_extrapolates(self):
-  h,a=self._load('hexan_1_ol');f=h.sample['fit'];hi=f['runtime_temperature_range_k'][1]
+  h,a=self._load('hexan_1_ol');hi=h.sample['chain']['range_k'][1]      # 1.2.3: the fit chain's upper end (fits switch inside it)
   with self.assertRaises(ActionRejected):h.invoke('method.configure',**dict(CAPS['method.configure'][6],target_k=hi+1.))
   h=AntonpaarMonowave400Runtime();h.invoke('lid.set_lift',lift_m=.15);r=h.templates['hexanoic_acid'];self.assertFalse(r['runtime_eligible'])
   for f in r['fits']:
    with self.assertRaises(ActionRejected):h.invoke('sample.configure',**dict(EXAMPLE,substance_id='hexanoic_acid',fit_id=f['fit_id']))
+class FixRoundE(unittest.TestCase):
+ """chemlab fix, E16 (1.2.3): the vapour pressure follows the liquid's fits by temperature (continuous joins), so a sealed vial
+ is heated above the normal boiling point as far as the library's fits reach; the chain never extrapolates past its last fit."""
+ def _run(self,sid,fid,target,hold=5.):
+  h=AntonpaarMonowave400Runtime();h.invoke('lid.set_lift',lift_m=.15);r=h.templates[sid];dens=(r.get('liquid_density') or {}).get('value_kg_m3') or 800.
+  a=dict(EXAMPLE,substance_id=sid,fit_id=fid,volume_m3=10e-6,mass_kg=round(dens*10e-6,6),heat_capacity_j_kg_k=None,noncondensable_pressure_pa=90000.)
+  h.invoke('sample.configure',**a);h.invoke('lid.set_lift',lift_m=0.);h.invoke('lock.set_travel',travel_m=.01);h.invoke('gas.configure',**CAPS['gas.configure'][6]);h.invoke('power.set',enabled=True)
+  h.invoke('method.configure',**dict(CAPS['method.configure'][6],target_k=target,ramp_s=60.,hold_s=hold,cool_to_k=320.));h.invoke('acquisition.start')
+  return h,a
+ def test_superheats_past_the_load_fit(self):
+  for sid,fid,target in [('water','6',423.15),('methanol','1',413.15),('ethanol','2',423.15),('dmso','1',393.15),('toluene','4',433.15)]:
+   h,a=self._run(sid,fid,target);old_hi=next(f for f in h.templates[sid]['fits'] if f['fit_id']==fid)['runtime_temperature_range_k'][1]
+   self.assertLess(old_hi,target-10.,sid)                              # the load fit alone ended below the target (the E16 finding)
+   peak=0.
+   for _ in range(400):
+    h.step(1.);v=h.read('evaluator');peak=max(peak,v['truth.temperature_k'])
+    if v['cycle.phase']!='running':break
+   self.assertEqual((v['cycle.phase'],v['cycle.fault']),('succeeded',''),sid);self.assertGreater(peak,target-1.,sid)   # heated, held, cooled
+   self.assertAlmostEqual(v['truth.liquid_kg']+v['truth.vapor_kg'],a['mass_kg'],12)
+   self.assertAlmostEqual(v['truth.stored_energy_j'],v['truth.absorbed_energy_j']-v['truth.heat_out_j'],6)
+ def test_pressure_is_continuous_and_rising_across_the_joins(self):
+  for sid in ['water','methanol','ethanol','dmso','toluene','benzene','octan_1_ol','pentan_1_ol','p_xylene']:
+   rec=loaded().templates[sid]
+   for fid in rec['cold_start_fit_ids']:
+    ch=fit_chain(rec,fid);lo,hi=ch['range_k'];n=int((hi-lo)/.01)
+    ps=[chain_psat_pa(ch,lo+k*(hi-lo)/n) for k in range(n+1)]
+    self.assertTrue(all(b>a for a,b in zip(ps,ps[1:])),(sid,fid))
+    self.assertLess(max(math.log10(b/a) for a,b in zip(ps,ps[1:])),2e-3,(sid,fid))   # no step at a join (0.01 K steps)
+    for s in ch['segments'][1:]:
+     t1,t2=s['join'][:2]
+     for t in (t1,t2):self.assertAlmostEqual(math.log10(chain_psat_pa(ch,t-1e-9)),math.log10(chain_psat_pa(ch,t+1e-9)),6)
+    f=ch['segments'][0]['fit'];t=ch['segments'][0]['lo_k']+.5            # inside the load fit: that fit's own value
+    self.assertAlmostEqual(chain_psat_pa(ch,t),1e5*10**(f['A']-f['B_k']/(t+f['C_k'])),6)
+ def test_water_follows_the_high_temperature_fit(self):
+  rec=loaded().templates['water'];ch=fit_chain(rec,'6');f0=next(f for f in rec['fits'] if f['fit_id']=='0')
+  self.assertEqual([s['fit_id'] for s in ch['segments']],['6','0']);self.assertEqual(ch['range_k'][1],573.)
+  self.assertAlmostEqual(chain_psat_pa(ch,473.15),1e5*10**(f0['A']-f0['B_k']/(473.15+f0['C_k'])),6)
+  r=AntonpaarMonowave400Runtime().invoke('template.read',substance_id='water')
+  self.assertIn(dict(fit_id='6',chain_fit_ids=['6','0'],runtime_interval_k=[288.15,573.]),r['cold_start_chains'])
+ def test_chain_end_is_still_a_boundary(self):
+  rec=loaded().templates['dmf'];self.assertEqual(fit_chain(rec,'c0')['range_k'][1],363.)   # no DMF fit above 363 K in the library
+  h=AntonpaarMonowave400Runtime();h.invoke('lid.set_lift',lift_m=.15)
+  h.invoke('sample.configure',**dict(EXAMPLE,substance_id='dmf',fit_id='c0',heat_capacity_j_kg_k=None,mass_kg=.0094))
+  with self.assertRaises(ActionRejected):h.invoke('method.configure',**dict(CAPS['method.configure'][6],target_k=373.15))
 if __name__=='__main__':unittest.main()

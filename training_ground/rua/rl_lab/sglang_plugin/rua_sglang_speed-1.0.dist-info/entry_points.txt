@@ -1,0 +1,2 @@
+[sglang.srt.plugins]
+rua_sglang_speed = rua_sglang_speed:register

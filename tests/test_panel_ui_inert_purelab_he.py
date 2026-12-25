@@ -190,7 +190,7 @@ class KeyProcedures(unittest.TestCase):
     def test_bring_an_item_in_with_the_automatic_antechamber(self):
         r = Rig()
         r.go('to_antech', 'to_ante_cfg')
-        r.enter('evac_sp', '3')                                                # above the 2 mbar floor of the shared source
+        r.enter('evac_sp', '3')                                                # a 3 mbar SP (the factory 1 mbar: FixRoundR5AntechamberFloor)
         self.assertEqual(r.val('antechamber.config', 'evacuate_sp_pa'), 300.0)
         r.enter('cycles', '3')
         self.assertEqual(r.val('antechamber.target_cycles'), 3)
@@ -615,10 +615,42 @@ class Sweep20261019(unittest.TestCase):
         self.assertTrue(r.tap('auto'))                                           # A starts again ...
         self.assertTrue(r.val('antechamber.control', 'auto'))
         self.assertTrue(r.call(B, 'panel.switch', input_id='main_power', position='off')['accepted'])   # ... B's main power switch is
-        self.assertFalse(r.val('power.enabled'))                                 # physical (lead clarification 10-19): PLC outputs off,
+        self.assertFalse(r.val('power.enabled'))                                 # physical (clarification 10-19): PLC outputs off,
         self.assertFalse(r.val('antechamber.control', 'auto'))                  # the cycle ends as on a power loss
         r.call(r.E, 'power.set', enabled=True)                                   # the evaluator is not restricted
 
+
+
+class FixRoundR5AntechamberFloor(unittest.TestCase):
+    """1.2.1 (fixR5): the antechamber floor is the box's own pump's (10 Pa assumption; datasheet p.2 10 cfm rotary vane pump), not a shared
+    line's 200 Pa - AUTO with the factory Auto Evacuate SP of 1.0 mbar (manual Fig. 23 p.33) completes its cycles."""
+    def test_auto_with_the_factory_setpoint_completes(self):
+        r = Rig()
+        self.assertEqual(r.val('antechamber.config', 'evacuate_sp_pa'), 100.0)           # factory value (manual Fig. 23)
+        r.call(r.A, 'antechamber.set_cycles', cycles=2)
+        r.boundary(101325.0)
+        r.call(r.A, 'antechamber.auto', run=True)
+        r.boundary(150.0)
+        r.step(1)
+        self.assertEqual(r.val('antechamber.phase'), 'evacuating')                       # 1.5 mbar: not yet at the SP
+        for cycle in (1, 2):
+            r.boundary(60.0)                                                              # below 1 mbar: allowed now (was refused < 200 Pa)
+            r.step(1)
+            self.assertEqual(r.val('antechamber.phase'), 'backfilling')
+            r.boundary(101325.0)
+            r.step(60)
+            self.assertEqual(r.val('antechamber.completed_cycles'), cycle)
+        self.assertEqual(r.val('antechamber.phase'), 'completed')
+
+    def test_floor_is_ten_pascal(self):
+        r = Rig()
+        self.assertEqual(rt.INERT_PURELAB_ANTECHAMBER_FLOOR_PA, 10.0)
+        r.boundary(10.0)
+        with self.assertRaises(ValueError):
+            r.boundary(9.0)
+        r.h.configure_cycle_boundaries(INST, evacuation_pressure_pa=10.0, backfill_pressure_pa=95000.0, evidence='test')
+        with self.assertRaises(ValueError):
+            r.h.configure_cycle_boundaries(INST, evacuation_pressure_pa=9.0, backfill_pressure_pa=95000.0, evidence='test')
 
 if __name__ == '__main__':
     unittest.main()

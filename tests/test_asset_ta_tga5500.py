@@ -242,4 +242,23 @@ class FixRoundB(unittest.TestCase):
   call(h,'gas.set_flow',sample_flow_m3_s=1e-6,balance_flow_m3_s=0.)
   r=s.invoke(instance_id=h.instance_id,capability_id='gas.set_open',arguments={'opened':True},request_id='fixb1')
   self.assertEqual(r['error']['code'],'NO_GAS');self.assertIn('balance purge flow is 0',r['error']['message'])
+class Round4WbD(unittest.TestCase):
+ """material world (2026-10-27): a world-driven sample (register_world_sample + set_world_mass_loss, trusted host methods)."""
+ def test_world_driven_sample_follows_the_host_loss(self):
+  h=rt.TaTga5500Runtime('tga_w');h.register_world_sample(reference_id='world:pan_1',evidence='test: ledger of pan_1',maximum_temperature_k=1273.15)
+  h=setup('tga_w2')
+  h.register_world_sample(reference_id='world:pan_1',evidence='test: ledger of pan_1',maximum_temperature_k=1273.15)
+  with self.assertRaisesRegex(rt.ActionRejected,'REQUEST_CONFLICT'):h.register_world_sample(reference_id='world:pan_1',evidence='x')
+  with self.assertRaisesRegex(rt.ActionRejected,'INVALID_ARGUMENT'):h.register_world_sample(reference_id='pan_2',evidence='x')
+  with self.assertRaisesRegex(rt.ActionRejected,'NOT_WORLD_SAMPLE'):h.set_world_mass_loss(loss_kg=1e-6)    # the loaded one is a library curve
+  cleanup(h)
+  h=rt.TaTga5500Runtime('tga_w4');h.register_world_sample(reference_id='world:pan_1',evidence='test',maximum_temperature_k=1273.15)
+  call(h,'plant.configure',**rt.PLANT_EXAMPLE);call(h,'power.set',enabled=True);call(h,'balance.tare')
+  call(h,'sample.load',**dict(rt.SAMPLE_EXAMPLE,reference_id='world:pan_1',mass_kg=1e-5,pan_material='platinum'))
+  h.set_world_mass_loss(loss_kg=3e-6);step(h,20.)
+  self.assertAlmostEqual(h._mass(),7e-6,places=12)
+  self.assertEqual(h.set_world_mass_loss(loss_kg=5e-5)['loss_kg'],1e-5)        # never more than the sample
+  step(h,20.);self.assertLess(h._mass(),1e-12)
+  l=call(h,'ledger.read');self.assertLess(abs(l['sample_error_kg']),1e-15);self.assertAlmostEqual(l['sample_emitted_kg'],1e-5,places=12)
+  self.assertEqual(json.loads(call(h,'reference.query',reference_id='world:pan_1')['reference_json'])['source']['kind'],'host_world_driven')
 if __name__=='__main__':unittest.main()

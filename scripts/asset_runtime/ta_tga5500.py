@@ -6,7 +6,7 @@ of the capabilities below (no second copy of the logic)."""
 from pathlib import Path
 import copy,json,math,importlib.util,bisect,hashlib,os,tempfile,weakref
 import numpy as np
-PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.2.2';SLUG='ta_tga5500';CATALOG_ID='CHEM-132';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.2.5';SLUG='ta_tga5500';CATALOG_ID='CHEM-132';ASSET_TYPE_ID='instrument.'+SLUG  # 1.2.4 (2026-11-02): console front shell / touch panel collide at their visual profiles (collision only)
 ROOT=Path(__file__).resolve().parents[2];ASSET=ROOT/'assets/expansion_batch03/t1_thermal'/SLUG
 DT=.1;R_GAS=8.31446261815324
 class ActionRejected(ValueError):pass
@@ -186,7 +186,7 @@ def validate_arguments(k,v):
 
 class TaTga5500Runtime:
  def __init__(self,instance_id='tga5500_01'):
-  self.instance_id=instance_id;self.plant=None;self.sample=None;self.reference=None;self.model=None;self.power=False;self.furnace_lower=.11;self.furnace_target=.11;self.carousel_angle=0.;self.carousel_target_angle=0.;self.carousel_index=1;self.punch=0.;self.punch_target=0.;self.thermal_enabled=False;self.cooling=False;self.emergency=False;self.model_fault=None;self.gas_open=False;self.selected='N2';self.sample_flow=0.;self.balance_flow=0.;self.gases={};self.gas_remaining={'N2':0.,'O2':0.};self.gas_loaded={'N2':0.,'O2':0.};self.gas_recovered={'N2':0.,'O2':0.};self.gas_exhausted={'N2':0.,'O2':0.};self.chamber=[0.,0.];self.initial_chamber=[0.,0.];self.capacity=0.;self.furnace=298.15;self.sample_temperature=298.15;self.sample_energy=0.;self.target=298.15;self.final_target=298.15;self.rate=1.;self.heater_power=0.;self.obs_mass=0.;self.obs_oxygen=0.;self.balance_range='low';self.mass_loaded=0.;self.mass_recovered=0.;self.mass_emitted=0.;self.oxygen_uptake=0.;self.loss=0.;self.uptake=0.;self.heater_input=0.;self.reaction_heat=0.;self.ambient_loss=0.;self.cooling_removed=0.;self.emitted_sensible=0.;self.recovered_sensible=0.;self.method=copy.deepcopy(METHOD_EXAMPLE);self.calibration=copy.deepcopy(CALIBRATION_EXAMPLE);self.phase='idle';self.elapsed=0.;self.segment_index=0;self.stage='ramp';self.rows=[];self.operation_id=None;self.operation_method=None;self.operation_calibration=None;self.operation_reference=None;self.operation_source=None;self.operation_projection=None;self.operation_start=0.;self.error=None;self.records={};self.schedule=[];self.duration=0.;self._counter=0;self.time_s=0.;self._ticks=0;self._remainder=0.;self.revision=0;self._requests={};self._owners={};self._cancel_operations={};self._principals={'agent':'agent','evaluator':'evaluator'};self.power_epoch=0;self.panel_capture_dir=None;self.tray=[None]*CAROUSEL_N;self.balance_origin=None;self.transfer=None;self.pan_run=False;self._caller=None
+  self.instance_id=instance_id;self.plant=None;self.sample=None;self.reference=None;self.model=None;self.power=False;self.furnace_lower=.11;self.furnace_target=.11;self.carousel_angle=0.;self.carousel_target_angle=0.;self.carousel_index=1;self.punch=0.;self.punch_target=0.;self.thermal_enabled=False;self.cooling=False;self.emergency=False;self.model_fault=None;self.gas_open=False;self.selected='N2';self.sample_flow=0.;self.balance_flow=0.;self.gases={};self.gas_remaining={'N2':0.,'O2':0.};self.gas_loaded={'N2':0.,'O2':0.};self.gas_recovered={'N2':0.,'O2':0.};self.gas_exhausted={'N2':0.,'O2':0.};self.chamber=[0.,0.];self.initial_chamber=[0.,0.];self.capacity=0.;self.furnace=298.15;self.sample_temperature=298.15;self.sample_energy=0.;self.target=298.15;self.final_target=298.15;self.rate=1.;self.heater_power=0.;self.obs_mass=0.;self.obs_oxygen=0.;self.balance_range='low';self.mass_loaded=0.;self.mass_recovered=0.;self.mass_emitted=0.;self.oxygen_uptake=0.;self.loss=0.;self.uptake=0.;self.heater_input=0.;self.reaction_heat=0.;self.ambient_loss=0.;self.cooling_removed=0.;self.emitted_sensible=0.;self.recovered_sensible=0.;self.method=copy.deepcopy(METHOD_EXAMPLE);self.calibration=copy.deepcopy(CALIBRATION_EXAMPLE);self.phase='idle';self.elapsed=0.;self.segment_index=0;self.stage='ramp';self.rows=[];self.operation_id=None;self.operation_method=None;self.operation_calibration=None;self.operation_reference=None;self.operation_source=None;self.operation_projection=None;self.operation_start=0.;self.error=None;self.records={};self.schedule=[];self.duration=0.;self._counter=0;self.time_s=0.;self._ticks=0;self._remainder=0.;self.revision=0;self._requests={};self._owners={};self._cancel_operations={};self._principals={'agent':'agent','evaluator':'evaluator'};self.power_epoch=0;self.panel_capture_dir=None;self.tray=[None]*CAROUSEL_N;self.balance_origin=None;self.transfer=None;self.pan_run=False;self._caller=None;self.world_refs={};self.world_loss=0.
  def register_principal(self,principal_id,visibility='agent'):
   if not isinstance(principal_id,str) or not principal_id or principal_id in self._principals or visibility not in ('agent','debug','evaluator'):raise ActionRejected('REQUEST_CONFLICT')
   self._principals[principal_id]=visibility
@@ -194,6 +194,23 @@ class TaTga5500Runtime:
   if principal_id not in self._principals:raise ActionRejected('ACCESS_DENIED')
   return TaTga5500Session(self,principal_id)
  def describe(self):return export_ta_tga5500_contract_metadata()
+ def register_world_sample(self,*,reference_id,evidence,maximum_temperature_k=1473.15):
+  """1.2.3 trusted host method (not a capability): a world-driven sample reference 'world:<id>' for tray.place / sample.load.  Its
+  mass loss is not a library curve: the host gives the cumulative loss of the loaded sample (set_world_mass_loss) from its own
+  material model (evaporation, decompositions); the balance follows it with the sample's loss_relaxation_s."""
+  if not isinstance(reference_id,str) or not reference_id.startswith('world:') or len(reference_id)>200:raise ActionRejected('INVALID_ARGUMENT')
+  if not isinstance(evidence,str) or not evidence.strip():raise ActionRejected('INVALID_ARGUMENT')
+  validate(number('K',300.,1473.15),maximum_temperature_k)
+  if reference_id in self.world_refs:raise ActionRejected('REQUEST_CONFLICT')
+  self.world_refs[reference_id]=dict(runtime_usable=True,world_driven=True,values=dict(temperature_k=[93.15,298.15,float(maximum_temperature_k)],mass_fraction=[1.,1.,1.]),conditions={},source=dict(kind='host_world_driven',evidence=evidence.strip()))
+  return {'registered':True}
+ def set_world_mass_loss(self,*,loss_kg):
+  """1.2.3 trusted host method: the cumulative mass the loaded world-driven sample has lost since it was loaded (kg)."""
+  if self.sample is None or not (self.reference or {}).get('world_driven'):raise ActionRejected('NOT_WORLD_SAMPLE')
+  validate(number('kg',0,.001),loss_kg)
+  self.world_loss=min(float(loss_kg),self.sample['mass_kg']);return {'loss_kg':self.world_loss}
+ def _ref(self,rid):
+  return self.world_refs.get(rid) if isinstance(rid,str) and rid.startswith('world:') else library()['substances'].get(rid)
  def _mass(self):return self.sample['mass_kg']-self.loss+self.uptake if self.sample else 0.
  def _cp(self,m=None):return self.plant['pan_capacity_j_k']+((self._mass() if m is None else m)*self.sample['heat_capacity_j_kg_k'] if self.sample else 0.)
  def _pan_limit(self):return PAN_LIMITS[self.sample['pan_material']] if self.sample else 1473.15
@@ -339,17 +356,17 @@ class TaTga5500Runtime:
    if self.furnace_lower<.11-1e-12:raise ActionRejected('CELL_NOT_ACCESSIBLE')
    if not a['accept_engineering']:raise ActionRejected('MODEL_NOT_ACCEPTED')
    if a['mass_kg']>(.0001 if self.balance_range=='low' else .001):raise ActionRejected('BALANCE_OVERLOAD')
-   ref=library()['substances'].get(a['reference_id'])
+   ref=self._ref(a['reference_id'])
    if not ref:raise ActionRejected('INVALID_REFERENCE')
    model=prepare_reference(ref,a['accept_curve_projection'])
    if self.sample_temperature>model['temperature'][-1]:raise ActionRejected('REFERENCE_TEMPERATURE_RANGE')
    if self.sample_temperature<model['temperature'][0] and not a['accept_cold_extension']:raise ActionRejected('COLD_EXTENSION_NOT_ACCEPTED')
-   self.sample=copy.deepcopy(a);self.reference=copy.deepcopy(ref);self.model=model;self.pan_run=False;self.loss=self.uptake=0.;self.model_fault=None;self.mass_loaded+=a['mass_kg'];self.sample_temperature=self.plant['ambient_k']+self.sample_energy/self._cp();return {'loaded':True}
+   self.sample=copy.deepcopy(a);self.reference=copy.deepcopy(ref);self.model=model;self.pan_run=False;self.loss=self.uptake=0.;self.world_loss=0.;self.model_fault=None;self.mass_loaded+=a['mass_kg'];self.sample_temperature=self.plant['ambient_k']+self.sample_energy/self._cp();return {'loaded':True}
   if k=='sample.remove':
    self._mechanical()
    if not self.sample:raise ActionRejected('NOT_LOADED')
    if self.furnace_lower<.11-1e-12:raise ActionRejected('CELL_NOT_ACCESSIBLE')
-   m=self._mass();energy=m*self.sample['heat_capacity_j_kg_k']*(self.sample_temperature-self.plant['ambient_k']);self.mass_recovered+=m;self.recovered_sensible+=energy;self.sample_energy-=energy;self.balance_origin=None;self.sample=None;self.reference=None;self.model=None;self.loss=self.uptake=0.;self.model_fault=None;return {'removed':True}
+   m=self._mass();energy=m*self.sample['heat_capacity_j_kg_k']*(self.sample_temperature-self.plant['ambient_k']);self.mass_recovered+=m;self.recovered_sensible+=energy;self.sample_energy-=energy;self.balance_origin=None;self.sample=None;self.reference=None;self.model=None;self.loss=self.uptake=0.;self.world_loss=0.;self.model_fault=None;return {'removed':True}
   if k=='gas.load':
    g=a['gas']
    if g in self.gases or self.gas_open or self.phase=='running':raise ActionRejected('BUSY')
@@ -441,7 +458,7 @@ class TaTga5500Runtime:
    self._finish('cancelled');return {'phase':'cancelled'}
   if k=='acquisition.result':return self._result()
   if k=='reference.query':
-   ref=library()['substances'].get(a['reference_id'])
+   ref=self._ref(a['reference_id'])
    if not ref:raise ActionRejected('INVALID_REFERENCE')
    return dict(reference_json=json.dumps(ref,sort_keys=True,allow_nan=False),template_source=json.dumps(ref.get('source',{}),sort_keys=True))
   if k=='analysis.mass_stages':return analyze_mass(**a)
@@ -459,7 +476,7 @@ class TaTga5500Runtime:
   if k=='tray.place':
    if self.tray[a['position']-1] is not None:raise ActionRejected('TRAY_POSITION_OCCUPIED')
    if not a['sample']['accept_engineering']:raise ActionRejected('MODEL_NOT_ACCEPTED')
-   ref=library()['substances'].get(a['sample']['reference_id'])
+   ref=self._ref(a['sample']['reference_id'])
    if not ref:raise ActionRejected('INVALID_REFERENCE')
    prepare_reference(ref,a['sample']['accept_curve_projection']);self.tray[a['position']-1]=dict(sample=copy.deepcopy(a['sample']),run=False);return {'placed':True}
   if k=='tray.remove':
@@ -514,7 +531,7 @@ class TaTga5500Runtime:
    s=self.sample;T=self.sample_temperature
    if T>self.model['temperature'][-1]+1e-8:self.model_fault='REFERENCE_TEMPERATURE_RANGE'
    else:
-    fraction=reference_fraction(T,self.model);desired=s['mass_kg']*(1-fraction);dl=max(0.,desired-self.loss)*(-math.expm1(-h/s['loss_relaxation_s']));oxygen=self.chamber[1]/sum(self.chamber) if sum(self.chamber)>0 else 0.;exponent=max(-700.,min(50.,-s['oxidation_activation_j_mol']/R_GAS*(1/max(T,1.)-1/s['oxidation_reference_temperature_k'])));k=s['oxidation_rate_s_inv']*math.exp(exponent)*oxygen;du=min(max(0.,s['mass_kg']*s['oxidation_capacity_fraction']-self.uptake)*(-math.expm1(-k*h)),self.chamber[1]*M_O2);qh=dl*s['loss_heat_j_kg']+du*s['oxidation_heat_j_kg'];eout=dl*s['heat_capacity_j_kg_k']*(T-p['ambient_k']);mass+=du-dl;energy+=qh-eout
+    desired=min(s['mass_kg'],self.world_loss) if self.reference.get('world_driven') else s['mass_kg']*(1-reference_fraction(T,self.model));dl=max(0.,desired-self.loss)*(-math.expm1(-h/s['loss_relaxation_s']));oxygen=self.chamber[1]/sum(self.chamber) if sum(self.chamber)>0 else 0.;exponent=max(-700.,min(50.,-s['oxidation_activation_j_mol']/R_GAS*(1/max(T,1.)-1/s['oxidation_reference_temperature_k'])));k=s['oxidation_rate_s_inv']*math.exp(exponent)*oxygen;du=min(max(0.,s['mass_kg']*s['oxidation_capacity_fraction']-self.uptake)*(-math.expm1(-k*h)),self.chamber[1]*M_O2);qh=dl*s['loss_heat_j_kg']+du*s['oxidation_heat_j_kg'];eout=dl*s['heat_capacity_j_kg_k']*(T-p['ambient_k']);mass+=du-dl;energy+=qh-eout
   values=self._thermal_solution(h,mass,energy)
   if min(values[:2])<=0 or max(values[:2])>self._pan_limit()+1e-8:
    self.model_fault='THERMAL_MODEL_RANGE';self.thermal_enabled=False;dl=du=qh=eout=0.;mass=self._mass();values=self._thermal_solution(h,mass,self.sample_energy)

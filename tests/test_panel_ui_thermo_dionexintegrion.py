@@ -676,7 +676,9 @@ class SyncAuditFixes(unittest.TestCase):
         r.step(1, 61)
         self.assertEqual(r.val('acquisition.phase'), 'succeeded')
         self.assertGreater(max(p['conductivity_s_m'] for p in r.call(r.A, 'process.measure')['points']), 0)
-        self.assertFalse(r.val('electrolytics.egc_on'))                       # the run ends with the pump off: always off without flow
+        self.assertTrue(r.val('electrolytics.egc_on'))                        # 1.3.2 (fixR5): the pump keeps running after the run (p.145)
+        r.tap('h_flow')                                                       # pump off from the app ...
+        self.assertFalse(r.val('electrolytics.egc_on'))                       # ... the electrolytics are always off without flow
 
 
 class RenderAndContract(unittest.TestCase):

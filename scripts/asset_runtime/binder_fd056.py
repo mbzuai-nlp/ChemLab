@@ -41,7 +41,7 @@ from pathlib import Path
 PROTOCOL_VERSION = "1.0.0"
 ASSET_TYPE_ID = "instrument.binder_fd056"
 CATALOG_ID = "CHEM-011"
-ASSET_VERSION = '1.1.1'
+ASSET_VERSION = '1.1.4'   # 1.1.4 (2026-11-02): door hinge damping 2.4 N.m.s/rad (URDF / Matterix scene only);  1.1.3 (2026-10-31): rack_ladders collision = the ladder pieces (geometry only); 1.1.2 (2026-10-27, geometry): envelope incl. fittings recorded (contract only)
 ROOT = Path(__file__).resolve().parents[2]
 ASSET_DIR = ROOT / 'assets/expansion_batch05/t4_measure/binder_fd056'
 LIBS = {'instrument': 'instrument_model.json', 'loads': 'load_templates.json'}

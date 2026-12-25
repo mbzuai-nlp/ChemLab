@@ -320,7 +320,7 @@ for _k, _v in UNSUPPORTED.items():
 
 
 # ---------------------------------------------------------------- softkey menu (operating manual chapters 5-8): device settings and functions
-ASSET_VERSION = '1.3.1'   # 1.3.1 (2026-10-22): recorder p1/p2 output clamped to the TPR265 chart end (an evacuated empty inlet crashed read)
+ASSET_VERSION = '1.3.3'   # 1.3.2 (2026-11-01): display pod without joint friction, damping 3 N.m.s/rad (joint data only); 1.3.1 (2026-10-22): recorder p1/p2 output clamped to the TPR265 chart end (an evacuated empty inlet crashed read)
 TPR265_CHART_MIN_PA = 1e-2   # the TPR265 recorder chart (appendix fig. 11-1) starts at 1e-4 mbar = 1.5 V; lower inlet pressures read as the chart end
 PRESSURE_UNITS = {'mbar': 100.0, 'Pa': 1.0, 'Torr': 133.322368, 'atm': 101325.0}                      # Pa per unit (manual 6.4.4)
 LEAK_UNITS = {'mbar l/s': 0.1, 'Pa m3/s': 1.0, 'Torr l/s': 0.133322368, 'atm cc/s': 0.101325}      # Pa m3/s per unit

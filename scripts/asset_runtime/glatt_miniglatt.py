@@ -4,7 +4,7 @@ import copy, importlib.util, json, math
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-SLUG='glatt_miniglatt'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-061'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.2.0'
+SLUG='glatt_miniglatt'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-061'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.2.1'
 TEMPLATE_REL='assets/reactions/glatt_miniglatt_granulation_library/templates.json'
 BOOL={'type':'boolean'}; TEXT={'type':'string'}
 
@@ -351,6 +351,61 @@ class GlattMiniglattRuntime:
         liquid=dict(source_tag=r['reference_id'],volume_m3=a['volume_m3'],density_kg_m3=rho if rho is not None else a['density_kg_m3_if_unmeasured'],binder_mass_fraction=r['binder_mass_fraction'],accept_water_only=a['accept_water_only'])
         validate(LIQUID,liquid);self._invoke('liquid.load',liquid)
         return dict(loaded=True,density_kg_m3=liquid['density_kg_m3'],binder_mass_fraction=liquid['binder_mass_fraction'],density_source=src,viscosity_pa_s=p.get('viscosity_pa_s'),surface_tension_n_m=p.get('surface_tension_n_m'))
+    def world_set_bed(self,core_kg,binder_kg,water_kg,particle_density_kg_m3,d30_m,voidage,sphericity,aggregation_s_inv,breakage_s_inv,
+                      source_tag='world',same_batch=False,entrainment_s_inv=None):
+        """Trusted host entry (1.2.1, chemlab material world; not a capability): what the process cup holds now.  powder.load fills
+        the cup once per instance; in the lab the operator fills the cup with powder (tower open), and after a run scoops the granules out
+        (Mini-/Midi-Glatt brochure p.2, p.5: Mini-Glatt batch sizes 25-375 g, Micro-Kit from 2.5 g; the cup comes off the tower).  The host
+        gives the cup's core, binder and water masses, the particle density and the number-mean (d30) diameter of what is in it; core
+        0 = empty cup.  same_batch=True (a part was taken out of the same batch) keeps the agglomeration reference (particle count at the
+        start) in proportion to the core mass; otherwise the new contents start a new batch.  entrainment_s_inv (optional): the batch's net
+        rate of loss to the filter cartridges (with their blow-back cleaning; brochure p.3) instead of the plant's value.  What leaves or enters the cup goes back to
+        / comes from the host ('initial').  Refused while running, blowing back, with the tower closed or the air on (BUSY /
+        PRECONDITION_FAILED), without the plant, or with a core mass outside the batch range of the fitted cup (BATCH_RANGE; what
+        remains of the same batch after scooping out may be less); a refusal changes nothing."""
+        self._access()
+        if not self.plant:raise ActionRejected('PRECONDITION_FAILED')
+        for v in (core_kg,binder_kg,water_kg):
+            if isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or v<0:raise ActionRejected('INVALID_ARGUMENT')
+        old=list(self.mass['bed']);n_old=self.particles['bed']
+        if core_kg<=0:
+            for i in range(3):self.mass['initial'][i]-=old[i];self.mass['bed'][i]=0.
+            self.particles['bed']=0.;self.powder=None;self.n_initial=0.;self.sensible['collected']+=self.sensible['bed'];self.sensible['bed']=0.;self.revision+=1
+            return dict(loaded=False,empty=True)
+        lo,hi=(.0025,self.micro_max) if self.micro else (.025,.375)
+        if core_kg+binder_kg>hi or (core_kg+binder_kg<lo and not (same_batch and self.powder)):raise ActionRejected('BATCH_RANGE')   # a remainder may be small
+        p=dict(source_tag=source_tag,dry_mass_kg=max(core_kg+binder_kg,.0025),water_mass_kg=min(.2,water_kg),particle_density_kg_m3=particle_density_kg_m3,
+               seed_diameter_m=d30_m,voidage=voidage,sphericity=sphericity,aggregation_s_inv=aggregation_s_inv,breakage_s_inv=breakage_s_inv,
+               accept_host_material=True)
+        validate(POWDER,p)
+        if entrainment_s_inv is not None:
+            validate(number('1/s',0,.01),entrainment_s_inv);p['entrainment_s_inv']=float(entrainment_s_inv)
+        new=[core_kg,binder_kg,water_kg];n=(core_kg+binder_kg)/(particle_density_kg_m3*math.pi*d30_m**3/6)
+        if same_batch and self.powder and old[0]>0:self.n_initial=self.n_initial*core_kg/old[0]
+        else:self.n_initial=n
+        for i in range(3):self.mass['initial'][i]+=new[i]-old[i];self.mass['bed'][i]=new[i]
+        self.particles['bed']=n;self.powder=p
+        if sum(old)>0 and sum(new)<sum(old):                       # the scooped-out part leaves with its sensible heat (as product.collect)
+            e=self.sensible['bed']*(1-sum(new)/sum(old));self.sensible['bed']-=e;self.sensible['collected']+=e
+        self.revision+=1
+        return dict(loaded=True,particles=n)
+    def world_load_liquid(self,volume_m3,density_kg_m3,binder_mass_fraction,source_tag='world'):
+        """Trusted host entry (1.2.1): the spray liquid the peristaltic pump draws is a new solution (liquid.load takes one per instance).
+        The previous liquid left in the tank goes back to the host; volume 0 = no liquid (the tube out of the bottle).  Refused while running
+        (BUSY), without powder in the cup or the plant (PRECONDITION_FAILED), or with values outside the liquid.load ranges (INVALID_ARGUMENT)."""
+        if self.phase=='running' or self.pulse>0:raise ActionRejected('BUSY')
+        if not self.plant:raise ActionRejected('PRECONDITION_FAILED')
+        empty=isinstance(volume_m3,(int,float)) and not isinstance(volume_m3,bool) and volume_m3==0
+        a=dict(source_tag=source_tag,volume_m3=1e-9 if empty else volume_m3,density_kg_m3=density_kg_m3,binder_mass_fraction=binder_mass_fraction,accept_water_only=True)
+        validate(LIQUID,a)
+        for i in range(3):self.mass['initial'][i]-=self.mass['tank'][i];self.mass['tank'][i]=0.
+        if empty:
+            self.liquid=None
+        else:
+            self.liquid=a;m=volume_m3*density_kg_m3;self.mass['tank']=[0.,m*binder_mass_fraction,m*(1-binder_mass_fraction)]
+            for i in range(3):self.mass['initial'][i]+=self.mass['tank'][i]
+        self.revision+=1
+        return dict(loaded=not empty)
     def _tick(self,dt):
         p=self.plant;ta=p['ambient_k'];self.actual_spray=0.
         # Blowback is finite duration, isolated from process/atomizing gas. Return dry captured solids and their sensible energy.
@@ -385,7 +440,7 @@ class GlattMiniglattRuntime:
         self.sensible['bed']+=(qc-loss)*dt-evap*p['latent_j_kg']-vapor_heat;self.mass['bed'][2]-=evap;self.mass['vapor'][2]+=evap
         self.heater_input+=power*dt;self.exhaust+=(power-qc)*dt;self.loss+=loss*dt;self.latent+=evap*p['latent_j_kg'];self.air_used+=utility*dt
         if q and hyd['fluidized']:
-            frac=1-math.exp(-p['entrainment_s_inv']*dt);dry=sum(self.mass['bed'][:2]);energy=dry*frac*p['solid_cp_j_kg_k']*(self._temperature()-ta)
+            frac=1-math.exp(-(self.powder or {}).get('entrainment_s_inv',p['entrainment_s_inv'])*dt);dry=sum(self.mass['bed'][:2]);energy=dry*frac*p['solid_cp_j_kg_k']*(self._temperature()-ta)
             for i in [0,1]:m=self.mass['bed'][i]*frac;self.mass['bed'][i]-=m;self.mass['filter'][i]+=m
             self.sensible['bed']-=energy;self.sensible['filter']+=energy;n=self.particles['bed']*frac;self.particles['bed']-=n;self.particles['filter']+=n
         if self.phase=='running' and self.elapsed_s>=self.method['duration_s']-1e-10:self.elapsed_s=self.method['duration_s'];self._stop('succeeded')

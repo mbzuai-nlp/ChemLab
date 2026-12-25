@@ -18,19 +18,20 @@ def _eval(iid, cap, args, rid):
 
 CASES = {
     'alicat_mc_1slpm_rev6': {'steps': [
-        ('status', []),
-        ('setpoint 500sccm', []),                                                 # NO_GAS (no gas selected)
-        ('select nitrogen', [('gas.select', {'gas_id': 'gas_nitrogen'})]),
-        ('select nitrogen', []),                                                  # already selected
+        ('status', []),                                                           # the default lab has the factory gas air active
+        ('select nitrogen', [('template.list', {}), ('gas.select', {'gas_id': 'gas_nitrogen'})]),   # the gas table is read first
+        ('select nitrogen', [('template.list', {})]),                             # already selected
         ('zero', [('flow.zero', {})]),
         ('setpoint 500sccm --wait --max 1min', [('flow.set_setpoint', {'flow_rate_m3_s': 500 * SCCM})]),
         ('setpoint 2slpm', []),                                                   # OUT_OF_RANGE (1 SLPM full scale)
-        ('select argon', []),                                                     # FLOWING
+        ('select argon', [('template.list', {})]),                                # FLOWING
         ('zero', []),                                                             # FLOWING
         ('read', []),
         ('setpoint 0sccm', [('flow.set_setpoint', {'flow_rate_m3_s': 0.0})]),
-        ('select argon', [('gas.select', {'gas_id': 'gas_argon'})]),
-        ('select unobtainium', [('gas.select', {'gas_id': 'gas_unobtainium'})]),  # refused by the runtime: GAS_NOT_AVAILABLE
+        ('select argon', [('template.list', {}), ('gas.select', {'gas_id': 'gas_argon'})]),
+        ('select air', [('template.list', {}), ('gas.select', {'gas_id': 'mix_air'})]),            # air is the mixture mix_air
+        ('select unobtainium', [('template.list', {})]),                          # not in the gas table: UNKNOWN_GAS before sending
+        ('select ammonia', [('template.list', {})]),                              # in the table, needs the lab's approval: GAS_NOT_AVAILABLE
         ('start', []),                                                            # not supported (continuous controller)
     ]},
     'bronkhorst_p702cv_5bar_gauge_n2': {'steps': [

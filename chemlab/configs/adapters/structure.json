@@ -1213,6 +1213,7 @@
     ],
     "analyze": [
      "what=index (threshold=), what=strategy (resolution= completeness= redundancy= exposure= exposure_high= width= distance=), what=reduce (index=ID), what=identify",
+     "what=index reports the lattice (metric) symmetry from the cell geometry only - a pseudo-symmetric cell (e.g. monoclinic with a ~ c, aspirin) shows a higher lattice there; what=strategy gives the Laue class of the pre-experiment intensities (laue_class, crystal_system) and what=reduce the final Laue class and space group (manual: Lattice wizard p.13-14, data reduction p.18)",
      "manual: XtaLAB Synergy user manual pp.15-24; CrysAlisPro note pp.1-8"
     ],
     "align": [

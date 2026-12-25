@@ -1,7 +1,7 @@
 """CHEM-117 finite DLS/ELS optical sample and explicit measured-data transfer."""
 from pathlib import Path
 import copy,math,json,importlib.util
-PROTOCOL_VERSION='1.0.0';SLUG='antonpaar_litesizerdls';CATALOG_ID='CHEM-117';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.4';SLUG='antonpaar_litesizerdls';CATALOG_ID='CHEM-117';ASSET_TYPE_ID='instrument.'+SLUG  # 1.0.4 (2026-11-02): the cuvette holder's jaws end 23 mm under the seated cuvette's top (manual Fig. 9-3; geometry / scene only); 1.0.3 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); 1.0.2 (2026-11-02): the modelled quartz cuvette, cap and Omega cell are hidden slot occupants in the Matterix scene (scene only)
 ROOT=Path(__file__).resolve().parents[2];ASSET=ROOT/'assets/expansion_batch03/t4_measure'/SLUG
 class ActionRejected(ValueError):pass
 def number(unit='1',lo=None,hi=None):
@@ -140,7 +140,7 @@ class AntonpaarLitesizerdlsRuntime:
   return AntonpaarLitesizerdlsSession(self,principal_id)
  def describe(self):return export_antonpaar_litesizerdls_contract_metadata()
  def eta(self):
-  p=self.plant;return p['true_viscosity_pa_s']*math.exp(p['viscosity_activation_j_mol']/R*(1/self.temperature-1/p['viscosity_reference_k'])) if p else .001
+  p=(self.sample or {}).get('world') or self.plant;return p['true_viscosity_pa_s']*math.exp(p['viscosity_activation_j_mol']/R*(1/self.temperature-1/p['viscosity_reference_k'])) if p else .001
  def indicated(self):return (self.block*self.plant['temperature_gain']+self.plant['temperature_offset_k']-self.tcal[1])/self.tcal[0] if self.plant else self.block
  def active(self):return self.powered and self.warmup>=360-1e-8 and self.phase=='running' and self.stage=='acquiring' and self.lid<1e-5 and self.lift<1e-5
  def field(self):return self.method['field_v_m'] if self.active() and self.method['mode']=='zeta' else 0.
@@ -238,17 +238,18 @@ class AntonpaarLitesizerdlsRuntime:
    if not self.powered or self.warmup<360-1e-8 or not self.sample or not self.method:raise ActionRejected('NOT_READY')
    if self.lid>.001 or self.lift>.001 or self.caplift>.001:raise ActionRejected('CLOSURE_INTERLOCK')
    if self.method['temperature_k']<self.plant['dewpoint_k'] and (not self.purge or self.gas<=0):raise ActionRejected('PURGE_REQUIRED')
-   ref=LIB['substances'][self.sample['reference_id']]
+   ref=self._reference()
    if self.method['mode']=='zeta':
     if self.cell!='omega':raise ActionRejected('CELL_COMPATIBILITY')
     if ref['value']['zeta_v'] is None:raise ActionRejected('ZETA_UNAVAILABLE')
-   self.phase='running';self.stage='equilibrating';self.failure='';self.elapsed=self.stable=self.sample_timer=0.;self.count=0;self.corr=[];self.lag=[];self.dls=None;self.els=None;self.warnings=['cross_instrument_and_conditions_transfer_engineering_assumption'];self.result_source=ref['source']['url'];self.result_mode=self.method['mode'];self.evidence='measured_literature raw_g2; derived timewarp and inversion' if ref['value']['g2'] and self.method['mode']=='dls' else 'measured_literature scalar inputs; engineering_assumption signal; derived inversion';self.serial+=1;self.operation_id=self.instance_id+':'+str(self.serial);return dict(operation_id=self.operation_id,phase=self.phase)
+   self.phase='running';self.stage='equilibrating';self.failure='';self.elapsed=self.stable=self.sample_timer=0.;self.count=0;self.corr=[];self.lag=[];self.dls=None;self.els=None;self.warnings=['cross_instrument_and_conditions_transfer_engineering_assumption'];self.result_source=ref['source']['url'];self.result_mode=self.method['mode'];self.evidence=('material world sample (trusted host load_world_sample): true size distribution, dispersant viscosity and refractive index from the material world; Rayleigh-Gans-Debye intensity weighting; derived inversion with the entered values' if self.sample.get('world') else 'measured_literature raw_g2; derived timewarp and inversion' if ref['value']['g2'] and self.method['mode']=='dls' else 'measured_literature scalar inputs; engineering_assumption signal; derived inversion');self.serial+=1;self.operation_id=self.instance_id+':'+str(self.serial);return dict(operation_id=self.operation_id,phase=self.phase)
   raise ActionRejected('UNKNOWN_CAPABILITY')
  def _end(self,phase,failure=''):
   self.phase=phase;self.stage='complete' if phase=='succeeded' else phase;self.failure=failure
   if failure:self.warnings.append(failure)
   if self.operation_id:self.records[self.operation_id]=self._result()
  def _capture(self):
+  if self.sample.get('world'):return self._capture_world()
   m=self.method;p=self.plant;ref=LIB['substances'][self.sample['reference_id']];rng=np.random.default_rng(1901+self.count)
   if m['mode']=='dls':
    if ref['value']['g2']:
@@ -266,6 +267,51 @@ class AntonpaarLitesizerdlsRuntime:
     phase=q*(sign*mu*field+p['eof_velocity_m_s'])*t+.21+rng.normal(0,p['phase_noise_sd_rad'],len(t));wrapped=np.angle(np.exp(1j*phase));unwrapped=np.unwrap(wrapped);fit=np.polyfit(t,unwrapped,1);slopes.append(fit[0]);traces.append(wrapped.tolist());residual.append(np.std(unwrapped-np.polyval(fit,t)))
    qm=wavevector(m['entered_refractive_index'],15);measured=((slopes[0]-slopes[1])/(2*qm*field)-self.mcal[1])/self.mcal[0];zeta=3*m['entered_viscosity_pa_s']*measured/(2*EPS0*m['entered_relative_permittivity']*m['henry_f']);self.els=dict(mobility_m2_v_s=float(measured),zeta_v=float(zeta),field_v_m=field,time_s=t.tolist(),phase_plus_rad=traces[0],phase_minus_rad=traces[1],phase_residual_rad=float(max(residual)),source='engineered antisymmetric ELS phase; not OEM cmPALS acquisition');self.warnings=list(dict.fromkeys(self.warnings+['source_zeta_condition_transfer; Henry model and constant EOF explicit; nonlinear surface conduction omitted']))
   self.count+=1
+ # ---------------------------------------------------------------- material world (2026-10-28, asset 1.0.1): material-world samples
+ WORLD_MIN_CONC=((10e-9,.5),(100e-9,.1),(1e-6,.01),(math.inf,.1))   # manual D51IB001EN-C p.24: minimum concentration (kg/m3 = mg/mL) by size
+ def _reference(self):
+  """The library record of the loaded sample, or for a world sample a record without g2 or zeta data (its source text)."""
+  if self.sample.get('world'):return {'source':{'url':self.sample['world']['source']},'value':{'g2':None,'zeta_v':None,'diameter_m':None}}
+  return LIB['substances'][self.sample['reference_id']]
+ def load_world_sample(self,*,sample_id,volume_m3,particle_mass_kg,initial_temperature_k,aqueous,diameters_m,number_fractions,true_viscosity_pa_s,viscosity_reference_k,viscosity_activation_j_mol,true_refractive_index,label='',source=''):
+  """Trusted host entry (2026-10-28, asset 1.0.1): a colloid made in the material world into the opened cell holder, in
+  place of sample.load (which takes the library's reference colloids only).  diameters_m (ascending) with number_fractions give the
+  TRUE particle size distribution (number basis, hydrodynamic = geometric diameter); true_viscosity_pa_s at viscosity_reference_k with
+  viscosity_activation_j_mol (Arrhenius in T, as the plant model) and true_refractive_index are the dispersant's TRUE properties.
+  The correlation function is computed from them (g1 = sum I_i exp(-q^2 D_i t), intensity weights I_i ~ N_i d_i^6 P(q d_i / 2) with the
+  Rayleigh-Gans-Debye sphere form factor P(x) = [3 (sin x - x cos x) / x^3]^2), and analysed with the ENTERED viscosity and refractive
+  index of method.configure, so a wrong entry gives a wrong size.  Below the manual's minimum concentration for the size (p.24 table)
+  the run fails with LOW_COUNT_RATE.  The world gives no zeta potential: a zeta run on a world sample is refused (ZETA_UNAVAILABLE).
+  Access and cell rules as sample.load (cuvette lifted and uncapped; quartz/polystyrene cuvette 0.85-3 mL, Omega cell 0.65-0.9 mL
+  aqueous; particles at most 10 % of the liquid mass; liquid within the plant's liquid range).  Refused calls change nothing."""
+  if not self.plant:raise ActionRejected('NOT_CONFIGURED')
+  if self.phase=='running':raise ActionRejected('BUSY')
+  for k,v in [('volume_m3',volume_m3),('particle_mass_kg',particle_mass_kg),('initial_temperature_k',initial_temperature_k),('true_viscosity_pa_s',true_viscosity_pa_s),('viscosity_reference_k',viscosity_reference_k),('viscosity_activation_j_mol',viscosity_activation_j_mol),('true_refractive_index',true_refractive_index)]:
+   if isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v):raise ActionRejected('INVALID_ARGUMENT')
+  validate(BOOL,aqueous);validate(TEXT,sample_id);validate(TEXT,label);validate(TEXT,source)
+  try:d=np.asarray(diameters_m,float);n=np.asarray(number_fractions,float)
+  except (TypeError,ValueError):raise ActionRejected('INVALID_ARGUMENT')
+  if d.ndim!=1 or n.shape!=d.shape or len(d)<1 or not np.all(np.isfinite(d)) or not np.all(np.isfinite(n)) or np.any(d<=0) or np.any(np.diff(d)<=0) or np.any(n<0) or n.sum()<=0:raise ActionRejected('INVALID_ARGUMENT')
+  if not 1e-5<=true_viscosity_pa_s<=.1 or not 1.2<=true_refractive_index<=1.8 or viscosity_activation_j_mol<0 or not 250<=viscosity_reference_k<=400 or volume_m3<=0 or particle_mass_kg<=0:raise ActionRejected('INVALID_ARGUMENT')
+  if self.sample or self.lift<.10 or self.caplift<.02:raise ActionRejected('SAMPLE_ACCESS_INTERLOCK')
+  if self.cell=='omega' and (not aqueous or not 650e-9<=volume_m3<=900e-9):raise ActionRejected('CELL_COMPATIBILITY')
+  if self.cell=='quartz' and not .85e-6<=volume_m3<=3e-6:raise ActionRejected('CELL_VOLUME')
+  if particle_mass_kg>volume_m3*self.plant['solvent_density_kg_m3']*.1:raise ActionRejected('DILUTE_MODEL_LIMIT')
+  if not self.plant['min_liquid_k']<=initial_temperature_k<=self.plant['max_liquid_k']:raise ActionRejected('LIQUID_PHASE_UNMODELED')
+  keep=n>0;d=d[keep];n=n[keep]/n[keep].sum()
+  world=dict(diameters_m=d.tolist(),number_fractions=n.tolist(),true_viscosity_pa_s=float(true_viscosity_pa_s),viscosity_reference_k=float(viscosity_reference_k),viscosity_activation_j_mol=float(viscosity_activation_j_mol),true_refractive_index=float(true_refractive_index),label=label,source=source or 'material world sample'+(' '+label if label else ''))
+  a=dict(sample_id=sample_id,reference_id='',volume_m3=float(volume_m3),particle_mass_kg=float(particle_mass_kg),initial_temperature_k=float(initial_temperature_k),aqueous=aqueous,bubble_free=True,accept_cross_instrument_transfer=True,world=world)
+  self.sample=a;self.temperature=a['initial_temperature_k'];self.loaded_liquid+=a['volume_m3']*self.plant['solvent_density_kg_m3'];self.loaded_particles+=a['particle_mass_kg'];self.heat_in+=self.capacity()*(self.temperature-self.plant['ambient_k']);self.revision+=1;return {'loaded':True}
+ def _capture_world(self):
+  m=self.method;p=self.plant;wd=self.sample['world'];rng=np.random.default_rng(1901+self.count)
+  q=wavevector(wd['true_refractive_index'],m['angle_deg']);d=np.asarray(wd['diameters_m']);n=np.asarray(wd['number_fractions']);x=q*d/2
+  P=np.where(x>1e-4,(3*(np.sin(x)-x*np.cos(x))/np.maximum(x,1e-12)**3)**2,1.);I=n*d**6*P;I=I/I.sum()
+  zmean=float(np.sum(I*d));conc=self.sample['particle_mass_kg']/self.sample['volume_m3']
+  if conc<next(c for top,c in self.WORLD_MIN_CONC if zmean<top):raise ActionRejected('LOW_COUNT_RATE')
+  rate=q*q*KB*self.temperature/(3*math.pi*self.eta()*d);lag=np.geomspace(1e-7,10.,280);g1=np.exp(-np.outer(lag,rate))@I;g2=1+p['beta']*g1*g1
+  g2=g2+rng.normal(0,p['correlation_noise_sd']/math.sqrt(m['acquisition_s']),len(g2));self.lag=lag.tolist();self.corr.append(g2.tolist());mean=np.mean(self.corr,axis=0)
+  self.warnings=list(dict.fromkeys(self.warnings+['material_world_sample: Rayleigh-Gans-Debye intensity weighting of the true number distribution']))
+  self.dls=analyze(lag,mean,self.indicated(),m['entered_viscosity_pa_s'],m['entered_refractive_index'],m['angle_deg'],self.dcal,m['regularization']);self.count+=1
  def step(self,dt):
   validate(number('s',0,7200),dt);self.pending+=dt
   while self.pending>=DT-1e-10:
@@ -309,7 +355,7 @@ class AntonpaarLitesizerdlsSession:
   if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
   if instance_id is not None:self._target(instance_id)
   if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-  m=export_antonpaar_litesizerdls_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+  m=export_antonpaar_litesizerdls_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
  def read(self,*,instance_id,state_ids=None):
   self._target(instance_id);h=self._host;v=h.read(self._role);ids=list(v) if state_ids is None else state_ids
   if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')

@@ -809,5 +809,40 @@ class Sweep20261019(unittest.TestCase):
         self.assertEqual(r2.val('system.status'), 'Unload / Load')
 
 
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): switched off (OM 11594477 p.32, p.34) the set points are refused with PRECONDITION_FAILED, nothing
+    changes; the contract lists power.enabled; switched on they are accepted."""
+    def test_set_points_refused_while_switched_off(self):
+        c = json.loads((rt.LYOVAPOR_ASSET_DIR / 'asset.contract.json').read_text())
+        r = Rig(on=False)
+        for cap, args in [('vacuum.set_pressure', dict(pressure_pa=50.0)), ('thermal.set_temperature', dict(temperature_k=253.15))]:
+            self.assertIn('power.enabled', [x for p in c['capabilities'][cap]['preconditions'] for x in p['state_ids']], cap)
+            sids = [k for k, v in c['state_slots'].items() if (v.get('write_via') or {}).get('capability_id') == cap and k in r.E.read(instance_id=INST)['observations']]
+            before = r.E.read(instance_id=INST, state_ids=sids)['observations'] if sids else None
+            self.assertEqual(r.call(r.A, cap, expect='rejected', **args)['error']['code'], 'PRECONDITION_FAILED', cap)
+            if sids:
+                self.assertEqual(before, r.E.read(instance_id=INST, state_ids=sids)['observations'], cap)
+        assert r.switch('on')
+        for cap, args in [('vacuum.set_pressure', dict(pressure_pa=50.0)), ('thermal.set_temperature', dict(temperature_k=253.15))]:
+            r.call(r.A, cap, **args)
+
+
+class FixRoundHLayout(unittest.TestCase):
+    """chemlab fix (2026-10-27): the Method page's 'N / 35 methods' count is a content row above the method list; the list rows
+    (a selected first row is filled) used to be drawn over it."""
+    def test_method_count_is_not_covered_by_the_list(self):
+        r = Rig()
+        for _ in range(2):
+            r.call(r.A, 'methods.save', method_id=None, values={})
+        r.h.panel(INST).ui['page'] = 'methods'
+        w = r.widgets()
+        cx, cy, cw, ch = w['m_count']['rect']
+        lx, ly, lw, lh = w['method_list']['rect']
+        self.assertLessEqual(cy + ch, ly)                                       # above the list, no overlap
+        self.assertEqual(w['m_count']['text'], '2 / 35 methods')
+        self.assertTrue(r.touch(lx + 20, ly + 20))                              # the first row is where it is drawn
+        self.assertEqual(r.frame()['displays'][SCREEN]['widgets'][[x['id'] for x in r.disp()['widgets']].index('method_list')]['selected_rows'], [0])
+
+
 if __name__ == '__main__':
     unittest.main()

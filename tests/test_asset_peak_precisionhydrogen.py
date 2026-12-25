@@ -516,6 +516,18 @@ class HmiFunctions(unittest.TestCase):
         self.assertFalse(g.read('deioniser.change_pending'))                       # the dialog does not survive a power cycle
 
 
+class FixRoundH(unittest.TestCase):
+    def test_100_psi_is_the_maximum(self):
+        # round H (2026-10-27): the documented maximum is exactly 100 psi (datasheet 2023 "Max Output Pressure: 100psi/6.9bar")
+        self.assertEqual(rt.P_MAX_G, 100 * 6894.757293168361)
+        g = Rig()
+        g.ready()
+        g.call(g.A, 'settings.configure', pressure_set_pa=100 * 6894.757293168361)
+        self.assertEqual(g.read('pressure.set_pa'), 100 * 6894.757293168361)
+        g.call(g.A, 'settings.configure', pressure_set_pa=100 * 6894.757293168)   # the chemlab unit table's psi (12 decimals)
+        g.call(g.A, 'settings.configure', expect='INVALID_ARGUMENT', pressure_set_pa=6.9e5)   # 6.9 bar is the datasheet's rounded figure
+
+
 class ZCoverage(unittest.TestCase):
     def test_all_capabilities_exercised(self):
         implemented = {k for k in rt.CAPS if k not in rt.UNSUPPORTED}

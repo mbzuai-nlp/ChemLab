@@ -1,0 +1,12 @@
+{
+ "about": "where the helper (assist.py set_items) sets a thing down nearer to the front of the station than the middle of its place; each row behind its own setting",
+ "spots": [
+  {
+   "item": "waste_solid_powder",
+   "place": "mt_xpr204e:pan",
+   "nearer_m": 0.02,
+   "env": "HOST2_SET_NEARER",
+   "evidence": "a record of the project to named20.txt, evidence/k294_pick_waste_jar_beside.json: the pick with the jar at the pan's middle 0 of 3; set 20 mm nearer by the helper 5 of 5 starts of the hand, set there by hand 7 of 9; that place judged OK at 5 of 5 starts. The balance's reading: eccentricity deviation of the XPR204E at most 0.3 mg, typically 0.1 mg, at a test load of 100 g (METTLER TOLEDO, XPR Essential reference manual, 9.2 technical data)"
+  }
+ ]
+}

@@ -22,5 +22,6 @@ SOFTWARE.
 
 This licence covers the code in this repository: scripts/, tests/, examples/,
 tools/, skills/chemistry-lab-assets/scripts/, chemlab/ (the agent command line
-with its configs and tests) and the website and explorer sources. 3D models,
+with its configs and tests), training_ground/ (but for what others made in it:
+training_ground/NOTICE), vr/, render_ue5/ and the website and explorer sources. 3D models,
 asset contracts and data are covered by LICENSE-ASSETS.md.

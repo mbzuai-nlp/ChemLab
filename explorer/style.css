@@ -1,4 +1,4 @@
-/* ChemLab-Assets Explorer. Colours, fonts and rules follow the project website (an instrument datasheet):
+/* ChemLab Explorer. Colours, fonts and rules follow the project website (an instrument datasheet):
    cool enamel paper, blue-black ink, one copper-sulfate blue accent. Every colour is a token below; the 3D view
    reads the --stage-*, --grid-* and --ov-* tokens, so overlays follow the theme as well. */
 :root {

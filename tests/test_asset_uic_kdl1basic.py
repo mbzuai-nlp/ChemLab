@@ -38,6 +38,14 @@ class Kdl1Tests(unittest.TestCase):
   for cap,args in [('sample.configure',example_sample()),('method.configure',METHOD_EXAMPLE),('wiper.set',dict(speed_rad_s=float('nan'))),('feed.set',dict(rate_kg_s=True))]:
    with self.assertRaises(ActionRejected):r.invoke(cap,**args)
    self.assertEqual(s,r.debug_snapshot())
+ def test_fix_round_h_feed_up_to_the_brochure_rate(self):
+  # round H (2026-10-27): the example plant allows the brochure's typical feed rate up to 0.4 kg/h (UIC brochure p.3); wall up to 200 C
+  r=ready();self.assertAlmostEqual(r.plant['max_feed_kg_s'],.4/3600)
+  r.invoke('feed.set',rate_kg_s=3e-3/60);self.assertAlmostEqual(r.method['feed_rate_kg_s'],3e-3/60)   # 3 g/min (was HOST_LIMIT)
+  r.invoke('feed.set',rate_kg_s=.4/3600);s=r.debug_snapshot()
+  with self.assertRaises(ActionRejected) as e:r.invoke('feed.set',rate_kg_s=.41/3600)
+  self.assertEqual(str(e.exception.args[0]) if e.exception.args else '', 'HOST_LIMIT');self.assertEqual(s,r.debug_snapshot())
+  self.assertEqual(r.describe()['asset_version'],ASSET_VERSION)
  def test_finite_feed_cap(self):
   r=UicKdl1basicRuntime();r.invoke('plant.configure',**PLANT_EXAMPLE);r.invoke('method.configure',**METHOD_EXAMPLE);s=example_sample();s['species'][0]['amount_mol']=10
   with self.assertRaises(ActionRejected):r.invoke('sample.configure',**s)
@@ -104,4 +112,27 @@ class Kdl1Tests(unittest.TestCase):
   a.step(50)
   for i in range(500):b.step(.1)
   np.testing.assert_allclose(a.products,b.products,atol=1e-12);np.testing.assert_allclose(a.film,b.film,atol=1e-12)
+class FixRound5World(unittest.TestCase):
+ """1.0.2: a trusted world host owns the matter; the runtime is controller and display (world_attach/update/status)."""
+ def attached(self,charged=True):
+  r=ready();r.world_attach(instance_id='kdl1_01',evidence='test');self.assertFalse(r.read('evaluator')['sample.configured']);self.assertEqual(r.feed.size,0)
+  r.world_update(instance_id='kdl1_01',charged=charged,feed_rate_kg_s=0.,product_volumes_m3=[[0.]*3,[0.]*3],feed_mol=.5)
+  return r
+ def test_ready_and_pushed_feed(self):
+  r=self.attached();m=dict(METHOD_EXAMPLE,duration_s=600.,timeout_s=700.,wall_temperature_k=373.15,pressure_pa=100.);r.invoke('method.configure',**m)
+  r.invoke('acquisition.start');self.assertFalse(r.world_status(instance_id='kdl1_01')['ready'])
+  r.step(60.);s=r.world_status(instance_id='kdl1_01');self.assertTrue(s['ready']);self.assertEqual(s['bottles'],[[0,1],[0,1]])
+  r.world_update(instance_id='kdl1_01',charged=True,feed_rate_kg_s=2e-5,product_volumes_m3=[[1e-5,0,0],[2e-5,0,0]],feed_mol=.4,film_mol=.01,film_volume_m3=1e-6)
+  r.step(1.);v=r.read('evaluator');self.assertEqual(v['feed.rate_kg_s'],2e-5);self.assertEqual(v['truth.feed_mol'],.4);self.assertAlmostEqual(v['truth.film_thickness_m'],1e-4)
+  self.assertEqual(r.products.size,0);self.assertTrue(r.history)
+ def test_full_flask_ends_and_new_recipe_restarts(self):
+  r=self.attached();r.invoke('acquisition.start');r.step(10.)
+  r.world_update(instance_id='kdl1_01',charged=True,feed_rate_kg_s=0.,product_volumes_m3=[[1e-4,0,0],[0,0,0]])
+  r.step(1.);self.assertEqual((r.phase,r.fault),('failed','RECEIVER_CAPACITY_TERMINATION'))
+  r.invoke('method.configure',**METHOD_EXAMPLE);self.assertEqual((r.phase,r.elapsed_s),('idle',0.))
+ def test_world_refusals(self):
+  r=self.attached(charged=False);self.assertRaises(ActionRejected,r.invoke,'acquisition.start')
+  self.assertRaises(ActionRejected,r.invoke,'sample.configure',**example_sample())
+  self.assertRaises(ActionRejected,r.world_update,instance_id='kdl1_01',charged=True,feed_rate_kg_s=-1.,product_volumes_m3=[[0.]*3,[0.]*3])
+  self.assertEqual(r.invoke('method.configure',**dict(METHOD_EXAMPLE,wall_temperature_k=450.)),{'configured':True})   # no fit domain of a runtime charge
 if __name__=='__main__':unittest.main()

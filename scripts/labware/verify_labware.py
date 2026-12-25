@@ -102,6 +102,8 @@ def verify_asset(d: Path, run_contract: bool = True) -> dict:
     lw = man.get("labware") or {}
     slug = d.name
     u = Urdf(d / "model.urdf")
+    if isinstance(man["components"], dict):   # some manifests list the parts by name
+        man["components"] = [{"id": k, **v} for k, v in man["components"].items()]
     comp_ids = [c["id"] for c in man["components"]]
     # ---------------------------------------------------------------- files / urdf
     missing = [p for k, p in man["artifacts"].items() if p and k != "meshes_dir" and not (d / p).exists()]

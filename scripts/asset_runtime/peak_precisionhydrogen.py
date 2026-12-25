@@ -38,7 +38,7 @@ import tempfile
 from pathlib import Path
 
 PROTOCOL_VERSION = "1.0.0"
-ASSET_VERSION = '1.1.1'
+ASSET_VERSION = '1.1.3'   # 1.1.2 (2026-10-27): maximum outlet pressure exactly 100 psi (was 689475.7 Pa, below 100 psi)
 ASSET_TYPE_ID = "instrument.peak_precisionhydrogen"
 CATALOG_ID = "CHEM-196"
 ROOT = Path(__file__).resolve().parents[2]

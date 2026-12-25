@@ -10,6 +10,9 @@ def array(s,n=None):return dict(type='array',items=s,minItems=n or 0,**({'maxIte
 PLANT=obj({'frequency_hz':number('Hz',35,65),'twist_amplitude_rad':number('rad',0,.03),'lift_ramp_m_s':number('m/s',.0001,.05),'dry_material_reviewed':BOOL,'coefficient_evidence':TEXT})
 PLANT_EXAMPLE=dict(frequency_hz=47.5,twist_amplitude_rad=.012,lift_ramp_m_s=.005,dry_material_reviewed=True,coefficient_evidence='explicit_host_parameters_not_factory_load_response')
 METHOD=obj({'total_lift_m':LIFT,'duration_s':number('s',60,5940),'interval_enabled':BOOL,'interval_drive_s':number('s',1,99)})
+COVER_MAX_M=.50   # world-side P3 2026-11-02: the standard clamping lid lifted off its threaded rods (manual 5.1 p.20) is stood in for by a
+                  # lift of 0.50 m over the stack (the arm's top-down access to the top sieve clears it); was 0.14 m (a proxy that left the lid over
+                  # the stack).  The open rules (sample.configure / product.collect: lid >= 0.139 m) are unchanged.
 METHOD_EXAMPLE=dict(total_lift_m=.0012,duration_s=60.,interval_enabled=True,interval_drive_s=3.)
 BIN=obj({'diameter_m':number('m',1e-6,.025),'mass_fraction':number('1',0,1)})
 SAMPLE=obj({'sample_id':TEXT,'substance_id':TEXT,'mass_kg':number('kg',1e-9,3),'bins':dict(type='array',items=BIN,minItems=1,maxItems=30),'sieve_apertures_m':array(number('m',40e-6,.025),6),'stack_mass_kg':number('kg',.1,6),'packing_fraction':number('1',.05,1),'maximum_sieve_load_m3':number('m^3',1e-9,.001),'passage_rate_s':number('1/s',0,5),'relative_humidity':number('1',0,1),'humidity_exponent':number('1',0,10),'kinetic_evidence':TEXT})
@@ -22,7 +25,7 @@ CAPS={
  'sample.configure':(SAMPLE,obj({'configured':BOOL,'attachment_event':TEXT}),['cover','pan','sieve_5'],'宿主装入有限样品与六级孔径；不是机器人装筛','configuration','evaluator',example_sample()),
  'mount.configure':(obj({'clamped':BOOL}),obj({'clamped':BOOL}),['cover','tightener_0','tightener_1'],'宿主确认筛组夹紧，不冒充夹紧力传感器','configuration','evaluator',dict(clamped=True)),
  'power.set':(obj({'enabled':BOOL}),obj({'enabled':BOOL}),['main_switch','housing'],'主电源教学状态；断电取消未完成筛分','device_command','agent',dict(enabled=True)),
- 'cover.set':(obj({'lift_m':number('m',0,.14)}),obj({'lift_m':number('m',0,.14)}),['cover'],'手动盖升降目标；只能停振并解除夹紧','device_command','agent',dict(lift_m=.14)),
+ 'cover.set':(obj({'lift_m':number('m',0,COVER_MAX_M)}),obj({'lift_m':number('m',0,COVER_MAX_M)}),['cover'],'手动盖升降目标（盖在筛组上方的高度；0.50 m代表从螺杆上取下）；只能停振并解除夹紧','device_command','agent',dict(lift_m=.14)),
  'sieving.set_lift':(obj({'total_lift_m':LIFT}),obj({'total_lift_m':LIFT}),['panel','shaker'],'只改峰峰行程目标，实际包络在step演化','device_command','agent',dict(total_lift_m=.0015)),
  'sieving.set_acceleration':(obj({'acceleration_m_s2':number('m/s^2',9.81,15.1*9.81)}),obj({'total_lift_m':LIFT}),['panel','shaker'],'依据宿主频率将峰值加速度换算总行程，仍受3mm上限','device_command','agent',dict(acceleration_m_s2=50.)),
  'sieving.adjust_lift':(obj({'direction':dict(type='integer',enum=[-1,1],**{'x-unit':'1'})}),obj({'total_lift_m':LIFT}),['button_amplitude_minus','button_amplitude_plus','shaker'],'膜按键单次10µm总行程教学增减；不实现长按固件','device_command','agent',dict(direction=1)),
@@ -48,7 +51,7 @@ slot('sieving.target_total_lift_m',LIFT,'m','振幅设定=峰峰总行程SH，�
 slot('sieving.indicated_total_lift_m',number('m',0,.003),'m','理想包络读数，非已标定闭环传感器',c='shaker')
 slot('sieving.indicated_acceleration_m_s2',number('m/s^2',0),'m/s^2','正弦运动由宿主频率推导的峰值加速度',c='shaker')
 slot('shaker.z_m',number('m',-.0015,.0015),'m','筛台相对静止位的垂直位移','scene',c='shaker');slot('shaker.twist_rad',number('rad',-.03,.03),'rad','宿主假设的扭动幅值','scene',c='platform')
-slot('cover.lift_m',number('m',0,.14),'m','盖相对静止筛组的位置','scene',c='cover');slot('cover.target_m',number('m',0,.14),'m','手动盖目标','setpoint',c='cover',w=('cover.set','lift_m'))
+slot('cover.lift_m',number('m',0,COVER_MAX_M),'m','盖相对静止筛组的位置（0=压在筛组上；0.50 m代表从螺杆上取下）','scene',c='cover');slot('cover.target_m',number('m',0,COVER_MAX_M),'m','手动盖目标','setpoint',c='cover',w=('cover.set','lift_m'))
 slot('panel.time_min',number('1',0,99),'1','总计时剩余分钟教学显示');slot('panel.interval_s',number('s',1,99),'s','间歇驱动秒数设定')
 slot('truth.fraction_mass_kg',array(number('kg',0),7),'kg','六张筛自顶向下及底盘有限质量','process_truth','evaluator',c='pan')
 for k,u,zh in [('sample_mass_kg','kg','装料质量守恒基准'),('collected_mass_kg','kg','已由宿主移到接收器的质量'),('skeletal_volume_m3','m^3','mass/真实参考骨架密度'),('bulk_volume_m3','m^3','骨架体积/宿主堆积率')]:slot('truth.'+k,number(u,0),u,zh,'process_truth','evaluator',c='pan')
@@ -58,7 +61,7 @@ for k,u,zh in [('sample_mass_kg','kg','装料质量守恒基准'),('collected_ma
 # operating hours, the calibration reminder date and the date after a flat battery; a finished or stopped sieving can be started again
 # (cycle.rearm).  The 1.0.0 commands in CAPS keep their meaning; the panel layer (panel_ui.json) drives both.
 # 1.3.0 (2026-10-21): the panel spec draws the four seven-segment windows of Fig. 9 as four displays (time, amplitude, interval, memory)
-ASSET_VERSION='1.3.0';ASSET_DIR=ROOT/'assets/expansion_batch03/t1_thermal/retsch_as200'
+ASSET_VERSION='1.3.4';ASSET_DIR=ROOT/'assets/expansion_batch03/t1_thermal/retsch_as200'   # 1.3.3 (2026-11-02): cover lift range 0 ... 0.50 m (0.50 = the standard lid lifted off the rods; scene joint 0 ... 0.60 m with the Matterix offset 0.10 for the world's pan + 8-sieve stack); 1.3.2 (2026-10-31): built-in sieves / pan are modelled slot occupants in Matterix (integration only); 1.3.1 (2026-10-27, geometry): URDF mass budget (geometry only)
 CLOCK_EPOCH=(2026,1);CAL_DEFAULT=(2027,1);DATE_LOST_S=30*86400.;SOFTWARE_VERSION='1.00'
 def _int(lo,hi):return dict(type='integer',minimum=lo,maximum=hi,**{'x-unit':'1'})
 PROGRAM=obj({'slot':_int(1,99),'total_lift_m':LIFT,'minutes':_int(0,99),'interval_enabled':BOOL,'interval_drive_s':number('s',1,99)})
@@ -235,7 +238,7 @@ class RetschAs200Runtime:
   if c is None or c[1]!='agent' or self.phase!='running':return
   owner=self._owners.get(self.operation_id)
   if owner is not None and owner!=c[0] and capability in RUN_GUARDED:raise ActionRejected('ACCESS_DENIED')   # the rear main switch (power.set) is a hard
-                                                                       # switch: never refused, switching off acts as a power loss (1.2.1, lead rule 10-19)
+                                                                       # switch: never refused, switching off acts as a power loss (1.2.1, rule 10-19)
  def _fault_fn(self,capability,a):
   if capability=='fault.inject':
    self.fault_cause=a['code']

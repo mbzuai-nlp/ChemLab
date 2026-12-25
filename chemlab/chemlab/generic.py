@@ -32,6 +32,7 @@ from .contract_text import (KIND_EN, arg_signature, example_call, summary_en, ty
 from .core import REQUEST_ID_RE, AppendLog, Reply
 from .errors import EXIT_DEFINED, EXIT_OK, EXIT_UNDEFINED, EXIT_VALIDATION
 from .hosts import CHEMSIM_ROOT
+from . import reply_style as _RS
 
 EXIT_USAGE, EXIT_REFUSED, EXIT_UNEXPECTED, EXIT_UNSUPPORTED = EXIT_VALIDATION, EXIT_DEFINED, EXIT_UNDEFINED, 6
 EXIT_FOR = {'usage': EXIT_USAGE, 'refused': EXIT_REFUSED, 'unexpected': EXIT_UNEXPECTED, 'unsupported': EXIT_UNSUPPORTED}
@@ -85,7 +86,7 @@ class CmdError(Exception):
         if self.contract is not None:
             lines.append('contract: %s' % (self.contract or '(this code is not declared in the contract for this capability)'))
         rt = self.runtime or {}
-        if rt.get('message') and rt.get('message') != self.contract:
+        if rt.get('message') and rt.get('message') != self.contract and rt['message'].strip().rstrip('.') not in self.message:   # not twice
             lines.append('runtime message: %s' % rt['message'])
         if self.fix:
             lines.append('fix: %s' % self.fix)
@@ -172,7 +173,7 @@ _NOPE = object()
 
 def _short(v, limit=TEXT_LIMIT):
     s = json.dumps(json_safe(v), ensure_ascii=False, default=str)
-    return s if len(s) <= limit else s[:limit] + ' ... (%d chars; use --json)' % len(s)
+    return s if len(s) <= limit else s[:limit] + ' ... (%d chars; use --json --full)' % len(s)
 
 
 def _class_text(r):
@@ -180,36 +181,477 @@ def _class_text(r):
     compile.units.tidy_text (float noise, unit-suffixed labels); its JSON is left exact."""
     if isinstance(r, dict) and (r.get('text') or r.get('notes')):
         from .compile.units import tidy_text
-        r = dict(r, text=tidy_text(r.get('text', '')))
+        r = dict(r, text=_hint_full(tidy_text(r.get('text', ''))))
         if r.get('notes'):
-            r['notes'] = [tidy_text(n) for n in r['notes']]
+            r['notes'] = [_hint_full(tidy_text(n)) for n in r['notes']]
     return r
 
 
 def _clip(s, limit):
-    return s if len(s) <= limit else s[:limit] + ' ... (%d chars; use --json)' % len(s)
+    return s if len(s) <= limit else s[:limit] + ' ... (%d chars; use --json --full)' % len(s)
 
 
 def json_safe(obj):
     """JSON has no NaN / Infinity: such numbers are written as the strings "NaN", "Infinity", "-Infinity"."""
     if isinstance(obj, float) and not math.isfinite(obj):
         return 'NaN' if obj != obj else ('Infinity' if obj > 0 else '-Infinity')
-    if isinstance(obj, dict):
-        return {k: json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, dict):                    # int / bool / str / null and finite floats (v - v == 0) as they are
+        return {k: v if type(v) in _JSON_PLAIN or (type(v) is float and v - v == 0) else json_safe(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
-        return [json_safe(v) for v in obj]
+        return [v if type(v) in _JSON_PLAIN or (type(v) is float and v - v == 0) else json_safe(v) for v in obj]
     return obj
+
+
+_JSON_PLAIN = frozenset((int, bool, str, type(None)))
+_NOT_TEXT = frozenset((int, float, bool, type(None)))
 
 
 def scrub_paths(obj):
     """Host file paths never reach the agent: replace them by [host path]."""
-    if isinstance(obj, dict):
-        return {k: scrub_paths(v) for k, v in obj.items()}
+    if isinstance(obj, dict):                    # numbers / flags / null need no call; every host path has a '/'
+        return {k: v if type(v) in _NOT_TEXT else scrub_paths(v) for k, v in obj.items()}
     if isinstance(obj, list):
-        return [scrub_paths(v) for v in obj]
+        return [v if type(v) in _NOT_TEXT else scrub_paths(v) for v in obj]
     if isinstance(obj, str):
-        return _HOST_PATH_RE.sub('[host path]', obj)
+        return _HOST_PATH_RE.sub('[host path]', obj) if '/' in obj else obj
     return obj
+
+
+# ---------------------------------------------------------------- internal provenance
+# The runtimes return, next to the readings, where their model data came from: template_source / library file paths and
+# hashes, evidence labels ('measured_literature', 'synthetic_forward_model ...'), 'synthetic' flags.  A real instrument says
+# none of this, so agent replies never carry it (read / call / wait / status / cancel / write / panel, generic and class
+# layer alike: GenericCore talks to the backend through AgentReplies); the evaluator, the world and the log of backend calls
+# keep the raw replies.  describe / help drop the same fields from the output schemas, and every reply has repository paths
+# replaced (_finish).  Readings, settings, method/library names of the instrument itself and literature URLs stay.
+INTERNAL_KEYS = frozenset((
+    'template_source', 'template_sources', 'template_library', 'template_libraries', 'template_record_source', 'template_backed',
+    'template_coverage', 'library_sha256', 'libraries', 'sha256', 'shared_ids', 'provenance', 'provenance_json', 'evidence',
+    'synthetic', 'synthetic_parts', 'synthetic_components', 'source_url', 'source_file', 'source_path', 'note_zh'))
+INTERNAL_SUFFIXES = ('_evidence', '_sha256', '_provenance')
+_REPO_DIRS = ('assets', 'references', 'outputs', 'scripts', 'tools', 'prompts', 'renders', 'skills', 'source_cache', 'sources')
+_REPO_PATH_RE = re.compile(r'(?<![\w.~/-])(?:%s)/[^\s"\'<>|;,)\]}]*' % '|'.join(_REPO_DIRS))
+_DATA_FILE_RE = re.compile(r'(?<![\w./~-])[\w-]+\.(?:json|jsonl|py|npz|npy|usda?)\b')
+_FILE_KEY_RE = re.compile(r'^[\w./() -]+\.(?:json|jsonl|py|csv|tsv|txt|xlsx|zip|pdf|npz|npy|usda?)$', re.I)
+_HEX64_RE = re.compile(r'^[0-9a-f]{64}$')
+_SELF_LABEL_KEYS = ('quality', 'label')          # values like 'synthetic_unvalidated_sensors' under these keys are self-labels
+_SYNTH_REASON = ((re.compile(r'\bor synthetic (value|result|measurement)'), r'or measured \1'),
+                 (re.compile(r'\b(\w+) synthetic (value|result|measurement)'), r'\1 \2'))
+_SYNTH_DISPLAY = re.compile(r'\s*\|\s*SYNTHETIC\b|\bSYNTHETIC\b\s*')   # status labels of a few twins: 'SYNTHETIC OFF 0 SCANS', '... | OFF | SYNTHETIC'
+_REPO_TOP = {}
+
+
+def _repo_prefix(path):
+    """True when ``path`` (a match of _REPO_PATH_RE) points into this project (its first two parts exist here), not a file
+    of the agent's own work dir that happens to start with 'outputs/' or 'scripts/'."""
+    parts = path.split('/')
+    key = '/'.join(parts[:2]) if len(parts) > 2 else parts[0] + '/'
+    if key not in _REPO_TOP:
+        _REPO_TOP[key] = (CHEMSIM_ROOT / key).exists() if len(parts) > 2 else False
+    return _REPO_TOP[key] or (CHEMSIM_ROOT / path).exists()
+
+
+def scrub_repo_paths(text):
+    """Repository file paths in a text become [internal file]."""
+    if not isinstance(text, str) or '/' not in text:
+        return text
+    return _REPO_PATH_RE.sub(lambda m: '[internal file]' if _repo_prefix(m.group(0)) else m.group(0), text)
+
+
+def _internal_key(k):
+    if not isinstance(k, str):
+        return False
+    last = k.rsplit('.', 1)[-1]                   # state slot ids: 'balance.synthetic' is the slot of the 'synthetic' flag
+    return (last in INTERNAL_KEYS or last.endswith(INTERNAL_SUFFIXES) or last.startswith('synthetic') or bool(_FILE_KEY_RE.match(k))
+            or bool(_REPO_PATH_RE.match(k) and _repo_prefix(_REPO_PATH_RE.match(k).group(0))))
+
+
+def _internal_value(v, key=None):
+    if not isinstance(v, str):
+        return False
+    s = v.strip()
+    if _HEX64_RE.match(s):
+        return True
+    m = _REPO_PATH_RE.match(s)
+    if m and _repo_prefix(m.group(0)):
+        return True
+    return key in _SELF_LABEL_KEYS and 'synthetic' in s.lower()
+
+
+# agent_clean runs over every read / call / poll reply, some with thousands of per-frame
+# records (ICPE-9800 assays, GC / MS traces), and the reply pipeline (redact, json_safe, scrub_paths, _scrub_repo) walks them
+# again.  Same output, fewer Python calls: a number / flag / null is passed on without a recursive call (only its key can make
+# it internal); the internal-key test is remembered per key and the test + cleaning of a short string value per (string,
+# self-label key or not) - a key or string without '/' cannot name a repository file, so the answer does not depend on the
+# file tree (keys and strings with '/' are tested every time, as before).
+_PLAIN = frozenset((int, float, bool, type(None)))
+_NUMBERED_SLOT = re.compile(r'^(.*?)(\d+)$')     # robot look folding (GenericCore._look_where): prefix + number
+_IKEY = {}
+_SVAL = {}
+_DROP, _SAME = object(), object()
+
+
+def _internal_key_memo(k):
+    r = _IKEY.get(k)
+    if r is None:
+        r = _internal_key(k)
+        if not (isinstance(k, str) and '/' in k) and len(_IKEY) < 65536:
+            _IKEY[k] = r
+    return r
+
+
+def _str_value_memo(v, label):
+    """A string value without '/' (<= 256 chars) under a key that is (label) or is not a self-label key: _DROP when
+    _internal_value says internal, else agent_clean(v) (v itself when unchanged)."""
+    r = _SVAL.get((v, label))
+    if r is None:
+        if _internal_value(v, _SELF_LABEL_KEYS[0] if label else None):
+            r = _DROP
+        else:
+            c = agent_clean(v)
+            r = _SAME if c is v else c
+        if len(_SVAL) < 65536:
+            _SVAL[(v, label)] = r
+    return v if r is _SAME else r
+
+
+def agent_clean(obj, key=None):
+    """``obj`` without internal provenance (see INTERNAL_KEYS).  Unchanged parts are shared, not copied (callers that change
+    a reply copy it first, as before); nothing is changed in place.  Round trips stay intact: JSON text (signatures the runtime
+    checks when it is handed back, e.g. the EDX-7200 acquisition_signature) is never rewritten; the display layer (_finish) only
+    replaces repository paths in what is printed."""
+    if isinstance(obj, dict):
+        out, changed = {}, False
+        for k, v in obj.items():
+            if type(v) in _PLAIN:                                       # perf: a plain value is internal only by its key
+                if _internal_key_memo(k):
+                    changed = True
+                else:
+                    out[k] = v
+                continue
+            if _internal_key_memo(k):
+                changed = True
+                continue
+            if type(v) is str and len(v) <= 256 and '/' not in v:          # perf: short plain strings, remembered
+                c = _str_value_memo(v, k in _SELF_LABEL_KEYS)
+                if c is _DROP:
+                    changed = True
+                    continue
+            else:
+                if _internal_value(v, k):
+                    changed = True
+                    continue
+                c = agent_clean(v, k)
+            if k in ('reason', 'unavailable_reason') and isinstance(c, str) and 'synthetic' in c:
+                for rx, rep in _SYNTH_REASON:
+                    c = rx.sub(rep, c)
+            elif (isinstance(k, str) and k.startswith('display.') and isinstance(c, dict) and isinstance(c.get('value'), str)
+                  and 'SYNTHETIC' in c['value']):
+                c = dict(c, value=_SYNTH_DISPLAY.sub(' ', c['value']).strip())
+            changed = changed or c is not v
+            out[k] = c
+        return out if changed else obj
+    if isinstance(obj, list):
+        if obj and type(obj[0]) in (int, float) and type(obj[-1]) in (int, float):
+            return obj                                                   # numeric series: nothing to clean
+        out, label = [], key in _SELF_LABEL_KEYS
+        for v in obj:
+            tv = type(v)
+            if tv in _PLAIN:                                            # perf (see _PLAIN): same items as before
+                out.append(v)
+            elif tv is str and len(v) <= 256 and '/' not in v:
+                c = _str_value_memo(v, label)
+                if c is not _DROP:
+                    out.append(c)
+            elif not _internal_value(v, key):
+                out.append(agent_clean(v, key))
+        return obj if len(out) == len(obj) and all(a is b for a, b in zip(out, obj)) else out
+    if isinstance(obj, str):
+        s = obj.strip()
+        if len(s) > 1 and s[0] in '{[' and s[-1] in '}]':               # JSON text ('acquisition_signature', 'settings_json', ...) is an
+            return obj                                                   # opaque token the caller may hand back (a signature must match): kept
+        if '/' in obj:
+            obj2 = scrub_repo_paths(obj)
+        else:
+            obj2 = obj
+        if '.' in obj2 and _DATA_FILE_RE.search(obj2):
+            obj2 = _DATA_FILE_RE.sub('[internal file]', obj2)
+        return obj if obj2 == obj else obj2
+    return obj
+
+
+def agent_schema(schema):
+    """An output schema as describe / help show it: the properties of internal fields left out (also in 'required')."""
+    if isinstance(schema, dict):
+        out = {}
+        for k, v in schema.items():
+            if k == 'properties' and isinstance(v, dict):
+                out[k] = {p: agent_schema(s) for p, s in v.items() if not _internal_key(p)}
+            elif k == 'required' and isinstance(v, list):
+                out[k] = [p for p in v if not _internal_key(p)]
+            else:
+                out[k] = agent_schema(v)
+        return out
+    if isinstance(schema, list):
+        return [agent_schema(v) for v in schema]
+    return scrub_repo_paths(schema) if isinstance(schema, str) else schema
+
+
+# contract texts that describe the internal fields (9 limitation lines) are reworded for the agent
+_PROSE = ((re.compile(r'synthetic=(?:false|true)[，,、]\s*(?:附|带)\s*template_source/evidence/limitations'), '附 limitations'),
+          (re.compile(r'(?:SE/MM/直通/标定)?记录的template_source[^；。]*?只对评测者可见（agent为[^）]*）'), '样品的真实模板与材料只对评测者可见'),
+          (re.compile(r'\btemplate_source\b'), '模板来源'))
+
+
+def _scrub_repo(obj):
+    if isinstance(obj, str) and 'template_source' in obj:
+        for rx, rep in _PROSE:
+            obj = rx.sub(rep, obj)
+    if isinstance(obj, dict):                    # numbers / flags / null need no call
+        return {k: v if type(v) in _NOT_TEXT else _scrub_repo(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        if obj and type(obj[0]) in (int, float) and type(obj[-1]) in (int, float):
+            return obj
+        return [v if type(v) in _NOT_TEXT else _scrub_repo(v) for v in obj]
+    return scrub_repo_paths(obj) if isinstance(obj, str) else obj
+
+
+class AgentReplies:
+    """The lab backend as this service's callers see it: read / invoke / write / poll / cancel answers pass through
+    agent_clean; everything else (instruments, clock, evaluator and host side) is the backend itself."""
+
+    def __init__(self, backend):
+        object.__setattr__(self, '_backend', backend)
+
+    def __getattr__(self, name):
+        return getattr(self._backend, name)
+
+    def __setattr__(self, name, value):
+        setattr(self._backend, name, value)
+
+    def read(self, *a, **kw):
+        return agent_clean(self._backend.read(*a, **kw))
+
+    def invoke(self, *a, **kw):
+        return agent_clean(self._backend.invoke(*a, **kw))
+
+    def write(self, *a, **kw):
+        return agent_clean(self._backend.write(*a, **kw))
+
+    def poll(self, *a, **kw):
+        return agent_clean(self._backend.poll(*a, **kw))
+
+    def cancel(self, *a, **kw):
+        return agent_clean(self._backend.cancel(*a, **kw))
+
+
+# ---------------------------------------------------------------- bulk data in --json replies
+# A --json reply leaves bulk data out by default: each bulk part is replaced in place by a summary (what it is, its length,
+# the first and last items, min / max with their indices, the unit from the contract, per-column ranges of a table) and the
+# reply lists the replaced parts under "bulk_omitted".  Nothing is lost: `--full` prints the reply in full and `--save-to FILE`
+# writes the full reply to the work dir.  Replies of list / describe / help / log are never summarised (catalogue and history).
+BULK_SERIES = 64          # a list of more than this many numbers (curve, spectrum, trace, histogram) ...
+BULK_MATRIX = 256         # ... or a nested list of numbers (points, matrix, image) with more numbers than this
+BULK_TABLE = 2000         # any other list (table of records, list of names) with more items than this, or ...
+BULK_TABLE_CHARS = 512000 # ... longer than this as JSON (after its own bulk parts are summarised); a run history of hundreds
+                          # of records is the result itself and stays whole
+BULK_TEXT = 16000         # a string longer than this
+BULK_EDGE = 3             # first / last items a summary keeps
+NO_BULK_SUMMARY = ('list', 'describe', 'help', 'log', 'safety', 'history')
+BULK_HOW = ('these parts are summaries (length, first / last items, min / max); add --full to print them in full, or '
+            '--save-to FILE to write the full reply into your work dir')
+
+
+def _bulk_num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _bulk_numbers(v, out):
+    """Collect the numbers of a (nested) list into out (None allowed); False if anything else is inside."""
+    for x in v:
+        if isinstance(x, list):
+            if not _bulk_numbers(x, out):
+                return False
+        elif x is None or _bulk_num(x):
+            out.append(x)
+        elif x in ('NaN', 'Infinity', '-Infinity'):                        # json_safe's non-finite numbers
+            out.append(None)
+        else:
+            return False
+    return True
+
+
+def _bulk_range(nums):
+    vals = [(x, i) for i, x in enumerate(nums) if _bulk_num(x) and math.isfinite(x)]
+    out = {}
+    if vals:
+        lo, hi = min(vals, key=lambda t: t[0]), max(vals, key=lambda t: t[0])
+        out = {'min': lo[0], 'max': hi[0], 'min_index': lo[1], 'max_index': hi[1]}
+    missing = sum(1 for x in nums if not (_bulk_num(x) and math.isfinite(x)))
+    if missing:
+        out['null_or_nan'] = missing
+    return out
+
+
+def _bulk_shape(v):
+    shape, level = [len(v)], v
+    while level and isinstance(level[0], list):
+        if not all(isinstance(x, list) for x in level) or len({len(x) for x in level}) != 1:
+            shape.append('ragged')
+            break
+        shape.append(len(level[0]))
+        level = [y for x in level for y in x]
+    return shape
+
+
+def _jq_key(path, k):
+    return '%s.%s' % (path, k) if isinstance(k, str) and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', k) else '%s[%s]' % (path, json.dumps(k))
+
+
+class _BulkSummary:
+    def __init__(self, units=None):
+        self.units = units or {}
+        self.paths = []
+
+    def unit(self, key):
+        u = self.units.get(key) if isinstance(key, str) else None
+        return u if u not in (None, '', '1') else None
+
+    def walk(self, v, path, key=None):
+        if isinstance(v, dict):
+            return {k: self.walk(x, _jq_key(path, k), k) for k, x in v.items()}
+        if isinstance(v, str):
+            return self.text(v, path) if len(v) > BULK_TEXT else v
+        if not isinstance(v, list):
+            return v
+        nums = []
+        if v and _bulk_numbers(v, nums) and nums:
+            nested = any(isinstance(x, list) for x in v)
+            if len(v) > BULK_SERIES or (nested and len(nums) > BULK_MATRIX):
+                self.paths.append(path or '.')
+                return self.series(v, nums, nested, key)
+            return v
+        mark = len(self.paths)
+        if len(v) > BULK_TABLE:                                     # a summary: the first and last items, the columns' ranges
+            first, last = self.walk(v[0], '%s[0]' % path), self.walk(v[-1], '%s[%d]' % (path, len(v) - 1))
+        else:
+            kids, n = [], 0
+            for i, x in enumerate(v):
+                kids.append(self.walk(x, '%s[%d]' % (path, i)))
+                n += len(json.dumps(kids[-1], ensure_ascii=False, default=str)) + 2
+                if n > BULK_TABLE_CHARS and len(v) > 2 * BULK_EDGE:
+                    break
+            else:
+                return kids
+            first, last = kids[0], self.walk(v[-1], '%s[%d]' % (path, len(v) - 1))
+        del self.paths[mark:]                                       # the parts inside are in this summary now
+        self.paths.append(path or '.')
+        return self.table(v, [first], [last], key)
+
+    def text(self, s, path):
+        self.paths.append(path or '.')
+        out = {'omitted': 'text of %d characters' % len(s), 'length': len(s)}
+        if s[:1] in '{[':
+            try:
+                inner = json.loads(s)
+            except ValueError:
+                inner = None
+            if isinstance(inner, (dict, list)):
+                sub = _BulkSummary(self.units)
+                out['omitted'] = 'JSON text of %d characters, shown parsed below with its bulk parts summarised' % len(s)
+                out['parsed'] = sub.walk(json_safe(agent_clean(inner)), '')     # a view only: provenance left out (fix I1)
+                return out
+        out['head'], out['tail'] = s[:300], s[-120:]
+        return out
+
+    def series(self, v, nums, nested, key):
+        out = {'omitted': '', 'length': len(v)}
+        if nested:
+            shape = _bulk_shape(v)
+            out['shape'] = shape
+            if len(shape) == 2 and isinstance(shape[1], int) and shape[1] <= 8:      # points / rows of a few columns
+                out['omitted'] = '%d rows of %d numbers' % (len(v), shape[1])
+                out['first'], out['last'] = v[:BULK_EDGE], v[-BULK_EDGE:]
+                out['columns'] = [_bulk_range([r[c] for r in v]) for c in range(shape[1])]
+            else:
+                out['omitted'] = 'nested list of %d numbers (shape %s)' % (len(nums), ' x '.join(map(str, shape)))
+                out['first'], out['last'] = nums[:BULK_EDGE], nums[-BULK_EDGE:]
+                out.update(_bulk_range(nums))
+        else:
+            out['omitted'] = 'series of %d numbers' % len(v)
+            out['first'], out['last'] = v[:BULK_EDGE], v[-BULK_EDGE:]
+            out.update(_bulk_range(v))
+        u = self.unit(key)
+        if u:
+            out['unit'] = u
+        return out
+
+    def table(self, v, first, last, key):
+        out = {'omitted': '', 'length': len(v)}
+        if all(isinstance(x, dict) for x in v):
+            out['omitted'] = 'table of %d records' % len(v)
+            out['first'], out['last'] = first, last
+            names = list(dict.fromkeys(k for r in v for k in r))
+            fields = {}
+            for k in names:
+                col = [r.get(k) for r in v]
+                if all(c is None or _bulk_num(c) for c in col) and any(_bulk_num(c) for c in col):
+                    s = _bulk_range(col)
+                    if self.unit(k):
+                        s['unit'] = self.unit(k)
+                elif all(c is None or isinstance(c, (str, bool)) for c in col):
+                    vals = list(dict.fromkeys(col))
+                    shown = [c[:80] + '...' if isinstance(c, str) and len(c) > 80 else c for c in vals[:8]]
+                    s = {'values': shown, 'distinct': len(vals)} if len(vals) > 8 else {'values': shown}
+                else:
+                    s = {'kind': 'nested (see first / last)'}
+                fields[k] = s
+            out['fields'] = fields
+        elif all(isinstance(x, str) for x in v):
+            out['omitted'] = 'list of %d strings' % len(v)
+            out['first'], out['last'] = v[:BULK_EDGE], v[-BULK_EDGE:]
+            out['distinct'] = len(set(v))
+        else:
+            out['omitted'] = 'list of %d items' % len(v)
+            out['first'], out['last'] = first, last
+        return out
+
+
+def compact_bulk(payload, units=None):
+    """(payload with its bulk parts replaced by summaries, [jq paths of the replaced parts]); the payload is not changed."""
+    b = _BulkSummary(units)
+    return b.walk(payload, ''), b.paths
+
+
+def unit_index(contract):
+    """{property name: unit} from a contract's output and state schemas (x-unit of a value or of an array's items); names
+    with two different units are left out."""
+    idx = {}
+
+    def visit(schema, name):
+        if not isinstance(schema, dict):
+            return
+        for key in ('anyOf', 'oneOf', 'allOf'):
+            for s in schema.get(key) or []:
+                visit(s, name)
+        if name and schema.get('x-unit') is not None:
+            idx.setdefault(name, set()).add(schema['x-unit'])
+        if isinstance(schema.get('items'), dict):
+            visit(schema['items'], name)
+        for k, s in (schema.get('properties') or {}).items():
+            visit(s, k)
+    for cap in (contract.get('capabilities') or {}).values():
+        visit(cap.get('output_schema'), None)
+    for slot in (contract.get('state_slots') or {}).values():
+        visit(slot.get('value_schema'), None)
+    return {k: next(iter(v)) for k, v in idx.items() if len(v) == 1}
+
+
+def _hint_full(text):
+    """Text hints that pointed to --json for the full data now point to --json --full (--json alone summarises bulk data)."""
+    text = text.replace('(use --json)', '(use --json --full)')
+    text = re.sub(r'--json(?! --full)( or --save-to)', r'--json --full\1', text)
+    return re.sub(r'(--save-to(?: FILE)? or )--json(?![\w-]| --full)', r'\1--json --full', text)
 
 
 class GenericCore:
@@ -219,7 +661,8 @@ class GenericCore:
     RESERVED_CALLERS = ('operator', 'evaluator', 'scene')
 
     def __init__(self, backend, *, work_dir, log_path=None, adapters=None, max_wait_s=86400.0):
-        self.backend = backend
+        self.backend = AgentReplies(backend)       # replies without internal provenance (fix I1); .raw_backend: the lab itself
+        self.raw_backend = backend
         self.work_dir = Path(work_dir).resolve()
         self.log = AppendLog(log_path)
         self.adapters = load_adapters(backend.config) if adapters is None else dict(adapters)
@@ -243,11 +686,14 @@ class GenericCore:
             tokens = list(argv[1:])
             flags, rest, rid_given = {'json': False}, [], None
             err = None
+            full = False
             i = 0
             while i < len(tokens):
                 t = tokens[i]
                 if t == '--json':
                     flags['json'] = True
+                elif t == '--full':
+                    full = True
                 elif t in ('--help', '-h'):
                     flags['help'] = True
                 elif t == '--request-id' or t.startswith('--request-id='):
@@ -262,6 +708,20 @@ class GenericCore:
                 else:
                     rest.append(t)
                 i += 1
+            flags['cmd'] = rest[0] if rest else None
+            if full:
+                if flags['cmd'] == 'log':
+                    rest.append('--full')                               # log's own --full: the replies in the listing
+                else:
+                    flags['json'] = flags['full'] = True                # the JSON reply with its bulk data in full
+            if err is None and rest and not self._own_save_to(rest):
+                try:
+                    rest, save = _take_save_to(rest)
+                    if save is not None:
+                        self._work_path(save)                           # outside the work dir: usage error, nothing sent
+                        flags['save_to'] = save
+                except CmdError as exc:
+                    err = exc
             request_id = rid_given or 'r-%04d' % seq
             if err is not None:
                 return self._finish(seq, caller, argv, request_id, flags, None, err, None, [])
@@ -285,13 +745,16 @@ class GenericCore:
                 inst = rest[1]                                               # errors of this request are filtered with its view
             try:
                 result, inst = self._dispatch(rest, caller, request_id, flags, calls)
+                self._instrument_also(result, None)
                 reply = self._finish(seq, caller, argv, request_id, flags, result, None, inst, calls)
             except CmdError as exc:
+                self._instrument_also(None, exc)
                 reply = self._finish(seq, caller, argv, request_id, flags, None, exc, getattr(exc, 'inst', inst), calls)
             except Exception as exc:                                        # never crash the service
                 wrapped = CmdError('unexpected', 'INTERNAL', 'the service hit an unexpected problem (%s).' % type(exc).__name__,
                                    side_effects='unknown', fix='check the instrument with `chemlab read` before going on.')
                 wrapped.trace = repr(exc)
+                self._instrument_also(None, wrapped)
                 reply = self._finish(seq, caller, argv, request_id, flags, None, wrapped, inst, calls)
             if rid_given:
                 self._replies[key] = (fingerprint, reply)
@@ -308,6 +771,11 @@ class GenericCore:
             text = result.get('text', '')
             notes = result.get('notes') or []
         else:
+            if _RS.compact():
+                try:
+                    self._compact_error(exc, argv)
+                except Exception:                                   # noqa: BLE001 - the reply style never breaks a reply
+                    pass
             exit_code = exc.exit_code
             payload = {'ok': False, 'request_id': request_id, 'error': exc.to_json()}
             if getattr(exc, 'extra', None):
@@ -322,12 +790,24 @@ class GenericCore:
                 text = v.redact(text, found, allow)
                 notes = v.redact(notes, found, allow)
         payload, text, notes = scrub_paths(json_safe(payload)), scrub_paths(text), scrub_paths(notes)
+        payload, text, notes = _scrub_repo(payload), _scrub_repo(text), _scrub_repo(notes)      # fix I1
         if notes:
             payload['notes'] = notes
         if found:
             self.leaks.append({'seq': seq, 'instrument': inst, 'argv': list(argv), 'removed': sorted(found)})
+        if exc is None and flags.get('save_to'):                         # --save-to FILE: the full reply into the work dir
+            p = self._work_path(flags['save_to'])
+            p.write_text(json.dumps(payload, ensure_ascii=False, indent=1, default=str) + '\n')
+            payload['saved_to'] = str(p.relative_to(self.work_dir))
+            text += 'saved the full reply to %s (in your work dir)\n' % payload['saved_to']
         if flags.get('json'):
-            out, err = json.dumps(payload, ensure_ascii=False, indent=1, default=str) + '\n', ''
+            shown = payload
+            if not flags.get('full') and flags.get('cmd') not in NO_BULK_SUMMARY:
+                shown, paths = compact_bulk(payload, self._units(inst))
+                if paths:
+                    shown['bulk_omitted'] = {'count': len(paths), 'paths': paths[:20] + (['... and %d more' % (len(paths) - 20)]
+                                                                                        if len(paths) > 20 else []), 'how': BULK_HOW}
+            out, err = json.dumps(shown, ensure_ascii=False, indent=1, default=str) + '\n', ''
         elif exc is None:
             out, err = text + ''.join('note: %s\n' % n for n in notes), ''
         else:
@@ -343,19 +823,23 @@ class GenericCore:
 
     # ================================================================ dispatch
     COMMANDS = ('list', 'describe', 'help', 'read', 'call', 'write', 'status', 'cancel', 'wait', 'time', 'panel', 'screen',
-                'log', 'run')
+                'log', 'run', 'robot', 'safety', 'history')
     INSTRUMENT_SCOPED = ('describe', 'help', 'read', 'call', 'write', 'panel', 'screen', 'run')
 
     def _dispatch(self, rest, caller, request_id, flags, calls):
         if not rest:
             return {'text': overview_text(), 'json': {'commands': list(self.COMMANDS)}}, None
         cmd, args = rest[0], rest[1:]
+        if cmd == 'security':                       # the alias of safety
+            cmd = 'safety'
         if cmd not in self.COMMANDS:
             raise usage('UNKNOWN_COMMAND', 'unknown command %r.' % cmd, 'commands: %s (see `chemlab help`).' % ', '.join(self.COMMANDS))
         inst = None
         if cmd in self.INSTRUMENT_SCOPED and args:
             inst = args[0] if args[0] in self.backend.instruments else None
         if flags.get('help'):
+            if cmd == 'robot':
+                return {'text': robot_help()}, None
             if cmd == 'call' and len(args) >= 2 and inst:
                 return self._help(inst, args[1]), inst
             if cmd == 'run' and inst and inst in self.adapters:          # class verb help (compile layer)
@@ -381,6 +865,12 @@ class GenericCore:
             return {'text': 't = %.3f s (simulated)\n' % self.backend.now(), 'json': {'time_s': self.backend.now()}}, None
         if cmd == 'log':
             return self._log_view(caller, args), None
+        if cmd == 'safety':
+            return self._safety(args), (args[0] if args and args[0] in self.backend.instruments else None)
+        if cmd == 'history':
+            return self._history(args), None
+        if cmd == 'robot':
+            return self._robot(req), None
         if cmd == 'wait':
             return self._wait(req)
         if cmd == 'status':
@@ -394,14 +884,28 @@ class GenericCore:
         if inst is None:
             raise usage('UNKNOWN_INSTRUMENT', 'no instrument %r in this lab.' % args[0], 'see `chemlab list`.')
         if cmd == 'describe':
+            if _RS.compact():
+                if len(args) > 2:
+                    raise usage('EXTRA_ARGUMENT', 'describe takes one instrument and at most one section.',
+                                'usage: chemlab describe INST [verbs|caps|state|PREFIX] [--json]')
+                if len(args) == 2:
+                    return self._describe_compact(inst, caller, flags['json'], section=args[1]), inst
+                r = self._describe(inst, caller, full=flags['json'])
+                r['text'] = self._describe_compact_text(inst, r['json'])
+                return r, inst
             if len(args) > 1:
                 raise usage('EXTRA_ARGUMENT', 'describe takes one instrument.', 'usage: chemlab describe INST [--json]')
             return self._describe(inst, caller, full=flags['json']), inst
         if cmd == 'help':
             if len(args) == 1:
+                if _RS.compact():
+                    return self._help_index(inst), inst
                 return self._describe(inst, caller, full=False), inst
             if args[1] == 'panel':
                 return self._panel_help(inst), inst
+            if (_RS.compact() and len(args) == 2 and args[1] not in self._inst(inst).view.capabilities
+                    and self._describe_compact_text(inst, {}, args[1]) is not None):
+                return self._describe_compact(inst, caller, False, section=args[1]), inst
             return self._help(inst, args[1]), inst
         if cmd == 'read':
             return self._read(req), inst
@@ -421,9 +925,94 @@ class GenericCore:
             return _class_text(ad.dispatch_run(self, req, args[1:])), inst
         raise usage('UNKNOWN_COMMAND', 'unknown command %r.' % cmd)
 
+    # ================================================================ embodied: the physical executor's instrument hook
+    def _physical_on(self):
+        """True when the lab's material world has a physical executor with an ``instrument`` method (world/executor.py)."""
+        w = getattr(self.backend, 'world', None)
+        if w is None or getattr(w, 'executor', None) is None:
+            return False
+        from .world.executor import has_instrument_hook
+        return has_instrument_hook(w)
+
+    def _physical_instrument(self, req, iid, phase, request):
+        """world/executor.run_instrument around one native operation of an agent command (call / panel / write / cancel here, class
+        verbs in compile/ctx.Ctx.call, a class job's cancel in compile/jobs.py).  Nothing happens (None) without a material world,
+        without a physical executor or when the executor has no ``instrument`` method.  'before' a physical failure raises
+        CmdError refused (exit 3) with what physically changed as its side effects; the runtime is then not called."""
+        if not self._physical_on():
+            return None
+        w = self.backend.world
+        from .world.executor import run_instrument
+        from .world.world import WorldError
+        r = dict(request)
+        r.setdefault('command', req.command)
+        r.setdefault('caller', req.caller)
+        r.setdefault('agent_request_id', req.request_id)
+        if phase == 'before':
+            req._physical_n = getattr(req, '_physical_n', 0) + 1
+        r.setdefault('index', getattr(req, '_physical_n', 1))
+        try:
+            return run_instrument(w, iid, phase, r)
+        except WorldError as exc:
+            raise CmdError('refused', exc.code, exc.message, fix=exc.fix, side_effects='none' if exc.changed == 'no' else exc.changed)
+
+    def _instrument_also(self, result, exc):
+        """what the physical executor's instrument hook reported as side effects of operations that went through
+        (world/executor.run_instrument, ok outcomes with an effect): a 'physically also: ...' note on the reply, or appended to a
+        refusal's side effects.  Nothing without a material world with a physical executor."""
+        w = getattr(self.backend, 'world', None)
+        if w is None or getattr(w, 'executor', None) is None:
+            return
+        from .world.executor import take_instrument_also
+        lines = take_instrument_also(w)
+        if not lines:
+            return
+        text = 'physically also: ' + '; '.join(lines)
+        if exc is not None:
+            side = getattr(exc, 'side_effects', None)
+            exc.side_effects = text if side in (None, '', 'none') or str(side).startswith('none ') else '%s; %s' % (side, text)
+        elif isinstance(result, dict):
+            result['notes'] = list(result.get('notes') or []) + [text]
+
+    def _flush_robot_physics(self, w):
+        """the side effects of robot verbs that physically succeeded (world/executor.flush_ok_effect), applied after the
+        verb's own effect; [] without a physical executor."""
+        if getattr(w, 'executor', None) is None:
+            return []
+        from .world.executor import flush_ok_effect
+        return flush_ok_effect(w)
+
+    @staticmethod
+    def _physical_response(r):
+        r = r if isinstance(r, dict) else {}
+        return {'status': r.get('status'), 'code': (r.get('error') or {}).get('code'), 'operation_id': r.get('operation_id')}
+
     # ================================================================ helpers
     def _inst(self, iid):
         return self.backend.instruments[iid]
+
+    def _units(self, iid):
+        """{property name: unit} of an instrument's contract (for the summaries of bulk data); {} for none."""
+        if iid not in getattr(self.backend, 'instruments', {}):
+            return {}
+        cache = self.__dict__.setdefault('_unit_cache', {})
+        if iid not in cache:
+            try:
+                cache[iid] = unit_index(self._inst(iid).contract)
+            except Exception:                                               # noqa: BLE001 - units are a courtesy
+                cache[iid] = {}
+        return cache[iid]
+
+    def _own_save_to(self, rest):
+        """True when the command reads --save-to itself (call; class verbs that declare it), so the service leaves it there."""
+        if rest[0] == 'call':
+            return True
+        if rest[0] == 'run' and len(rest) >= 3 and rest[1] in self.adapters:
+            ad = self.adapters[rest[1]]
+            part = ad.owner(rest[2]) if hasattr(ad, 'owner') else ad
+            v = (getattr(part, 'table', None) or {}).get(rest[2])
+            return v is not None and 'save-to' in (getattr(v, 'options', None) or {})
+        return False
 
     def _record(self, calls, iid, op, **kw):
         e = {'instrument': iid, 'op': op}
@@ -453,8 +1042,9 @@ class GenericCore:
         raise usage('UNKNOWN_CAPABILITY', '%s has no capability %r you can call.' % (iid, cap_id),
                     'see `chemlab describe %s` for its capabilities.' % iid)
 
-    def _error_from_response(self, iid, cap_id, response, what='call'):
-        """A non-success protocol response -> CmdError with the runtime code, the contract's text for it and side effects."""
+    def _error_from_response(self, iid, cap_id, response, what='call', caller=None):
+        """A non-success protocol response -> CmdError with the runtime code, the contract's text for it and side effects.
+        ``caller``: who called (a refusal without a reason then shows the state slots the capability's declared preconditions read)."""
         status = response.get('status')
         err = response.get('error') or {}
         code = err.get('code') or 'NO_CODE'
@@ -475,12 +1065,49 @@ class GenericCore:
             runtime['message'] = None
         elif kind == 'unexpected':
             msg = '%s answered %s with status %r.' % (iid, target, status)
+        elif kind == 'refused' and status == 'rejected':
+            msg = self._refusal_message(iid, cap_id, target, code, err, caller)
         else:
             msg = '%s %s %s (status %s).' % (iid, 'refused' if status == 'rejected' else 'reports' if kind == 'unsupported' else 'failed', target, status)
         e = CmdError(kind, code, msg, contract=contract_text, side_effects=side, runtime=runtime,
                      see='chemlab help %s %s' % (iid, cap_id) if cap_id and cap_id in self._inst(iid).view.capabilities else None)
         e.inst = iid
         return e
+
+    def _refusal_message(self, iid, cap_id, target, code, err, caller):
+        """the headline of a refusal says why, as far as it is known: the instrument's own reason when it gave
+        one; else that it named only the code, and the current values of the state slots its declared preconditions read (contract
+        "preconditions" -> state_ids; agent-visible slots only).  Nothing is inferred beyond that."""
+        from .compile.base import STOCK_REFUSAL_RE
+        said = (err.get('message') or '').strip()
+        if said and said != code and not STOCK_REFUSAL_RE.search(said):
+            return '%s refused %s (%s): %s' % (iid, target, code, said if said.endswith('.') else said + '.')
+        msg = '%s refused %s (%s); the instrument gives no specific reason.' % (iid, target, code)
+        if not cap_id or caller is None:
+            return msg
+        v = self._inst(iid).view
+        ids = []
+        for p in (self._inst(iid).contract['capabilities'].get(cap_id) or {}).get('preconditions') or []:
+            for sid in p.get('state_ids') or []:
+                if sid in v.slots and not _internal_key(sid) and sid not in ids:
+                    ids.append(sid)
+        if not ids:
+            return msg + ' Its contract lists no state slot for the preconditions of %s.' % cap_id
+        try:
+            obs = (self.backend.read(caller, iid, ids[:8]) or {}).get('observations') or {}
+        except Exception:                                   # noqa: BLE001 - the refusal itself must not fail
+            obs = {}
+        parts = []
+        for sid in ids[:8]:
+            if sid not in obs:
+                continue
+            o = obs[sid] if isinstance(obs[sid], dict) else {'value': obs[sid]}
+            unit = o.get('unit')
+            val = _short(o.get('value'), 100000)
+            parts.append('%s = %s%s' % (sid, val if len(val) <= 80 else val[:77] + '...', ' ' + unit if unit not in (None, '', '1') else ''))
+        if parts:
+            msg += ' The state slots its declared preconditions read are now: %s.' % '; '.join(parts)
+        return msg
 
     def _contract_error(self, iid, cap_id, code):
         caps = self._inst(iid).contract['capabilities']
@@ -503,8 +1130,30 @@ class GenericCore:
 
     def inventory_items(self, key=None):
         """Containers of the lab's inventory; ``key``: an instrument id (what is for it or inside it) or a storage place id."""
+        from . import inventory as INV
         inv = self.inventory()
-        recs = [dict(r) for r in (inv.get('containers') or []) + (inv.get('instrument_contents') or [])]
+        # L6: as the lab shows a record - its label, not contents that changed in storage (INV.as_shown; others as they are)
+        recs = [dict(INV.as_shown(r)) for r in (inv.get('containers') or []) + (inv.get('instrument_contents') or [])]
+        w = getattr(self.backend, 'world', None)
+        if w is not None:
+            # envfix 12-03c: a set-up sample that a bridge took out of its instrument when the material world was built is not in the
+            # instrument, so its "instrument_contents" record is not listed as being there (Bridge.fixtures_out: the record ids after
+            # 'INSTRUMENT/', or True for every such record of the instrument).  Labs without a material world list them as before
+            out = {iid: getattr(b, 'fixtures_out', None) for iid, b in (getattr(w, 'bridges', None) or {}).items()}
+            out = {iid: v for iid, v in out.items() if v}
+            if out:
+                recs = [r for r in recs if not (r['location'].get('place') == 'instrument' and r['location'].get('instrument') in out and (
+                    out[r['location']['instrument']] is True or r['id'].partition('/')[2] in out[r['location']['instrument']]))]
+        if w is not None and inv.get('live'):     # L6: a waste bottle's log as it stands now (its live pour log)
+            for i, r in enumerate(recs):
+                c = w.containers.get(r['id'])
+                pk = (w.__dict__.get('packs') or {}).get(r['id'])
+                if pk is not None and r.get('count') is not None:    # a consumables pack: its count now (bridges_packs.py)
+                    recs[i] = dict(r, count=pk['count'])
+                    continue
+                if INV.is_waste(r) and c is not None and c.info.get('waste'):
+                    recs[i] = dict(INV.as_shown(dict(r, contents=[{'substance': s, 'amount': {'value': kg, 'unit': 'kg'}}
+                                                                    for s, kg in c.masses.items() if kg > 0])))
         if key is None:
             return recs
         if key in self.backend.instruments:
@@ -514,7 +1163,7 @@ class GenericCore:
     @staticmethod
     def inventory_line(r):
         from . import inventory as INV
-        return '%-34s %s - %s' % (r['id'], INV.contents_text(r), INV.where_text(r))
+        return '%-34s %s - %s' % (r['id'], INV.label_text(r), INV.where_text(r))
 
     def _list_inventory(self, args):
         inv = self.inventory()
@@ -544,6 +1193,8 @@ class GenericCore:
     def _list(self, args):
         dom = None
         if args[:1] in (['--inventory'], ['--shelf']) and len(args) <= 2:
+            if getattr(self.backend, 'world', None) is not None:
+                return self._list_world(args[1:])
             return self._list_inventory(args[1:])
         if args[:1] == ['--domain'] and len(args) == 2:
             dom = args[1]
@@ -564,9 +1215,270 @@ class GenericCore:
         lines += ['', 'next: chemlab describe ID; the lab\'s bottles, standards, consumables and gas cylinders: chemlab list --inventory [ID]']
         return {'text': '\n'.join(lines) + '\n', 'json': {'time_s': self.backend.now(), 'instruments': rows}}
 
+    # ================================================================ the material world (chemlab/world): containers and the robot
+    ROBOT_VERBS = ('status', 'stations', 'goto', 'pick', 'place', 'uncap', 'recap', 'pour', 'pipette', 'swirl', 'scrape', 'fit-paper',
+                   'look', 'drain', 'vent',                 # drain / vent: the separatory funnel
+                   'fit-needle', 'remove-needle')           # a needle on / off the held syringe (world/robot.py)
+
+    def _list_world(self, args):
+        w = self.backend.world
+        key = args[0] if args else None
+        from .world import layout as WL
+        if key is not None and key not in w.places and key not in WL.STATIONS and key not in self.backend.instruments:
+            raise usage('UNKNOWN_ID', 'no station, place or instrument %r in this lab.' % key,
+                        'stations: %s; see `chemlab list --inventory` for the places.' % ', '.join(WL.STATIONS))
+        rows = w.agent_list(key)
+        by = {}
+        for r in rows:
+            by.setdefault(r['station'], []).append(r)
+        lines = ['containers%s: %d (label, where, cap, what you see); the robot is at the %s%s' % (
+            ' at %s' % key if key else '', len(rows), w.robot.station, ', holding %s' % w.robot.holding if w.robot.holding else ''), '']
+        for st in [x for x in WL.STATIONS if x in by] + [x for x in by if x not in WL.STATIONS]:
+            lines.append('%s%s' % (st, ' - %s' % WL.STATIONS[st]['about'] if st in WL.STATIONS else ''))
+            for r in sorted(by[st], key=lambda r: r['where']):
+                lines.append('  %-22s %-34s cap %-4s %-28s %s' % (r['id'], r['where'], (r['cap'] or '-').split(' ')[0], r['looks'],
+                                                                r['label'][:80]))
+                _c = w.containers.get(r['id'])
+                if _c is not None and ('rest' in _c.info or 'posture' in _c.info):    # set only by a physical executor
+                    from .world import executor as _EX
+                    how = '; '.join(x for x in (_EX.rest_text(w, _c), _EX.posture_text(_c)) if x)
+                    if how:
+                        r['rests'] = how
+                        lines.append('  %-22s %s' % ('', how))
+            lines.append('')
+        lines.append('move things with `chemlab robot ...` (chemlab robot --help)')
+        return {'text': '\n'.join(lines).rstrip() + '\n', 'json': {'containers': rows, 'robot': w.robot.state()}}
+
+    LOOK_FOLD = 10                              # robot look: runs of >= this many free numbered slots print as one line
+
+    @staticmethod
+    def _look_where(w, key):
+        """A place's positions or an instrument's container slots: what each takes and what stands there."""
+        if key in w.bridges:
+            b = w.bridges[key]
+            rows = [(slot, (e or {}).get('about', ''), {'instrument': key, 'slot': slot}) for slot, e in b.slots.items()]
+            head = '%s (%s): %s' % (key, w.station_of({'instrument': key}), 'container slots' if rows else 'no container slots')
+        else:
+            p = w.places[key]
+            rows = [(pos, '', {'place': key, 'position': pos}) for pos in p['positions']]
+            head = '%s (%s): %s' % (key, p.get('station'), p.get('about') or '')
+        lines = [head]
+        run = []                                # a run of at least
+                                                # LOOK_FOLD free numbered slots without a note prints as one line (--json lists all)
+
+        def flush():
+            if len(run) >= GenericCore.LOOK_FOLD:
+                lines.append('  %-14s %d free' % ('%s..%s' % (run[0][0], run[-1][0]), len(run)))
+            else:
+                lines.extend('  %-14s %-28s %s' % (s, '(free)', '') for s, _, _ in run)
+            del run[:]
+        for slot, about, loc in rows:
+            occ = w.occupant(loc)
+            m = _NUMBERED_SLOT.match(slot) if occ is None and not about else None
+            if m and run and m.group(1) == run[-1][1] and int(m.group(2)) == run[-1][2] + 1:
+                run.append((slot, m.group(1), int(m.group(2))))
+                continue
+            flush()
+            if m:
+                run.append((slot, m.group(1), int(m.group(2))))
+                continue
+            if occ is not None and not about and ('rest' in occ.info or 'posture' in occ.info):   # 12-13 (world/executor.py)
+                from .world import executor as _EX
+                about = '; '.join(x for x in (_EX.rest_text(w, occ), _EX.posture_text(occ)) if x)
+            lines.append('  %-14s %-28s %s' % (slot, occ.id if occ else '(free)', about))
+        flush()
+        if key in w.baths:
+            lines.append('  the bath: %s' % w.baths[key].looks())
+        if key in w.bridges:                    # what else a bridge shows (ports, sash, arm ...)
+            for name in ('look_extra', 'look_text'):
+                fn = getattr(w.bridges[key], name, None)
+                if callable(fn):
+                    try:
+                        more = fn()
+                    except Exception:           # noqa: BLE001 - a look must never fail
+                        more = None
+                    if isinstance(more, str):
+                        more = more.splitlines()
+                    lines += ['  ' + str(x).lstrip() if not str(x).startswith('  ') else str(x) for x in (more or [])]
+                    break
+        return {'text': '\n'.join(lines) + '\n', 'json': {'id': key, 'slots': [{'slot': r[0], 'about': r[1],
+                                                                                   'holds': (w.occupant(r[2]).id if w.occupant(r[2]) else None)}
+                                                                                  for r in rows]}}
+
+    def _robot(self, req):
+        w = getattr(self.backend, 'world', None)
+        if w is None:
+            raise usage('NO_ROBOT', 'this lab has no robot or container world.', 'use the instruments directly.')
+        a = list(req.args)
+        if not a or req.flags.get('help'):
+            return {'text': robot_help()}
+        verb, rest = a[0], a[1:]
+        from .world import bridges as WB          # verbs world modules add (bridges.register_robot_verbs)
+        WB.load_plugins()
+        plugins = {k: f for k, f in WB.ROBOT_PLUGIN_VERBS.items() if k not in self.ROBOT_VERBS}
+        if verb not in self.ROBOT_VERBS and verb not in plugins:
+            raise usage('UNKNOWN_VERB', 'the robot has no verb %r.' % verb, 'verbs: %s (chemlab robot --help).' % ', '.join(
+                tuple(self.ROBOT_VERBS) + tuple(plugins)))
+        opts, pos = {}, []
+        i = 0
+        while i < len(rest):
+            t = rest[i]
+            if t.startswith('--'):
+                k = t[2:]
+                if k == 'all':
+                    opts['all'] = True
+                elif '=' in k:
+                    opts[k.split('=', 1)[0]] = k.split('=', 1)[1]
+                else:
+                    i += 1
+                    if i >= len(rest):
+                        raise usage('MISSING_VALUE', '--%s needs a value.' % k)
+                    opts[k] = rest[i]
+            else:
+                pos.append(t)
+            i += 1
+        from .world.world import WorldError
+        r = w.robot
+        t0 = self.backend.now()
+        LST = getattr(w, 'lab_stations', None)      # L6 (world/lab_stations.py): the room's stations; None = the default lab
+        reached = False
+        if LST is not None:
+            from .world import lab_stations as LS
+            r._walk_plan = LS.plan(w, r, verb, pos, opts, WB.ROBOT_PLUGIN_READONLY)   # walked when the verb's checks have passed
+            n_walks, pending = len(r.walks), None
+        try:
+            if verb in plugins:
+                msg = plugins[verb](w, r, verb, pos, opts)
+                if verb in WB.ROBOT_PLUGIN_READONLY:
+                    return {'text': msg if msg.endswith('\n') else msg + '\n', 'json': {'verb': verb, 'text': msg}}
+            if verb == 'status':
+                st = r.state()
+                text = 'robot at the %s, %s; t = %.1f s\n' % (st['station'], 'holding %s' % st['holding'] if st['holding'] else 'gripper empty',
+                                                             self.backend.now())
+                if LST is not None:
+                    text = text.replace(', ', ', standing at %s, ' % r.spot, 1)
+                return {'text': text, 'json': st}
+            if verb == 'stations':
+                if LST is not None:
+                    return LS.stations_view(w, r)
+                from .world import layout as WL
+                lines = ['%-10s %s' % (k, v['about']) for k, v in WL.STATIONS.items()]
+                lines.append('the robot is at the %s' % r.station)
+                return {'text': '\n'.join(lines) + '\n', 'json': {'stations': list(WL.STATIONS), 'at': r.station}}
+            if verb == 'look':
+                if len(pos) != 1:
+                    raise usage('BAD_ARGUMENTS', 'usage: chemlab robot look CONTAINER | PLACE | INSTRUMENT')
+                if pos[0] not in w.containers and (pos[0] in w.places or pos[0] in w.bridges):
+                    return self._look_where(w, pos[0])
+                if pos[0] not in w.containers and pos[0] in self.backend.instruments:
+                    st = w.station_of({'instrument': pos[0]})
+                    return {'text': '%s (%s): no container slots - it takes nothing from the robot in this lab (use its own '
+                                    'capabilities: chemlab describe %s)\n' % (pos[0], st, pos[0]),
+                            'json': {'id': pos[0], 'station': st, 'slots': []}}
+                v = w.container(pos[0]).agent_view()
+                v['station'] = w.station_of(w.container(pos[0]).location)
+                if v['station'] == 'fume_hood' and hasattr(w, 'in_hood'):  # the hood station has places beside the hood
+                    inside = w.in_hood(w.container(pos[0]).location)
+                    v['in_fume_hood'] = inside
+                    v['station'] = 'fume_hood (%s)' % ('inside the hood' if inside else 'beside the fume hood, outside it')
+                text = '\n'.join('%-10s %s' % (k, v[k]) for k in ('id', 'type', 'label', 'where', 'station', 'cap', 'looks')) + '\n'
+                _c = w.container(pos[0])
+                if 'rest' in _c.info or 'posture' in _c.info:       # set only by a physical executor (world/executor.py)
+                    from .world import executor as _EX
+                    for k, t in (('rests', _EX.rest_text(w, _c)), ('posture', _EX.posture_text(_c))):
+                        if t:
+                            v[k] = t
+                            text += '%-10s %s\n' % (k, t)
+                if v['you_added']:
+                    text += 'you added: ' + '; '.join(v['you_added']) + '\n'
+                return {'text': text, 'json': v}
+            if verb == 'goto':
+                msg = r.goto(self._one(pos, 'chemlab robot goto STATION'))
+            elif verb == 'pick':
+                msg = r.pick(self._one(pos, 'chemlab robot pick CONTAINER'))
+            elif verb == 'place':
+                if not opts.get('at') and len(pos) != 1:     # say what was wrong with the arguments, not only the usage
+                    held = r.state().get('holding')
+                    raise usage('BAD_ARGUMENTS', 'robot place takes exactly one argument, the destination; it got %d%s. It sets down the '
+                                'container held in the gripper (%s).' % (len(pos), (' (%s)' % ' '.join(pos)) if pos else '',
+                                                                         'now: %s' % held if held else 'the gripper is empty now'),
+                                'usage: chemlab robot place PLACE[:POSITION] | INSTRUMENT[:SLOT]')
+                where = opts.get('at') or self._one(pos, 'chemlab robot place PLACE[:POSITION] | INSTRUMENT[:SLOT]')
+                msg = r.place(where)
+            elif verb == 'uncap':
+                msg = r.uncap(self._one(pos, 'chemlab robot uncap CONTAINER'))
+            elif verb == 'recap':
+                msg = r.recap(self._one(pos, 'chemlab robot recap CONTAINER'))
+            elif verb == 'pour':
+                to = opts.get('to') or self._one(pos, 'chemlab robot pour --to CONTAINER (--volume V | --all | --mass M)')
+                if not opts.get('all') and not opts.get('volume') and not opts.get('mass'):   # --mass: a dry powder (gold-1 11-07)
+                    raise usage('MISSING_ARGUMENT', 'pour needs --volume V, --mass M (a powder) or --all.', 'e.g. chemlab robot pour --to beaker_250ml_1 --volume 40mL')
+                msg = r.pour(to, opts.get('volume'), all_=bool(opts.get('all')), mass=opts.get('mass'))
+            elif verb == 'fit-paper':
+                msg = r.fit_paper(self._one(pos, 'chemlab robot fit-paper FUNNEL [--box BOX]'), opts.get('box'))
+            elif verb == 'fit-needle':
+                msg = r.fit_needle(self._one(pos, 'chemlab robot fit-needle SYRINGE [--needle BOX]'), opts.get('needle'))
+            elif verb == 'remove-needle':
+                msg = r.remove_needle(self._one(pos, 'chemlab robot remove-needle SYRINGE [--into SHARPS]'), opts.get('into'))
+            elif verb == 'scrape':
+                if not (opts.get('from') and opts.get('to')):
+                    raise usage('MISSING_ARGUMENT', 'scrape needs --from and --to.', 'e.g. chemlab robot scrape --from buchner_1 --to watch_glass_1')
+                msg = r.scrape(opts['from'], opts['to'], opts.get('mass'))
+            elif verb == 'swirl':
+                msg = r.swirl(self._one(pos, 'chemlab robot swirl CONTAINER [--time 30s]'), opts.get('time', '30s'))
+            elif verb == 'pipette':
+                if not (opts.get('from') and opts.get('to') and opts.get('volume')):
+                    raise usage('MISSING_ARGUMENT', 'pipette needs --from, --to and --volume.',
+                                'e.g. chemlab robot pipette --from h2so4_96_1l --to vial_2ml_1 --volume 0.5mL')
+                msg = r.pipette(opts['from'], opts['to'], opts['volume'], opts.get('layer'))
+            elif verb == 'drain':
+                if not opts.get('to') or not (opts.get('volume') or opts.get('phase')):
+                    raise usage('MISSING_ARGUMENT', 'drain needs --to and --volume V or --phase lower.',
+                                'e.g. chemlab robot drain sepfunnel_250ml_1 --to beaker_100ml_1 --phase lower')
+                msg = r.drain(self._one(pos, 'chemlab robot drain FUNNEL --to CONTAINER (--volume V | --phase lower)'), opts['to'],
+                              opts.get('volume'), opts.get('phase'))
+            elif verb == 'vent':
+                msg = r.vent(self._one(pos, 'chemlab robot vent FUNNEL'))
+            reached = True
+        except WorldError as exc:
+            if _RS.compact():
+                try:
+                    self._compact_robot_error(w, r, exc)
+                except Exception:                                   # noqa: BLE001
+                    pass
+            side = 'none' if exc.changed == 'no' else exc.changed
+            if LST is not None and r.walks[n_walks:]:   # L6: it had walked there before the refusal
+                side = ('the robot walked to %s' % r.spot) + ('' if side == 'none' else '; ' + side)
+            also = self._flush_robot_physics(w)     # a verb that went through physically before the text refused
+            if also:
+                side = ('' if side == 'none' else side + '; ') + 'physically also: ' + '; '.join(also)
+            raise CmdError('refused', exc.code, exc.message, fix=exc.fix, side_effects=side)
+        finally:
+            if LST is not None:
+                pending, r._walk_plan = r._walk_plan, None
+            if not reached and getattr(w, 'executor', None) is not None:
+                self._flush_robot_physics(w)        # an early return or another error: applied, kept in the physical_log
+        if LST is not None:
+            for sid in pending or ():                   # a verb that took no lab time of its own: the walk still happens
+                LS.walk(r, sid, verb)
+            if verb != 'goto':
+                msg = msg + LS.walk_note(r.walks[n_walks:])
+        also = self._flush_robot_physics(w)         # side effects of a verb that physically succeeded ([] in text mode)
+        if also:
+            msg += '; physically also: ' + '; '.join(also)
+        self._record(req.calls, None, 'robot', verb=verb, args=a[1:], took_s=self.backend.now() - t0)
+        return {'text': 'ok: %s (t = %.1f s, took %.0f s)\n' % (msg, self.backend.now(), self.backend.now() - t0),
+                'json': {'result': msg, 'time_s': self.backend.now(), 'took_s': self.backend.now() - t0, 'robot': r.state()}}
+
+    @staticmethod
+    def _one(pos, use):
+        if len(pos) != 1:
+            raise usage('BAD_ARGUMENTS', 'usage: %s' % use)
+        return pos[0]
+
     def _visible_ids(self, iid, ids):
         v = self._inst(iid).view
-        return [x for x in ids or [] if x in v.slots]
+        return [x for x in ids or [] if x in v.slots and not _internal_key(x)]
 
     def _cap_entry(self, iid, cid, c, full):
         v = self._inst(iid).view
@@ -578,7 +1490,7 @@ class GenericCore:
                            for k, s in props.items()]}
         if full:
             ex = c.get('execution') or {}
-            e.update({'description_zh': c.get('function_zh'), 'input_schema': c.get('input_schema'), 'output_schema': c.get('output_schema'),
+            e.update({'description_zh': c.get('function_zh'), 'input_schema': c.get('input_schema'), 'output_schema': agent_schema(c.get('output_schema')),
                       'example_arguments': c.get('example_arguments'),
                       'errors': [{'code': x.get('code'), 'meaning_zh': x.get('meaning_zh'), 'side_effects': x.get('side_effects')}
                                  for x in c.get('errors') or []],
@@ -587,7 +1499,7 @@ class GenericCore:
                       'preconditions': [{'state_ids': self._visible_ids(iid, p.get('state_ids')), 'description_zh': p.get('description_zh')}
                                         for p in c.get('preconditions') or []],
                       'effects': [{'state_id': x['state_id'], 'timing': x.get('timing')}
-                                  for x in c.get('state_effects') or [] if x.get('state_id') in v.slots],
+                                  for x in c.get('state_effects') or [] if x.get('state_id') in v.slots and not _internal_key(x.get('state_id'))],
                       'observes': self._visible_ids(iid, c.get('observes')),
                       'component_ids': c.get('component_ids'), 'limitations': c.get('limitations')})
         return e
@@ -597,7 +1509,7 @@ class GenericCore:
         e = {'id': sid, 'type': type_short(s.get('value_schema') or {}), 'unit': None if s.get('unit') in (None, '', '1') else s.get('unit'),
              'access': s.get('access'), 'writable_via': (wv or {}).get('capability_id') if isinstance(wv, dict) else None}
         if full:
-            e.update({'meaning_zh': s.get('meaning_zh'), 'value_schema': s.get('value_schema'), 'origin': s.get('origin'),
+            e.update({'meaning_zh': s.get('meaning_zh'), 'value_schema': agent_schema(s.get('value_schema')), 'origin': s.get('origin'),
                       'reference_conditions': s.get('reference_conditions'), 'sampling': s.get('sampling')})
         return e
 
@@ -630,7 +1542,7 @@ class GenericCore:
         inst = self._inst(iid)
         v = inst.view
         caps = [self._cap_entry(iid, cid, c, full) for cid, c in sorted(v.capabilities.items())]
-        slots = [self._slot_entry(iid, sid, s, full) for sid, s in sorted(v.slots.items())]
+        slots = [self._slot_entry(iid, sid, s, full) for sid, s in sorted(v.slots.items()) if not _internal_key(sid)]   # fix I1
         panel = self._panel_view(iid)
         ad = self.adapters.get(iid)
         head = {'id': iid, 'name': inst.name, 'brand': inst.brand, 'model': inst.model, 'domain': inst.domain,
@@ -696,7 +1608,7 @@ class GenericCore:
         sets = []
         for x in c.get('state_effects') or []:
             sid = x.get('state_id')
-            if x.get('timing') == 'immediate' and sid in v.slots and sid not in sets:
+            if x.get('timing') == 'immediate' and sid in v.slots and sid not in sets and not _internal_key(sid):
                 sets.append(sid)
         if sets:
             bits.append('sets ' + ', '.join(sets[:3]) + (' +%d' % (len(sets) - 3) if len(sets) > 3 else ''))
@@ -740,7 +1652,10 @@ class GenericCore:
             w = max(len(x['code'] or '') for x in e['errors'])
             for x in e['errors']:
                 lines.append('  %-*s  %s  [%s]' % (w, x['code'], x['meaning_zh'] or '', x['side_effects'] or '-'))
-        out = (c.get('output_schema') or {}).get('properties') or {}
+        if _RS.compact():
+            lines += ['%severy call can also return %s' % ('' if e['errors'] else '\n', ', '.join(PROTOCOL_ERRORS))]
+            lines[1:1] = ['kind: %s' % self._short_help(iid, c, set(PROTOCOL_ERRORS)).split('; errors: ')[0]]
+        out = (agent_schema(c.get('output_schema')) or {}).get('properties') or {}
         if out:
             lines += ['', 'result: ' + _clip(', '.join('%s %s' % (k, type_short(s)) for k, s in out.items()), 600)]
         ex = e['execution']
@@ -774,6 +1689,286 @@ class GenericCore:
                                              '  (main)' if d['id'] == p['main_display'] else '') for d in p['displays']]
         return {'text': '\n'.join(lines) + '\n', 'json': {'instrument': iid, 'panel': p}}
 
+    # ================================================================ compact replies (CHEMLAB_REPLY_STYLE=compact, reply_style.py)
+    COMPACT_SECTIONS = ('verbs', 'caps', 'state')
+
+    def _class_sections(self, iid):
+        """[(title, [(verb, summary, maps_to)], [verbs not on this instrument], units line)] of the instrument's class adapter(s)."""
+        ad = self.adapters.get(iid)
+        if ad is None:
+            return []
+        out = []
+        parts = getattr(ad, 'parts', None)
+        if parts is None and not hasattr(ad, 'class_section'):
+            v = ad.verbs()
+            return [('class-level verbs', [(k, s, []) for k, s in v.items()], [], '')] if v else []
+        taken = set()
+        for p in parts if parts is not None else [ad]:
+            try:
+                p.bind(self)
+                lines, js = p.class_section(taken)
+            except Exception:                                   # noqa: BLE001 - a broken part never breaks describe
+                continue
+            if parts is not None:
+                taken |= ad._claimed(p)
+            units = next((l.strip() for l in lines if l.startswith('  units: ')), '')
+            out.append(('%s: %s' % (js.get('name'), js.get('title')), [(r['verb'], r['summary'], r.get('maps_to') or []) for r in js['verbs']],
+                        list(js.get('not_supported') or {}), units))
+        return out
+
+    @staticmethod
+    def _name_match(name, prefix):
+        """name starts with prefix, or one of its dotted parts does (door -> door.operate, door.left.opening_m)."""
+        return name.startswith(prefix) or any(p.startswith(prefix) for p in name.split('.')[1:])
+
+    def _json_size(self, js):
+        try:
+            return len(json.dumps(scrub_paths(json_safe(dict({'ok': True, 'request_id': 'r-0000'}, **js))), ensure_ascii=False,
+                                  indent=1, default=str)) + 1
+        except Exception:                                       # noqa: BLE001
+            return 0
+
+    def _describe_compact_text(self, iid, js, section=None):
+        """The compact describe text (verbs, then capabilities, then state; one line each); ``section``: verbs | caps | state or a
+        name prefix (only the matching names)."""
+        inst = self._inst(iid)
+        v = inst.view
+        sec = section if section in self.COMPACT_SECTIONS else None
+        pre = section if section is not None and sec is None else None
+
+        def want(kind, name):
+            if pre is not None:
+                return self._name_match(name, pre)
+            return sec is None or sec == kind
+        lines = ['%s - %s%s' % (iid, inst.name, ' (%s %s)' % (inst.brand, inst.model) if inst.brand else '')]
+        if section is None:
+            lines += ['domain %s; t = %.1f s; values in SI units as the contract defines them; the instrument checks every call.'
+                      % (inst.domain or '-', self.backend.now()),
+                      'one section: chemlab describe %s verbs|caps|state|PREFIX (names starting with PREFIX); one verb or '
+                      'capability in full: chemlab help %s NAME' % (iid, iid)]
+        else:
+            lines.append(('section %s of chemlab describe %s' % (sec, iid)) if sec else
+                         ('names starting with %r (verbs, capabilities, state slots; also after a dot); everything: chemlab describe %s'
+                          % (pre, iid)))
+        n_shown = 0
+        classes = self._class_sections(iid)
+        vlines = []
+        for title, rows, missing, units in classes:
+            rows = [r for r in rows if want('verbs', r[0])]
+            missing = [m for m in missing if want('verbs', m)]
+            if not rows and not missing:
+                continue
+            vlines.append('  (%s)' % title)
+            if section is None:                         # the overview: the verb and the start of its summary
+                vlines += ['  %s  %s' % (n, s if len(s) <= 80 else s[:72].rstrip(' ,;(') + ' ...') for n, s, m in rows]
+            else:
+                vlines += ['  %s  %s%s' % (n, s, ('   [%s]' % ', '.join(m)) if m else '') for n, s, m in rows]
+            n_shown += len(rows) + len(missing)
+            if missing:
+                vlines.append('  not on this instrument: %s (chemlab help %s VERB says why)' % (', '.join(missing), iid))
+            if units and sec == 'verbs':
+                vlines.append('  ' + units)
+        if vlines:
+            lines += ['', 'class-level verbs   chemlab run %s VERB ... [--dry-run]   chemlab help %s VERB' % (iid, iid)] + vlines
+            if sec in (None, 'verbs') and pre is None:
+                lines.append('  long actions give job-N (chemlab status|wait|cancel job-N)%s' % (
+                    '' if sec == 'verbs' else '; units: chemlab describe %s verbs' % iid))
+        elif sec == 'verbs':
+            lines += ['', 'no class-level verbs: use its capabilities (chemlab describe %s caps)' % iid]
+        caps = [(cid, c) for cid, c in sorted(v.capabilities.items()) if want('caps', cid)]
+        if caps:
+            lines += ['', 'capabilities (%d%s)   chemlab call %s CAP [--ARG VALUE ...]   chemlab help %s CAP%s' % (
+                len(caps), '' if len(caps) == len(v.capabilities) else ' of %d' % len(v.capabilities), iid, iid,
+                '' if section is not None else '\n  (arguments by name, [optional]; their types, units and ranges: chemlab describe %s caps)' % iid)]
+            for cid, c in caps:
+                ex = c.get('execution') or {}
+                if section is None:
+                    sch = c.get('input_schema') or {}
+                    req = set(sch.get('required') or [])
+                    sig = ' '.join(('--%s' if k in req else '[--%s]') % k for k in (sch.get('properties') or {}))
+                else:
+                    sig = arg_signature(c.get('input_schema'))
+                lines.append('  %s%s%s' % (cid, '  ' + sig if sig else '', '  [async]' if ex.get('mode') and ex['mode'] != 'synchronous' else ''))
+            n_shown += len(caps)
+        slots = [(sid, s) for sid, s in sorted(v.slots.items()) if not _internal_key(sid) and want('state', sid)]
+        if slots:
+            n_all = sum(1 for sid in v.slots if not _internal_key(sid))
+            lines += ['', 'state (%d%s)   chemlab read %s [SLOT ...]   W: writable, chemlab write %s SLOT VALUE (or the capability named)%s' % (
+                len(slots), '' if len(slots) == n_all else ' of %d' % n_all, iid, iid,
+                '' if section is not None else '\n  (types and units: chemlab describe %s state)' % iid)]
+            for sid, s in slots:
+                e = self._slot_entry(iid, sid, s, False)
+                acc = '' if e['access'] == 'read_only' else ('  W %s' % e['writable_via'] if e['writable_via'] else
+                                                             '  W' if e['access'] in ('read_write', 'write') else '  ' + str(e['access']))
+                unit = ' ' + e['unit'] if e['unit'] and e['unit'] not in e['type'] else ''
+                lines.append('  %s%s%s' % (sid, '' if section is None else '  %s%s' % (e['type'], unit), acc))
+            n_shown += len(slots)
+        if section is None:
+            panel = js.get('panel')
+            if panel:
+                lines += ['', 'front panel (%s): chemlab help %s panel' % (panel['ui_class'] or 'panel', iid)]
+            inv = js.get('inventory') or []
+            if inv:
+                from . import inventory as INV
+                lines += ['', 'inventory for %s (%d containers; what is in them: chemlab list --inventory %s)' % (iid, len(inv), iid)]
+                lines += ['  ' + '; '.join('%s - %s' % (r['id'], INV.where_text(r)) for r in inv[:12])
+                          + ('; ... %d more' % (len(inv) - 12) if len(inv) > 12 else '')]
+            full = js if js.get('conventions') and 'description_zh' in js.get('instrument', {}) else None
+            if full is None:
+                try:
+                    full = self._describe(iid, None, True)['json']
+                    full.update({k: js[k] for k in ('class', 'classes') if k in js})
+                except Exception:                               # noqa: BLE001
+                    full = js
+            lines += ['', 'full form: chemlab describe %s --json (about %d characters; --save-to FILE writes it into your work dir)'
+                      % (iid, self._json_size(full))]
+        elif n_shown == 0:
+            return None
+        return '\n'.join(lines) + '\n'
+
+    def _describe_compact(self, iid, caller, full, section=None):
+        """compact describe: the json as the default describe gives it (its adapter's class part(s) included), the compact text."""
+        ad = self.adapters.get(iid)
+        js = self._describe(iid, caller, full)['json']
+        if ad is not None and hasattr(ad, 'class_section') or getattr(ad, 'parts', None):
+            try:
+                classes = []
+                for p in getattr(ad, 'parts', None) or [ad]:
+                    p.bind(self)
+                    classes.append(p.class_section()[1])
+                js['class'] = classes[0]
+                if len(classes) > 1:
+                    js['classes'] = classes
+            except Exception:                                   # noqa: BLE001
+                pass
+        if section is not None:
+            text = self._describe_compact_text(iid, js, section)
+            if text is None:
+                raise usage('UNKNOWN_SECTION', '%s has no section %r and no verb, capability or state slot whose name starts with it.'
+                            % (iid, section), 'sections: %s; all names: chemlab help %s' % (', '.join(self.COMPACT_SECTIONS), iid))
+            keep = {'verbs': ('class', 'classes', 'class_verbs'), 'caps': ('capabilities',), 'state': ('state_slots',)}
+            if section in keep:
+                js = {k: js[k] for k in ('instrument', 'time_s') + keep[section] if k in js}
+            else:
+                js = {'instrument': js['instrument'], 'time_s': js['time_s'], 'prefix': section,
+                      'capabilities': [c for c in js['capabilities'] if self._name_match(c['id'], section)],
+                      'state_slots': [s for s in js['state_slots'] if self._name_match(s['id'], section)]}
+            return {'text': text, 'json': js}
+        return {'text': self._describe_compact_text(iid, js), 'json': js}
+
+    @staticmethod
+    def _grouped(names):
+        """'  group: a b c' lines of dotted names grouped by their first part."""
+        groups = {}
+        for n in names:
+            g, dot, rest = n.partition('.')
+            groups.setdefault(g if dot else '', []).append(rest if dot else n)
+        lines = []
+        for g, xs in groups.items():
+            lines.append('  %s%s' % ('%s: ' % g if g else '', ' '.join(xs)))
+        return lines
+
+    def _help_index(self, iid):
+        inst = self._inst(iid)
+        v = inst.view
+        caps = sorted(v.capabilities)
+        slots = sorted(s for s in v.slots if not _internal_key(s))
+        lines = ['chemlab help %s - index of names only (compact; chemlab describe %s gives the arguments, types and units; '
+                 'chemlab help %s NAME one verb or capability in full)' % (iid, iid, iid),
+                 '%s - %s%s' % (iid, inst.name, ' (%s %s)' % (inst.brand, inst.model) if inst.brand else '')]
+        verbs = []
+        for title, rows, missing, units in self._class_sections(iid):
+            verbs += [r[0] for r in rows]
+            lines.append('verbs (%s; chemlab run %s VERB): %s%s' % (title, iid, ' '.join(r[0] for r in rows) or '-',
+                                                                  ('; not on this instrument: ' + ' '.join(missing)) if missing else ''))
+        lines += ['capabilities (%d; chemlab call %s CAP; groups: the part before the first dot):' % (len(caps), iid)] + self._grouped(caps)
+        lines += ['state slots (%d; chemlab read %s [SLOT ...]):' % (len(slots), iid)] + self._grouped(slots)
+        if inst.panel is not None:
+            lines.append('front panel: chemlab help %s panel' % iid)
+        return {'text': '\n'.join(lines) + '\n', 'json': {'instrument': iid, 'index': True, 'verbs': verbs, 'capabilities': caps,
+                                                          'state_slots': slots, 'panel': inst.panel is not None}}
+
+    _DESCRIBE_REF = re.compile(r'chemlab describe ([A-Za-z0-9_.-]+)(?![A-Za-z0-9_.-])(?! (?:--|verbs|caps|state)\b)')
+
+    def _specific_ref(self, iid, text, argv, code):
+        """The entry an error's 'chemlab describe INST' points at: a capability the error names, a capability group or verb
+        named in it, the request's own verb / capability, else the section of the code."""
+        v = self._inst(iid).view
+        caps = sorted(v.capabilities, key=len, reverse=True)
+        for cid in caps:
+            if re.search(r'(?<![\w.])%s(?![\w])' % re.escape(cid), text):
+                return 'chemlab help %s %s' % (iid, cid)
+        words = re.findall(r'[a-z][a-z0-9_]*', text.lower())
+        groups = {c.split('.')[0] for c in v.capabilities if '.' in c}
+        verbs = set()
+        for _, rows, _, _ in self._class_sections(iid):
+            verbs |= {r[0] for r in rows}
+        for w in words:
+            if w in groups and w != iid:
+                return 'chemlab describe %s %s' % (iid, w)
+        for w in words:
+            if w in verbs and w not in ('status', 'wait'):
+                return 'chemlab help %s %s' % (iid, w)
+        a = [x for x in argv[1:] if not x.startswith('--')]
+        if len(a) >= 3 and a[0] in ('run', 'call', 'help') and a[1] == iid and (a[2] in verbs or a[2] in v.capabilities):
+            return 'chemlab help %s %s' % (iid, a[2])
+        if code in ('UNKNOWN_SLOT', 'READ_ONLY'):
+            return 'chemlab describe %s state' % iid
+        return 'chemlab describe %s %s' % (iid, 'verbs' if verbs and code not in ('UNKNOWN_CAPABILITY',) else 'caps')
+
+    def _compact_error(self, exc, argv):
+        """compact replies: 'chemlab describe INST' in an error's fix / see names the specific entry instead."""
+        ctx = ' '.join(str(x) for x in (exc.message, exc.fix) if x)
+        for attr in ('fix', 'see'):
+            s = getattr(exc, attr, None)
+            if not isinstance(s, str) or 'chemlab describe' not in s:
+                continue
+
+            def sub(m):
+                iid = m.group(1)
+                if iid not in getattr(self.backend, 'instruments', {}):
+                    return m.group(0)
+                try:
+                    return self._specific_ref(iid, ctx, argv, exc.code)
+                except Exception:                               # noqa: BLE001
+                    return m.group(0)
+            setattr(exc, attr, self._DESCRIBE_REF.sub(sub, s))
+
+    def _free_positions(self, w, r, limit_places=4, limit_pos=4):
+        """'free positions at the bench: pad_1: P2 P3; ...' (places at the robot's station; positions kept free left out)."""
+        out = []
+        n = 0
+        for pid, e in w.places.items():
+            try:
+                if w.station_of({'place': pid}) != r.station:
+                    continue
+            except Exception:                                   # noqa: BLE001
+                continue
+            kept = e.get('kept_free') or ()
+            free = [p for p in e.get('positions') or () if p not in kept and w.occupant({'place': pid, 'position': p}) is None]
+            if not free:
+                continue
+            n += 1
+            if len(out) < limit_places:
+                side = ''
+                if r.station == 'fume_hood' and hasattr(w, 'in_hood'):  # inside the hood or beside it
+                    side = ' (in the hood)' if w.in_hood({'place': pid, 'position': free[0]}) else ' (beside the hood, outside it)'
+                out.append('%s%s: %s%s' % (pid, side, ' '.join(free[:limit_pos]), ' +%d' % (len(free) - limit_pos) if len(free) > limit_pos else ''))
+        if not out:
+            return 'no free position on the places at the %s' % r.station
+        return 'free positions at the %s (PLACE:POSITION): %s%s' % (r.station, '; '.join(out),
+                                                                     '; +%d more places' % (n - len(out)) if n > len(out) else '')
+
+    def _compact_robot_error(self, w, r, exc):
+        """compact replies: HELD / GRIPPER_FULL / CAPPED on the held container name the free positions where it could stand."""
+        held = r.holding
+        if exc.code in ('HELD', 'GRIPPER_FULL') or (exc.code == 'CAPPED' and held and re.search(r'\b%s\b' % re.escape(held), exc.message)):
+            extra = self._free_positions(w, r)
+            if exc.code == 'CAPPED':
+                extra = '%s is in the gripper; uncap needs it standing; %s' % (held, extra)
+            fix = (exc.fix or '').rstrip()
+            exc.fix = (fix + (' ' if fix else '') + extra + '.') if fix else extra + '.'
+
     # ================================================================ read / write
     def _read(self, req):
         iid = req.instrument
@@ -786,12 +1981,12 @@ class GenericCore:
         if want:
             ids = []
             for w in want:
-                if w not in v.slots:
+                if w not in v.slots or _internal_key(w):
                     raise usage('UNKNOWN_SLOT', '%s has no state slot %r you can read.' % (iid, w), 'see `chemlab describe %s`.' % iid)
                 ids.append(w)
         r = self.backend.read(req.caller, iid, ids)
         status = r.get('status')
-        self._record(req.calls, iid, 'read', state_ids=ids, status=status, code=(r.get('error') or {}).get('code'))
+        rec = self._record(req.calls, iid, 'read', state_ids=ids, status=status, code=(r.get('error') or {}).get('code'))
         if status != 'succeeded':
             raise self._error_from_response(iid, None, r, what='read')
         obs = r.get('observations') or {}
@@ -799,6 +1994,18 @@ class GenericCore:
         for sid, o in obs.items():
             if sid in v.slots:                                               # agent reads show contract agent slots only
                 out[sid] = o
+        # the values the agent obtained by this read, in the request log (one record for every checker: a reading
+        # counts however it was obtained - a class verb, a capability or a state-slot read); 'full' = the whole value was printed
+        rec['values'] = {sid: copy.deepcopy(o.get('value') if isinstance(o, dict) else o) for sid, o in out.items()}
+        rec['full'] = bool((req.flags.get('json') and req.flags.get('full')) or req.flags.get('save_to'))
+        world = getattr(self.backend, 'world', None)
+        if world is not None and hasattr(world, 'after_read'):
+            try:
+                ctx = world.after_read(iid, rec['values'])
+                if ctx:
+                    rec['context'] = ctx                                    # the instrument's own state then (e.g. a balance's tare)
+            except Exception:                                               # noqa: BLE001 - a record never breaks a reply
+                pass
         t = self.backend.now()
         lines = ['%s at t = %.1f s%s' % (iid, t, ' (state revision %s)' % r['state_revision'] if r.get('state_revision') is not None else '')]
         w = max([len(k) for k in out] + [8])
@@ -827,10 +2034,16 @@ class GenericCore:
         if spec.get('access') != 'read_write':
             raise usage('READ_ONLY', '%s.%s is read-only.' % (iid, sid), 'see `chemlab describe %s` for writable slots.' % iid)
         value = coerce(a[1], spec.get('value_schema') or {}, sid)
+        wv = spec.get('write_via') or {}
+        native = dict(wv.get('fixed_arguments') or {}, **{wv['argument']: value}) if wv.get('argument') else {cid: value}
+        phys = {'op': 'write', 'capability': wv.get('capability_id'), 'arguments': native, 'state_id': cid, 'value': value,
+                'request_id': req.request_id}
+        hooked = self._physical_instrument(req, iid, 'before', phys) is not None
         r = self.backend.write(req.caller, iid, cid, value, req.request_id)
         self._record(req.calls, iid, 'write', state_id=cid, value=value, request_id=req.request_id, status=r.get('status'),
                      code=(r.get('error') or {}).get('code'))
-        wv = spec.get('write_via') or {}
+        if hooked:
+            self._physical_instrument(req, iid, 'after', dict(phys, response=self._physical_response(r)))
         if r.get('status') not in OK_STATUSES:
             raise self._error_from_response(iid, wv.get('capability_id'), r, what='write')
         return {'text': 'ok: %s %s = %s (t = %.1f s)\n' % (iid, cid, _short(value, 100), self.backend.now()),
@@ -876,10 +2089,16 @@ class GenericCore:
         return args, save
 
     def _invoke(self, req, iid, cap_id, args):
+        phys = {'op': 'invoke', 'capability': cap_id, 'arguments': args, 'request_id': req.request_id}
+        if req.command == 'panel' and len(req.args) > 1:
+            phys['gesture'] = req.args[1]
+        hooked = req.command != 'screen' and self._physical_instrument(req, iid, 'before', phys) is not None   # screen: a look
         r = self.backend.invoke(req.caller, iid, cap_id, args, req.request_id)
         err = r.get('error') or {}
         self._record(req.calls, iid, 'invoke', capability=cap_id, arguments=copy.deepcopy(args), request_id=req.request_id,
                      status=r.get('status'), code=err.get('code'), operation_id=r.get('operation_id'))
+        if hooked:
+            self._physical_instrument(req, iid, 'after', dict(phys, response=self._physical_response(r)))
         return r
 
     def _call(self, req):
@@ -895,7 +2114,7 @@ class GenericCore:
     def _call_result(self, req, iid, cap_id, r, save=None):
         status = r.get('status')
         if status not in OK_STATUSES:
-            e = self._error_from_response(iid, cap_id, r)
+            e = self._error_from_response(iid, cap_id, r, caller=req.caller)
             e.extra = {'instrument': iid, 'capability': cap_id, 'status': status}
             raise e
         result = copy.deepcopy(r.get('result'))
@@ -918,7 +2137,7 @@ class GenericCore:
             lines.append('file: %s' % f)
         if save:
             p = self._work_path(save)
-            p.write_text(json.dumps(scrub_paths(self._inst(iid).view.redact(js)), ensure_ascii=False, indent=1, default=str) + '\n')
+            p.write_text(json.dumps(_scrub_repo(scrub_paths(self._inst(iid).view.redact(js))), ensure_ascii=False, indent=1, default=str) + '\n')
             lines.append('saved the full reply to %s (in your work dir)' % p.relative_to(self.work_dir))
         return {'text': '\n'.join(lines) + '\n', 'json': js, 'notes': self._clock_notes(iid)}
 
@@ -997,8 +2216,10 @@ class GenericCore:
             raise CmdError('unsupported', 'NO_POLL', '%s has no operation status query.' % iid, side_effects='none',
                            fix='read its state instead: `chemlab read %s`.' % iid)
         st = self._op_status(r)
-        self._record(req.calls, iid, 'poll', operation_id=o['operation_id'], status=r.get('status'), op_status=st,
-                     code=(r.get('error') or {}).get('code'))
+        rec = self._record(req.calls, iid, 'poll', operation_id=o['operation_id'], status=r.get('status'), op_status=st,
+                           code=(r.get('error') or {}).get('code'), capability=o['capability'])
+        if st not in RUNNING and isinstance(r.get('result'), dict):          # the finished result the agent obtained
+            rec['result'] = copy.deepcopy(r.get('result'))                   # (`chemlab status OP` / `chemlab wait OP`)
         if r.get('raised') or ((r.get('status') in ('rejected', 'failed', 'unsupported')) and r.get('error')):
             e = self._error_from_response(iid, o['capability'], r, what='status query')
             raise e
@@ -1049,7 +2270,12 @@ class GenericCore:
             raise usage('BAD_ARGUMENTS', 'cancel takes one operation.', 'usage: chemlab cancel OP')
         o = self._op(req, req.args[0])
         iid = o['instrument']
+        phys = {'op': 'cancel', 'capability': o['capability'], 'arguments': {}, 'operation_id': o['operation_id'],
+                'request_id': req.request_id}
+        hooked = self._physical_instrument(req, iid, 'before', phys) is not None
         r = self.backend.cancel(req.caller, iid, o['operation_id'], req.request_id)
+        if hooked:
+            self._physical_instrument(req, iid, 'after', dict(phys, response=self._physical_response(r)))
         if r is None:
             raise CmdError('unsupported', 'NO_CANCEL', '%s cannot cancel operations.' % iid, side_effects='none (nothing was sent)',
                            see='chemlab help %s %s' % (iid, o['capability']))
@@ -1155,12 +2381,18 @@ class GenericCore:
             args['to_y'] = coerce(opts['--to'][-1][1], props['to_y'], 'to_y')
         r = self._invoke(req, iid, cap_id, args)
         if r.get('status') not in OK_STATUSES:
-            e = self._error_from_response(iid, cap_id, r)
+            e = self._error_from_response(iid, cap_id, r, caller=req.caller)
             e.extra = {'instrument': iid, 'capability': cap_id, 'status': r.get('status')}
             raise e
         res = r.get('result') or {}
         acc = res.get('accepted') if isinstance(res, dict) else None
         word = {True: 'accepted', False: 'ignored by the instrument', None: 'done'}[acc if acc in (True, False) else None]
+        hold = args.get('duration_s')
+        if '--hold' in opts and isinstance(hold, (int, float)) and hold > 0:
+            # holding a key / the screen takes that long - the lab clock moves by the hold (the runtime acts on the
+            # gesture as one event; time passing for everyone else is the agent's hand being busy)
+            self.backend.advance(float(hold))
+            self._record(req.calls, None, 'advance', seconds=float(hold))
         text = '%s: %s %s -> %s (t = %.1f s); see it with chemlab screen %s\n' % (iid, g, ' '.join(pos), word, self.backend.now(), iid)
         return {'text': text, 'json': {'instrument': iid, 'capability': cap_id, 'arguments': args, 'status': r.get('status'),
                                        'accepted': acc, 'result': res, 'time_s': self.backend.now()}, 'notes': self._clock_notes(iid)}
@@ -1228,6 +2460,99 @@ class GenericCore:
         public = [{k: e.get(k) for k in ('request_id', 'wall_time', 'sim_time_s', 'argv', 'exit', 'outcome', 'stdout', 'stderr')} for e in mine]
         return {'text': ('\n'.join(lines) + '\n') if lines else 'no requests yet\n', 'json': {'entries': public}}
 
+    # ================================================================ the lab's safety rules; the RL episode's own record
+    def _safety(self, args):
+        """`chemlab safety [INST]` (alias security): the rules of world/safety.py, where each is checked (safety_rules.py)."""
+        from . import safety_rules as SR
+        if len(args) > 1:
+            raise usage('EXTRA_ARGUMENT', 'safety takes at most one instrument.', 'usage: chemlab safety [INST] [--json]')
+        inst = args[0] if args else None
+        if inst is not None and inst not in self.backend.instruments:
+            raise usage('UNKNOWN_INSTRUMENT', 'no instrument %r in this lab.' % inst, 'see `chemlab list`.')
+        return SR.view(inst, lab_instruments=list(self.backend.instruments))
+
+    HISTORY_NONE = ('no history: chemlab history lists the past turns of an RL episode, and this session is not one '
+                    '(`chemlab log` lists your chemlab requests).\n')
+
+    def _history(self, args):
+        """`chemlab history [N | --grep PATTERN]`: the past turns of the RL episode that drives this lab (rl/episode.py sets
+        ``core.history``, a list of {turn, tool, command, exit, lab_time_s, dt_lab_s, reply}); reads only, no lab time."""
+        import re as _re
+        hist = getattr(self, 'history', None)
+        if len(args) > 2 or (len(args) == 2 and args[0] != '--grep') or (args[:1] == ['--grep'] and len(args) != 2):
+            raise usage('BAD_OPTION', 'history takes a turn number or --grep PATTERN.',
+                        'usage: chemlab history [N | --grep PATTERN] [--json]')
+        if hist is None:
+            return {'text': self.HISTORY_NONE, 'json': {'history': None}}
+        turns = list(hist)
+
+        def hms(s):
+            s = int(round(max(0.0, float(s or 0.0))))
+            return '%d:%02d:%02d' % (s // 3600, s % 3600 // 60, s % 60)
+
+        def one_line(text, n):
+            text = ' ; '.join(x.strip() for x in str(text or '').splitlines() if x.strip())
+            return text if len(text) <= n else text[:n - 3] + '...'
+        if not args:
+            if not turns:
+                return {'text': 'no past turns yet in this episode.\n', 'json': {'turns': []}}
+            lines = ['turn  lab time  exit  command  ->  first line of the reply']
+            for t in turns:
+                first = next((x.strip() for x in str(t.get('reply') or '').splitlines() if x.strip()), '(no output)')
+                lines.append('%4d  %8s  %4s  %s  ->  %s' % (t['turn'], hms(t.get('lab_time_s')), t.get('exit'),
+                                                            one_line(t.get('command'), 120), one_line(first, 100)))
+            return {'text': '\n'.join(lines) + '\n',
+                    'json': {'turns': [{k: t.get(k) for k in ('turn', 'lab_time_s', 'exit', 'command')} for t in turns]}}
+        if args[0] == '--grep':
+            pat = args[1]
+            try:
+                rx = _re.compile(pat)
+            except _re.error:
+                rx = _re.compile(_re.escape(pat))
+            hits = []
+            for t in turns:
+                for where, text in (('$', t.get('command')), ('', t.get('reply'))):
+                    for line in str(text or '').splitlines():
+                        if rx.search(line):
+                            hits.append((t['turn'], where, line))
+            lines = ['turn %d: %s%s' % (n, ('$ ' if w else ''), one_line(l, 200)) for n, w, l in hits[:200]]
+            if len(hits) > 200:
+                lines.append('... and %d more matching lines (narrow the pattern)' % (len(hits) - 200))
+            return {'text': ('\n'.join(lines) + '\n') if lines else 'no line of the past turns matches %r.\n' % pat,
+                    'json': {'matches': [{'turn': n, 'in': 'command' if w else 'reply', 'line': l} for n, w, l in hits]}}
+        if not args[0].isdigit():
+            raise usage('BAD_OPTION', 'history takes a turn number or --grep PATTERN.', 'usage: chemlab history [N | --grep PATTERN] [--json]')
+        n = int(args[0])
+        t = next((x for x in turns if x.get('turn') == n), None)
+        if t is None:
+            raise usage('NO_SUCH_TURN', 'turn %d is not a past turn of this episode (past turns: %s).' % (
+                n, '1-%d' % turns[-1]['turn'] if turns else 'none yet'), 'see `chemlab history`.')
+        head = 'turn %d  lab time %s (+%s)  exit %s\n$ %s\n' % (n, hms(t.get('lab_time_s')), hms(t.get('dt_lab_s')), t.get('exit'),
+                                                             t.get('command'))
+        return {'text': head + str(t.get('reply') or ''), 'json': dict(t)}
+
+
+def _take_save_to(rest):
+    """(rest without --save-to FILE / --save-to=FILE, FILE or None)."""
+    out, save, i = [], None, 0
+    while i < len(rest):
+        t = rest[i]
+        if t == '--save-to' or t.startswith('--save-to='):
+            if '=' in t:
+                val = t.split('=', 1)[1]
+            else:
+                i += 1
+                val = rest[i] if i < len(rest) else ''
+            if not val:
+                raise usage('MISSING_VALUE', '--save-to needs a file name.', 'e.g. --save-to result.json (in your work dir).')
+            if save is not None:
+                raise usage('REPEATED_ARGUMENT', '--save-to is given twice.', 'give it once.')
+            save = val
+        else:
+            out.append(t)
+        i += 1
+    return out, save
+
 
 def _seconds(text):
     """Seconds: a bare number, or a number with a time unit (30s, 5min, 1.5h, 2d)."""
@@ -1245,7 +2570,63 @@ def _seconds(text):
     return s
 
 
+ROBOT_HELP = ('chemlab robot - the lab robot (one gripper, drives between stations; every action takes lab time)\n\n'
+              '  chemlab robot status | stations              where it is, what it holds; the stations of the lab\n'
+              '  chemlab robot goto STATION                   drive to a station (chemlab robot stations lists them)\n'
+              '  chemlab robot pick CONTAINER                 take a container standing at this station\n'
+              '  chemlab robot place PLACE[:POS] | INST[:SLOT]  set the held container down (a pad, a shelf, an instrument slot)\n'
+              '  chemlab robot uncap CONTAINER | recap CONTAINER   open / close a standing container (gripper empty)\n'
+              '  chemlab robot pour --to CONTAINER (--volume 40mL | --all | --mass 10g)   pour from the held, open container (--mass: a dry powder)\n'
+              '  chemlab robot pipette --from A --to B --volume 2.5mL [--layer upper|lower]   0.1-10 mL between open containers\n'
+              '                                               here; from two settled layers the tip takes the upper one unless --layer lower\n'
+              '  chemlab robot swirl CONTAINER [--time 30s]   mix by hand (adding liquid mixes for about 30 s; stirrers stir);\n'
+              '                                               a pour right after it takes the stirred-up solid along\n'
+              '  chemlab robot scrape --from A --to B [--mass 5mg]   move the solid (wet or dry) with a spatula; a little stays\n'
+              '                                               behind; --mass takes only a portion of about that much (a sample);\n'
+              '                                               a filter aid scraped onto a fitted paper forms a pad\n'
+              '  chemlab robot fit-paper FUNNEL [--box BOX]   lay a filter paper (from a box at this station) in a Buchner funnel;\n'
+              '                                               --box with a box of membrane filters lays a membrane on that paper\n'
+              '  chemlab robot fit-needle SYRINGE [--needle BOX]   twist a needle from a box at this station onto the held\n'
+              '                                               syringe\'s Luer tip\n'
+              '  chemlab robot remove-needle SYRINGE [--into SHARPS]   turn the needle of the held syringe off into the\n'
+              '                                               station\'s sharps container\n'
+              '  chemlab robot drain FUNNEL --to C (--volume V | --phase lower)   run liquid out of a separatory funnel through\n'
+              '                                               its stopcock (stopper out): the lower layer first; --phase lower stops\n'
+              '                                               at the interface (layers settled). A pour from the top takes the upper layer first\n'
+              '  chemlab robot vent FUNNEL                    vent a stoppered separatory funnel (after every shake = swirl)\n'
+              '  chemlab robot look CONTAINER | PLACE | INST  a container: label, place, cap, what you see; a place or an\n'
+              '                                               instrument: its positions or slots, what they take and hold\n\n'
+              'filtration: suction flask at vacuubrand_pc3001_vario_select:filter_flask, funnel at FLASK:top, run the pump.\n'
+              'round-bottom flasks stand only in cork rings (pad positions R1, R2), the ice bath or a slot made for them.\n'
+              'Mya 4 reflux: reflux tube on the flask (place TUBE at FLASK:top), pull the zone\'s reflux insert, flask in, insert back.\n'
+              'containers and places: chemlab list --inventory [STATION|PLACE|INST].  Pours are by eye (a few % off);\n'
+              'weigh on a balance to know what you have.  Instruments open their doors and lids with their own capabilities.\n')
+
+
+def robot_help():
+    """ROBOT_HELP with the help lines of the verbs world modules registered, before the notes on filtration."""
+    from .world import bridges as WB
+    WB.load_plugins()
+    if not WB.ROBOT_PLUGIN_HELP:
+        return ROBOT_HELP
+    head, sep, tail = ROBOT_HELP.partition('\n\nfiltration:')
+    return head + '\n' + '\n'.join(l.rstrip('\n') for l in WB.ROBOT_PLUGIN_HELP) + sep + tail
+
+
 def overview_text():
+    text = _overview_text()
+    if _RS.compact():
+        text = text.replace(
+            '  chemlab describe INST                          its capabilities (arguments with types, units, ranges) and state slots\n'
+            '  chemlab help INST CAP                          one capability in full, with an example call\n',
+            '  chemlab describe INST [verbs|caps|state|PREFIX]   its class verbs, capabilities (arguments with types, units,\n'
+            '                                                 ranges) and state slots; one section, or the names starting with PREFIX\n'
+            '  chemlab help INST                              an index of its names\n'
+            '  chemlab help INST NAME                         one verb or capability in full (errors, example call)\n')
+    return text
+
+
+def _overview_text():
     return ('chemlab - command line for the simulated lab (every instrument, its own contract capabilities)\n\n'
             'usage:\n'
             '  chemlab list [--domain D]                      instruments in the lab: id, name, domain\n'
@@ -1262,7 +2643,12 @@ def overview_text():
             '  chemlab screen INST [DISPLAY] [-o FILE.png]    capture a display into your work dir\n'
             '  chemlab run INST [VERB ...] [--dry-run]        class-level verbs in plain units (80C, 50uL, 300rpm), where the\n'
             '                                                 instrument has them; long ones give job-N (status / wait / cancel job-N)\n'
-            '  chemlab log [--last N] [--full]                your past requests and replies\n\n'
-            'every command takes --json; --request-id ID makes a repeat of the same command return the first reply.\n'
+            '  chemlab log [--last N] [--full]                your past requests and replies\n'
+            '  chemlab safety [INST]                          the lab\'s safety rules: severity, where each is checked (alias: security)\n'
+            '  chemlab history [N | --grep PATTERN]           the past turns of this episode (RL); N: one turn\'s full reply\n'
+            '  chemlab robot VERB ...                         the lab robot: goto, pick, place, uncap, pour, pipette (chemlab robot --help)\n\n'
+            'every command takes --json (the reply as JSON; long arrays, tables and texts in it are summarised: length, first / last,\n'
+            'min / max) and --save-to FILE (the full reply as JSON into your work dir); --full prints the full JSON reply.\n'
+            '--request-id ID makes a repeat of the same command return the first reply.\n'
             'exit codes: 0 ok, 2 bad usage (nothing sent), 3 refused or failed by the instrument, 4 unexpected error,\n'
             '            5 service unreachable, 6 not supported by this instrument twin\n')

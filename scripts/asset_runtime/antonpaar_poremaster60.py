@@ -1,7 +1,7 @@
 """CHEM-116 finite mercury intrusion with measured branches and explicit transfer uncertainty."""
 from pathlib import Path
 import copy,math,json,importlib.util
-PROTOCOL_VERSION='1.0.0';SLUG='antonpaar_poremaster60';CATALOG_ID='CHEM-116';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.1.2';SLUG='antonpaar_poremaster60';CATALOG_ID='CHEM-116';ASSET_TYPE_ID='instrument.'+SLUG  # 1.1.2 (2026-11-02): high-pressure collar collides as its ring (collision only)
 ROOT=Path(__file__).resolve().parents[2];ASSET=ROOT/'assets/expansion_batch03/t4_measure'/SLUG
 class ActionRejected(ValueError):pass
 def number(unit='1',lo=None,hi=None):
@@ -70,6 +70,7 @@ def curve(ref,branch):
  values=[s/n for s,n in blocks for _ in range(n)];return [p for p,v in rows],values
 CURVES={(k,b):curve(k,b) for k in LIB['substances'] for b in ['intrusion','extrusion']}
 def meta(ref):
+ if ref not in LIB['substances']:return dict(material_group='material_world',material_class='unspecified',pressure_axis='measured',volume_basis='measured_cumulative',licence='n/a')   # 1.1.1: world samples (load_world_sample)
  d=LIB['substances'][ref];return dict(material_group=d['material_group'],material_class=d.get('material_class') or 'unspecified',pressure_axis=d.get('pressure_axis') or 'measured',volume_basis=d.get('volume_basis') or 'measured_cumulative',licence=d.get('licence') or d['source'].get('license') or 'see source')
 MATERIAL_GROUPS=sorted({d['material_group'] for d in LIB['substances'].values()})
 COUNT_NOTE=f"{len(LIB['substances'])}references/{len(MATERIAL_GROUPS)}materialgroups; specimens of one group are not independent materials; cross-instrument calibration transfer assumed"
@@ -166,7 +167,7 @@ class AntonpaarPoremaster60Runtime:
   d=max(self.p-AMBIENT,0);z=d/self.plant['oil_bulk_modulus_pa'];return self.plant['hp_dead_volume_m3']*self.plant['oil_bulk_modulus_pa']*(1-(1+z)*math.exp(-z))
  def equilibrium(self,p,branch=None):
   if not self.sample or not self.filled:return self.v
-  branch=branch or self.branch;xs,ys=CURVES[(self.sample['reference_id'],branch)]
+  branch=branch or self.branch;xs,ys=self._curve(self.sample['reference_id'],branch)
   if not xs:return self.v
   q=interp([0.]+xs,[0.]+ys,p)*self.sample['true_dry_mass_kg']
   return max(self.v,q) if branch=='intrusion' else min(self.v,q)
@@ -174,7 +175,7 @@ class AntonpaarPoremaster60Runtime:
   d={'plant.configured':bool(self.plant),'power.enabled':self.powered,'power.angle_rad':.32 if self.powered else 0.,'lamp.power':self.powered,'guard0.angle_rad':self.guard[0],'guard1.angle_rad':self.guard[1],'cap.lift_m':self.cap,'cell.x_m':self.xyz[0],'cell.y_m':self.xyz[1],'cell.z_m':self.xyz[2],'cell.position':self.position,'cell.filled':self.filled,'cell.loaded':bool(self.sample),'acquisition.phase':self.phase,'acquisition.stage':self.stage,'acquisition.elapsed_s':self.elapsed,'acquisition.failure':self.failure,'pressure.target_pa':self.target,'pressure.measured_pa':self.indicated(),'volume.measured_m3':self.measured(),'capacitance.measured_f':self.capacitance(),'sample.identity':self.sample['sample_id'] if self.sample else '', 'sample.mass_kg':self.sample['true_dry_mass_kg'] if self.sample else 0.,'sample.intruded_m3':self.v,'sample.pressure_pa':self.p,'results.point_count':len(self.all_points),'mercury.stock_kg':self.hg_stock}
   return copy.deepcopy({k:v for k,v in d.items() if visibility!='agent' or SLOTS[k][3]=='agent'})
  def _result(self):
-  points=copy.deepcopy(self.all_points);return dict(template_source=self.result_source,evidence=(LIB['substances'][self.sample['reference_id']]['evidence'] if self.sample else 'measured_literature')+'_reference_with_explicit_engineering_transfer',phase=self.phase,stage=self.stage,elapsed_s=self.elapsed,points=points,distribution=distribution(points),max_pore_volume_m3_kg=max((x['corrected_pore_volume_m3_kg'] for x in points),default=None),warnings=['apparent_connected_throat_Washburn; heterogeneous samples and compressibility may bias PSD',COUNT_NOTE,'extrusion only where the source measured a descent branch; source-peak cycle required; other references never fabricate descent']+([f"reference pressure axis {meta(self.sample['reference_id'])['pressure_axis']}: Washburn inversion of source diameters with assumed gamma/theta, absolute pressure scale uncertain"] if self.sample and meta(self.sample['reference_id'])['pressure_axis']=='washburn_assumed_params' else [])+([f"reference volume basis {meta(self.sample['reference_id'])['volume_basis']}: derived from source data (see library processing)"] if self.sample and meta(self.sample['reference_id'])['volume_basis'] not in ('measured_cumulative',) else [])+['monotone projection and duplicate-pressure means for runtime only; rawdata immutable; no measured-target extrapolation','one movable sample, two selectable LPports and one HPport; no dual-LP simultaneous process','finite gas/Hg/oil; constantT and lumped ideal liquid compliance; whole heat/mercuryvapour/robot/seal/OEMnoise not_run'])
+  points=copy.deepcopy(self.all_points);return dict(template_source=self.result_source,evidence=(self._evidence(self.sample['reference_id']) if self.sample else 'measured_literature')+'_reference_with_explicit_engineering_transfer',phase=self.phase,stage=self.stage,elapsed_s=self.elapsed,points=points,distribution=distribution(points),max_pore_volume_m3_kg=max((x['corrected_pore_volume_m3_kg'] for x in points),default=None),warnings=['apparent_connected_throat_Washburn; heterogeneous samples and compressibility may bias PSD',COUNT_NOTE,'extrusion only where the source measured a descent branch; source-peak cycle required; other references never fabricate descent']+([f"reference pressure axis {meta(self.sample['reference_id'])['pressure_axis']}: Washburn inversion of source diameters with assumed gamma/theta, absolute pressure scale uncertain"] if self.sample and meta(self.sample['reference_id'])['pressure_axis']=='washburn_assumed_params' else [])+([f"reference volume basis {meta(self.sample['reference_id'])['volume_basis']}: derived from source data (see library processing)"] if self.sample and meta(self.sample['reference_id'])['volume_basis'] not in ('measured_cumulative',) else [])+['monotone projection and duplicate-pressure means for runtime only; rawdata immutable; no measured-target extrapolation','one movable sample, two selectable LPports and one HPport; no dual-LP simultaneous process','finite gas/Hg/oil; constantT and lumped ideal liquid compliance; whole heat/mercuryvapour/robot/seal/OEMnoise not_run'])
  def _ledger(self):
   m=self.sample['true_dry_mass_kg'] if self.sample else 0.;intr=self.v*self.plant['hg_density_kg_m3'] if self.plant else 0.
   return dict(hg_added_kg=self.hg_added,hg_stock_kg=self.hg_stock,hg_free_in_cell_kg=max(0.,self.hg_cell-intr),hg_intruded_kg=intr,hg_waste_kg=self.hg_waste,hg_returned_with_sample_kg=self.hg_returned,hg_residual_kg=self.hg_added-self.hg_stock-self.hg_cell-self.hg_waste-self.hg_returned,solid_loaded_kg=self.loaded,solid_present_kg=m,solid_returned_kg=self.returned,solid_residual_kg=self.loaded-m-self.returned,gas_source_mol=self.source,gas_chamber_mol=self.gas,gas_exhaust_mol=self.exhaust,gas_residual_mol=self.gas_initial-self.source-self.gas-self.exhaust,oil_reservoir_m3=self.oil,oil_pressurized_inventory_m3=self.oil_x,oil_residual_m3=(self.plant['oil_volume_m3'] if self.plant else 0)-self.oil-self.oil_x,hydraulic_stored_energy_j=self.energy(),hydraulic_pump_work_j=self.pump_work,hydraulic_release_work_j=self.release_work,capillary_work_j=self.capillary_work,work_balance_error_j=self.work_error)
@@ -222,7 +223,7 @@ class AntonpaarPoremaster60Runtime:
    if self.sample or self.hg_cell or self.position=='high' or self.guard[int(self.position[-1])]<1.2 or abs(self.p-AMBIENT)>30:raise ActionRejected('LOAD_PRECONDITION')
    if not a['dry'] or not a['accept_cross_instrument_transfer']:raise ActionRejected('TRANSFER_NOT_ACCEPTED')
    if a['reference_id'] not in LIB['substances']:raise ActionRejected('UNKNOWN_REFERENCE')
-   if a['true_bulk_volume_m3']>=self.bulb or max(CURVES[(a['reference_id'],'intrusion')][1])*a['true_dry_mass_kg']>min(self.capacity,a['true_bulk_volume_m3']):raise ActionRejected('CAPACITY')
+   if a['true_bulk_volume_m3']>=self.bulb or max(self._curve(a['reference_id'],'intrusion')[1])*a['true_dry_mass_kg']>min(self.capacity,a['true_bulk_volume_m3']):raise ActionRejected('CAPACITY')
    self.sample=copy.deepcopy(a);self.result_source=LIB['substances'][a['reference_id']]['source']['url'];self.v=0.;self.peak=0.;self.loaded+=a['true_dry_mass_kg'];self.all_points=[];return {'loaded':True}
   if k=='sample.unload':
    if not self.sample or self.position=='high' or self.guard[int(self.position[-1])]<1.2 or self.filled or abs(self.p-AMBIENT)>30:raise ActionRejected('LOAD_PRECONDITION')
@@ -265,11 +266,11 @@ class AntonpaarPoremaster60Runtime:
    if any(y<x for x,y in zip(xs[:peak+1],xs[1:peak+1])) or any(y>x for x,y in zip(xs[peak:],xs[peak+1:])):raise ActionRejected('INVALID_PRESSURE_SEQUENCE')
    if not self.sample:raise ActionRejected('NOT_READY')
    for i,p in enumerate(xs):
-    branch='intrusion' if i<=peak else 'extrusion';xp,_=CURVES[(self.sample['reference_id'],branch)]
+    branch='intrusion' if i<=peak else 'extrusion';xp,_=self._curve(self.sample['reference_id'],branch)
     if not xp:raise ActionRejected('EXTRUSION_UNAVAILABLE')
     if p<xp[0]*(1-1e-5) or p>xp[-1]*(1+1e-5):raise ActionRejected('TEMPLATE_RANGE')
    if peak<len(xs)-1:
-    xp,_=CURVES[(self.sample['reference_id'],'extrusion')]
+    xp,_=self._curve(self.sample['reference_id'],'extrusion')
     if abs(max(xs)-max(xp))/max(xp)>.0001:raise ActionRejected('SOURCE_PEAK_REQUIRED')
    if a['pressure_tolerance_pa']<( .916*PSI if high and max(xs)>1500*PSI else .0229*PSI if high else .000763*PSI)/2:raise ActionRejected('BELOW_RESOLUTION')
    self.method=copy.deepcopy(a);return {'configured':True}
@@ -288,6 +289,35 @@ class AntonpaarPoremaster60Runtime:
  def _end(self,phase,reason=''):
   self.phase=phase;self.failure=reason;self.stage='vent';self.target=AMBIENT
   if self.operation_id:self.records[self.operation_id]=self._result()
+ # ---------------------------------------------------------------- material world (2026-10-28, asset 1.1.1): material-world samples
+ def _curve(self,ref,branch):
+  w=getattr(self,'world_curves',None) or {}
+  if ref in w:return w[ref].get(branch) or ([],[])
+  return CURVES[(ref,branch)]
+ def _evidence(self,ref):
+  w=getattr(self,'world_curves',None) or {}
+  return w[ref]['evidence'] if ref in w else LIB['substances'][ref]['evidence']
+ def load_world_sample(self,*,sample_id,true_dry_mass_kg,true_bulk_volume_m3,pressure_pa,volume_m3_kg,label='',source=''):
+  """Trusted host entry (2026-10-28, asset 1.1.1): a dry solid made in the material world into the penetrometer at the open
+  low-pressure port, with its TRUE mercury-intrusion curve (pressure_pa ascending, cumulative intruded volume_m3_kg - the host's
+  curve from the world's packing and cited pores) - in place of sample.load (which takes library curves only).  Only the
+  intrusion branch: a method that asks for extrusion is refused (EXTRUSION_UNAVAILABLE).  The scan, Washburn conversion with the
+  ENTERED surface tension / contact angle and the evaluation then run as for a library sample.  Same preconditions as sample.load
+  (no sample or mercury in the cell, low-pressure port with its guard open, ambient pressure; bulk volume below the bulb, intruded
+  volume within the stem capacity).  Refused calls change nothing."""
+  if not self.plant:raise ActionRejected('NOT_CONFIGURED')
+  validate(TEXT,sample_id);validate(number('kg',1e-8,.1),true_dry_mass_kg);validate(number('m^3',1e-10,18e-6),true_bulk_volume_m3);validate(TEXT,label);validate(TEXT,source)
+  try:x=[float(v) for v in pressure_pa];y=[float(v) for v in volume_m3_kg]
+  except (TypeError,ValueError):raise ActionRejected('INVALID_ARGUMENT')
+  if len(x)<2 or len(x)!=len(y) or any(not math.isfinite(v) for v in x+y) or any(b<=a for a,b in zip(x,x[1:])) or any(b<a for a,b in zip(y,y[1:])) or min(y)<0 or x[0]<=0:raise ActionRejected('INVALID_ARGUMENT')
+  if self.phase=='running':raise ActionRejected('BUSY')
+  if self.sample or self.hg_cell or self.position=='high' or self.guard[int(self.position[-1])]<1.2 or abs(self.p-AMBIENT)>30:raise ActionRejected('LOAD_PRECONDITION')
+  if true_bulk_volume_m3>=self.bulb or max(y)*true_dry_mass_kg>min(self.capacity,true_bulk_volume_m3):raise ActionRejected('CAPACITY')
+  if not hasattr(self,'world_curves') or self.world_curves is None:self.world_curves={}
+  rid='world:%s'%sample_id
+  self.world_curves[rid]=dict(intrusion=(x,y),extrusion=([],[]),evidence='material_world_sample',source=source or 'material world sample')
+  self.sample=dict(sample_id=sample_id,reference_id=rid,true_dry_mass_kg=float(true_dry_mass_kg),true_bulk_volume_m3=float(true_bulk_volume_m3),dry=True,accept_cross_instrument_transfer=True)
+  self.result_source=source or 'material world sample';self.v=0.;self.peak=0.;self.loaded+=float(true_dry_mass_kg);self.all_points=[];self.revision+=1;return {'loaded':True,'reference_id':rid}
  def step(self,dt):
   if isinstance(dt,bool) or not isinstance(dt,(int,float)) or not math.isfinite(dt) or dt<0 or dt>86400:raise ActionRejected('INVALID_ARGUMENT')
   self.pending+=dt
@@ -349,7 +379,7 @@ class AntonpaarPoremaster60Session:
   if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
   if instance_id is not None:self._target(instance_id)
   if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-  m=export_antonpaar_poremaster60_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+  m=export_antonpaar_poremaster60_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
  def read(self,*,instance_id,state_ids=None):
   self._target(instance_id);h=self._host;v=h.read(self._role);ids=list(v) if state_ids is None else state_ids
   if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')

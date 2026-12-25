@@ -113,8 +113,8 @@ class KeyProcedures(unittest.TestCase):
         r = Rig()
         self.assertTrue(r.press('key_lift_up', 10.0))                             # L held: up to the top
         self.assertAlmostEqual(r.lift_settle(), rt.RV10_MAXIMUM_LIFT_M)
-        self.assertTrue(r.press('key_lift_down', 3.0))                            # M held 3 s at the lift speed, then released
-        self.assertAlmostEqual(r.lift_settle(), rt.RV10_MAXIMUM_LIFT_M - 3.0 * r.h.lift_speed_m_s, places=6)
+        self.assertTrue(r.press('key_lift_down', 1.0))                            # M held 1 s at the lift speed (50 mm/s, p.27), then released
+        self.assertAlmostEqual(r.lift_settle(), rt.RV10_MAXIMUM_LIFT_M - 1.0 * r.h.lift_speed_m_s, places=6)
         self.assertFalse(r.val('lift.moving'))
         DONE_TASKS.add('lower the flask into the bath')
 
@@ -180,7 +180,7 @@ class KeyProcedures(unittest.TestCase):
         r = Rig()
         r.press('key_lift_down', 10.0)
         self.assertAlmostEqual(r.lift_settle(), 0.0)
-        r.press('key_lift_up', 1.5)                                               # to the wanted lower position (30 mm)
+        r.press('key_lift_up', .6)                                                # to the wanted lower position (30 mm at 50 mm/s)
         self.assertAlmostEqual(r.lift_settle(), .03)
         self.assertTrue(r.turn('end_stop', 30))                                    # centre button, move the stop to 30 mm
         self.assertAlmostEqual(r.val('lift.lower_stop_m'), .03)
@@ -412,9 +412,9 @@ class SyncAudit20261019(unittest.TestCase):
 
 
 class Sweep20261019(unittest.TestCase):
-    """2026-10-19 consistency sweep (lead rule): the rotation / bath run started by one agent cannot be stopped, powered off or changed by
+    """2026-10-19 consistency sweep (rule): the rotation / bath run started by one agent cannot be stopped, powered off or changed by
     another agent on the panel or the direct path (ACCESS_DENIED, state unchanged, dEn shown 2 s); the Power stand-by key (soft) is refused, the
-    On/Off main switch (hard, lead clarification 10-19) and the lower end stop (mechanical) are physical and not refused; the evaluator is not
+    On/Off main switch (hard, clarification 10-19) and the lower end stop (mechanical) are physical and not refused; the evaluator is not
     restricted; the owner stops its own run."""
 
     def test_another_agents_run_cannot_be_stopped_or_changed(self):
@@ -470,6 +470,127 @@ class FixRoundB(unittest.TestCase):
         g = Rig()
         r = g.A.invoke(instance_id=INST, capability_id='vacuum.set_pressure', arguments={'pressure_pa': 5000.0}, request_id='fixb_vp')
         self.assertEqual((r['status'], r['error']['code']), ('unsupported', 'UNSUPPORTED'))
+
+class FixRoundF(unittest.TestCase):
+    """chemlab fix (2026-10-26, operating instructions 2009): lift 50 mm/s (p.27), safety lift when switched off (p.17, p.18), set /
+    clear the charge at any time (trusted host), no evaporation with the flask lifted out of the bath (p.23)."""
+    def rig(self, **charge):
+        r = Rig()
+        r.h.connect_vacuum_source(INST, 'pump', pressure_pa=17500.0, evidence='test snapshot')
+        r.call(r.A, 'thermal.set_temperature', temperature_k=333.15)
+        r.call(r.A, 'thermal.start')
+        r.h.step(600)                                                                # bath up to 60 C
+        r.call(r.A, 'rotation.set_speed', speed_rad_s=150 / RPM)
+        r.call(r.A, 'rotation.start')
+        r.h.set_charge(INST, solvent_id='ethanol', volume_m3=2e-4, condensation_efficiency=.95, heat_transfer_w_k=20.0, evidence='test charge', **charge)
+        return r
+
+    def test_lift_speed_is_the_manuals_50_mm_s(self):
+        r = Rig()
+        self.assertEqual((rt.RV10_LIFT_SPEED_M_S, r.h.lift_speed_m_s), (.05, .05))
+        r.call(r.A, 'lift.set_position', position_m=.14)
+        r.h.step(1.0)
+        self.assertAlmostEqual(r.val('lift.position_m'), .05)
+        r.h.step(1.8)
+        self.assertAlmostEqual(r.val('lift.position_m'), .14)
+
+    def test_switching_off_lifts_the_flask_out_of_the_bath(self):
+        r = self.rig()
+        self.assertEqual(r.val('lift.position_m'), 0.0)
+        self.assertTrue(r.val('evaporation.running'))
+        self.assertTrue(r.switch('off'))                                             # On/Off switch off: no power, the gas spring lifts
+        self.assertFalse(r.val('power.enabled'))
+        self.assertFalse(r.val('rotation.running') or r.val('thermal.enabled'))
+        r.h.step(1.0)
+        self.assertAlmostEqual(r.val('lift.position_m'), .05)
+        r.h.step(5.0)
+        self.assertEqual(r.val('lift.position_m'), rt.RV10_MAXIMUM_LIFT_M)
+        self.assertTrue(r.switch('on'))                                              # back on: the lift stays up, nothing restarts (p.17)
+        r.h.step(5.0)
+        self.assertEqual((r.val('lift.position_m'), r.val('rotation.running')), (rt.RV10_MAXIMUM_LIFT_M, False))
+        s = Rig()                                                                    # stand-by key: not de-energised (p.22), the lift stays
+        s.call(s.A, 'power.set', enabled=False)
+        s.h.step(5.0)
+        self.assertEqual(s.val('lift.position_m'), 0.0)
+        heavy = self.rig()                                                           # more than 1.5 kg on the lift: the gas spring cannot lift it
+        heavy.h.set_charge(INST, solvent_id='ethanol', volume_m3=2.2e-3, condensation_efficiency=.95, heat_transfer_w_k=20.0, evidence='test 2.2 L')
+        self.assertTrue(heavy.switch('off'))
+        heavy.h.step(10.0)
+        self.assertEqual(heavy.val('lift.position_m'), 0.0)
+
+    def test_charge_set_and_cleared_while_running(self):
+        r = self.rig()
+        r.h.step(60)
+        self.assertTrue(r.val('rotation.running') and r.val('thermal.enabled'))
+        self.assertGreater(r.val('evaporation.evaporated_mass_kg'), 0.0)
+        with self.assertRaises(ValueError):                                          # the old call still wants the drive and heater stopped
+            r.h.configure_template_charge(INST, solvent_id='ethanol', volume_m3=1e-4, condensation_efficiency=.95, heat_transfer_w_k=20.0, evidence='x')
+        m = r.h.set_charge(INST, solvent_id='acetone', volume_m3=1e-4, condensation_efficiency=.9, heat_transfer_w_k=20.0, evidence='new flask')
+        self.assertEqual((r.val('evaporation.remaining_mass_kg'), r.val('evaporation.evaporated_mass_kg')), (m, 0.0))
+        self.assertTrue(r.val('rotation.running') and r.val('thermal.enabled'))
+        r.h.clear_charge(INST, evidence='flask off')
+        for sid in ('evaporation.remaining_mass_kg', 'evaporation.evaporated_mass_kg', 'recovery.condensate_mass_kg', 'recovery.indicated_condensate_mass_kg'):
+            self.assertIsNone(r.val(sid), sid)
+        self.assertFalse(r.val('evaporation.running'))
+        r.h.step(30)
+        self.assertIsNone(r.val('evaporation.evaporated_mass_kg'))
+        with self.assertRaises(ValueError):
+            r.h.clear_charge(INST, evidence=' ')
+        with self.assertRaises(ValueError):
+            r.h.set_charge(INST, solvent_id='acetone', volume_m3=1e-4, condensation_efficiency=.9, heat_transfer_w_k=20.0, evidence='x', immersion_depth_m=0.0)
+
+    def test_no_evaporation_with_the_flask_lifted_out(self):
+        r = self.rig()
+        r.h.step(30)
+        m0 = r.val('evaporation.evaporated_mass_kg')
+        self.assertGreater(m0, 0.0)
+        r.call(r.A, 'lift.set_position', position_m=.02)                            # 2 cm up: out of the bath (no immersion depth given)
+        r.h.step(1.0)
+        self.assertFalse(r.val('evaporation.running'))
+        m1 = r.val('evaporation.evaporated_mass_kg')
+        r.h.step(60)
+        self.assertEqual(r.val('evaporation.evaporated_mass_kg'), m1)
+        r.call(r.A, 'lift.set_position', position_m=0.0)                            # back into the bath (the run state follows at the end of a step)
+        r.h.step(1)
+        r.h.step(10)
+        self.assertGreater(r.val('evaporation.evaporated_mass_kg'), m1)
+        a, b = self.rig(immersion_depth_m=.05), self.rig(immersion_depth_m=.05)     # 5 cm deep at the stop: 2 cm up keeps 60 % of the wetted wall
+        b.call(b.A, 'lift.set_position', position_m=.02)
+        b.h.step(.4)
+        a.h.step(.4)
+        a0, b0 = a.val('evaporation.evaporated_mass_kg'), b.val('evaporation.evaporated_mass_kg')
+        a.h.step(10)
+        b.h.step(10)
+        self.assertAlmostEqual((b.val('evaporation.evaporated_mass_kg') - b0) / (a.val('evaporation.evaporated_mass_kg') - a0), .6, places=6)
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): switched off (operating instructions 2009 p.22 (stand-by)) the set points are refused with PRECONDITION_FAILED, nothing
+    changes; the contract lists power.enabled; switched on they are accepted."""
+    def test_set_points_refused_while_switched_off(self):
+        c = json.loads((rt.RV10_ASSET_DIR / 'asset.contract.json').read_text())
+        r = Rig(on=False)
+        for cap, args in [('rotation.set_speed', dict(speed_rad_s=120 / RPM))]:
+            self.assertIn('power.enabled', [x for p in c['capabilities'][cap]['preconditions'] for x in p['state_ids']], cap)
+            sids = [k for k, v in c['state_slots'].items() if (v.get('write_via') or {}).get('capability_id') == cap and k in r.E.read(instance_id=INST)['observations']]
+            before = r.E.read(instance_id=INST, state_ids=sids)['observations'] if sids else None
+            self.assertEqual(r.call(r.A, cap, expect='rejected', **args)['error']['code'], 'PRECONDITION_FAILED', cap)
+            if sids:
+                self.assertEqual(before, r.E.read(instance_id=INST, state_ids=sids)['observations'], cap)
+        assert r.switch('on'); r.h.step(3)
+        for cap, args in [('rotation.set_speed', dict(speed_rad_s=120 / RPM))]:
+            r.call(r.A, cap, **args)
+
+
+class BathVolumeConflictR4(unittest.TestCase):
+    """geometry (2026-10-27): 4 L (IKA RV 10 digital V data sheet p.3) kept, the earlier HB 10 bath's 3 L recorded with its source."""
+    def test_both_volumes_recorded(self):
+        import json
+        c = json.loads((Path(__file__).resolve().parents[1] / 'assets/basic40_batch02/t2_vacuum/ika_rv10/asset.contract.json').read_text())
+        hb = c['components']['heating_bath']['properties']
+        self.assertAlmostEqual(hb['maximum_filling_volume']['value'], 0.004)
+        self.assertAlmostEqual(hb['maximum_filling_volume_earlier_bath']['value'], 0.003)
+        self.assertIn('asynt_rv10_dry_ice_datasheet', hb['maximum_filling_volume_earlier_bath']['source_ids'])
+
 
 if __name__ == '__main__':
     unittest.main()

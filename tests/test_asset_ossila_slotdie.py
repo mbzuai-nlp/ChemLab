@@ -206,6 +206,27 @@ class FixRoundB(unittest.TestCase):
         with self.assertRaises(Rejected):other.poll(op1)
         with self.assertRaises(Rejected):s.poll(h.instance_id+':no_such_operation')
 
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled);
+    switched off they are refused with PRECONDITION_FAILED and nothing changes."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.ossila_slotdie import OssilaSlotdieRuntime as _Rt, ActionRejected as _Rej
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.ossila_slotdie import OssilaSlotdieRuntime as _Rt, ActionRejected as _Rej
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch04/t5_automation/ossila_slotdie/asset.contract.json').read_text())
+        h = _Rt()
+        for cap in ['thermal.set_temperature']:
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+
+
 if __name__=='__main__':unittest.main()
 
 

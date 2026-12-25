@@ -43,9 +43,10 @@ class AntonpaarDma5002Tests(unittest.TestCase):
         self.start(); self.h.step(30); r=self.h.invoke('density.measure')
         self.assertEqual((r['phase'],r['evidence'],r['density_kg_m3']),('succeeded','derived',998.205))
     def test_setpoints_and_reads_do_not_advance(self):
-        t=self.h.temperature_k; self.h.invoke('thermal.set_temperature',temperature_k=303.15)
+        t=self.h.temperature_k; self.h.invoke('power.set',enabled=True)   # fix: set points need the instrument switched on
+        self.h.invoke('thermal.set_temperature',temperature_k=303.15)
         self.assertEqual(t,self.h.temperature_k); self.assertEqual(self.h.time_s,0)
-        self.h.invoke('power.set',enabled=True); self.h.step(5)
+        self.h.step(5)
         self.assertGreater(self.h.temperature_k,t); self.assertLess(self.h.temperature_k,303.15)
         before=copy.deepcopy(self.h.__dict__)
         for _ in range(3): self.agent.read(instance_id=self.h.instance_id); self.agent.describe(instance_id=self.h.instance_id); self.h.invoke('density.measure')
@@ -134,5 +135,79 @@ class AntonpaarDma5002Tests(unittest.TestCase):
         self.assertIn('not filled',why()); self.assertIn('no measurement result',why('calibration.check',reference_density_kg_m3=789.3,reference_temperature_k=293.15))
         self.ready(); self.h.invoke('thermal.set_temperature',temperature_k=303.15)
         self.assertIn('has not reached the set point',why())
-        self.assertEqual(rt.ASSET_VERSION,'1.2.1')
+        self.assertGreaterEqual(tuple(map(int,rt.ASSET_VERSION.split('.'))),(1,2,2))   # fix bump (1.2.3: fix)
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled, added
+    with the manual locator); switched off they are refused with PRECONDITION_FAILED and the set point is unchanged."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.antonpaar_dma5002 import AntonpaarDma5002Runtime as _Rt, ActionRejected as _Rej, export_antonpaar_dma5002_contract_metadata as _export
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.antonpaar_dma5002 import AntonpaarDma5002Runtime as _Rt, ActionRejected as _Rej, export_antonpaar_dma5002_contract_metadata as _export
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch03/t4_measure/antonpaar_dma5002/asset.contract.json').read_text())
+        _m = _export()                                                    # the runtime export (the contract copies its preconditions)
+        h = _Rt()
+        if h.powered:
+            h.invoke('power.set', enabled=False)
+        for cap in ['thermal.set_temperature']:
+            self.assertIn('power.enabled', [s for p in _m['capabilities'][cap]['preconditions'] for s in p['state_ids']], cap)
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            before = h.read('evaluator') if callable(getattr(h, 'read', None)) else None
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+            if before is not None:
+                self.assertEqual(before, h.read('evaluator'), cap)
+
+
 if __name__=='__main__': unittest.main()
+
+
+class FixRoundJMixture(unittest.TestCase):
+    """chemlab fix (2026-10-27, J1): the trusted host fills the U-tube with a mixture (load_mixture) instead of writing records into
+    the density library; ethanol-water follows the OIML R 22 formula (excess volume of mixing), other mixtures ideal volume additivity."""
+    def setUp(self):
+        self.h=rt.AntonpaarDma5002Runtime(); self.h.invoke('power.set',enabled=True)
+    def measure(self,tk=293.15):
+        self.h.invoke('thermal.set_temperature',temperature_k=tk)
+        for _ in range(400):
+            if abs(self.h.temperature_k-tk)<=1e-4: break
+            self.h.step(1.)
+        self.h.invoke('acquisition.start')
+        for _ in range(40): self.h.step(1.)
+        return self.h.result
+    def test_oiml_r22_reference_points(self):
+        """R 22 Table I values: p 50 %/-20 C 943.76, 80 %/30 C 834.65, 100 %/40 C 771.93 kg/m3; pure ethanol 20 C 789.24 (errata)."""
+        for p,t,want in ((.5,-20.,943.76),(.8,30.,834.65),(1.,40.,771.93),(1.,20.,789.24),(0.,20.,998.20)):
+            self.assertAlmostEqual(rt.ethanol_water_density(p,t),want,delta=0.006)
+    def test_ethanol_water_reads_the_oiml_density(self):
+        n=len(self.h.templates)
+        out=self.h.load_mixture({'ethanol':8e-4,'water':2e-4},1.5e-6)
+        self.assertEqual(out['model'],'oiml_r22_ethanol_water'); self.assertEqual(len(self.h.templates),n)
+        r=self.measure(293.15)
+        self.assertLess(abs(r['density_kg_m3']-843.386),0.006); self.assertEqual(r['evidence'],'derived')
+        ideal=1./(.8/789.3+.2/998.2063)                                   # about 823.8 kg/m3: what ideal additivity would read
+        self.assertGreater(r['density_kg_m3']-ideal,19.)
+        r=self.measure(303.15)
+        self.assertLess(abs(r['density_kg_m3']-rt.ethanol_water_density(.8,30.)),0.006)
+    def test_other_mixtures_ideal_and_foreign_density(self):
+        out=self.h.load_mixture({'toluene':1e-3,'ethyl_acetate':1e-3},1.5e-6)
+        self.assertEqual(out['model'],'ideal_volume_additivity')
+        T=self.h.templates; want=2e-3/(1e-3/rt.template_density(T['toluene'],293.15)+1e-3/rt.template_density(T['ethyl_acetate'],293.15))
+        self.assertLess(abs(self.measure()['density_kg_m3']-want),0.006)
+        self.h.invoke('cleaning.start',volume_m3=1e-5)
+        for _ in range(70): self.h.step(1.)
+        with self.assertRaises(rt.ActionRejected) as e: self.h.load_mixture({'sucrose':1e-4,'water':9e-4},1.5e-6)
+        self.assertIn('foreign_densities_kg_m3',e.exception.detail)
+        self.h.load_mixture({'sucrose':1e-4,'water':9e-4},1.5e-6,foreign_densities_kg_m3={'sucrose':1587.})
+        self.assertLess(abs(self.measure()['density_kg_m3']-1e-3/(1e-4/1587.+9e-4/rt.template_density(T['water'],293.15))),0.006)
+    def test_preconditions_as_sample_configure(self):
+        self.h.invoke('sample.configure',substance_id='ethanol',volume_m3=1e-6,bubble_fraction=0.,contamination_fraction=0.)
+        with self.assertRaises(rt.ActionRejected) as e: self.h.load_mixture({'ethanol':8e-4,'water':2e-4},1.5e-6)
+        self.assertEqual(str(e.exception),'PRECONDITION_FAILED'); self.assertIn('holds sample',e.exception.detail)
+        self.h.invoke('power.set',enabled=False)
+        with self.assertRaises(rt.ActionRejected): self.h.load_mixture({'ethanol':8e-4,'water':2e-4},1.5e-6)

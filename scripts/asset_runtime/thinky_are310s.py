@@ -13,7 +13,7 @@ from asset_runtime.mt_hx204 import ActionRejected,number,obj,BOOL,TEXT
 def _rejected(code,detail):
     e=ActionRejected(code);e.detail=detail;return e   # 1.2.1: a refusal whose message names the cause
 from asset_runtime.pccell_ed64002 import validate
-ROOT=Path(__file__).resolve().parents[2];SLUG='thinky_are310s';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-045';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.2.1';ASSET_DIR=ROOT/'assets/expansion_batch03/t1_thermal'/SLUG;TEMPLATE_REL='assets/reactions/thinky_are310s_mixing_library/templates.json'
+ROOT=Path(__file__).resolve().parents[2];SLUG='thinky_are310s';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-045';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.2.5';ASSET_DIR=ROOT/'assets/expansion_batch03/t1_thermal'/SLUG;TEMPLATE_REL='assets/reactions/thinky_are310s_mixing_library/templates.json'
 ORBIT_RADIUS=.07;ROTOR_Z=.225;TILT=math.pi/4;LID_Z=.315;LID_Y=.135
 PHASE=dict(type='string',enum=['idle','running','succeeded','cancelled','failed'])
 def nullable(s):return dict(anyOf=[s,dict(type='null')])
@@ -131,9 +131,25 @@ class ThinkyAre310sRuntime:
    return ('the rotation balance does not match the loaded container: set the balance scale (balance.set) to the gross mass of cup, adapter and '
            'sample within the tolerance (manual 5-4, Err2: adjust the rotation balance)')
   return None
+ def _panel_method(self):
+  """1.2.2 (round H): the run program of the panel conditions as a method (what the panel START configures), or None when the conditions
+  are not a valid method (all parts 0, more than 10 parts, or longer than 30 min in total)."""
+  prog=self.panel_program()
+  if not prog or len(prog)>10 or sum(x['duration_s'] for x in prog)>1800:return None
+  for x in prog:
+   lo,hi=(200,2000) if x['mode']=='mix' else (400,2200)
+   if x['duration_s']!=int(x['duration_s']) or x['revolution_rpm']%10 or not lo<=x['revolution_rpm']<=hi:return None
+  return dict(program=copy.deepcopy(prog),speed_envelope='family_SCE_reference_not_UL_verified')
  def _start(self):
+  # 1.2.2 (round H): with no method set, a start (direct acquisition.start, mixing.toggle = the START/STOP key) runs the conditions shown on the
+  # panel, as the panel START does (manual p.47: press START/STOP and the displayed conditions run); a configured method runs as before
+  saved=self.method
+  if not self.method and self.plant:self.method=self._panel_method()
   why=self._start_refusal()
-  if why:raise _rejected('PRECONDITION_FAILED',why)
+  if why:
+   self.method=saved
+   if why.startswith('no mixing program'):why='no mixing program: the panel conditions have no runnable part and no method is set (method.configure, or set the conditions on the panel)'
+   raise _rejected('PRECONDITION_FAILED',why)
   self._operation_count+=1;self.operation_id=self.instance_id+':'+str(self._operation_count);self.phase='running';self.mode=self.method['program'][0]['mode'];self.elapsed_s=self.stage_time=0.;self.stage_index=0
  @property
  def panel(self):
@@ -277,6 +293,35 @@ class ThinkyAre310sRuntime:
    if a['substance_id'] not in self.templates:raise ActionRejected('UNKNOWN_REFERENCE')
    r=self.templates[a['substance_id']];return dict(cp_J_kg_K=r['value'],temperature_K=r['conditions']['temperature_K'],thermal_reference_eligible=r['runtime_eligible'],source=r['source'],evidence=r['evidence'],template_source=TEMPLATE_REL)
   self.revision+=1;return copy.deepcopy(out)
+ # ---- trusted host (1.2.4, chemlab world bridge): the cup the robot sets into the holder
+ _HOST_KEYS=('sample','mass','initial','collected','gas','headgas','collected_gas','mixed','temperature','bounds','capacity','collected_heat','plant','phase','mode','revision')
+ def host_load_sample(self,*,sample,mixing_index=0.,ambient_K=None,evidence=''):
+  """The cup standing in the holder holds this sample now: it replaces the set-up or an earlier sample (a cup set in or refilled by the host's
+  robot).  Only with the rotor still and the lid fully open (as sample.configure).  mixing_index: how homogeneous the loaded material already is
+  (0 = as poured in, 1 = mixed - a cup that went through a run keeps its index); ambient_K: the room the cup cools to (host knowledge, as in
+  plant.configure).  Checked as by sample.configure; a refusal keeps the old sample."""
+  if self.phase=='running' or self.rpm>1e-9:raise ActionRejected('BUSY')
+  if not self.plant:raise ActionRejected('PRECONDITION_FAILED')
+  num=lambda v,lo,hi:v is None or (not isinstance(v,bool) and isinstance(v,(int,float)) and math.isfinite(v) and lo<=v<=hi)
+  if not isinstance(sample,dict) or mixing_index is None or not num(mixing_index,0.,1.) or not num(ambient_K,283.15,308.15):raise ActionRejected('INVALID_ARGUMENT')
+  saved={k:copy.deepcopy(getattr(self,k)) for k in self._HOST_KEYS}
+  try:
+   self.sample=None;self.plant=copy.deepcopy(self.plant)
+   if ambient_K is not None:self.plant['ambient_K']=float(ambient_K)
+   self.invoke('sample.configure',**sample)
+  except Exception:
+   for k,v in saved.items():setattr(self,k,v)
+   raise
+  self.collected=[0.,0.];self.headgas=self.collected_gas=self.collected_heat=0.;self.mixed=float(mixing_index)
+  if self.mode=='reference_limit' or self.phase=='failed' and not self.fault:self.phase='idle';self.mode='idle'   # the old sample's model-boundary stop
+  return dict(configured=True,gross_mass_kg=self.gross(),evidence=evidence)
+ def host_unload_sample(self):
+  """The host's robot took the cup out (rotor still, lid open)."""
+  if self.phase=='running' or self.rpm>1e-9:raise ActionRejected('BUSY')
+  if self.lid_angle<1.4:raise _rejected('PRECONDITION_FAILED','open the lid fully before taking the cup out')
+  self.sample=None;self.mass=[0.,0.];self.initial=[0.,0.];self.collected=[0.,0.];self.gas=self.headgas=self.collected_gas=self.mixed=0.;self.bounds=None;self.capacity=0.;self.collected_heat=0.
+  if self.mode=='reference_limit':self.phase='idle';self.mode='idle'
+  self.revision+=1;return dict(unloaded=True)
  def step(self,dt_s):
   if isinstance(dt_s,bool) or not isinstance(dt_s,(int,float)) or not math.isfinite(dt_s) or not 0<=dt_s<=3600:raise ActionRejected('INVALID_ARGUMENT')
   left=float(dt_s)

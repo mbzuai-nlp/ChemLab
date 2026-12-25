@@ -220,6 +220,23 @@ class SolventLibraryTests(unittest.TestCase):
         self.assertGreater(res['ethylene_glycol'][0],res['acetone'][0]);self.assertGreater(res['acetone'][1],res['ethylene_glycol'][1])
 
 
+class FixRoundH(unittest.TestCase):
+    """round H (2026-10-27): the selected stored program is the method from power-up, so the direct acquisition.start runs it as the
+    panel START does (manual p.17, p.21); an unprogrammed selected program still refuses the start."""
+    def test_start_runs_the_selected_stored_program(self):
+        h=rt.OssilaSpincoaterRuntime('sc_h')
+        self.assertTrue(h.read('agent')['method.configured']);self.assertTrue(h.read('agent')['programs.state']['runnable'])
+        h.invoke('plant.configure',**dict(rt.PLANT_EXAMPLE));h.invoke('lid.set_angle',angle_rad=1.5);h.step(1.1)
+        h.invoke('sample.configure',**copy.deepcopy(rt.SAMPLE_EXAMPLE));h.invoke('lid.set_angle',angle_rad=0.);h.step(1.1)
+        h.invoke('power.set',enabled=True);h.invoke('acquisition.start');h.step(10)
+        self.assertEqual(h.target_speed,2000*rt.RPM)                            # User 01 / Program 1 preset: 2000 rpm, 30 s (Table 8.1)
+        h.step(25);self.assertEqual(h.phase,'succeeded')
+        h.invoke('program.select',user=1,program=3);self.assertFalse(h.read('agent')['method.configured'])   # unprogrammed (0000 rpm / 0000 s)
+        before=h.debug_snapshot()
+        with self.assertRaises(rt.ActionRejected):h.invoke('acquisition.start')
+        self.assertEqual(before,h.debug_snapshot())
+
+
 class FixRoundB(unittest.TestCase):
     """chemlab finding (2026-10-22): older finished operations stay pollable (poll used to accept only the latest operation)."""
     def test_older_operation_stays_pollable(self):

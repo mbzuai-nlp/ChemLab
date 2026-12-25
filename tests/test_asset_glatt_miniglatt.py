@@ -251,4 +251,30 @@ class GlattReferenceLibraryTests(unittest.TestCase):
         r=self.REFS['core_rc2019_13'];p=r['properties'];self.assertAlmostEqual(p['voidage_bulk'],1-p['bulk_density_kg_m3']/p['true_density_kg_m3'],delta=.01)
         h=GlattMiniglattRuntime();h.invoke('plant.configure',**PLANT_EXAMPLE);x=h.invoke('powder.load_reference',**dict(LOADREF_EXAMPLE,reference_id='core_rc2019_13'))
         self.assertEqual((x['voidage'],h.powder['particle_density_kg_m3']),(p['voidage_bulk'],p['true_density_kg_m3']));self.assertIn('voidage_bulk_record',x['provenance'])
+class FixRound5WorldBed(unittest.TestCase):
+    """1.2.1 (chemlab material world): the trusted host fills / empties the cup and changes the spray liquid between runs."""
+    def conserve(self,h):GlattTests.conserve(self,h)
+    def test_scoop_out_and_refill_between_runs(self):
+        h=prepared();h.invoke('acquisition.start');h.step(60);self.assertEqual(h.phase,'succeeded')
+        h.invoke('tower.set',opened=True);bed=list(h.mass['bed']);d=h._diameter();n0=h.n_initial
+        r=h.world_set_bed(bed[0]/2,bed[1]/2,bed[2]/2,h.powder['particle_density_kg_m3'],d,h.powder['voidage'],h.powder['sphericity'],
+                          h.powder['aggregation_s_inv'],h.powder['breakage_s_inv'],same_batch=True)
+        self.assertTrue(r['loaded']);self.assertAlmostEqual(h.n_initial,n0/2,delta=n0*1e-9);self.assertAlmostEqual(h._diameter(),d,delta=d*1e-9);self.conserve(h)
+        h.world_load_liquid(10e-6,1033.,.1);self.conserve(h)
+        h.invoke('tower.set',opened=False);h.invoke('acquisition.start');h.step(60);self.assertEqual(h.phase,'succeeded');self.conserve(h)
+        h.invoke('tower.set',opened=True);b=h.mass['bed'];self.assertTrue(h.world_set_bed(.001,0,0,b[0] and h.powder['particle_density_kg_m3'],h._diameter(),.5,.8,.01,0.,same_batch=True)['loaded'])
+        self.conserve(h)                                                                              # a 1 g remainder of the batch
+        self.assertFalse(h.world_set_bed(0,0,0,1500.,1e-4,.5,.8,.01,0.)['loaded']);self.assertIsNone(h.powder);self.conserve(h)
+        with self.assertRaises(ActionRejected):h.invoke('acquisition.start')
+    def test_batch_entrainment_replaces_the_plant_value(self):
+        h=prepared();h.invoke('acquisition.start');h.step(30);h.invoke('tower.set',opened=True);f0=sum(h.mass['filter'][:2])
+        h.world_set_bed(.2,0,0,1567.5,109e-6,.5,.8,0.,0.,entrainment_s_inv=0.);self.assertEqual(h.powder['entrainment_s_inv'],0.)
+        h.invoke('tower.set',opened=False);h.invoke('acquisition.start');h.step(30);self.assertAlmostEqual(sum(h.mass['filter'][:2]),f0,delta=1e-12)
+    def test_refusals_change_nothing(self):
+        h=prepared();before=h.debug_snapshot()
+        with self.assertRaises(ActionRejected):h.world_set_bed(.05,0,0,1500.,1e-4,.5,.8,.01,0.)            # tower closed
+        h.invoke('tower.set',opened=True);before=h.debug_snapshot()
+        with self.assertRaises(ActionRejected):h.world_set_bed(.5,0,0,1500.,1e-4,.5,.8,.01,0.)             # above 375 g
+        with self.assertRaises(ActionRejected):h.world_load_liquid(10e-6,1033.,.9)                        # binder fraction beyond 0.5
+        self.assertEqual(before,h.debug_snapshot())
 if __name__=='__main__':unittest.main()

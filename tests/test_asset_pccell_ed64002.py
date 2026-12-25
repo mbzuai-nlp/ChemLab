@@ -88,4 +88,26 @@ class EDTests(unittest.TestCase):
   a,b=ready(),ready();a.invoke('acquisition.start');b.invoke('acquisition.start');a.step(20)
   for _ in range(200):b.step(.1)
   self.assertLess(abs(a.amount[0]-b.amount[0]),1e-8);self.assertLess(abs(a.energy-b.energy),1e-3)
+class FixRound5World(unittest.TestCase):
+ """1.0.1 (2026-10-28): host_load_loops / host_drain_loops - the trusted host fills the two loops from its containers and
+ drains them back; a second batch (and a new method) can follow (sample.configure was once per runtime)."""
+ def test_drain_and_load_a_second_batch(self):
+  h=ready();h.invoke('acquisition.start');h.step(60)
+  with self.assertRaises(ActionRejected):h.host_drain_loops()                       # not while it runs
+  h.step(200);self.assertEqual(h.phase,'succeeded')
+  out=h.host_drain_loops()
+  self.assertAlmostEqual(out['diluate_amount_mol']+out['concentrate_amount_mol'],SAMPLE_EXAMPLE['diluate_amount_mol']+SAMPLE_EXAMPLE['concentrate_amount_mol'],places=15)
+  self.assertLess(out['diluate_amount_mol'],SAMPLE_EXAMPLE['diluate_amount_mol'])
+  self.assertEqual((h.sample,h.phase,h.vol),(None,'idle',[0.,0.]))
+  h.invoke('method.configure',**dict(METHOD_EXAMPLE,duration_s=60.,timeout_s=90.))    # the method can change without a sample
+  h.host_load_loops('kcl',.5e-3,.2e-3,.5e-3,.05e-3)
+  self.assertEqual(h.sample['substance_id'],'kcl');self.assertAlmostEqual(h.initial_amount,.25e-3)
+  h.invoke('acquisition.start');h.step(100);self.assertEqual(h.phase,'succeeded');self.assertLess(h.amount[0],.2e-3)
+  self.assertEqual(ASSET_VERSION,'1.0.1')
+ def test_load_checks_the_reference_envelope(self):
+  h=ready()
+  with self.assertRaises(ActionRejected):h.host_load_loops('nacl',.5e-3,2e-3,.5e-3,0.)  # 4 mol/m3 > the dilute envelope
+  with self.assertRaises(ActionRejected):h.host_load_loops('no_such_salt',.5e-3,.1e-3,.5e-3,0.)
+  with self.assertRaises(ActionRejected):h.host_load_loops('nacl',.02e-3,.01e-3,.5e-3,0.)  # below the 33 mL hold-up + 1 mL
+  self.assertEqual(h.sample['substance_id'],'nacl')                                    # refused loads leave the batch
 if __name__=='__main__':unittest.main()

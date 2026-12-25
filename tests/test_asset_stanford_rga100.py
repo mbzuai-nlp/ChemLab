@@ -244,7 +244,26 @@ class FixRoundB(unittest.TestCase):
   while r.phase=='running':r.step(.02)
   res=r.invoke('result.read');self.assertIn('filament_off_dark_scan',res['quality'])
   for row in res['species']:self.assertIsNone(row['partial_pressure_pa']);self.assertIn('record_quality:filament_off_dark_scan',row['quality'])
-  self.assertEqual(ASSET_VERSION,'1.0.1')
+  self.assertGreaterEqual(tuple(map(int,ASSET_VERSION.split('.'))),(1,0,1))   # 1.0.1 fix; later bumps keep it
  def test_calibrated_rows_unchanged(self):
   r=calibrated();res=scan(r,SAMPLE_EXAMPLE);self.assertEqual(res['quality'],[]);self.assertTrue(all(x['quality']==[] and x['partial_pressure_pa'] is not None for x in res['species']))
+class FixRoundR5HashSeed(unittest.TestCase):
+ """1.0.2 (coreR5): the species of a scan are summed in sorted order (basis and chamber means were built from a set, so the ion
+ currents differed in the last digits with PYTHONHASHSEED).  Two processes with different hash seeds give bit-identical records."""
+ CODE=("import copy,json,sys;sys.path.insert(0,sys.argv[1]);from asset_runtime.stanford_rga100 import *\n"
+       "r=StanfordRga100Runtime('rga_seed');r.invoke('plant.configure',**(copy.deepcopy(PLANT_EXAMPLE)|dict(adsorbed_gases=[])));"
+       "r.invoke('method.configure',**copy.deepcopy(METHOD_EXAMPLE));r.invoke('power.set',enabled=True)\n"
+       "s=copy.deepcopy(SAMPLE_EXAMPLE);s['components']=s['components']+[gas_for_pressure('oxygen',8e-5),gas_for_pressure('helium',6e-5),gas_for_pressure('methane',4e-5)]\n"
+       "r.invoke('sample.load',**s);r.invoke('filament.set',enabled=True);r.invoke('scan.start')\n"
+       "while r.phase=='running':r.step(.02)\n"
+       "res=r.invoke('result.read');print(json.dumps([[p['current_a'],p['raw_current_a']] for p in res['points']]))")
+ def test_records_do_not_depend_on_the_hash_seed(self):
+  import os,subprocess
+  out=[]
+  for seed in ('1','2','3'):
+   env=dict(os.environ,PYTHONHASHSEED=seed)
+   r=subprocess.run([sys.executable,'-c',self.CODE,str(ROOT/'scripts')],env=env,capture_output=True,text=True,timeout=300)
+   self.assertEqual(r.returncode,0,r.stderr[-2000:]);out.append(r.stdout)
+  self.assertTrue(json.loads(out[0]));self.assertEqual(out[0],out[1]);self.assertEqual(out[0],out[2])
+  self.assertEqual(ASSET_VERSION,'1.0.2')
 if __name__=='__main__':unittest.main()

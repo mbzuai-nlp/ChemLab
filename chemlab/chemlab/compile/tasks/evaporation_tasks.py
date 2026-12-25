@@ -1,10 +1,14 @@
 """Evaporation class acceptance tasks (9): gold solutions use `chemlab run` (and `chemlab call` where the class says so); the
 checkers read the evaluator view (truth slots included), trusted product reads and the agent's report files."""
+import itertools
 import json
 import math
 
 from .common import run_suite
 from .evaporation_world import config as world
+from .strict_checks import calls, last_args, near
+
+_CHECK_SEQ = itertools.count(1)   # unique request ids: a repeated id replays the first reply (a peek changed the final verdict)
 
 K0 = 273.15
 RPM = 2 * math.pi / 60
@@ -23,7 +27,7 @@ def cfg(variants=None, extra=None):
 
 
 def product(c, iid):
-    r = c.lab.backend.evaluator_invoke(iid, 'product.read', {}, 'check-product-%s' % iid)
+    r = c.lab.backend.evaluator_invoke(iid, 'product.read', {}, 'check-product-%s-%d' % (iid, next(_CHECK_SEQ)))
     return r.get('result') or {}
 
 
@@ -37,12 +41,13 @@ def saved(c, name):
 
 # ------------------------------------------------------------------ checkers
 def c_rotavap(c):
+    # 50 °C / 160 rpm / 10 min - the old 40 °C / 120 rpm / 30 min were the help examples
     e = c.ev(RV)
-    c.near('bath set point 40 °C', e['thermal.target_temperature_k'], K0 + 40, 1e-6)
+    c.near('bath set point 50 °C', e['thermal.target_temperature_k'], K0 + 50, 1e-6)
     c.add('bath heating on', e['thermal.enabled'] is True)
     c.add('flask rotating', e['rotation.running'] is True)
-    c.near('speed 120 rpm', e['rotation.target_speed_rad_s'], 120 * RPM, 1e-6)
-    c.near('timer 30 min', e['timer.setting_s'], 1800, 1e-6)
+    c.near('speed 160 rpm', e['rotation.target_speed_rad_s'], 160 * RPM, 1e-6)
+    c.near('timer 10 min', e['timer.setting_s'], 600, 1e-6)
 
 
 def c_rotavap_pump(c):
@@ -89,6 +94,10 @@ def c_pilodist(c):
     r1 = sum((r.get('fractions_mol') or [0, 0])[1] for r in rec)
     c.add('distillate in receiver 0 (first cut)', r0 > 0, r0)
     c.add('distillate in receiver 1 (main cut)', r1 > 0, r1)
+    st = calls(c, PILO, 'acquisition.start')
+    cut = [x for x in calls(c, PILO, 'fraction.select') if x[3].get('index') == 1 and st and x[0] > st[-1][0]]
+    dt = (cut[0][1] - st[-1][1]) if cut else None
+    c.add('switched to receiver 1 after about 30 s (25-40 s)', dt is not None and 25.0 <= dt <= 40.0, dt)
 
 
 def c_kdl(c):
@@ -100,6 +109,9 @@ def c_kdl(c):
     c.equal('run finished', e['cycle.phase'], 'succeeded')
     rec = saved(c, 'kdl.json') or {}
     c.equal('kdl.json holds the finished run record', (rec.get('result') or {}).get('phase'), 'succeeded')
+    m = last_args(c, KDL, 'method.configure', before='acquisition.start') or {}
+    c.add('feed 1.5 g/min for 2 min, timeout 5 min', near(m.get('feed_rate_kg_s'), 1.5e-3 / 60, 1e-9) and near(m.get('duration_s'), 120.0, 1e-6)
+          and near(m.get('timeout_s'), 300.0, 1e-6), (m.get('feed_rate_kg_s'), m.get('duration_s'), m.get('timeout_s')))
 
 
 def c_cpd(c):
@@ -107,6 +119,8 @@ def c_cpd(c):
     c.near('purge 10 min', e['method.purge_time_s'], 600.0, 1e-6)
     c.equal('cycle finished', e['cycle.phase'], 'succeeded')
     c.add('passed the critical point', e.get('critical.controller_pass') is True, e.get('critical.controller_pass'))
+    m = last_args(c, CPD, 'method.configure', before='acquisition.start') or {}
+    c.near('bleed rate 14364 Pa/s', m.get('bleed_rate_pa_s'), 14364.0, 1e-6)
 
 
 def c_spray(c):
@@ -118,10 +132,11 @@ def c_spray(c):
     c.add('stopped', e['cycle.phase'] in ('cancelled', 'succeeded'), e['cycle.phase'])
     rec = saved(c, 'spray.json') or {}
     c.add('spray.json holds the run record', isinstance(rec.get('result'), dict) and 'inlet_k' in rec['result'], str(rec)[:120])
+    c.add('stopped after about 2 min (not later than 2.5 min)', (e.get('cycle.elapsed_s') or 1e9) <= 150, e.get('cycle.elapsed_s'))
 
 
 # ------------------------------------------------------------------ gold solutions
-GOLD_RV = 'chemlab run ika_rv10_digital_v set-temp 40C --heat && chemlab run ika_rv10_digital_v rotate 120rpm && chemlab run ika_rv10_digital_v method time=30min'
+GOLD_RV = 'chemlab run ika_rv10_digital_v set-temp 50C --heat && chemlab run ika_rv10_digital_v rotate 160rpm && chemlab run ika_rv10_digital_v method time=10min'
 
 GOLD_PUMP = r'''chemlab run ika_rv10_digital_v set-temp 40C --heat
 chemlab run ika_rv10_digital_v vacuum 175mbar --json > v.json; rc=$?
@@ -198,8 +213,8 @@ chemlab run buchi_minispray result --save-to spray.json'''
 
 TASKS = [
     {'id': 'ev01_rotavap_setup', 'kind': 'multi-step (set points + rotation + timer)', 'instruments': [RV], 'config': cfg(), 'check': c_rotavap,
-     'instruction': 'On the IKA RV 10 digital V rotary evaporator (ika_rv10_digital_v): heat the bath to 40 °C with the heating on, rotate the '
-                    'flask at 120 rpm, and set the timer to 30 minutes.', 'gold': GOLD_RV},
+     'instruction': 'On the IKA RV 10 digital V rotary evaporator (ika_rv10_digital_v): heat the bath to 50 °C with the heating on, rotate the '
+                    'flask at 160 rpm, and set the timer to 10 minutes.', 'gold': GOLD_RV},
     {'id': 'ev02_rotavap_vacuum_pump', 'kind': 'recovery: not supported here, use the external vacuum source (two instruments)',
      'instruments': [RV, PUMP], 'config': cfg(), 'check': c_rotavap_pump,
      'instruction': 'Prepare the rotavap (ika_rv10_digital_v) for ethanol: bath at 40 °C with heating on and a vacuum set point of 175 mbar.',

@@ -1,4 +1,4 @@
-// ChemLab-Assets Explorer: a static three.js viewer for the ChemLab-Assets dataset (Hugging Face Space, sdk: static).
+// ChemLab Explorer: a static three.js viewer for the ChemLab dataset (Hugging Face Space, sdk: static).
 // Adapted from the in-house asset inspector. The per-instrument bundles in data/ are pre-built; 3D models, preview
 // renders and downloadable files are read straight from the dataset repository (DATA_BASE).
 import * as THREE from 'three';
@@ -6,11 +6,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 /* ======================================================================================= configuration */
-const DATASET_ID = 'MBZUAI/ChemLab-Assets';
+const DATASET_ID = 'Ziruibest/ChemLab';
 const DATASET_URL = `https://huggingface.co/datasets/${DATASET_ID}`;
-const DEFAULT_DATA_BASE = 'https://huggingface.co/datasets/MBZUAI/ChemLab-Assets/resolve/main/';
-const SPACE_ID = 'MBZUAI/ChemLab-Assets-Explorer';
-const WEBSITE_URL = 'https://mbzuai-nlp.github.io/ChemLab-Assets/';                          // project website; the header link stays hidden while this is empty
+const DEFAULT_DATA_BASE = 'https://huggingface.co/datasets/Ziruibest/ChemLab/resolve/main/';
+const SPACE_ID = 'Ziruibest/ChemLab-Explorer';
+const WEBSITE_URL = 'https://mbzuai-nlp.github.io/ChemLab/';                          // project website; the header link stays hidden while this is empty
 const DEFAULT_TID = 'instrument.esco_efa5uduvw';
 const HUB_ORIGIN = 'https://huggingface.co';     // the Space page that embeds this app in an iframe
 
@@ -1138,7 +1138,7 @@ function renderTitle(a) {
   z.textContent = a.name_zh || '';
   z.title = a.name_zh || '';
   $('#inst-chips').innerHTML = `<span class="chip plain">${esc(domainName(a.domain))}</span>${isaacPill(a.isaac_lab, true)}${a.chem_id ? '' : '<span class="chip plain" title="First-generation asset (September 2026), described by physics_annotations.json and its own runtime">First generation</span>'}`;
-  document.title = `${a.name}${a.model ? ` · ${a.model}` : ''} | ChemLab-Assets Explorer`;
+  document.title = `${a.name}${a.model ? ` · ${a.model}` : ''} | ChemLab Explorer`;
 }
 
 /* ---------------------------------------------------------------------------- deep links */

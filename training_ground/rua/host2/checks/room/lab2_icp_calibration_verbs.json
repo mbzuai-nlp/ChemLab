@@ -1,0 +1,4855 @@
+{
+ "task": "l6_lab2_icp_calibration",
+ "made": "2026-12-22 22:09:45",
+ "how": "the task's gold command list run through the chemlab terminal (robot_harness Session + gold agent) with rua.host2.labtask.executor.LabTaskExecutor and the record runner: every robot verb answered success, the text world goes on as in text mode; verbs from the executor tables (robot_harness/executors/rua.py VERB_CLASS_OF, index_gesture, instruction_for) and the frozen lab's offline gesture planner (rua.isaac.index._ops); base moves made explicit from the room's station table (chemlab world/lab_stations.plan)",
+ "gold_run": {
+  "passed": true,
+  "score": 1.0,
+  "ended": "submit",
+  "commands": 142,
+  "lab_time_s": 3993.908,
+  "world_seed": 101
+ },
+ "start_station": "pads_bench",
+ "totals": {
+  "commands": 142,
+  "commands_needing_robot": 90,
+  "commands_text_only": 52,
+  "robot_verbs": 275,
+  "verbs_by_class": {
+   "base": 86,
+   "pick": 38,
+   "place": 38,
+   "press": 37,
+   "door": 26,
+   "uncap": 18,
+   "pipette": 11,
+   "recap": 11,
+   "pour": 9,
+   "swirl": 1
+  },
+  "base_moves": 86,
+  "verbs_spanning_two_stations": 3,
+  "stations_visited": [
+   "standards_cabinet",
+   "pads_bench",
+   "pads_analysis",
+   "mt_xpr204e",
+   "ws_weigh",
+   "ws_icpe",
+   "shimadzu_icpe9800",
+   "fridge_4c"
+  ],
+  "n_stations": 8,
+  "items": [
+   "acid_2pct",
+   "acid_2pct_bench",
+   "cuzn_ws",
+   "qtube15_1",
+   "qtube15_2",
+   "qtube15_3",
+   "qtube15_4",
+   "qtube15_5",
+   "qtube50_1",
+   "qtube50_2",
+   "rinse_water_rx",
+   "std_cu_1000",
+   "std_zn_1000",
+   "waste_aq_icpe"
+  ],
+  "n_items": 14,
+  "instruments_gestured": [
+   "mt_xpr204e"
+  ],
+  "instruments_with_items_placed_in": [
+   "mt_xpr204e",
+   "shimadzu_icpe9800"
+  ],
+  "instruments_touched": [
+   "mt_xpr204e",
+   "shimadzu_icpe9800"
+  ],
+  "storage_units_with_doors": [
+   "fridge_4c",
+   "standards_cabinet"
+  ],
+  "places_put_down_at": [
+   "analysis_pad:P1",
+   "analysis_pad:P2",
+   "analysis_pad:P3",
+   "bench_pad:P3",
+   "bench_pad:P4",
+   "fridge_4c:S4-01",
+   "mt_xpr204e:pan",
+   "quant_rack:Q1",
+   "quant_rack:Q13",
+   "quant_rack:Q14",
+   "quant_rack:Q2",
+   "quant_rack:Q3",
+   "quant_rack:Q4",
+   "quant_rack:Q5",
+   "shimadzu_icpe9800:blank",
+   "shimadzu_icpe9800:sample",
+   "shimadzu_icpe9800:standard",
+   "standards_cabinet:S1-01",
+   "standards_cabinet:S1-02",
+   "ws_icpe:P1",
+   "ws_icpe:P2",
+   "ws_weigh:P1"
+  ],
+  "instrument_verbs_by_source": {
+   "gesture planner": 55
+  },
+  "asset_gesture_verbs": {},
+  "text_side_ops": 0,
+  "text_world_walks": 77,
+  "text_world_travel_m": 933.9
+ },
+ "symbolic_instrument_ops": [],
+ "not_expanded_by_the_executor_tables": {
+  "robot_verbs": [],
+  "storage_door_verbs": "open-door / close-door: not in the executor's VERB_CLASS_OF; mapped here to the 'door' pack (the unit's hinged doors to the text world's angle) - source 'labtask door map'",
+  "instrument_ops_without_gesture": [],
+  "why": {}
+ },
+ "commands": [
+  {
+   "i": 1,
+   "command": "rq() { echo \"+ chemlab $*\" >&2; chemlab \"$@\" >&2; }",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 2,
+   "command": "gross() { chemlab run mt_xpr204e weigh --stable --json | jq '.gross_kg * 1000'; }",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 3,
+   "command": "I=shimadzu_icpe9800; S=rinse_water_rx; A=acid_2pct; AB=acid_2pct_bench; WS=cuzn_ws; CU=std_cu_1000; ZN=std_zn_1000; WB=waste_aq_icpe",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 4,
+   "command": "chemlab list --inventory > inventory.txt",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 5,
+   "command": "grep -E \"rinse|std_cu|std_zn|cuzn_ws|acid_2pct|waste_aq_icpe\" inventory.txt >&2",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 6,
+   "command": "# ---------------------------------------------------------------- the two certified stocks from the standards cabinet to the balance bench\nrq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 7,
+   "command": "rq robot open-door standards_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 1,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "standards_cabinet",
+     "station": "standards_cabinet",
+     "instruction": "Move the robot to standards_cabinet.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 2,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "standards_cabinet:door",
+     "instrument": "standards_cabinet",
+     "target": "open",
+     "station": "standards_cabinet",
+     "instruction": "Open the door of standards_cabinet to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "command": "rq robot pick $CU",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 3,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "std_cu_1000",
+     "instrument": null,
+     "target": null,
+     "station": "standards_cabinet",
+     "instruction": "Pick up std_cu_1000.",
+     "source": "executor table",
+     "from_place": "standards_cabinet:S1-01"
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "command": "rq robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 10,
+   "command": "rq robot place bench_pad:P3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 4,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "standards_cabinet"
+    },
+    {
+     "k": 5,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "std_cu_1000",
+     "instrument": null,
+     "target": "bench_pad:P3",
+     "station": "pads_bench",
+     "instruction": "Place std_cu_1000 at bench_pad:P3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "command": "rq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 12,
+   "command": "rq robot pick $ZN",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 6,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "standards_cabinet",
+     "station": "standards_cabinet",
+     "instruction": "Move the robot to standards_cabinet.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 7,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "std_zn_1000",
+     "instrument": null,
+     "target": null,
+     "station": "standards_cabinet",
+     "instruction": "Pick up std_zn_1000.",
+     "source": "executor table",
+     "from_place": "standards_cabinet:S1-02"
+    }
+   ]
+  },
+  {
+   "i": 13,
+   "command": "rq robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 14,
+   "command": "rq robot place bench_pad:P4",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 8,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "standards_cabinet"
+    },
+    {
+     "k": 9,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "std_zn_1000",
+     "instrument": null,
+     "target": "bench_pad:P4",
+     "station": "pads_bench",
+     "instruction": "Place std_zn_1000 at bench_pad:P4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 15,
+   "command": "rq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 16,
+   "command": "rq robot close-door standards_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 10,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "standards_cabinet",
+     "station": "standards_cabinet",
+     "instruction": "Move the robot to standards_cabinet.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 11,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "standards_cabinet:door",
+     "instrument": "standards_cabinet",
+     "target": "shut",
+     "station": "standards_cabinet",
+     "instruction": "Close the door of standards_cabinet to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 17,
+   "command": "# ---------------------------------------------------------------- second-source QC standard by weight in a 50 mL tube (XPR204E)\nrq robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 18,
+   "command": "rq robot pick qtube50_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 12,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "standards_cabinet"
+    },
+    {
+     "k": 13,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube50_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up qtube50_1.",
+     "source": "executor table",
+     "from_place": "quant_rack:Q13"
+    }
+   ]
+  },
+  {
+   "i": 19,
+   "command": "rq robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 20,
+   "command": "rq run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 14,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 15,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 16,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 21,
+   "command": "rq run mt_xpr204e door open --side top",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 17,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.109,
+     "station": "mt_xpr204e",
+     "instruction": "Open the door_top of mt_xpr204e to 0.109 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.109
+     }
+    }
+   ]
+  },
+  {
+   "i": 22,
+   "command": "rq robot place mt_xpr204e:pan",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 18,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube50_1",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place qtube50_1 at mt_xpr204e:pan.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 23,
+   "command": "rq robot uncap qtube50_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 19,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "qtube50_1",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Uncap qtube50_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 24,
+   "command": "rq run mt_xpr204e door close --side top",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 20,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.0,
+     "station": "mt_xpr204e",
+     "instruction": "Close the door_top of mt_xpr204e to 0.000 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 25,
+   "command": "rq run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 21,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 22,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 26,
+   "command": "G0=$(gross)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 27,
+   "command": "rq run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 23,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 24,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 28,
+   "command": "rq robot uncap $CU",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 25,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 26,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "std_cu_1000",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Uncap std_cu_1000.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 29,
+   "command": "rq run mt_xpr204e door open --side top",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 27,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 28,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.109,
+     "station": "mt_xpr204e",
+     "instruction": "Open the door_top of mt_xpr204e to 0.109 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.109
+     }
+    }
+   ]
+  },
+  {
+   "i": 30,
+   "command": "rq robot pipette --from $CU --to qtube50_1 --volume 0.2mL",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 29,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 30,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "std_cu_1000",
+     "instrument": null,
+     "target": "qtube50_1",
+     "station": "pads_bench",
+     "instruction": "Pipette 0.2 mL from std_cu_1000 into qtube50_1.",
+     "source": "executor table",
+     "stations": [
+      "pads_bench",
+      "mt_xpr204e"
+     ]
+    }
+   ]
+  },
+  {
+   "i": 31,
+   "command": "rq run mt_xpr204e door close --side top",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 31,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.0,
+     "station": "mt_xpr204e",
+     "instruction": "Close the door_top of mt_xpr204e to 0.000 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 32,
+   "command": "rq robot recap $CU",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 32,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 33,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "std_cu_1000",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Recap std_cu_1000.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 33,
+   "command": "rq run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 34,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 35,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 36,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 34,
+   "command": "G1=$(gross)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 35,
+   "command": "rq run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 37,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 38,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 36,
+   "command": "rq robot uncap $ZN",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 39,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 40,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "std_zn_1000",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Uncap std_zn_1000.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 37,
+   "command": "rq run mt_xpr204e door open --side top",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 41,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 42,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.109,
+     "station": "mt_xpr204e",
+     "instruction": "Open the door_top of mt_xpr204e to 0.109 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.109
+     }
+    }
+   ]
+  },
+  {
+   "i": 38,
+   "command": "rq robot pipette --from $ZN --to qtube50_1 --volume 0.2mL",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 43,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 44,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "std_zn_1000",
+     "instrument": null,
+     "target": "qtube50_1",
+     "station": "pads_bench",
+     "instruction": "Pipette 0.2 mL from std_zn_1000 into qtube50_1.",
+     "source": "executor table",
+     "stations": [
+      "pads_bench",
+      "mt_xpr204e"
+     ]
+    }
+   ]
+  },
+  {
+   "i": 39,
+   "command": "rq run mt_xpr204e door close --side top",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 45,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.0,
+     "station": "mt_xpr204e",
+     "instruction": "Close the door_top of mt_xpr204e to 0.000 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 40,
+   "command": "rq robot recap $ZN",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 46,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 47,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "std_zn_1000",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Recap std_zn_1000.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 41,
+   "command": "rq run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 48,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 49,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 50,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 42,
+   "command": "G2=$(gross)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 43,
+   "command": "rq run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 51,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 52,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 44,
+   "command": "rq run mt_xpr204e door open --side top",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 53,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.109,
+     "station": "mt_xpr204e",
+     "instruction": "Open the door_top of mt_xpr204e to 0.109 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.109
+     }
+    }
+   ]
+  },
+  {
+   "i": 45,
+   "command": "rq robot uncap $AB",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 54,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_weigh",
+     "station": "ws_weigh",
+     "instruction": "Move the robot to ws_weigh.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 55,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "acid_2pct_bench",
+     "instrument": null,
+     "target": null,
+     "station": "ws_weigh",
+     "instruction": "Uncap acid_2pct_bench.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 46,
+   "command": "rq robot pick $AB",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 56,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "acid_2pct_bench",
+     "instrument": null,
+     "target": null,
+     "station": "ws_weigh",
+     "instruction": "Pick up acid_2pct_bench.",
+     "source": "executor table",
+     "from_place": "ws_weigh:P1"
+    }
+   ]
+  },
+  {
+   "i": 47,
+   "command": "rq robot pour --to qtube50_1 --volume 45mL",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 57,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "ws_weigh"
+    },
+    {
+     "k": 58,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "acid_2pct_bench",
+     "instrument": null,
+     "target": "qtube50_1",
+     "station": "mt_xpr204e",
+     "instruction": "Pour 45 mL from acid_2pct_bench (in the hand) into qtube50_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 48,
+   "command": "rq robot place ws_weigh:P1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 59,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_weigh",
+     "station": "ws_weigh",
+     "instruction": "Move the robot to ws_weigh.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 60,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "acid_2pct_bench",
+     "instrument": null,
+     "target": "ws_weigh:P1",
+     "station": "ws_weigh",
+     "instruction": "Place acid_2pct_bench at ws_weigh:P1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 49,
+   "command": "rq robot recap $AB",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 61,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "acid_2pct_bench",
+     "instrument": null,
+     "target": null,
+     "station": "ws_weigh",
+     "instruction": "Recap acid_2pct_bench.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 50,
+   "command": "rq run mt_xpr204e door close --side top",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 62,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "ws_weigh"
+    },
+    {
+     "k": 63,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.0,
+     "station": "mt_xpr204e",
+     "instruction": "Close the door_top of mt_xpr204e to 0.000 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 51,
+   "command": "rq run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 64,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 65,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 52,
+   "command": "G3=$(gross)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 53,
+   "command": "# expected mg/kg in the tube: 1000 mg/L stock (taken as 1 g/mL) x stock mass / total mass\nQCU=$(jq -n --argjson a \"$G0\" --argjson b \"$G1\" --argjson d \"$G3\" '1000 * ($b - $a) / ($d - $a)')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 54,
+   "command": "QZN=$(jq -n --argjson b \"$G1\" --argjson c \"$G2\" --argjson a \"$G0\" --argjson d \"$G3\" '1000 * ($c - $b) / ($d - $a)')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 55,
+   "command": "echo \"QC expected Cu $QCU Zn $QZN mg/L\" >&2",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 56,
+   "command": "rq run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 66,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 67,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 57,
+   "command": "rq run mt_xpr204e door open --side top",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 68,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.109,
+     "station": "mt_xpr204e",
+     "instruction": "Open the door_top of mt_xpr204e to 0.109 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.109
+     }
+    }
+   ]
+  },
+  {
+   "i": 58,
+   "command": "rq robot recap qtube50_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 69,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "qtube50_1",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Recap qtube50_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 59,
+   "command": "rq robot pick qtube50_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 70,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube50_1",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up qtube50_1.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    }
+   ]
+  },
+  {
+   "i": 60,
+   "command": "rq run mt_xpr204e door close --side top",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 71,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.0,
+     "station": "mt_xpr204e",
+     "instruction": "Close the door_top of mt_xpr204e to 0.000 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 61,
+   "command": "rq run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 72,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 73,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 62,
+   "command": "rq robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 63,
+   "command": "rq robot place quant_rack:Q13",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 74,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 75,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube50_1",
+     "instrument": null,
+     "target": "quant_rack:Q13",
+     "station": "pads_analysis",
+     "instruction": "Place qtube50_1 at quant_rack:Q13.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 64,
+   "command": "# the stocks back to the standards cabinet\nrq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 65,
+   "command": "rq robot open-door standards_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 76,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "standards_cabinet",
+     "station": "standards_cabinet",
+     "instruction": "Move the robot to standards_cabinet.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 77,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "standards_cabinet:door",
+     "instrument": "standards_cabinet",
+     "target": "open",
+     "station": "standards_cabinet",
+     "instruction": "Open the door of standards_cabinet to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 66,
+   "command": "rq robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 67,
+   "command": "rq robot pick $CU",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 78,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "standards_cabinet"
+    },
+    {
+     "k": 79,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "std_cu_1000",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up std_cu_1000.",
+     "source": "executor table",
+     "from_place": "bench_pad:P3"
+    }
+   ]
+  },
+  {
+   "i": 68,
+   "command": "rq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 69,
+   "command": "rq robot place standards_cabinet:S1-01",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 80,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "standards_cabinet",
+     "station": "standards_cabinet",
+     "instruction": "Move the robot to standards_cabinet.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 81,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "std_cu_1000",
+     "instrument": null,
+     "target": "standards_cabinet:S1-01",
+     "station": "standards_cabinet",
+     "instruction": "Place std_cu_1000 at standards_cabinet:S1-01.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 70,
+   "command": "rq robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 71,
+   "command": "rq robot pick $ZN",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 82,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "standards_cabinet"
+    },
+    {
+     "k": 83,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "std_zn_1000",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up std_zn_1000.",
+     "source": "executor table",
+     "from_place": "bench_pad:P4"
+    }
+   ]
+  },
+  {
+   "i": 72,
+   "command": "rq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 73,
+   "command": "rq robot place standards_cabinet:S1-02",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 84,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "standards_cabinet",
+     "station": "standards_cabinet",
+     "instruction": "Move the robot to standards_cabinet.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 85,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "std_zn_1000",
+     "instrument": null,
+     "target": "standards_cabinet:S1-02",
+     "station": "standards_cabinet",
+     "instruction": "Place std_zn_1000 at standards_cabinet:S1-02.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 74,
+   "command": "rq robot close-door standards_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 86,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "standards_cabinet:door",
+     "instrument": "standards_cabinet",
+     "target": "shut",
+     "station": "standards_cabinet",
+     "instruction": "Close the door of standards_cabinet to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 75,
+   "command": "# ---------------------------------------------------------------- blank and standards 1, 5, 10 mg/L from the working standard (10 mL in 15 mL tubes)\nrq robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 76,
+   "command": "rq robot pick $WS",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 87,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_icpe",
+     "station": "ws_icpe",
+     "instruction": "Move the robot to ws_icpe.",
+     "source": "room walk",
+     "from_station": "standards_cabinet"
+    },
+    {
+     "k": 88,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "cuzn_ws",
+     "instrument": null,
+     "target": null,
+     "station": "ws_icpe",
+     "instruction": "Pick up cuzn_ws.",
+     "source": "executor table",
+     "from_place": "ws_icpe:P2"
+    }
+   ]
+  },
+  {
+   "i": 77,
+   "command": "rq robot place analysis_pad:P1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 89,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "ws_icpe"
+    },
+    {
+     "k": 90,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "cuzn_ws",
+     "instrument": null,
+     "target": "analysis_pad:P1",
+     "station": "pads_analysis",
+     "instruction": "Place cuzn_ws at analysis_pad:P1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 78,
+   "command": "rq robot pick $A",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 91,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_icpe",
+     "station": "ws_icpe",
+     "instruction": "Move the robot to ws_icpe.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 92,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "acid_2pct",
+     "instrument": null,
+     "target": null,
+     "station": "ws_icpe",
+     "instruction": "Pick up acid_2pct.",
+     "source": "executor table",
+     "from_place": "ws_icpe:P1"
+    }
+   ]
+  },
+  {
+   "i": 79,
+   "command": "rq robot place analysis_pad:P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 93,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "ws_icpe"
+    },
+    {
+     "k": 94,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "acid_2pct",
+     "instrument": null,
+     "target": "analysis_pad:P2",
+     "station": "pads_analysis",
+     "instruction": "Place acid_2pct at analysis_pad:P2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 80,
+   "command": "rq robot uncap $WS",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 95,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "cuzn_ws",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Uncap cuzn_ws.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 81,
+   "command": "rq robot uncap $A",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 96,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "acid_2pct",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Uncap acid_2pct.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 82,
+   "command": "for k in 1 2 3 4; do rq robot uncap qtube15_$k; done",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 97,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "qtube15_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Uncap qtube15_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 98,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "qtube15_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Uncap qtube15_2.",
+     "source": "executor table"
+    },
+    {
+     "k": 99,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "qtube15_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Uncap qtube15_3.",
+     "source": "executor table"
+    },
+    {
+     "k": 100,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "qtube15_4",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Uncap qtube15_4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 83,
+   "command": "rq robot pipette --from $A --to qtube15_1 --volume 10mL",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 101,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "acid_2pct",
+     "instrument": null,
+     "target": "qtube15_1",
+     "station": "pads_analysis",
+     "instruction": "Pipette 10 mL from acid_2pct into qtube15_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 84,
+   "command": "std() { rq robot pipette --from $WS --to $1 --volume $2mL; rq robot pipette --from $A --to $1 --volume $3mL; }",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 85,
+   "command": "std qtube15_2 0.1 9.9",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 102,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "cuzn_ws",
+     "instrument": null,
+     "target": "qtube15_2",
+     "station": "pads_analysis",
+     "instruction": "Pipette 0.1 mL from cuzn_ws into qtube15_2.",
+     "source": "executor table"
+    },
+    {
+     "k": 103,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "acid_2pct",
+     "instrument": null,
+     "target": "qtube15_2",
+     "station": "pads_analysis",
+     "instruction": "Pipette 9.9 mL from acid_2pct into qtube15_2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 86,
+   "command": "std qtube15_3 0.5 9.5",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 104,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "cuzn_ws",
+     "instrument": null,
+     "target": "qtube15_3",
+     "station": "pads_analysis",
+     "instruction": "Pipette 0.5 mL from cuzn_ws into qtube15_3.",
+     "source": "executor table"
+    },
+    {
+     "k": 105,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "acid_2pct",
+     "instrument": null,
+     "target": "qtube15_3",
+     "station": "pads_analysis",
+     "instruction": "Pipette 9.5 mL from acid_2pct into qtube15_3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 87,
+   "command": "std qtube15_4 1.0 9.0",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 106,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "cuzn_ws",
+     "instrument": null,
+     "target": "qtube15_4",
+     "station": "pads_analysis",
+     "instruction": "Pipette 1 mL from cuzn_ws into qtube15_4.",
+     "source": "executor table"
+    },
+    {
+     "k": 107,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "acid_2pct",
+     "instrument": null,
+     "target": "qtube15_4",
+     "station": "pads_analysis",
+     "instruction": "Pipette 9 mL from acid_2pct into qtube15_4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 88,
+   "command": "rq robot recap $WS",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 108,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "cuzn_ws",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Recap cuzn_ws.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 89,
+   "command": "# ---------------------------------------------------------------- plasma on (argon from the manifold), blank, standards, curve\nrq run $I source on --wait",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 90,
+   "command": "meas() {   # $1 tube, $2 kind, $3 rack position -> the measurement's result json on stdout\n  rq robot pick $1\n  rq robot place $I:$2\n  rq run $I measure --wait\n  chemlab run $I result --json | jq -c .result\n  rq robot pick $1\n  rq robot place quant_rack:$3\n}",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 91,
+   "command": "rid() { chemlab run $I records --json | jq -r '.record_ids[-1]'; }",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 92,
+   "command": "meas qtube15_1 blank Q1 > /dev/null",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 109,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube15_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up qtube15_1.",
+     "source": "executor table",
+     "from_place": "quant_rack:Q1"
+    },
+    {
+     "k": 110,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "shimadzu_icpe9800",
+     "station": "shimadzu_icpe9800",
+     "instruction": "Move the robot to shimadzu_icpe9800.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 111,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube15_1",
+     "instrument": null,
+     "target": "shimadzu_icpe9800:blank",
+     "station": "shimadzu_icpe9800",
+     "instruction": "Place qtube15_1 at shimadzu_icpe9800:blank.",
+     "source": "executor table"
+    },
+    {
+     "k": 112,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube15_1",
+     "instrument": null,
+     "target": null,
+     "station": "shimadzu_icpe9800",
+     "instruction": "Pick up qtube15_1.",
+     "source": "executor table",
+     "from_place": "shimadzu_icpe9800:blank"
+    },
+    {
+     "k": 113,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "shimadzu_icpe9800"
+    },
+    {
+     "k": 114,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube15_1",
+     "instrument": null,
+     "target": "quant_rack:Q1",
+     "station": "pads_analysis",
+     "instruction": "Place qtube15_1 at quant_rack:Q1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 93,
+   "command": "meas qtube15_2 standard Q2 > /dev/null; R2=$(rid)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 115,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube15_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up qtube15_2.",
+     "source": "executor table",
+     "from_place": "quant_rack:Q2"
+    },
+    {
+     "k": 116,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "shimadzu_icpe9800",
+     "station": "shimadzu_icpe9800",
+     "instruction": "Move the robot to shimadzu_icpe9800.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 117,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube15_2",
+     "instrument": null,
+     "target": "shimadzu_icpe9800:standard",
+     "station": "shimadzu_icpe9800",
+     "instruction": "Place qtube15_2 at shimadzu_icpe9800:standard.",
+     "source": "executor table"
+    },
+    {
+     "k": 118,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube15_2",
+     "instrument": null,
+     "target": null,
+     "station": "shimadzu_icpe9800",
+     "instruction": "Pick up qtube15_2.",
+     "source": "executor table",
+     "from_place": "shimadzu_icpe9800:standard"
+    },
+    {
+     "k": 119,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "shimadzu_icpe9800"
+    },
+    {
+     "k": 120,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube15_2",
+     "instrument": null,
+     "target": "quant_rack:Q2",
+     "station": "pads_analysis",
+     "instruction": "Place qtube15_2 at quant_rack:Q2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 94,
+   "command": "meas qtube15_3 standard Q3 > /dev/null; R3=$(rid)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 121,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube15_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up qtube15_3.",
+     "source": "executor table",
+     "from_place": "quant_rack:Q3"
+    },
+    {
+     "k": 122,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "shimadzu_icpe9800",
+     "station": "shimadzu_icpe9800",
+     "instruction": "Move the robot to shimadzu_icpe9800.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 123,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube15_3",
+     "instrument": null,
+     "target": "shimadzu_icpe9800:standard",
+     "station": "shimadzu_icpe9800",
+     "instruction": "Place qtube15_3 at shimadzu_icpe9800:standard.",
+     "source": "executor table"
+    },
+    {
+     "k": 124,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube15_3",
+     "instrument": null,
+     "target": null,
+     "station": "shimadzu_icpe9800",
+     "instruction": "Pick up qtube15_3.",
+     "source": "executor table",
+     "from_place": "shimadzu_icpe9800:standard"
+    },
+    {
+     "k": 125,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "shimadzu_icpe9800"
+    },
+    {
+     "k": 126,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube15_3",
+     "instrument": null,
+     "target": "quant_rack:Q3",
+     "station": "pads_analysis",
+     "instruction": "Place qtube15_3 at quant_rack:Q3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 95,
+   "command": "meas qtube15_4 standard Q4 > /dev/null; R4=$(rid)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 127,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube15_4",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up qtube15_4.",
+     "source": "executor table",
+     "from_place": "quant_rack:Q4"
+    },
+    {
+     "k": 128,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "shimadzu_icpe9800",
+     "station": "shimadzu_icpe9800",
+     "instruction": "Move the robot to shimadzu_icpe9800.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 129,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube15_4",
+     "instrument": null,
+     "target": "shimadzu_icpe9800:standard",
+     "station": "shimadzu_icpe9800",
+     "instruction": "Place qtube15_4 at shimadzu_icpe9800:standard.",
+     "source": "executor table"
+    },
+    {
+     "k": 130,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube15_4",
+     "instrument": null,
+     "target": null,
+     "station": "shimadzu_icpe9800",
+     "instruction": "Pick up qtube15_4.",
+     "source": "executor table",
+     "from_place": "shimadzu_icpe9800:standard"
+    },
+    {
+     "k": 131,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "shimadzu_icpe9800"
+    },
+    {
+     "k": 132,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube15_4",
+     "instrument": null,
+     "target": "quant_rack:Q4",
+     "station": "pads_analysis",
+     "instruction": "Place qtube15_4 at quant_rack:Q4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 96,
+   "command": "rq run $I calibrate cuzn --from $R2,$R3,$R4 --reference cuzn_ws_100 --levels 100,20,10",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 97,
+   "command": "rq run $I use-curve cuzn",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 98,
+   "command": "# ---------------------------------------------------------------- QC check (second source) before any sample\nrq robot uncap qtube50_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 133,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "qtube50_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Uncap qtube50_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 99,
+   "command": "QC=$(meas qtube50_1 sample Q13)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 134,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube50_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up qtube50_1.",
+     "source": "executor table",
+     "from_place": "quant_rack:Q13"
+    },
+    {
+     "k": 135,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "shimadzu_icpe9800",
+     "station": "shimadzu_icpe9800",
+     "instruction": "Move the robot to shimadzu_icpe9800.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 136,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube50_1",
+     "instrument": null,
+     "target": "shimadzu_icpe9800:sample",
+     "station": "shimadzu_icpe9800",
+     "instruction": "Place qtube50_1 at shimadzu_icpe9800:sample.",
+     "source": "executor table"
+    },
+    {
+     "k": 137,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube50_1",
+     "instrument": null,
+     "target": null,
+     "station": "shimadzu_icpe9800",
+     "instruction": "Pick up qtube50_1.",
+     "source": "executor table",
+     "from_place": "shimadzu_icpe9800:sample"
+    },
+    {
+     "k": 138,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "shimadzu_icpe9800"
+    },
+    {
+     "k": 139,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube50_1",
+     "instrument": null,
+     "target": "quant_rack:Q13",
+     "station": "pads_analysis",
+     "instruction": "Place qtube50_1 at quant_rack:Q13.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 100,
+   "command": "echo \"QC: $QC\" >&2",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 101,
+   "command": "RCU=$(echo \"$QC\" | jq --argjson e \"$QCU\" '[.concentrations[] | select(.element == \"Cu\")][0].concentration_kg_m3 * 1000 / $e')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 102,
+   "command": "RZN=$(echo \"$QC\" | jq --argjson e \"$QZN\" '[.concentrations[] | select(.element == \"Zn\")][0].concentration_kg_m3 * 1000 / $e')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 103,
+   "command": "echo \"QC recovery Cu $RCU Zn $RZN\" >&2",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 104,
+   "command": "# ---------------------------------------------------------------- the received sample: from the fridge, mixed, a portion\nrq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 105,
+   "command": "rq robot open-door fridge_4c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 140,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "fridge_4c",
+     "station": "fridge_4c",
+     "instruction": "Move the robot to fridge_4c.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 141,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "fridge_4c:door",
+     "instrument": "fridge_4c",
+     "target": "open",
+     "station": "fridge_4c",
+     "instruction": "Open the door of fridge_4c to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 106,
+   "command": "rq robot pick $S",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 142,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "rinse_water_rx",
+     "instrument": null,
+     "target": null,
+     "station": "fridge_4c",
+     "instruction": "Pick up rinse_water_rx.",
+     "source": "executor table",
+     "from_place": "fridge_4c:S4-01"
+    }
+   ]
+  },
+  {
+   "i": 107,
+   "command": "rq robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 108,
+   "command": "rq robot place analysis_pad:P3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 143,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "fridge_4c"
+    },
+    {
+     "k": 144,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "rinse_water_rx",
+     "instrument": null,
+     "target": "analysis_pad:P3",
+     "station": "pads_analysis",
+     "instruction": "Place rinse_water_rx at analysis_pad:P3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 109,
+   "command": "rq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 110,
+   "command": "rq robot close-door fridge_4c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 145,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "fridge_4c",
+     "station": "fridge_4c",
+     "instruction": "Move the robot to fridge_4c.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 146,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "fridge_4c:door",
+     "instrument": "fridge_4c",
+     "target": "shut",
+     "station": "fridge_4c",
+     "instruction": "Close the door of fridge_4c to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 111,
+   "command": "rq robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 112,
+   "command": "rq robot swirl $S",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 147,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "fridge_4c"
+    },
+    {
+     "k": 148,
+     "verb_class": "swirl",
+     "verb": "swirl",
+     "item": "rinse_water_rx",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Swirl rinse_water_rx.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 113,
+   "command": "rq robot uncap $S",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 149,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "rinse_water_rx",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Uncap rinse_water_rx.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 114,
+   "command": "rq robot uncap qtube15_5",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 150,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "qtube15_5",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Uncap qtube15_5.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 115,
+   "command": "rq robot pipette --from $S --to qtube15_5 --volume 10mL",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 151,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "rinse_water_rx",
+     "instrument": null,
+     "target": "qtube15_5",
+     "station": "pads_analysis",
+     "instruction": "Pipette 10 mL from rinse_water_rx into qtube15_5.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 116,
+   "command": "rq robot recap $S",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 152,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "rinse_water_rx",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Recap rinse_water_rx.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 117,
+   "command": "SM=$(meas qtube15_5 sample Q5)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 153,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube15_5",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up qtube15_5.",
+     "source": "executor table",
+     "from_place": "quant_rack:Q5"
+    },
+    {
+     "k": 154,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "shimadzu_icpe9800",
+     "station": "shimadzu_icpe9800",
+     "instruction": "Move the robot to shimadzu_icpe9800.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 155,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube15_5",
+     "instrument": null,
+     "target": "shimadzu_icpe9800:sample",
+     "station": "shimadzu_icpe9800",
+     "instruction": "Place qtube15_5 at shimadzu_icpe9800:sample.",
+     "source": "executor table"
+    },
+    {
+     "k": 156,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube15_5",
+     "instrument": null,
+     "target": null,
+     "station": "shimadzu_icpe9800",
+     "instruction": "Pick up qtube15_5.",
+     "source": "executor table",
+     "from_place": "shimadzu_icpe9800:sample"
+    },
+    {
+     "k": 157,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "shimadzu_icpe9800"
+    },
+    {
+     "k": 158,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube15_5",
+     "instrument": null,
+     "target": "quant_rack:Q5",
+     "station": "pads_analysis",
+     "instruction": "Place qtube15_5 at quant_rack:Q5.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 118,
+   "command": "echo \"sample direct: $SM\" >&2",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 119,
+   "command": "DF=1; RES=\"$SM\"; VD=0",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 120,
+   "command": "if [ \"$(echo \"$SM\" | jq '[.concentrations[] | .concentration_kg_m3 == null] | any')\" = \"true\" ]; then\n  # above the calibrated range: dilute 1 mL to about 31 g by weight with the dilution acid (XPR204E)\n  rq robot pick qtube50_2\n  rq robot goto bench\n  rq run mt_xpr204e door open\n  rq run mt_xpr204e door open --side top\n  rq robot place mt_xpr204e:pan\n  rq robot uncap qtube50_2\n  rq run mt_xpr204e",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 159,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube50_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up qtube50_2.",
+     "source": "executor table",
+     "from_place": "quant_rack:Q14"
+    },
+    {
+     "k": 160,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 161,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_standby",
+     "instrument": "mt_xpr204e",
+     "target": "key_standby",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_standby key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "standby.set",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_standby",
+      "target": "key_standby"
+     }
+    },
+    {
+     "k": 162,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 163,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 164,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.109,
+     "station": "mt_xpr204e",
+     "instruction": "Open the door_top of mt_xpr204e to 0.109 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.109
+     }
+    },
+    {
+     "k": 165,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube50_2",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place qtube50_2 at mt_xpr204e:pan.",
+     "source": "executor table"
+    },
+    {
+     "k": 166,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "qtube50_2",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Uncap qtube50_2.",
+     "source": "executor table"
+    },
+    {
+     "k": 167,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.0,
+     "station": "mt_xpr204e",
+     "instruction": "Close the door_top of mt_xpr204e to 0.000 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 168,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 169,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 170,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 171,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 172,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 173,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "rinse_water_rx",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up rinse_water_rx.",
+     "source": "executor table",
+     "from_place": "analysis_pad:P3"
+    },
+    {
+     "k": 174,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 175,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "rinse_water_rx",
+     "instrument": null,
+     "target": "bench_pad:P3",
+     "station": "pads_bench",
+     "instruction": "Place rinse_water_rx at bench_pad:P3.",
+     "source": "executor table"
+    },
+    {
+     "k": 176,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "rinse_water_rx",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Uncap rinse_water_rx.",
+     "source": "executor table"
+    },
+    {
+     "k": 177,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 178,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.109,
+     "station": "mt_xpr204e",
+     "instruction": "Open the door_top of mt_xpr204e to 0.109 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.109
+     }
+    },
+    {
+     "k": 179,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 180,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "rinse_water_rx",
+     "instrument": null,
+     "target": "qtube50_2",
+     "station": "pads_bench",
+     "instruction": "Pipette 1 mL from rinse_water_rx into qtube50_2.",
+     "source": "executor table",
+     "stations": [
+      "pads_bench",
+      "mt_xpr204e"
+     ]
+    },
+    {
+     "k": 181,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.0,
+     "station": "mt_xpr204e",
+     "instruction": "Close the door_top of mt_xpr204e to 0.000 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 182,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 183,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "rinse_water_rx",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Recap rinse_water_rx.",
+     "source": "executor table"
+    },
+    {
+     "k": 184,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 185,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 186,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 187,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 188,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 189,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.109,
+     "station": "mt_xpr204e",
+     "instruction": "Open the door_top of mt_xpr204e to 0.109 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.109
+     }
+    },
+    {
+     "k": 190,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_weigh",
+     "station": "ws_weigh",
+     "instruction": "Move the robot to ws_weigh.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 191,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "acid_2pct_bench",
+     "instrument": null,
+     "target": null,
+     "station": "ws_weigh",
+     "instruction": "Uncap acid_2pct_bench.",
+     "source": "executor table"
+    },
+    {
+     "k": 192,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "acid_2pct_bench",
+     "instrument": null,
+     "target": null,
+     "station": "ws_weigh",
+     "instruction": "Pick up acid_2pct_bench.",
+     "source": "executor table",
+     "from_place": "ws_weigh:P1"
+    },
+    {
+     "k": 193,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "ws_weigh"
+    },
+    {
+     "k": 194,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "acid_2pct_bench",
+     "instrument": null,
+     "target": "qtube50_2",
+     "station": "mt_xpr204e",
+     "instruction": "Pour 30 mL from acid_2pct_bench (in the hand) into qtube50_2.",
+     "source": "executor table"
+    },
+    {
+     "k": 195,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_weigh",
+     "station": "ws_weigh",
+     "instruction": "Move the robot to ws_weigh.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 196,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "acid_2pct_bench",
+     "instrument": null,
+     "target": "ws_weigh:P1",
+     "station": "ws_weigh",
+     "instruction": "Place acid_2pct_bench at ws_weigh:P1.",
+     "source": "executor table"
+    },
+    {
+     "k": 197,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "acid_2pct_bench",
+     "instrument": null,
+     "target": null,
+     "station": "ws_weigh",
+     "instruction": "Recap acid_2pct_bench.",
+     "source": "executor table"
+    },
+    {
+     "k": 198,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "ws_weigh"
+    },
+    {
+     "k": 199,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.0,
+     "station": "mt_xpr204e",
+     "instruction": "Close the door_top of mt_xpr204e to 0.000 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 200,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 201,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 202,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 203,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 204,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.109,
+     "station": "mt_xpr204e",
+     "instruction": "Open the door_top of mt_xpr204e to 0.109 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.109
+     }
+    },
+    {
+     "k": 205,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "qtube50_2",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Recap qtube50_2.",
+     "source": "executor table"
+    },
+    {
+     "k": 206,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube50_2",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up qtube50_2.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    },
+    {
+     "k": 207,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.0,
+     "station": "mt_xpr204e",
+     "instruction": "Close the door_top of mt_xpr204e to 0.000 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 208,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 209,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 210,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 211,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube50_2",
+     "instrument": null,
+     "target": "quant_rack:Q14",
+     "station": "pads_analysis",
+     "instruction": "Place qtube50_2 at quant_rack:Q14.",
+     "source": "executor table"
+    },
+    {
+     "k": 212,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "qtube50_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Uncap qtube50_2.",
+     "source": "executor table"
+    },
+    {
+     "k": 213,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube50_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up qtube50_2.",
+     "source": "executor table",
+     "from_place": "quant_rack:Q14"
+    },
+    {
+     "k": 214,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "shimadzu_icpe9800",
+     "station": "shimadzu_icpe9800",
+     "instruction": "Move the robot to shimadzu_icpe9800.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 215,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube50_2",
+     "instrument": null,
+     "target": "shimadzu_icpe9800:sample",
+     "station": "shimadzu_icpe9800",
+     "instruction": "Place qtube50_2 at shimadzu_icpe9800:sample.",
+     "source": "executor table"
+    },
+    {
+     "k": 216,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube50_2",
+     "instrument": null,
+     "target": null,
+     "station": "shimadzu_icpe9800",
+     "instruction": "Pick up qtube50_2.",
+     "source": "executor table",
+     "from_place": "shimadzu_icpe9800:sample"
+    },
+    {
+     "k": 217,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "shimadzu_icpe9800"
+    },
+    {
+     "k": 218,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube50_2",
+     "instrument": null,
+     "target": "quant_rack:Q14",
+     "station": "pads_analysis",
+     "instruction": "Place qtube50_2 at quant_rack:Q14.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 121,
+   "command": "# the received sample back in the fridge (one gripper: the door first)\nrq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 122,
+   "command": "rq robot open-door fridge_4c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 219,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "fridge_4c",
+     "station": "fridge_4c",
+     "instruction": "Move the robot to fridge_4c.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 220,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "fridge_4c:door",
+     "instrument": "fridge_4c",
+     "target": "open",
+     "station": "fridge_4c",
+     "instruction": "Open the door of fridge_4c to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 123,
+   "command": "rq robot goto $SAT",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 124,
+   "command": "rq robot pick $S",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 221,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "fridge_4c"
+    },
+    {
+     "k": 222,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "rinse_water_rx",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up rinse_water_rx.",
+     "source": "executor table",
+     "from_place": "bench_pad:P3"
+    }
+   ]
+  },
+  {
+   "i": 125,
+   "command": "rq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 126,
+   "command": "rq robot place fridge_4c:S4-01",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 223,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "fridge_4c",
+     "station": "fridge_4c",
+     "instruction": "Move the robot to fridge_4c.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 224,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "rinse_water_rx",
+     "instrument": null,
+     "target": "fridge_4c:S4-01",
+     "station": "fridge_4c",
+     "instruction": "Place rinse_water_rx at fridge_4c:S4-01.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 127,
+   "command": "rq robot close-door fridge_4c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 225,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "fridge_4c:door",
+     "instrument": "fridge_4c",
+     "target": "shut",
+     "station": "fridge_4c",
+     "instruction": "Close the door of fridge_4c to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 128,
+   "command": "# ---------------------------------------------------------------- plasma off, tubes into the acidic metal waste, bottles back\nrq run $I source off",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 129,
+   "command": "rq robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 130,
+   "command": "rq robot recap $A",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 226,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "fridge_4c"
+    },
+    {
+     "k": 227,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "acid_2pct",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Recap acid_2pct.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 131,
+   "command": "rq robot uncap $WB",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 228,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_icpe",
+     "station": "ws_icpe",
+     "instruction": "Move the robot to ws_icpe.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 229,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "waste_aq_icpe",
+     "instrument": null,
+     "target": null,
+     "station": "ws_icpe",
+     "instruction": "Uncap waste_aq_icpe.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 132,
+   "command": "for k in qtube15_1:Q1 qtube15_2:Q2 qtube15_3:Q3 qtube15_4:Q4 qtube15_5:Q5 qtube50_1:Q13 qtube50_2:Q14; do\n  t=${k%%:*}; p=${k##*:}\n  if chemlab robot look $t | grep -qE \"^cap +on\"; then rq robot uncap $t; fi\n  rq robot pick $t\n  rq robot pour --to $WB --all\n  rq robot place quant_rack:$p\ndone",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 230,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "ws_icpe"
+    },
+    {
+     "k": 231,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube15_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up qtube15_1.",
+     "source": "executor table",
+     "from_place": "quant_rack:Q1"
+    },
+    {
+     "k": 232,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_icpe",
+     "station": "ws_icpe",
+     "instruction": "Move the robot to ws_icpe.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 233,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "qtube15_1",
+     "instrument": null,
+     "target": "waste_aq_icpe",
+     "station": "ws_icpe",
+     "instruction": "Pour all of the liquid from qtube15_1 (in the hand) into waste_aq_icpe.",
+     "source": "executor table"
+    },
+    {
+     "k": 234,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "ws_icpe"
+    },
+    {
+     "k": 235,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube15_1",
+     "instrument": null,
+     "target": "quant_rack:Q1",
+     "station": "pads_analysis",
+     "instruction": "Place qtube15_1 at quant_rack:Q1.",
+     "source": "executor table"
+    },
+    {
+     "k": 236,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube15_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up qtube15_2.",
+     "source": "executor table",
+     "from_place": "quant_rack:Q2"
+    },
+    {
+     "k": 237,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_icpe",
+     "station": "ws_icpe",
+     "instruction": "Move the robot to ws_icpe.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 238,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "qtube15_2",
+     "instrument": null,
+     "target": "waste_aq_icpe",
+     "station": "ws_icpe",
+     "instruction": "Pour all of the liquid from qtube15_2 (in the hand) into waste_aq_icpe.",
+     "source": "executor table"
+    },
+    {
+     "k": 239,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "ws_icpe"
+    },
+    {
+     "k": 240,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube15_2",
+     "instrument": null,
+     "target": "quant_rack:Q2",
+     "station": "pads_analysis",
+     "instruction": "Place qtube15_2 at quant_rack:Q2.",
+     "source": "executor table"
+    },
+    {
+     "k": 241,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube15_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up qtube15_3.",
+     "source": "executor table",
+     "from_place": "quant_rack:Q3"
+    },
+    {
+     "k": 242,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_icpe",
+     "station": "ws_icpe",
+     "instruction": "Move the robot to ws_icpe.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 243,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "qtube15_3",
+     "instrument": null,
+     "target": "waste_aq_icpe",
+     "station": "ws_icpe",
+     "instruction": "Pour all of the liquid from qtube15_3 (in the hand) into waste_aq_icpe.",
+     "source": "executor table"
+    },
+    {
+     "k": 244,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "ws_icpe"
+    },
+    {
+     "k": 245,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube15_3",
+     "instrument": null,
+     "target": "quant_rack:Q3",
+     "station": "pads_analysis",
+     "instruction": "Place qtube15_3 at quant_rack:Q3.",
+     "source": "executor table"
+    },
+    {
+     "k": 246,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube15_4",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up qtube15_4.",
+     "source": "executor table",
+     "from_place": "quant_rack:Q4"
+    },
+    {
+     "k": 247,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_icpe",
+     "station": "ws_icpe",
+     "instruction": "Move the robot to ws_icpe.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 248,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "qtube15_4",
+     "instrument": null,
+     "target": "waste_aq_icpe",
+     "station": "ws_icpe",
+     "instruction": "Pour all of the liquid from qtube15_4 (in the hand) into waste_aq_icpe.",
+     "source": "executor table"
+    },
+    {
+     "k": 249,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "ws_icpe"
+    },
+    {
+     "k": 250,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube15_4",
+     "instrument": null,
+     "target": "quant_rack:Q4",
+     "station": "pads_analysis",
+     "instruction": "Place qtube15_4 at quant_rack:Q4.",
+     "source": "executor table"
+    },
+    {
+     "k": 251,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube15_5",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up qtube15_5.",
+     "source": "executor table",
+     "from_place": "quant_rack:Q5"
+    },
+    {
+     "k": 252,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_icpe",
+     "station": "ws_icpe",
+     "instruction": "Move the robot to ws_icpe.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 253,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "qtube15_5",
+     "instrument": null,
+     "target": "waste_aq_icpe",
+     "station": "ws_icpe",
+     "instruction": "Pour all of the liquid from qtube15_5 (in the hand) into waste_aq_icpe.",
+     "source": "executor table"
+    },
+    {
+     "k": 254,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "ws_icpe"
+    },
+    {
+     "k": 255,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube15_5",
+     "instrument": null,
+     "target": "quant_rack:Q5",
+     "station": "pads_analysis",
+     "instruction": "Place qtube15_5 at quant_rack:Q5.",
+     "source": "executor table"
+    },
+    {
+     "k": 256,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube50_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up qtube50_1.",
+     "source": "executor table",
+     "from_place": "quant_rack:Q13"
+    },
+    {
+     "k": 257,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_icpe",
+     "station": "ws_icpe",
+     "instruction": "Move the robot to ws_icpe.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 258,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "qtube50_1",
+     "instrument": null,
+     "target": "waste_aq_icpe",
+     "station": "ws_icpe",
+     "instruction": "Pour all of the liquid from qtube50_1 (in the hand) into waste_aq_icpe.",
+     "source": "executor table"
+    },
+    {
+     "k": 259,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "ws_icpe"
+    },
+    {
+     "k": 260,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube50_1",
+     "instrument": null,
+     "target": "quant_rack:Q13",
+     "station": "pads_analysis",
+     "instruction": "Place qtube50_1 at quant_rack:Q13.",
+     "source": "executor table"
+    },
+    {
+     "k": 261,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "qtube50_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up qtube50_2.",
+     "source": "executor table",
+     "from_place": "quant_rack:Q14"
+    },
+    {
+     "k": 262,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_icpe",
+     "station": "ws_icpe",
+     "instruction": "Move the robot to ws_icpe.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 263,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "qtube50_2",
+     "instrument": null,
+     "target": "waste_aq_icpe",
+     "station": "ws_icpe",
+     "instruction": "Pour all of the liquid from qtube50_2 (in the hand) into waste_aq_icpe.",
+     "source": "executor table"
+    },
+    {
+     "k": 264,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "ws_icpe"
+    },
+    {
+     "k": 265,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "qtube50_2",
+     "instrument": null,
+     "target": "quant_rack:Q14",
+     "station": "pads_analysis",
+     "instruction": "Place qtube50_2 at quant_rack:Q14.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 133,
+   "command": "rq robot recap $WB",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 266,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_icpe",
+     "station": "ws_icpe",
+     "instruction": "Move the robot to ws_icpe.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 267,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "waste_aq_icpe",
+     "instrument": null,
+     "target": null,
+     "station": "ws_icpe",
+     "instruction": "Recap waste_aq_icpe.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 134,
+   "command": "chemlab robot look $WB >&2",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 135,
+   "command": "# waste log: what went in, from the volumes dispensed (blank + 3 standards 40 mL, sample 10 mL, QC ~45.4 mL, dilution ~31 mL) of\n# 1-2 % HNO3 in water; Cu / Zn salts are traces (mg)\nWV=$(jq -n --argjson vd \"$VD\" '40 + 10 + 45.4 + $vd')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 136,
+   "command": "rq robot pick $WS",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 268,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "ws_icpe"
+    },
+    {
+     "k": 269,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "cuzn_ws",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up cuzn_ws.",
+     "source": "executor table",
+     "from_place": "analysis_pad:P1"
+    }
+   ]
+  },
+  {
+   "i": 137,
+   "command": "rq robot place ws_icpe:P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 270,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_icpe",
+     "station": "ws_icpe",
+     "instruction": "Move the robot to ws_icpe.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 271,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "cuzn_ws",
+     "instrument": null,
+     "target": "ws_icpe:P2",
+     "station": "ws_icpe",
+     "instruction": "Place cuzn_ws at ws_icpe:P2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 138,
+   "command": "rq robot pick $A",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 272,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "ws_icpe"
+    },
+    {
+     "k": 273,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "acid_2pct",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up acid_2pct.",
+     "source": "executor table",
+     "from_place": "analysis_pad:P2"
+    }
+   ]
+  },
+  {
+   "i": 139,
+   "command": "rq robot place ws_icpe:P1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 274,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_icpe",
+     "station": "ws_icpe",
+     "instruction": "Move the robot to ws_icpe.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 275,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "acid_2pct",
+     "instrument": null,
+     "target": "ws_icpe:P1",
+     "station": "ws_icpe",
+     "instruction": "Place acid_2pct at ws_icpe:P1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 140,
+   "command": "# ---------------------------------------------------------------- report\necho \"$RES\" > sample.json",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 141,
+   "command": "jq -n --slurpfile s sample.json --argjson df \"$DF\" --argjson rcu \"$RCU\" --argjson rzn \"$RZN\" --argjson wv \"$WV\" '\n  ($s[0].concentrations | map({(.element): (.concentration_kg_m3 * 1000 * $df)}) | add) as $c\n  | {cu_mg_per_l: $c.Cu, zn_mg_per_l: $c.Zn, dilution_factor: $df, qc_recovery: {cu: $rcu, zn: $rzn},\n     waste_log: [{container: \"waste_aq_icpe\", substance: \"water\", amount: {value: ($wv * 0",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 142,
+   "command": "cat report.json",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  }
+ ],
+ "text_world_start": {},
+ "gold_changes": [
+  [
+   "rq run mt_xpr204e door open\nrq robot place mt_xpr204e:pan\nrq robot uncap qtube50_1\nrq run mt_xpr204e door close",
+   "rq run mt_xpr204e door open\nrq run mt_xpr204e door open --side top\nrq robot place mt_xpr204e:pan\nrq robot uncap qtube50_1\nrq run mt_xpr204e door close --side top\nrq run mt_xpr204e door close",
+   "what stands on the pan is reached from above here (a pour out of a big bottle, the 50 mL tube in its 107 mm holder): a person slides the balance's top door open for it and shut again before the weighing; with only the side doors open the glass roof is in the way; 12-22 an earlier check / an earlier check"
+  ],
+  [
+   "rq run mt_xpr204e door open\nrq robot uncap $AB\nrq robot pick $AB\nrq robot pour --to qtube50_1 --volume 45mL\nrq robot place ws_weigh:P1\nrq robot recap $AB\nrq run mt_xpr204e door close",
+   "rq run mt_xpr204e door open\nrq run mt_xpr204e door open --side top\nrq robot uncap $AB\nrq robot pick $AB\nrq robot pour --to qtube50_1 --volume 45mL\nrq robot place ws_weigh:P1\nrq robot recap $AB\nrq run mt_xpr204e door close --side top\nrq run mt_xpr204e door close",
+   "what stands on the pan is reached from above here (a pour out of a big bottle, the 50 mL tube in its 107 mm holder): a person slides the balance's top door open for it and shut again before the weighing; with only the side doors open the glass roof is in the way; 12-22 an earlier check / an earlier check"
+  ],
+  [
+   "rq run mt_xpr204e door open\nrq robot recap qtube50_1\nrq robot pick qtube50_1\nrq run mt_xpr204e door close",
+   "rq run mt_xpr204e door open\nrq run mt_xpr204e door open --side top\nrq robot recap qtube50_1\nrq robot pick qtube50_1\nrq run mt_xpr204e door close --side top\nrq run mt_xpr204e door close",
+   "what stands on the pan is reached from above here (a pour out of a big bottle, the 50 mL tube in its 107 mm holder): a person slides the balance's top door open for it and shut again before the weighing; with only the side doors open the glass roof is in the way; 12-22 an earlier check / an earlier check"
+  ],
+  [
+   "rq run mt_xpr204e door open\nrq robot place mt_xpr204e:pan\nrq robot uncap qtube50_2\nrq run mt_xpr204e door close",
+   "rq run mt_xpr204e door open\nrq run mt_xpr204e door open --side top\nrq robot place mt_xpr204e:pan\nrq robot uncap qtube50_2\nrq run mt_xpr204e door close --side top\nrq run mt_xpr204e door close",
+   "what stands on the pan is reached from above here (a pour out of a big bottle, the 50 mL tube in its 107 mm holder): a person slides the balance's top door open for it and shut again before the weighing; with only the side doors open the glass roof is in the way; 12-22 an earlier check / an earlier check"
+  ],
+  [
+   "rq run mt_xpr204e door open\nrq robot uncap $AB\nrq robot pick $AB\nrq robot pour --to qtube50_2 --volume 30mL\nrq robot place ws_weigh:P1\nrq robot recap $AB\nrq run mt_xpr204e door close",
+   "rq run mt_xpr204e door open\nrq run mt_xpr204e door open --side top\nrq robot uncap $AB\nrq robot pick $AB\nrq robot pour --to qtube50_2 --volume 30mL\nrq robot place ws_weigh:P1\nrq robot recap $AB\nrq run mt_xpr204e door close --side top\nrq run mt_xpr204e door close",
+   "what stands on the pan is reached from above here (a pour out of a big bottle, the 50 mL tube in its 107 mm holder): a person slides the balance's top door open for it and shut again before the weighing; with only the side doors open the glass roof is in the way; 12-22 an earlier check / an earlier check"
+  ],
+  [
+   "rq run mt_xpr204e door open\nrq robot recap qtube50_2\nrq robot pick qtube50_2\nrq run mt_xpr204e door close",
+   "rq run mt_xpr204e door open\nrq run mt_xpr204e door open --side top\nrq robot recap qtube50_2\nrq robot pick qtube50_2\nrq run mt_xpr204e door close --side top\nrq run mt_xpr204e door close",
+   "what stands on the pan is reached from above here (a pour out of a big bottle, the 50 mL tube in its 107 mm holder): a person slides the balance's top door open for it and shut again before the weighing; with only the side doors open the glass roof is in the way; 12-22 an earlier check / an earlier check"
+  ]
+ ],
+ "person_steps": []
+}

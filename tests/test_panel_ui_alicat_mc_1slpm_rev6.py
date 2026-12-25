@@ -130,7 +130,7 @@ class Rig:
         self.h.host_set_boundary(INST, upstream_pressure_Pa=upstream, downstream_pressure_Pa=101325.0, temperature_K=temperature,
                                  equilibrium=not flowing, no_flow=not flowing)
 
-    # gestures (agent session)
+    # gestures
     def press(self, key, hold=0.1, held=()):
         args = dict(input_id=key, duration_s=hold)
         if held:
@@ -1157,6 +1157,18 @@ class Rules(unittest.TestCase):
 
 
 # ---------------------------------------------------------------- rendering, capture, contract
+class FixRoundH(unittest.TestCase):
+    def test_setpoint_refusal_names_the_cause(self):
+        # round H (2026-10-27): flow.set_setpoint refusals say why (no gas selected; analog source; valve drive; setpoint limits)
+        r = Rig(ready=False)
+        r.call(r.A, 'power.set', enabled=True)
+        e = r.call(r.A, 'flow.set_setpoint', expect='rejected', flow_rate_m3_s=rt.ALICAT_MC_FS_M3_S / 2)['error']
+        self.assertEqual(e['code'], 'PRECONDITION_FAILED')
+        self.assertIn('No gas is selected', e['message'])
+        r.call(r.A, 'gas.select', gas_id='mix_air')
+        r.call(r.A, 'flow.set_setpoint', flow_rate_m3_s=rt.ALICAT_MC_FS_M3_S / 2)
+
+
 class RenderAndContract(unittest.TestCase):
     def scenario(self):
         g = Rig()

@@ -24,6 +24,8 @@
  "agilent_7890b_ssl_fid": {
   "steps": [
    "method oven=80C:1min..200C@30C/min:1min inlet=250C det=300C split=50 inlet-mode=split flow=1.2mL/min",
+   "!call INST detector.set_flame --on true",
+   "#wait 60",
    "run --wait-ready 20min",
    "#wait 600"
   ],
@@ -561,8 +563,8 @@
  },
  "bruker_minispecmq20": {
   "steps": [
-   "set-temp 30C",
    "power on",
+   "set-temp 30C",
    "close",
    "method sequence=inversion_recovery delays=1ms,10ms,50ms,100ms,200ms,400ms,800ms,1200ms,2000ms points=9",
    "set-temp 37C --wait",
@@ -847,7 +849,8 @@
    "light off",
    "light on",
    "mode quickstart",
-   "sash open"
+   "sash open",
+   "sash safe"
   ],
   "check": "read",
   "from": "esco_ac24s8"

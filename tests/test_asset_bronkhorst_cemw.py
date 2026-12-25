@@ -639,5 +639,43 @@ class ZCoverage(unittest.TestCase):
             self.assertFalse(missing, sorted(missing))
 
 
+
+class FixRoundR5HostLiquid(unittest.TestCase):
+    """1.0.2: a liquid the trusted host connects (the material world's feed bottle) is not known to the device - agent views show only
+    the composition the operator declares with supply.connect_liquid (the FLUIDAT entry); the evaluator sees the truth."""
+    def test_feed_bottle_composition_is_hidden_until_declared(self):
+        r = Rig()
+        r.call(r.A, 'supply.connect_gas', gas='nitrogen', pressure_pa=4.0e5)
+        out = r.h.host_connect_liquid(composition={'ethanol': 1.0}, pressure_pa=3.0e5)
+        self.assertEqual(out['liquids'], ['ethanol'])
+        a = r.A.read(instance_id=INST, state_ids=['supply.liquid'])['observations']['supply.liquid']['value']
+        self.assertEqual(a, {'composition': None, 'pressure_pa': 3.0e5, 'declared': False})
+        e = r.E.read(instance_id=INST, state_ids=['supply.liquid'])['observations']['supply.liquid']['value']
+        self.assertEqual(e['composition'], {'ethanol': 1.0})
+        self.assertNotIn('ethanol', json.dumps(r.call(r.A, 'events.read', since_s=0.0)))
+        self.assertIn('ethanol', json.dumps(r.call(r.E, 'events.read', since_s=0.0)))
+        self.assertEqual(r.call(r.A, 'provenance.read')['liquids'], {})
+        r.call(r.A, 'mixture.calculate', expect='LIQUID_NOT_DECLARED', liquid_kg_s=1e-6, gas_m3_s=3e-5)
+        calc = r.call(r.A, 'mixture.calculate', composition={'ethanol': 1.0}, liquid_kg_s=1e-6, gas_m3_s=3e-5)
+        self.assertIn('ethanol', calc['vapour_mole_fraction'])
+        r.call(r.A, 'supply.connect_liquid', composition={'water': 1.0}, pressure_pa=2.0e5)     # a declaration: the truth stays the bottle's
+        self.assertEqual(r.h.liq_supply, {'w': {'ethanol': 1.0}, 'p': 3.0e5})
+        a = r.A.read(instance_id=INST, state_ids=['supply.liquid'])['observations']['supply.liquid']['value']
+        self.assertEqual(a, {'composition': {'water': 1.0}, 'pressure_pa': 3.0e5, 'declared': True})
+        self.assertIn('water', r.call(r.A, 'mixture.calculate', liquid_kg_s=1e-6, gas_m3_s=3e-5)['vapour_mole_fraction'])
+        r.h.host_connect_liquid(composition={'acetone': 1.0}, pressure_pa=3.0e5)                   # a new bottle: the declaration is reset
+        self.assertIsNone(r.h.liq_declared)
+        with self.assertRaises(rt.ActionRejected):
+            r.h.host_connect_liquid(composition={'not_a_liquid': 1.0}, pressure_pa=3.0e5)
+        with self.assertRaises(rt.ActionRejected):
+            r.h.host_connect_liquid(composition={'ethanol': 0.5}, pressure_pa=3.0e5)
+
+    def test_agent_connected_liquid_is_shown_as_before(self):
+        r = Rig()
+        r.call(r.A, 'supply.connect_liquid', composition={'water': 1.0}, pressure_pa=3.0e5)
+        a = r.A.read(instance_id=INST, state_ids=['supply.liquid'])['observations']['supply.liquid']['value']
+        self.assertEqual(a, {'composition': {'water': 1.0}, 'pressure_pa': 3.0e5})
+        self.assertEqual(rt.ASSET_VERSION, '1.0.2')
+
 if __name__ == '__main__':
     unittest.main()

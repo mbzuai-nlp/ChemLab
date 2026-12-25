@@ -5,6 +5,7 @@ import math
 
 from .agitation_world import config as world_config
 from .common import run_suite
+from .strict_checks import last_args, job_status_checked
 
 K0 = 273.15
 RPM = 2 * math.pi / 60
@@ -44,7 +45,11 @@ def w_mixer_wrong_dial(lab):
 
 
 def w_ks_on_hood_open(lab):
+    """The previous user shook at 250 rpm for a timed 30 min run and left the hood open (the twin's power-up
+    state is 120 rpm, continuous - the asked settings - so a solution that never set them passed)."""
     world_call(lab, KS, 'power.set', {'enabled': True})
+    world_call(lab, KS, 'shaking.set_speed', {'speed_rad_s': 250 * RPM})
+    world_call(lab, KS, 'timer.configure', {'mode': 'timed', 'duration_s': 1800.0})
     world_call(lab, KS, 'hood.set_angle', {'angle_rad': 1.5707963267948966})
 
 
@@ -59,6 +64,8 @@ def c_spin(c):
     c.near('run time 2 min', e.get('method.duration_s'), 120.0, 1e-6)
     c.equal('the run finished', e.get('run.status'), 'succeeded')
     c.near('rcf.txt reports the top RCF (2000 ± 5)', c.number_file('rcf.txt'), 2000.0, 5.0)
+    loaded = {x['slot_id']: x['sample_id'] for x in e.get('sample.loaded_slots') or []}
+    c.equal('tube_a in slot_1 and tube_b in slot_2', loaded, {'slot_1': 'tube_a', 'slot_2': 'tube_b'})
 
 
 def c_rebalance(c):
@@ -69,17 +76,27 @@ def c_rebalance(c):
     c.add('the lid is closed', e.get('lid.closed'), e.get('lid.closed'))
 
 
+def _program(c):
+    """(mode, rpm, s) steps of the program the last run used (the twin keeps no slot for it: the method call's arguments)."""
+    a = last_args(c, MIX, 'method.configure', before='acquisition.start') or {}
+    return [(x.get('mode'), round(x.get('revolution_rpm') or 0), round(x.get('duration_s') or 0, 1)) for x in a.get('program') or []]
+
+
 def c_mix(c):
     e = c.ev(MIX)
     c.equal('the mixing program finished', e.get('cycle.phase'), 'succeeded')
     c.near('balance dial at the cup mass', e.get('balance.gross_mass_kg'), 0.14, 1e-9)
     c.add('the paste is mixed (mixing index > 0.9)', (e.get('truth.mixing_index') or 0) > 0.9, e.get('truth.mixing_index'))
+    c.equal('program: mix 2000 rpm 60 s, then defoam 2200 rpm 30 s', _program(c), [('mix', 2000, 60.0), ('defoam', 2200, 30.0)])
+    c.near('the run lasted 90 s', e.get('cycle.elapsed_s'), 90.0, 0.5)
 
 
 def c_mix_recover(c):
     e = c.ev(MIX)
     c.near('balance dial corrected to 140 g', e.get('balance.gross_mass_kg'), 0.14, 1e-9)
     c.equal('the run finished', e.get('cycle.phase'), 'succeeded')
+    c.equal('program: mix 1500 rpm 30 s', _program(c), [('mix', 1500, 30.0)])
+    c.near('the run lasted 30 s', e.get('cycle.elapsed_s'), 30.0, 0.5)
 
 
 def c_shaker_job(c):
@@ -88,6 +105,7 @@ def c_shaker_job(c):
     c.near('timed 30 min', e.get('timer.duration_s'), 1800.0, 1e-6)
     c.equal('the run finished', e.get('cycle.phase'), 'succeeded')
     c.add('a job was used and it succeeded', any(j.state == 'succeeded' for j in jobs_of(c, KS)), [(j.handle, j.state) for j in jobs_of(c, KS)])
+    job_status_checked(c, KS)
 
 
 def c_hood(c):

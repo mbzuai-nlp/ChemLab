@@ -61,15 +61,17 @@ class TestSx20(unittest.TestCase):
   r=ready();r.invoke('acquisition.start');r.step(.035);v=.035*PLANT_EXAMPLE['flow_m3_s'];cin=SAMPLE_EXAMPLE['stock_concentration_mol_m3']/2
   self.assertAlmostEqual(r._nc/(cin*20e-9),1-math.exp(-v/20e-9),places=12)
  def test_16_cancel_retains_consumption(self):
-  r=ready();r.invoke('acquisition.start');r.step(.03);v=r._va;r.invoke('acquisition.stop');r.step(1);self.assertEqual(r._va,v);self.assertLess(v,2.5e-6);self.assertTrue(r.needs_flush);self.assertEqual(r.points,[])
+  r=ready();r.invoke('acquisition.start');r.step(.03);v=r._va;r.invoke('acquisition.stop');r.step(1);self.assertEqual(r._va,v);self.assertLess(v,2.5e-6);self.assertFalse(r.needs_flush);self.assertEqual(r.points,[])   # 1.0.3: no flush flag
  def test_17_cover_cancel(self):
   r=ready();r.invoke('acquisition.start');r.step(.09);n=len(r.points);r.invoke('bath.cover',opened=True);r.step(1);self.assertEqual(len(r.points),n);self.assertFalse(r.gas);self.assertEqual(r.phase,'cancelled')
  def test_18_power_cancel(self):
   r=ready();r.invoke('acquisition.start');r.step(.08);r.invoke('power.set',enabled=False);self.assertEqual(r.phase,'cancelled')
  def test_19_gas_cancel(self):
   r=ready();r.invoke('acquisition.start');r.step(.03);r.invoke('gas.set',enabled=False);self.assertEqual(r.phase,'cancelled')
- def test_20_new_start_needs_flush(self):
-  r=ready();r.invoke('acquisition.start');r.step(1);self.assertReject(r,'acquisition.start',{},'EXTERNAL_FLUSH')
+ def test_20_repeat_shot_without_flush(self):   # 1.0.3 (fixR5): was test_20_new_start_needs_flush (EXTERNAL_FLUSH after every shot)
+  r=ready();r.invoke('acquisition.start');r.step(1);self.assertEqual(r.phase,'succeeded');self.assertFalse(r.needs_flush);first=[p['signal'] for p in r.points]
+  r.invoke('acquisition.start');self.assertEqual(r.stage,'returning');r.step(1);self.assertEqual(r.phase,'succeeded');second=[p['signal'] for p in r.points]
+  np.testing.assert_allclose(second,first,rtol=2e-3,atol=1e-6);self.assertLess(abs(r._ledger()['moiety_residual_mol']),1e-21)
  def test_21_flush_and_autoempty(self):
   r=ready();r.invoke('acquisition.start');r.step(1);oldstop=r._vs;oldn=r._ns;flush(r)
   self.assertEqual(r._vs,oldstop);self.assertEqual(r._ns,oldn);self.assertEqual(r._nc,0);r.invoke('acquisition.start');self.assertEqual(r.stage,'returning');self.assertEqual(r.read()['stop.valve_angle_rad'],math.pi)
@@ -189,7 +191,7 @@ class TestSx20(unittest.TestCase):
  def test_53_cancelled_observations_and_transferred_liquid_stay_retained(self):
   r=ready();s=r.session();op=s.invoke(instance_id=r.instance_id,capability_id='acquisition.start',arguments={},request_id='partial')['operation_id'];r.step(.083);points=copy.deepcopy(r.points);volumes=[r._va,r._vb,r._vs,r._vw]
   s.cancel(op,'stop-partial');terminal=s.poll(op);self.assertEqual(terminal['status'],'cancelled');self.assertEqual(terminal['result']['completed_points'],len(points));self.assertGreater(len(points),0);self.assertLess(len(points),101)
-  r.step(1);self.assertEqual(r.points,points);self.assertEqual([r._va,r._vb,r._vs,r._vw],volumes);self.assertTrue(r.needs_flush)
+  r.step(1);self.assertEqual(r.points,points);self.assertEqual([r._va,r._vb,r._vs,r._vw],volumes);self.assertFalse(r.needs_flush)   # 1.0.3: no flush flag
   flush(r);s.invoke(instance_id=r.instance_id,capability_id='acquisition.start',arguments={},request_id='next');self.assertEqual(s.poll(op),terminal)
  def test_54_metadata_tracks_actual_calibration_and_drive_timing(self):
   r=ready();m=export_applied_sx20_contract_metadata();caps=m['capabilities'];before=r.read();r.invoke('calibration.zero',observed_blank=.02,mode='absorbance');after=r.read()
@@ -198,6 +200,48 @@ class TestSx20(unittest.TestCase):
   before=r.read('evaluator');r.invoke('acquisition.start');started=r.read('evaluator');immediate={v['state_id'] for v in caps['acquisition.start']['state_effects'] if v['timing']=='immediate'};later={v['state_id'] for v in caps['acquisition.start']['state_effects'] if v['timing']=='on_step'}
   self.assertLessEqual({key for key in before if before[key]!=started[key]},immediate);self.assertNotIn('drive.stroke_m',immediate);r.step(.02);advanced=r.read('evaluator');self.assertLessEqual({key for key in started if started[key]!=advanced[key]},later);self.assertGreater(advanced['drive.stroke_m'],0.)
   self.assertEqual(caps['kinetics.fit']['observes'],[]);self.assertEqual(caps['power.set']['observes'],['power.enabled'])
+class TestSx20FixRound5(unittest.TestCase):
+ """chemlab material world, 2026-10-28): trusted-host world absorber record and reagent-pair load (1.0.2)."""
+ def test_world_template_and_reload(self):
+  r=AppliedSx20Runtime();r.invoke('plant.configure',**PLANT_EXAMPLE)
+  self.assertNotIn('world_dye',AppliedSx20Runtime().templates)
+  rec={'substance_id':'world_dye','name':'test dye','source':'cited elsewhere','conditions':{'solvent':'water'},'abs_wavelength_m':[515e-9,525e-9],'epsilon_m2_mol':[680.,680.]}
+  r.host_register_world_template(rec);self.assertIn('world_dye',r.templates);self.assertNotIn('world_dye',AppliedSx20Runtime().templates)   # runtime-owned copy
+  with self.assertRaises(ActionRejected):r.host_register_world_template(dict(rec,substance_id='pcad_010'))
+  with self.assertRaises(ActionRejected):r.host_load_world_sample(sample_id='x',template_id='world_dye',solvent='ethanol',stock_concentration_mol_m3=.08,k1_s_inv=40.)
+  r.host_load_world_sample(sample_id='s1',template_id='world_dye',solvent='water',stock_concentration_mol_m3=.08,k1_s_inv=40.)
+  for k,a in [('bath.cover',{'opened':False}),('valves.set',{'drive':True}),('gas.set',{'enabled':True})]:r.invoke(k,**a)
+  r.invoke('method.configure',**dict(METHOD_EXAMPLE,wavelength_m=520e-9,duration_s=.2,points=21));r.invoke('power.set',enabled=True)
+  r.invoke('acquisition.start')
+  for _ in range(5):r.step(.1)
+  pts=r.invoke('result.read')['points'];self.assertAlmostEqual(pts[0]['absorbance'],680*.04*.01*math.exp(-40*r.dead_time),delta=1e-3)   # 140 uL through the 20 uL cell: exp(-7) of the empty cell left
+  self.assertAlmostEqual(r.invoke('kinetics.fit',time_s=[p['trigger_time_s'] for p in pts],signal=[p['signal'] for p in pts])['k_s_inv'],40.,4)
+  self.assertFalse(r.read()['fluid.needs_flush'])                                                     # 1.0.3 (fixR5): no per-shot flush rule any more
+  r.host_load_world_sample(sample_id='s2',template_id='world_dye',solvent='water',stock_concentration_mol_m3=.08,k1_s_inv=80.)
+  self.assertFalse(r.read()['fluid.needs_flush']);r.invoke('acquisition.start')
+  for _ in range(5):r.step(.1)
+  pts=r.invoke('result.read')['points'];self.assertAlmostEqual(r.invoke('kinetics.fit',time_s=[p['trigger_time_s'] for p in pts],signal=[p['signal'] for p in pts])['k_s_inv'],80.,4)
+  led=r.invoke('product.read');self.assertLess(abs(led['volume_residual_m3']),1e-18);self.assertLess(abs(led['moiety_residual_mol']),1e-18)
+  self.assertGreater(led['waste_volume_m3'],4.8e-6)                                                    # the first pair's drive contents went to waste
+  self.assertEqual(r.session().describe(instance_id=r.instance_id)['asset_version'],ASSET_VERSION)
+class FixRoundR5RepeatShots(unittest.TestCase):
+ """1.0.3 (fixR5): repeat shots from one load without an external flush (manual 4140Q001 p.30 'at least 5 repeat drives', p.44 steps 6 and 8):
+ each drive pushes the stop volume of fresh mixture through the cell; the stop syringe empties to waste automatically."""
+ def test_three_shots_one_load_same_rate(self):
+  r=AppliedSx20Runtime();r.invoke('plant.configure',**PLANT_EXAMPLE)
+  r.host_register_world_template({'substance_id':'world_dye','name':'test dye','source':'cited elsewhere','conditions':{'solvent':'water'},'abs_wavelength_m':[515e-9,525e-9],'epsilon_m2_mol':[680.,680.]})
+  r.host_load_world_sample(sample_id='s1',template_id='world_dye',solvent='water',stock_concentration_mol_m3=.08,k1_s_inv=40.)
+  for k,a in [('bath.cover',{'opened':False}),('valves.set',{'drive':True}),('gas.set',{'enabled':True})]:r.invoke(k,**a)
+  r.invoke('method.configure',**dict(METHOD_EXAMPLE,wavelength_m=520e-9,duration_s=.2,points=21));r.invoke('power.set',enabled=True)
+  ks,waste=[],[]
+  for shot in range(3):
+   self.assertEqual(r.invoke('acquisition.start')['phase'],'running')
+   for _ in range(5):r.step(.1)
+   self.assertEqual(r.phase,'succeeded');self.assertFalse(r.read()['fluid.needs_flush'])
+   pts=r.invoke('result.read')['points'];ks.append(r.invoke('kinetics.fit',time_s=[p['trigger_time_s'] for p in pts],signal=[p['signal'] for p in pts])['k_s_inv']);waste.append(r._vw)
+  for k in ks:self.assertAlmostEqual(k,40.,3)
+  self.assertGreater(waste[2],waste[1]);self.assertGreater(waste[1],waste[0])                           # each shot's stop volume went to waste on the next
+  led=r.invoke('product.read');self.assertLess(abs(led['volume_residual_m3']),1e-18);self.assertLess(abs(led['moiety_residual_mol']),1e-18)
 if __name__=='__main__':unittest.main()
 
 

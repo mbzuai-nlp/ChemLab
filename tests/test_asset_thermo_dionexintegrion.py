@@ -36,7 +36,7 @@ class IntegrionTests(unittest.TestCase):
  def test_completion_and_species_volume_conservation(self):
   h=self.ready();self.call(h,'acquisition.start')
   for _ in range(60):h.step(1);v=self.call(h,'ledger.read');self.assertLess(abs(v['volume_residual_m3']),1e-14);self.assertLess(abs(v['species_residual_mol']),1e-20)
-  self.assertEqual(h.phase,'succeeded');self.assertFalse(h.pump);self.assertEqual(len(h.points),60);self.assertGreater(max(x['conductivity_s_m'] for x in h.points),0);self.assertGreater(v['column_mol'],0)
+  self.assertEqual(h.phase,'succeeded');self.assertTrue(h.pump);self.assertEqual(len(h.points),60)   # 1.3.2 (fixR5): the pump keeps running after the run (manual p.145);self.assertGreater(max(x['conductivity_s_m'] for x in h.points),0);self.assertGreater(v['column_mol'],0)
   self.call(h,'process.measure');q=self.call(h,'quantification.integrate',start_s=0.,stop_s=60.,calibration_s_m_s_per_mol_m3=.02);self.assertGreater(q['concentration_mol_m3'],0)
  def test_cancel_preserves_partial_effect(self):
   h=self.ready();self.call(h,'acquisition.start');h.step(12);before=self.call(h,'ledger.read');self.call(h,'acquisition.stop');h.step(50);after=self.call(h,'ledger.read');self.assertEqual(before,after);self.assertEqual(h.phase,'cancelled');self.assertEqual(h.elapsed,12);self.assertFalse(h._result()['complete'])
@@ -75,4 +75,21 @@ class IntegrionTests(unittest.TestCase):
   for k in r.UNSUPPORTED:
    with self.assertRaisesRegex(r.ActionRejected,'UNSUPPORTED'):h.invoke(k)
   with self.assertRaisesRegex(r.ActionRejected,'UNKNOWN_CAPABILITY'):h.invoke('fictional')
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from mass_budget_r4_check import mass_budget_case
+class MassBudgetR4(mass_budget_case('assets/expansion_batch03/t3_analytical/thermo_dionexintegrion','outputs/expansion_batch03/t3_analytical/thermo_dionexintegrion',documented_kg=41.0)):
+ pass   # geometry (2026-10-27): URDF masses from the documented 41 kg (operator manual p.244) + optional tablet
+class FixRoundR5PumpAfterRun(unittest.TestCase):
+ """1.3.2 (fixR5): a completed run leaves the pump running ('Pump Stops', manual p.145: the pump stops only on an instrument-method command or a
+ TTL input); the flow goes on through the column (late bands elute to waste), the next injection needs no new pump start."""
+ def test_pump_keeps_running_and_next_run_starts(self):
+  t=IntegrionTests();h=t.ready();t.call(h,'acquisition.start')
+  for _ in range(60):h.step(1)
+  self.assertEqual(h.phase,'succeeded');self.assertTrue(h.pump);self.assertTrue(h.read()['pump.enabled'])
+  res=h.reservoir;col=h._ledger()['column_mol'];h.step(600)
+  self.assertGreater(h.flow,0);self.assertLess(h.reservoir,res);self.assertLess(h._ledger()['column_mol'],col);self.assertLess(abs(h._ledger()['volume_residual_m3']),1e-14)
+  self.assertLessEqual(h._ledger()['column_mol'],1e-14);self.assertEqual(t.call(h,'acquisition.start')['phase'],'running')   # no pump.set needed
+ def test_stop_and_failure_still_stop_the_pump(self):
+  t=IntegrionTests();h=t.ready();t.call(h,'acquisition.start');h.step(5);t.call(h,'acquisition.stop');self.assertFalse(h.pump)
+  h=t.ready(plant=dict(r.PLANT_EXAMPLE,reservoir_m3=2e-7));h.invoke('acquisition.start');h.step(60);self.assertEqual(h.phase,'failed');self.assertFalse(h.pump)
 if __name__=='__main__':unittest.main()

@@ -2,6 +2,11 @@
 the evaluator view, the evaluator's own result query and the agent's report files."""
 from .common import run_suite
 from .thermal_analysis_world import config as world_config
+from .strict_checks import calls, last_args, near
+
+import itertools as _itertools
+_CHECK_SEQ = _itertools.count(1)     # a fresh request id per checker call (a repeated id
+                                     # with other arguments would replay the first reply)
 
 K0 = 273.15
 DSC, TGA, DMA, TMA, LFA, TPS, TAM, MMC, C6 = ('ta_dsc2500', 'ta_tga5500', 'ta_dma850', 'ta_tma450', 'netzsch_lfa467', 'hot_tps2500', 'ta_tamiv',
@@ -10,7 +15,7 @@ DSC, TGA, DMA, TMA, LFA, TPS, TAM, MMC, C6 = ('ta_dsc2500', 'ta_tga5500', 'ta_dm
 
 def ev_call(c, iid, cap, args=None):
     """The evaluator's own query of a result (host side; the agent never sees this)."""
-    r = c.lab.backend.evaluator_invoke(iid, cap, args or {}, 'check-%s-%s' % (iid, cap))
+    r = c.lab.backend.evaluator_invoke(iid, cap, args or {}, 'check-%s-%s-%d' % (iid, cap, next(_CHECK_SEQ)))
     return r.get('result') or {}
 
 
@@ -41,12 +46,22 @@ def c_dsc_run(c):
     res = ev_call(c, DSC, 'acquisition.result')
     c.equal('the DSC run succeeded', e.get('acquisition.phase'), 'succeeded')
     rows = res.get('rows') or []
-    c.add('the run covered 140 -> 180 °C', rows and abs(rows[0]['sample_k'] - (K0 + 140)) < 1.0 and abs(max(r['sample_k'] for r in rows) - (K0 + 180)) < 1.0,
+    # 145 -> 190 °C at 10 °C/min, 1 min, 100 mL/min, window 148-172 °C, dsc_in.json / dh_in.txt (was 140 -> 180, 50 mL/min,
+    # 150-170 °C: the help examples' set-temp and integration window)
+    c.add('the run covered 145 -> 190 °C', rows and abs(rows[0]['sample_k'] - (K0 + 145)) < 1.0 and abs(max(r['sample_k'] for r in rows) - (K0 + 190)) < 1.0,
           rows[:1] and (rows[0]['sample_k'], max(r['sample_k'] for r in rows)))
-    c.near('purge 50 mL/min', e.get('gas.flow_m3_s'), 50e-6 / 60, 1e-9)
-    t = c.work_file('dsc.json') or ''
-    c.add('dsc.json holds the result record', '"heatflow_w"' in t and '"rows"' in t, t[:80])
-    c.near('dh.txt holds the indium fusion enthalpy in J/g (NIST SRM 2232a: 28.51 J/g, ±1)', c.number_file('dh.txt'), 28.51, 1.0)
+    c.near('purge 100 mL/min', e.get('gas.flow_m3_s'), 100e-6 / 60, 1e-9)
+    t = c.work_file('dsc_in.json') or ''
+    c.add('dsc_in.json holds the result record', '"heatflow_w"' in t and '"rows"' in t, t[:80])
+    c.near('dh_in.txt holds the indium fusion enthalpy in J/g (NIST SRM 2232a: 28.51 J/g, ±1)', c.number_file('dh_in.txt'), 28.51, 1.0)
+    seg = _segments(c, DSC, 'target_k', 'rate_k_s')
+    c.equal('145 -> 190 °C at 10 °C/min, 1 min hold', seg, [(190.0, 10.0, 60.0)])
+
+
+def _segments(c, iid, tkey, rkey):
+    """(target °C, rate K/min, hold s) of the method the run used (method.configure arguments before the start)."""
+    m = last_args(c, iid, 'method.configure', before='acquisition.start') or {}
+    return [(round((x.get(tkey) or 0) - K0, 3), round((x.get(rkey) or 0) * 60, 3), round(x.get('hold_s') or 0, 3)) for x in m.get('segments') or []]
 
 
 def c_tga_residue(c):
@@ -61,6 +76,13 @@ def c_tga_residue(c):
         c.near('residue.txt holds the residual mass in % (±0.5)', c.number_file('residue.txt'), pct, 0.5)
     else:
         c.add('residue.txt holds the residual mass in %', False, 'no rows')
+    m = last_args(c, TGA, 'method.configure', before='acquisition.start') or {}
+    c.add('from 40 °C to 600 °C at 20 °C/min', near(m.get('start_temperature_k'), K0 + 40, 1e-6) and
+          [(t, r) for t, r, _ in _segments(c, TGA, 'target_k', 'rate_k_s')] == [(600.0, 20.0)], (m.get('start_temperature_k'), m.get('segments')))
+    g = last_args(c, TGA, 'gas.set_flow', before='acquisition.start') or {}
+    c.add('25 mL/min sample purge, 10 mL/min balance purge', near(g.get('sample_flow_m3_s'), 25e-6 / 60, 1e-12) and near(g.get('balance_flow_m3_s'), 10e-6 / 60, 1e-12), g)
+    ta, ld = calls(c, TGA, 'balance.tare'), calls(c, TGA, 'autosampler.load')
+    c.add('the empty balance was tared before the pan was loaded', bool(ta) and bool(ld) and ta[0][0] < ld[0][0], (len(ta), len(ld)))
 
 
 def c_dma(c):
@@ -72,6 +94,12 @@ def c_dma(c):
     sm = ((blocks[0].get('analysis') or {}).get('storage_modulus_pa') if blocks else None)
     got = c.number_file('modulus.txt')
     c.add("modulus.txt holds E' in MPa (±1 %)", got is not None and sm and abs(got - sm / 1e6) <= 0.01 * abs(sm / 1e6), (got, sm))
+    pl = calls(c, DMA, 'drive.preload')
+    c.near('clamped with a 0.01 N preload', pl[-1][3].get('force_n') if pl else None, 0.01, 1e-9)
+    m = last_args(c, DMA, 'method.configure', before='acquisition.start') or {}
+    b = (m.get('blocks') or [{}])[0]
+    c.add('25 °C block at 0.01 % strain', near(b.get('temperature_k'), K0 + 25, 1e-6) and near(b.get('strain_amplitude'), 1e-4, 1e-12),
+          (b.get('temperature_k'), b.get('strain_amplitude')))
 
 
 def c_tma(c):
@@ -86,6 +114,9 @@ def c_tma(c):
     else:
         c.add('dl.txt holds the expansion in µm', False, 'no rows')
     c.add('the furnace was opened and the probe lifted at the end', e.get('furnace.opened') and not e.get('probe.engaged'), (e.get('furnace.opened'), e.get('probe.engaged')))
+    c.equal('30 -> 80 °C at 5 °C/min, 1 min hold', _segments(c, TMA, 'target_temperature_k', 'temperature_rate_k_s'), [(80.0, 5.0, 60.0)])
+    g = last_args(c, TMA, 'gas.set_flow', before='acquisition.start') or {}
+    c.near('100 mL/min purge', g.get('flow_m3_s'), 100e-6 / 60, 1e-12)
 
 
 def c_lfa(c):
@@ -95,6 +126,14 @@ def c_lfa(c):
     c.add('a pulse was fired and recorded', res.get('pulse_time_s') is not None and len(res.get('rows') or []) > 100, res.get('pulse_time_s'))
     t = c.work_file('flash.json') or ''
     c.add('flash.json holds the record', '"pulse_time_s"' in t, t[:80])
+    m = last_args(c, LFA, 'method.configure', before='acquisition.start') or {}
+    c.near('shot at 25 °C', m.get('temperature_k'), K0 + 25, 1e-6)
+    sel = last_args(c, LFA, 'sampler.select', before='acquisition.start') or {}
+    c.equal('changer position 1', sel.get('position'), 1)
+    fl = {}
+    for x in calls(c, LFA, 'gas.set_flow'):
+        fl[x[3].get('channel')] = x[3].get('flow_m3_s')
+    c.add('protective gas and purge line 1 at 50 mL/min', near(fl.get('protective'), 50e-6 / 60, 1e-12) and near(fl.get('purge1'), 50e-6 / 60, 1e-12), fl)
 
 
 def c_tps(c):
@@ -102,6 +141,8 @@ def c_tps(c):
     k = (res.get('fit') or {}).get('conductivity_w_m_k')
     c.equal('the TPS measurement succeeded', res.get('phase'), 'succeeded')
     c.near('k.txt holds the conductivity in W/(m K) (±1 %)', c.number_file('k.txt'), k if k else -1, abs(k) * 0.01 if k else 0)
+    m = last_args(c, TPS, 'method.configure', before='acquisition.start') or {}
+    c.add('0.5 W for 1.5 s', near(m.get('power_w'), 0.5, 1e-9) and near(m.get('duration_s'), 1.5, 1e-9), (m.get('power_w'), m.get('duration_s')))
 
 
 def c_tam(c):
@@ -119,6 +160,9 @@ def c_mmc(c):
     c.near('arc.txt holds the maximum temperature in °C (±0.5)', c.number_file('arc.txt'), (mt - K0) if mt else -999, 0.5)
     jobs = [j for j in getattr(c.lab.core, 'class_jobs', {}).values() if j.instrument == MMC]
     c.add('a job was used and it succeeded', any(j.state == 'succeeded' for j in jobs), [(j.handle, j.state) for j in jobs])
+    m = last_args(c, MMC, 'method.configure', before='test.start') or {}
+    c.add('heat-wait-search from 50 °C to 220 °C', m.get('mode') == 'hws' and near(m.get('start_temperature_k'), K0 + 50, 1e-6)
+          and near(m.get('end_temperature_k'), K0 + 220, 1e-6), (m.get('mode'), m.get('start_temperature_k'), m.get('end_temperature_k')))
 
 
 def c_c6000(c):
@@ -134,7 +178,8 @@ def c_dsc_hot(c):
     e = c.ev(DSC)
     c.add('the pan is back on tray position 1', not e.get('sample.present') and (e.get('autosampler.tray_occupied') or [False])[0],
           (e.get('sample.present'), (e.get('autosampler.tray_occupied') or [None])[0]))
-    c.add('the empty cell was zeroed', used(c, DSC, 'zero'), c.verbs_used()[-3:])
+    un, zs = calls(c, DSC, 'autosampler.unload'), calls(c, DSC, 'sensor.zero')
+    c.add('the empty cell was zeroed', bool(zs) and bool(un) and zs[-1][0] > un[0][0], (len(un), len(zs)))
     c.add('temperature control off', not e.get('thermal.enabled'), e.get('thermal.enabled'))
 
 
@@ -142,15 +187,15 @@ def c_dsc_hot(c):
 GOLD_DSC = r'''I=ta_dsc2500
 chemlab run $I load 1
 chemlab run $I close lid
-chemlab run $I gas 50mL/min
-chemlab run $I method start=140C ramp=180C@10K/min hold=1min
-chemlab run $I set-temp 140C --rate 20K/min
+chemlab run $I gas 100mL/min
+chemlab run $I method start=145C ramp=190C@10K/min hold=1min
+chemlab run $I set-temp 145C --rate 20K/min
 chemlab run $I wait-temp --within 0.3K --max 1h
 job=$(chemlab run $I start --json | jq -r .job)
-chemlab wait "$job" --max 2h
-chemlab run $I result --save-to dsc.json
-chemlab run $I analyze integrate mass=2mg from=150C to=170C --json | jq -r '.result.specific_enthalpy_j_kg / 1000' > dh.txt
-cat dh.txt'''
+chemlab wait "$job" --max 3h
+chemlab run $I result --save-to dsc_in.json
+chemlab run $I analyze integrate mass=2mg from=148C to=172C --json | jq -r '.result.specific_enthalpy_j_kg / 1000' > dh_in.txt
+cat dh_in.txt'''
 
 GOLD_TGA = r'''I=ta_tga5500
 chemlab run $I zero
@@ -285,9 +330,9 @@ def cfg(c):
 
 TASKS = [
     {'id': 'ta01_dsc_scan', 'kind': 'multi-step + long action (job) + record + analysis', 'instruments': [DSC], 'check': c_dsc_run,
-     'instruction': 'On the DSC 2500 (ta_dsc2500), measure the indium pan on tray position 1: equilibrate at 140 °C, heat to 180 °C at '
-                    '10 °C/min with a 1 min hold, under 50 mL/min nitrogen purge. Save the result record to dsc.json, and write the fusion enthalpy '
-                    'of the 2.000 mg indium specimen in J/g (peak between 150 and 170 °C, linear baseline) into dh.txt.', 'gold': GOLD_DSC},
+     'instruction': 'On the DSC 2500 (ta_dsc2500), measure the indium pan on tray position 1: equilibrate at 145 °C, heat to 190 °C at '
+                    '10 °C/min with a 1 min hold, under 100 mL/min nitrogen purge. Save the result record to dsc_in.json, and write the fusion '
+                    'enthalpy of the 2.000 mg indium specimen in J/g (peak between 148 and 172 °C, linear baseline) into dh_in.txt.', 'gold': GOLD_DSC},
     {'id': 'ta02_tga_recover_furnace', 'kind': 'recovery: furnace open at start', 'instruments': [TGA], 'check': c_tga_residue,
      'instruction': 'On the TGA 5500 (ta_tga5500), tare the empty balance, load the pan on tray position 1 and heat it from 40 °C to 600 °C at '
                     '20 °C/min under nitrogen (25 mL/min sample purge, 10 mL/min balance purge). Write the residual mass in percent of the '

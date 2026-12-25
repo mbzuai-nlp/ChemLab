@@ -10,6 +10,13 @@ from asset_runtime.mt_hx204 import ActionRejected,number,obj,BOOL,TEXT
 from asset_runtime.pccell_ed64002 import validate
 ROOT=Path(__file__).resolve().parents[2];SLUG='retsch_pm100';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-040';PROTOCOL_VERSION='1.0.0';TEMPLATE_REL='assets/reactions/retsch_pm100_thermal_library/templates.json'
 WMIN=100*math.tau/60;WMAX=650*math.tau/60
+# 1.2.4 (2026-11-02): the cover stops at its damper at 780 mm total height (data sheet p.10; manual 4.10 p.22, 5.2), about 1.31 rad on this model's
+# hinge and lid depth (it was 1.55 rad, 0.80 m).  Loading still needs the lid fully open: the same 0.05 rad tolerance below the stop as before.
+# 1.2.6 (2026-11-14, decision D112): the open cover stands about vertical on its damper (operating manual Fig. 7 p.23): the stop is
+# 1.55 rad (88.8 deg) again.  On this model's hinge and lid depth the open height is then about 0.80 m, 3 % over the data sheet's
+# "approx. 780 mm" (reached at about 1.31 rad, the 1.2.4 stop): a labelled assumption, the lid geometry is a photo estimate.
+# Loading still needs the lid fully open (the same 0.05 rad tolerance below the stop: lid >= 1.50 rad).
+LID_MAX_RAD=1.55;LID_LOAD_RAD=LID_MAX_RAD-0.05
 PHASE=dict(type='string',enum=['idle','running','succeeded','cancelled','failed'])
 PLANT=obj({'ambient_k':number('K',298.15,313.15),'heat_fraction':number('1',0,1),'jar_balls_heat_capacity_j_k':number('J/K',100,10000),'loss_w_k':number('W/K',0,20),'acceleration_rad_s2':number('rad/s^2',1,200),'ball_density_kg_m3':number('kg/m^3',1000,20000),'dry_material_reviewed':BOOL,'coefficient_evidence':TEXT})
 PLANT_EXAMPLE=dict(ambient_k=298.15,heat_fraction=.15,jar_balls_heat_capacity_j_k=600.,loss_w_k=2.,acceleration_rad_s2=40.,ball_density_kg_m3=7800.,dry_material_reviewed=True,coefficient_evidence='explicit_host_assumptions_not_factory_or_experimental_calibration')
@@ -17,7 +24,7 @@ METHOD=obj({'speed_rad_s':number('rad/s',WMIN,WMAX),'duration_s':number('s',.1,3
 METHOD_EXAMPLE=dict(speed_rad_s=300*math.tau/60,duration_s=20.,interval_s=5.,pause_s=2.,reverse=True,direction=1)
 SAMPLE=obj({'sample_id':TEXT,'substance_id':TEXT,'jar_volume_m3':dict(type='number',enum=[.0005],**{'x-unit':'m^3'}),'sample_volume_m3':number('m^3',75e-6,220e-6),'ball_diameter_m':dict(type='number',enum=[.02],**{'x-unit':'m'}),'ball_count':dict(type='integer',enum=[25],**{'x-unit':'1'}),'ball_to_sample_ratio':number('1',.1,1000),'initial_d50_m':number('m',1e-9,.01),'max_feed_m':number('m',1e-9,.01),'floor_d50_m':number('m',1e-9,.01),'breakage_rate_s':number('1/s',0,1),'kinetic_evidence':TEXT})
 def example_sample():return dict(sample_id='host_alumina',substance_id='al-096',jar_volume_m3=.0005,sample_volume_m3=.0001,ball_diameter_m=.02,ball_count=25,ball_to_sample_ratio=10.,initial_d50_m=.001,max_feed_m=.003,floor_d50_m=1e-6,breakage_rate_s=.002,kinetic_evidence='synthetic_explicit_demonstration_not_measured_PM100_PSD')
-MEASURE=obj({'phase':PHASE,'mode':TEXT,'fault':TEXT,'speed_rad_s':number('rad/s',-WMAX,WMAX),'active_s':number('s',0),'wall_s':number('s',0),'remaining_s':number('s',0),'lid_angle_rad':number('rad',0,1.55),'evidence':TEXT,'template_source':TEXT})
+MEASURE=obj({'phase':PHASE,'mode':TEXT,'fault':TEXT,'speed_rad_s':number('rad/s',-WMAX,WMAX),'active_s':number('s',0),'wall_s':number('s',0),'remaining_s':number('s',0),'lid_angle_rad':number('rad',0,LID_MAX_RAD),'evidence':TEXT,'template_source':TEXT})
 PRODUCT=obj({'sample_id':TEXT,'substance_id':TEXT,'mass_kg':number('kg',0),'moles':number('mol',0),'d50_m':number('m',0),'temperature_k':number('K',298.15,500),'evidence':TEXT,'template_source':TEXT})
 POINT=obj({'time_s':number('s',0),'speed_rad_s':number('rad/s',-WMAX,WMAX),'phase':PHASE,'mode':TEXT,'active_s':number('s',0)})
 CAPS={
@@ -26,7 +33,7 @@ CAPS={
  'sample.configure':(SAMPLE,obj({'configured':BOOL,'attachment_event':TEXT}),['jar','jar_lid','clamp'],'500mL单罐/25颗20mm磨球与有限固体账本；不代替机器人装罐','configuration','evaluator',example_sample()),
  'mount.configure':(obj({'clamped':BOOL,'balanced':BOOL}),obj({'clamped':BOOL,'balanced':BOOL}),['clamp','safety_slider','counterweight'],'宿主确认夹紧与配重，未验证夹紧力或真实失衡阈值','configuration','evaluator',dict(clamped=True,balanced=True)),
  'power.set':(obj({'enabled':BOOL}),obj({'enabled':BOOL}),['main_switch'],'供电代理，断电取消但仍需减速至停转才开盖','device_command','agent',dict(enabled=True)),
- 'lid.set':(obj({'angle_rad':number('rad',0,1.55)}),obj({'angle_rad':number('rad',0,1.55)}),['lid'],'手动开盖目标，宿主推进；非机器人接触','device_command','agent',dict(angle_rad=1.55)),
+ 'lid.set':(obj({'angle_rad':number('rad',0,LID_MAX_RAD)}),obj({'angle_rad':number('rad',0,LID_MAX_RAD)}),['lid'],'手动开盖目标，宿主推进；非机器人接触','device_command','agent',dict(angle_rad=LID_MAX_RAD)),
  'milling.set_speed':(obj({'speed_rad_s':number('rad/s',WMIN,WMAX)}),obj({'speed_rad_s':number('rad/s',WMIN,WMAX)}),['knob_menu','sunwheel'],'停机时改转速目标，不瞬时产生转动','device_command','agent',dict(speed_rad_s=200*math.tau/60)),
  'acquisition.start':(obj({}),obj({'phase':PHASE,'operation_id':TEXT}),['button_start','sunwheel'],'异步磨削；时间结束不保证目标粒径','device_command','agent',{}),
  'acquisition.stop':(obj({}),obj({'phase':PHASE}),['button_stop','sunwheel'],'取消并保留产物；惯性减速教学代理仍由step推进','device_command','agent',{}),
@@ -44,7 +51,7 @@ slot('cycle.active_s',number('s',0),'s','电机驱动区间累计时间，含教
 slot('milling.target_rad_s',number('rad/s',WMIN,WMAX),'rad/s','太阳轮速度目标','setpoint',c='sunwheel',w=('milling.set_speed','speed_rad_s'))
 slot('milling.speed_rad_s',number('rad/s',-WMAX,WMAX),'rad/s','实际有符号教学转速',c='sunwheel')
 slot('sun.angle_rad',number('rad'),'rad','太阳轮累计角度','scene',c='sunwheel');slot('jar.relative_angle_rad',number('rad'),'rad','罐相对父太阳轮角=-3q；绝对角=-2q','scene',c='jar_spindle')
-slot('lid.angle_rad',number('rad',0,1.55),'rad','宿主推进后的盖角','scene',c='lid');slot('lid.target_rad',number('rad',0,1.55),'rad','盖角目标','setpoint',c='lid',w=('lid.set','angle_rad'))
+slot('lid.angle_rad',number('rad',0,LID_MAX_RAD),'rad','宿主推进后的盖角','scene',c='lid');slot('lid.target_rad',number('rad',0,LID_MAX_RAD),'rad','盖角目标','setpoint',c='lid',w=('lid.set','angle_rad'))
 slot('panel.knob_angle_rad',number('rad',-2.617994,2.617994),'rad','速度目标映射菜单旋钮，不是完整厂家UI','scene',c='knob_menu')
 for k,u,zh in [('temperature_k','K','非内置读数的罐温代理'),('d50_m','m','合成粒径代理'),('mass_kg','kg','有限固体质量'),('sensible_energy_j','J','罐球样品显热'),('input_energy_j','J','仅摩擦显热输入'),('loss_energy_j','J','对环境显热损失')]:slot('truth.'+k,number(u,0),u,zh,'process_truth','evaluator',c='jar')
 
@@ -52,7 +59,7 @@ for k,u,zh in [('temperature_k','K','非内置读数的罐温代理'),('d50_m','
 # Manual parameters changed at any time (also while grinding), programs 01-10 (grinding time and speed), Start in countdown, basic settings
 # (automatic opening, language, brightness, date / time, acoustic signal, jar-clamping notice), operating hours, a new run after the end and
 # the remaining time after a mains interruption.  The 1.0.0 commands in CAPS keep their meaning; the panel layer (panel_ui.json) drives both.
-ASSET_VERSION='1.2.1';ASSET_DIR=ROOT/'assets/expansion_batch03/t1_thermal/retsch_pm100'
+ASSET_VERSION='1.2.6';ASSET_DIR=ROOT/'assets/expansion_batch03/t1_thermal/retsch_pm100'   # 1.2.3 (2026-10-31): built-in jar / balls / clamping unit are modelled slot occupants in Matterix (integration only)
 CLOCK_EPOCH='2026-01-01T00:00:00';SETTINGS_LOST_S=30*86400.;LANGUAGES=['English','Deutsch'];SOFTWARE={'display':'1.00','controller':'1.00'}
 def _opt(props):return dict(type='object',properties=props,required=[],additionalProperties=False)
 def _int(lo,hi):return dict(type='integer',minimum=lo,maximum=hi,**{'x-unit':'1'})
@@ -141,6 +148,7 @@ class RetschPm100Runtime:
  def invoke(self,capability,**a):
   if capability not in ALL_CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
   validate(ALL_CAPS[capability][0],a)
+  if capability in ('milling.set_speed',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (contract precondition power.enabled)
   self._owner_guard(capability,a)
   if self.fault_code in FAULT_STOPS and self.powered and capability in FAULT_LOCKED:raise ActionRejected('PRECONDITION_FAILED')   # fault shown: keys locked, no start
   if (self.phase=='running' or abs(self.w)>1e-9) and capability in ['plant.configure','method.configure','sample.configure','mount.configure','milling.set_speed','lid.set']:raise ActionRejected('BUSY')
@@ -153,12 +161,12 @@ class RetschPm100Runtime:
    if 0<a['interval_s']<.1:raise ActionRejected('INVALID_ARGUMENT')
    self.method=copy.deepcopy(a);self.direction=a['direction'];out=dict(configured=True)
   elif capability=='sample.configure':
-   if self.sample or not self.plant or self.lid<1.5 or self.clamped:raise ActionRejected('PRECONDITION_FAILED')
+   if self.sample or not self.plant or self.lid<LID_LOAD_RAD or self.clamped:raise ActionRejected('PRECONDITION_FAILED')
    self._reference(a['substance_id'],self.plant['ambient_k'])
    if not a['floor_d50_m']<=a['initial_d50_m']<=a['max_feed_m']:raise ActionRejected('INVALID_ARGUMENT')
    self.sample=copy.deepcopy(a);self.mass=a['ball_count']*4/3*math.pi*(a['ball_diameter_m']/2)**3*self.plant['ball_density_kg_m3']/a['ball_to_sample_ratio'];self.moles=self.mass/self.templates[a['substance_id']]['molar_mass_kg_mol'];self.d50=a['initial_d50_m'];self._thermal_table();out=dict(configured=True,attachment_event='host_ledger_initialization_not_robot_insertion')
   elif capability=='mount.configure':
-   if self.lid<1.5 or not self.sample:raise ActionRejected('PRECONDITION_FAILED')
+   if self.lid<LID_LOAD_RAD or not self.sample:raise ActionRejected('PRECONDITION_FAILED')
    self.clamped=a['clamped'];self.balanced=a['balanced'];out=a
   elif capability in KEY_CAPS:out=self._menu_fn(capability,a)
   elif capability in FAULT_CAPS:out=self._fault_fn(capability,a)
@@ -213,7 +221,7 @@ class RetschPm100Runtime:
   if c is None or c[1]!='agent':return
   owner=self._owners.get(self.operation_id) if self.phase=='running' else self.start_in_owner if self.start_at is not None else None
   if owner is not None and owner!=c[0] and capability in RUN_GUARDED:raise ActionRejected('ACCESS_DENIED')   # the rear main switch (power.set) is a hard
-                                                                       # switch: never refused, switching off acts as a power loss (1.2.1, lead rule 10-19)
+                                                                       # switch: never refused, switching off acts as a power loss (1.2.1, rule 10-19)
  def _fault_fn(self,capability,a):
   if capability=='fault.clear':
    code=self.fault_code;self.fault_code=self.hint_speed=None;return dict(code=code)
@@ -324,12 +332,12 @@ class RetschPm100Runtime:
     if grind:
      rate=self.sample['breakage_rate_s']*((abs(oldw)+abs(self.w))/(2*WMAX))**2*(self.sample['ball_to_sample_ratio']/10);floor=self.sample['floor_d50_m'];self.d50=floor+(self.d50-floor)*math.exp(-rate*h)
    if running:self.wall_s+=h;self.hours_s+=h
-   if self.interrupted and self.lid>=1.5:self.inspected=True
+   if self.interrupted and self.lid>=LID_LOAD_RAD:self.inspected=True
    if grind:self.active_s+=h;self.segment_s+=h
    if self.phase=='running' and abs(self.w)<1e-10:
     if self.mode=='braking_end':
      self.phase='succeeded';self.mode='idle'
-     if self.settings['auto_open']:self.lid_target=1.55                    # automatic opening at the end of grinding
+     if self.settings['auto_open']:self.lid_target=LID_MAX_RAD                    # automatic opening at the end of grinding
     elif self.mode=='braking_pause':self.mode='pause';self.pause_elapsed=0.
     elif self.mode=='pause':
      self.pause_elapsed+=h

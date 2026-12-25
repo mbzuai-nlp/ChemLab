@@ -136,6 +136,16 @@ class Firmware(unittest.TestCase):
   call(r,'mode.set',mode='normal');r.step(600.);call(r,'program.manage',op='create',name='T');call(r,'program.action',op='set_end',end_s=60.);call(r,'mode.set',mode='trigger')
   self.assertEqual(call(r,'sample_names.generate')['count'],999);call(r,'acquisition.start');run_to_end(r);f=r.read()['files.stored'][-1]
   self.assertEqual((f['program'],f['sample_name'],f['kind'],f['duration_s']),('T','mea_1','trigger',60.));self.assertEqual(r.read()['sample_names.state']['current'],'mea_2')
+ def test_fix_round_h_mode_duration_is_the_setting(self):
+  # round H (2026-10-27): the cleaning / standby duration is the Modes window setting (p.81, p.203); a given hours value is stored,
+  # none given runs the stored duration (as the panel Start does)
+  r=prepared();call(r,'mode.set',mode='cleaning',hours=1);self.assertEqual(r.read()['device.settings']['modes.cleaning_h'],1)
+  self.assertAlmostEqual(r.read()['device.mode']['until_s']-r.time_s,3600.)
+  r.step(3600.);self.assertEqual(r.read()['device.mode']['mode'],'normal')
+  call(r,'mode.set',mode='cleaning');self.assertAlmostEqual(r.read()['device.mode']['until_s']-r.time_s,3600.)   # the stored 1 h, not infinity
+  call(r,'mode.set',mode='normal');call(r,'mode.set',mode='standby');self.assertAlmostEqual(r.read()['device.mode']['until_s']-r.time_s,15*3600.)
+  call(r,'mode.set',mode='normal');call(r,'mode.set',mode='standby',hours=None)
+  self.assertIsNone(r.read()['device.settings']['modes.standby_h']);self.assertIsNone(r.read()['device.mode']['until_s'])
  def test_settings_snapshot_and_errors(self):
   r=prepared();r.step(1.);self.assertIn('snapshot_missing',[e['key'] for e in r.fw['errors'] if e['resolved'] is None])
   call(r,'snapshot.take');r.step(1.);self.assertFalse([e for e in r.fw['errors'] if e['resolved'] is None])
@@ -178,4 +188,21 @@ class Firmware(unittest.TestCase):
   with self.assertRaises(ActionRejected) as e:r.invoke('acquisition.start')
   self.assertEqual(str(e.exception),'DRIFT_SUPPLY_INIT')
 
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from mass_budget_r4_check import mass_budget_case
+class MassBudgetR4(mass_budget_case('assets/expansion_batch04/t3_analytical/gas_flavourspec25gc','outputs/expansion_batch04/t3_analytical/gas_flavourspec25gc',documented_kg=39.0)):
+ pass   # geometry (2026-10-27): URDF masses from FlavourSpec 15 kg + PAL 3 24 kg (user manual 4.80 9.1/9.2) + vials
+class FixRoundR5GasAfterRun(unittest.TestCase):
+ """1.3.3 (fixR5): a completed run leaves drift and carrier gas on at the Defaults set points (manual 6.5.4 p.59-60, 8.24 p.204); the next vial
+ runs without a new gas.set; stop and power off still switch the gas target off."""
+ def test_gas_stays_on_at_the_defaults_and_next_run_starts(self):
+  r=prepared();call(r,'acquisition.start')
+  for _ in range(198):r.step(1.)
+  self.assertEqual(r.phase,'succeeded');self.assertTrue(r.gas);self.assertTrue(r.read()['gas.enabled'])
+  d=r.fw['defaults'];drift,carrier=r._flows();self.assertAlmostEqual(drift,d['epc_ims_ml_min']*ML);self.assertAlmostEqual(carrier,d['epc_gc_ml_min']*ML)
+  sup=r.supply;r.step(60.);self.assertLess(r.supply,sup);self.assertLess(abs(r._ledger()['total_residual_mol']),1e-12)
+  call(r,'sample.unload');call(r,'sample.load',**dict(SAMPLE_EXAMPLE,sample_id='second'));r.step(600.)
+  self.assertLessEqual(r._ledger()['column_mol'],1e-15);self.assertEqual(call(r,'acquisition.start')['phase'],'running')
+ def test_stop_still_switches_the_gas_off(self):
+  r=prepared();call(r,'acquisition.start');r.step(20.);call(r,'acquisition.stop');self.assertFalse(r.gas)
 if __name__=='__main__':unittest.main()

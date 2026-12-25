@@ -13,7 +13,7 @@ class AsiaTest(unittest.TestCase):
   for suffix in ['volume_m3','mass_kg']:self.assertAlmostEqual(v['truth.initial_'+suffix],sum(v['truth.'+k+'_'+suffix] for k in ['retained','collected','waste','removed']),12)
   for i in range(2):self.assertAlmostEqual(v['truth.initial_tracer_mol'][i],sum(v['truth.'+k+'_tracer_mol'][i] for k in ['retained','collected','waste','removed']),14)
  def test_contract_schemas(self):
-  m=export_syrris_asiadiscovery_contract_metadata();self.assertEqual(len(m['capabilities']),13+len(FRONT_CAPS)+len(ERROR_CAPS)+len(PANEL_CAPS))
+  m=export_syrris_asiadiscovery_contract_metadata();self.assertEqual(len(m['capabilities']),13+len(FRONT_CAPS)+len(ERROR_CAPS)+len(COLLECTOR_CAPS)+len(PANEL_CAPS))
   for cap in m['capabilities'].values():
    self.assertFalse(asset_tool.lint_schema(cap['input_schema']));self.assertFalse(asset_tool.lint_schema(cap['output_schema']));self.assertFalse(asset_tool.validate_value(cap['example_arguments'],cap['input_schema']))
  def test_all_78_templates_drive_runtime(self):
@@ -47,9 +47,12 @@ class AsiaTest(unittest.TestCase):
   with self.assertRaises(ActionRejected):h.invoke('acquisition.start')
   self.assertEqual(old,h.debug_snapshot())
  def test_vapor_guard_and_no_extrapolation(self):
-  h=prepared();old=h.debug_snapshot()
-  with self.assertRaises(ActionRejected):h.invoke('temperature.set',target_k=423.15)
-  self.assertEqual(old,h.debug_snapshot());h.invoke('temperature.set',target_k=356.7);h.invoke('pressure.set',backpressure_pa=1e5)
+  # 1.2.3: every NIST fit of the carrier counts, so the refusal is checked on formic acid (one fit, 281.5-307.4 K) - methanol's
+  # fits now cover 288-423 K together (was: the configured methanol fit alone, 423.15 K refused)
+  f=prepared(substance_id='formic_acid',fit_id='0',density_kg_m3=1220.);old=f.debug_snapshot()
+  with self.assertRaises(ActionRejected):f.invoke('temperature.set',target_k=423.15)
+  self.assertEqual(old,f.debug_snapshot())
+  h=prepared();h.invoke('temperature.set',target_k=356.7);h.invoke('pressure.set',backpressure_pa=1e5)
   with self.assertRaises(ActionRejected):h.invoke('acquisition.start')
  def test_thermal_response_only_on_step(self):
   h=prepared();h.invoke('temperature.set',target_k=308.15);self.assertEqual(h.temp_k,298.15);h.step(1.);self.assertAlmostEqual(h.temp_k,308.15-10*math.exp(-.1),10)
@@ -84,8 +87,54 @@ class AsiaTest(unittest.TestCase):
   for k in ['flow.measure','history.read','product.read','residence.measure','acquisition.stop']:ck(k)
   ck('collector.unload')
   for k,v in h.read('evaluator').items():self.assertFalse(asset_tool.validate_value(v,SLOTS[k][0]),k)
+ def test_collector_move_to_vial(self):
+  # 1.2.4: Move to Vial (systems manual v1.2 p.67): the arm to a vial position, the same position the method's collection window uses
+  h=prepared();self.assertEqual(h.read()['collector.x_m'],0.);self.assertEqual(h.invoke('collector.move',vial=6),{'vial':6,'x_m':.1,'y_m':.1})
+  v=h.read();self.assertAlmostEqual(v['collector.x_m'],.1);self.assertAlmostEqual(v['collector.y_m'],.1)
+  for bad in (0,9,2.5,True,'3'):
+   with self.assertRaises(ActionRejected):h.invoke('collector.move',vial=bad)
+  self.assertAlmostEqual(h.read()['collector.x_m'],.1)
+ def test_collector_move_refused_while_running(self):
+  h=prepared(dict(METHOD_EXAMPLE,collection_windows=[dict(start_s=.5,end_s=3.,slot=5)]));h.invoke('acquisition.start');h.step(1.)
+  self.assertEqual(h.phase,'running');x=h.read()['collector.x_m'];self.assertAlmostEqual(x,.1)   # the method's window put it over slot 5
+  with self.assertRaises(ActionRejected) as e:h.invoke('collector.move',vial=1)
+  self.assertEqual(str(e.exception.args[0]),'BUSY');self.assertAlmostEqual(h.read()['collector.x_m'],x)
+  h.step(3.5);self.assertEqual(h.phase,'succeeded');h.invoke('collector.move',vial=1);self.assertEqual(h.read()['collector.x_m'],0.)
  def test_bad_dt(self):
   h=prepared()
   for dt in [0,-1,True,float('nan'),float('inf')]:
    with self.assertRaises(ValueError):h.step(dt)
+class FixRoundE(AsiaTest):
+ """chemlab fix (2026-10-26): direct pumping (pump.set_flow) keeps the set flow when a bottle runs dry - the pump does not
+ detect an empty bottle (syringe pump manual v1.7 PDF p.23 continuous pumping until stopped, p.43 do not run the syringes dry); that
+ channel delivers no liquid, the run keeps going and the mass and tracer ledgers close.  A method run still ends reservoir_empty."""
+ def test_dry_bottle_keeps_the_set_flow_and_delivers_nothing(self):
+  h=prepared(reservoir_volumes_m3=[5e-7,5e-7]);h.invoke('pump.set_flow',channel='P1',flow_m3_s=1000*ULMIN)
+  h.step(60.);v=h.read('evaluator')
+  self.assertEqual(v['cycle.phase'],'running');self.assertEqual(v['cycle.fault'],'');self.assertAlmostEqual(v['pump.flow_set_m3_s'][0],1000*ULMIN)
+  self.assertEqual(v['flow.actual_m3_s'],[0.,0.]);self.assertLess(h.reservoirs[0],1e-15);self.balance(h)
+  w=h.waste;h.step(60.);self.assertEqual(h.waste,w);self.balance(h)
+ def test_method_run_still_ends_when_a_bottle_runs_dry(self):
+  h=prepared(reservoir_volumes_m3=[1e-7]*2);h.invoke('acquisition.start');h.step(3.);self.assertEqual(h.fault,'reservoir_empty');self.balance(h)
+class FixRound5(AsiaTest):
+ """Material world (2026-10-28; 1.2.3): the vapour pressure uses every NIST fit of the carrier - the configured one where it covers T,
+ else another fit of the same substance - so a methanol chip loaded at room temperature (fit 288-357 K) can be heated to 130 C (fit
+ 353-423 K) behind enough back pressure; outside all fits the refusal stays TEMPLATE_RANGE_UNAVAILABLE."""
+ def test_methanol_heated_from_room_temperature_into_the_upper_fit(self):
+  h=prepared(fit_id='1');self.assertAlmostEqual(h.vapor(298.15),1e5*10**(h.fit['A']-h.fit['B_k']/(298.15+h.fit['C_k'])))
+  h.invoke('temperature.set',target_k=403.15);self.assertEqual(h.target_k,403.15)
+  hi=next(f for f in h.templates['methanol']['fits'] if f['fit_id']=='0');ps=1e5*10**(hi['A']-hi['B_k']/(403.15+hi['C_k']))
+  self.assertAlmostEqual(h.vapor(403.15),ps);self.assertGreater(ps,5e5)
+  h.step(60.);self.assertEqual(h._guard(),'vapor_risk')              # 2 bar back pressure is too low for methanol at 130 C
+  h.invoke('pressure.set',backpressure_pa=1e6);self.assertEqual(h._guard(),'');h.invoke('acquisition.start');h.step(5.);self.assertEqual(h.fault,'');self.balance(h)
+ def test_outside_every_fit_is_still_refused(self):
+  h=prepared(substance_id='formic_acid',fit_id='0',initial_temperature_k=298.15,density_kg_m3=1220.)
+  with self.assertRaises(ActionRejected):h.invoke('temperature.set',target_k=353.15)
+ def test_method_flow_at_the_syringe_minimum_with_float_rounding(self):
+  # 1.2.3: method.configure / plant.configure take the syringe range with the pump front's 1e-9 tolerance (50 uL/min written as
+  # 50e-9/60 m3/s was refused on a red syringe while pump.set_flow took it)
+  h=prepared();q=50e-9/60;self.assertLess(q,50*ULMIN)
+  m=copy.deepcopy(METHOD_EXAMPLE);m['flow_rates_m3_s']=[q,q];h.invoke('method.configure',**m);self.assertEqual(h.method['flow_rates_m3_s'],[q,q])
+  bad=copy.deepcopy(m);bad['flow_rates_m3_s']=[49e-9/60,q]
+  with self.assertRaises(ActionRejected):h.invoke('method.configure',**bad)
 if __name__=='__main__':unittest.main()

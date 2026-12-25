@@ -1,0 +1,585 @@
+{
+ "urdf": "../../../_vendor/unitree_ros/robots/h2_plus/H2_Plus.urdf",
+ "converter": "isaaclab.sim.converters.UrdfConverter (Isaac Lab 3.0.0b2)",
+ "options": {
+  "fix_base": false,
+  "merge_fixed_joints": false,
+  "collision_from_visuals": false,
+  "collision_type": "Convex Hull",
+  "self_collision": false,
+  "merge_mesh": false,
+  "robot_type": "Humanoid",
+  "run_asset_transformer": true,
+  "run_multi_physics_conversion": true
+ },
+ "generated": "H2_Plus/H2_Plus.usda",
+ "entry": "h2_plus.usd",
+ "default_prim": "H2",
+ "up_axis": "Z",
+ "meters_per_unit": 1.0,
+ "articulation_roots": [
+  "/H2/Geometry/pelvis"
+ ],
+ "n_bodies": 98,
+ "n_urdf_links": 98,
+ "mass_sum_kg": 77.23827,
+ "urdf_mass_sum_kg": 77.23827,
+ "masses_differing_from_urdf": [],
+ "n_joints": 97,
+ "joint_types": {
+  "PhysicsFixedJoint": 22,
+  "PhysicsRevoluteJoint": 75
+ },
+ "revolute_limits_differing_from_urdf": [],
+ "missing_bodies": [],
+ "visual_prims_repaired": [
+  {
+   "prim": "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/head_pitch_link/head_pitch_link/tn__",
+   "importer_translate": [
+    0.0811,
+    -0.04148,
+    -0.17519
+   ],
+   "repaired_translate": [
+    -0.0,
+    0.0526,
+    0.0
+   ],
+   "moved_by_m": 0.2148,
+   "fit_residual_m": 3.340187831185615e-09
+  },
+  {
+   "prim": "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/head_pitch_link/head_pitch_link/_1",
+   "importer_translate": [
+    -0.87574,
+    0.57498,
+    -0.0604
+   ],
+   "repaired_translate": [
+    -0.654,
+    0.01891,
+    -0.87574
+   ],
+   "moved_by_m": 1.0115,
+   "fit_residual_m": 4.20337359675893e-08
+  },
+  {
+   "prim": "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/head_pitch_link/head_pitch_link/_2",
+   "importer_translate": [
+    -0.87574,
+    0.57498,
+    -0.0604
+   ],
+   "repaired_translate": [
+    -0.654,
+    0.01891,
+    -0.87574
+   ],
+   "moved_by_m": 1.0115,
+   "fit_residual_m": 4.336565382484503e-08
+  }
+ ],
+ "visual_bounds_differing_from_vendor_stl_by_more_than_5mm": {
+  "head_pitch_link": 0.0213,
+  "head_yaw_link": 0.0107
+ },
+ "n_collision_prims": 73,
+ "collision_kinds": {
+  "Cylinder:None": 2,
+  "Mesh:convexHull": 69,
+  "Sphere:None": 2
+ },
+ "bodies": [
+  "pelvis",
+  "left_hip_pitch_link",
+  "left_hip_roll_link",
+  "left_hip_yaw_link",
+  "left_knee_link",
+  "left_ankle_roll_link",
+  "left_ankle_pitch_link",
+  "right_hip_pitch_link",
+  "right_hip_roll_link",
+  "right_hip_yaw_link",
+  "right_knee_link",
+  "right_ankle_roll_link",
+  "right_ankle_pitch_link",
+  "waist_yaw_link",
+  "waist_roll_link",
+  "torso_link",
+  "head_pitch_link",
+  "head_yaw_link",
+  "left_shoulder_pitch_link",
+  "left_shoulder_roll_link",
+  "left_shoulder_yaw_link",
+  "left_elbow_link",
+  "left_wrist_roll_link",
+  "left_wrist_pitch_link",
+  "left_wrist_yaw_link",
+  "left_hand_C_MC",
+  "left_thumb_CMC_VL",
+  "left_thumb_MC",
+  "left_thumb_MCP_VL",
+  "left_thumb_PP",
+  "left_thumb_DP",
+  "left_thumb_elastomer",
+  "left_thumb_fingertip",
+  "left_index_MCP_VL",
+  "left_index_PP",
+  "left_index_MP",
+  "left_index_DP",
+  "left_index_elastomer",
+  "left_index_fingertip",
+  "left_middle_MCP_VL",
+  "left_middle_PP",
+  "left_middle_MP",
+  "left_middle_DP",
+  "left_middle_elastomer",
+  "left_middle_fingertip",
+  "left_ring_MCP_VL",
+  "left_ring_PP",
+  "left_ring_MP",
+  "left_ring_DP",
+  "left_ring_elastomer",
+  "left_ring_fingertip",
+  "left_pinky_MC",
+  "left_pinky_MCP_VL",
+  "left_pinky_PP",
+  "left_pinky_MP",
+  "left_pinky_DP",
+  "left_pinky_elastomer",
+  "left_pinky_fingertip",
+  "right_shoulder_pitch_link",
+  "right_shoulder_roll_link",
+  "right_shoulder_yaw_link",
+  "right_elbow_link",
+  "right_wrist_roll_link",
+  "right_wrist_pitch_link",
+  "right_wrist_yaw_link",
+  "right_hand_C_MC",
+  "right_thumb_CMC_VL",
+  "right_thumb_MC",
+  "right_thumb_MCP_VL",
+  "right_thumb_PP",
+  "right_thumb_DP",
+  "right_thumb_elastomer",
+  "right_thumb_fingertip",
+  "right_index_MCP_VL",
+  "right_index_PP",
+  "right_index_MP",
+  "right_index_DP",
+  "right_index_elastomer",
+  "right_index_fingertip",
+  "right_middle_MCP_VL",
+  "right_middle_PP",
+  "right_middle_MP",
+  "right_middle_DP",
+  "right_middle_elastomer",
+  "right_middle_fingertip",
+  "right_ring_MCP_VL",
+  "right_ring_PP",
+  "right_ring_MP",
+  "right_ring_DP",
+  "right_ring_elastomer",
+  "right_ring_fingertip",
+  "right_pinky_MC",
+  "right_pinky_MCP_VL",
+  "right_pinky_PP",
+  "right_pinky_MP",
+  "right_pinky_DP",
+  "right_pinky_elastomer",
+  "right_pinky_fingertip"
+ ],
+ "joints": {
+  "left_hip_pitch_joint": "PhysicsRevoluteJoint",
+  "right_hip_pitch_joint": "PhysicsRevoluteJoint",
+  "waist_yaw_joint": "PhysicsRevoluteJoint",
+  "left_hip_roll_joint": "PhysicsRevoluteJoint",
+  "left_hip_yaw_joint": "PhysicsRevoluteJoint",
+  "left_knee_joint": "PhysicsRevoluteJoint",
+  "left_ankle_roll_joint": "PhysicsRevoluteJoint",
+  "left_ankle_pitch_joint": "PhysicsRevoluteJoint",
+  "right_hip_roll_joint": "PhysicsRevoluteJoint",
+  "right_hip_yaw_joint": "PhysicsRevoluteJoint",
+  "right_knee_joint": "PhysicsRevoluteJoint",
+  "right_ankle_roll_joint": "PhysicsRevoluteJoint",
+  "right_ankle_pitch_joint": "PhysicsRevoluteJoint",
+  "waist_roll_joint": "PhysicsRevoluteJoint",
+  "waist_pitch_joint": "PhysicsRevoluteJoint",
+  "head_pitch_joint": "PhysicsRevoluteJoint",
+  "left_shoulder_pitch_joint": "PhysicsRevoluteJoint",
+  "right_shoulder_pitch_joint": "PhysicsRevoluteJoint",
+  "head_yaw_joint": "PhysicsRevoluteJoint",
+  "left_shoulder_roll_joint": "PhysicsRevoluteJoint",
+  "left_shoulder_yaw_joint": "PhysicsRevoluteJoint",
+  "left_elbow_joint": "PhysicsRevoluteJoint",
+  "left_wrist_roll_joint": "PhysicsRevoluteJoint",
+  "left_wrist_pitch_joint": "PhysicsRevoluteJoint",
+  "left_wrist_yaw_joint": "PhysicsRevoluteJoint",
+  "left_hand_joint": "PhysicsFixedJoint",
+  "left_thumb_CMC_FE": "PhysicsRevoluteJoint",
+  "left_index_MCP_FE": "PhysicsRevoluteJoint",
+  "left_middle_MCP_FE": "PhysicsRevoluteJoint",
+  "left_ring_MCP_FE": "PhysicsRevoluteJoint",
+  "left_pinky_CMC": "PhysicsRevoluteJoint",
+  "left_thumb_CMC_AA": "PhysicsRevoluteJoint",
+  "left_thumb_MCP_FE": "PhysicsRevoluteJoint",
+  "left_thumb_MCP_AA": "PhysicsRevoluteJoint",
+  "left_thumb_IP": "PhysicsRevoluteJoint",
+  "left_thumb_elastomer_fix_joint": "PhysicsFixedJoint",
+  "left_thumb_fingertip_fix_joint": "PhysicsFixedJoint",
+  "left_index_MCP_AA": "PhysicsRevoluteJoint",
+  "left_index_PIP": "PhysicsRevoluteJoint",
+  "left_index_DIP": "PhysicsRevoluteJoint",
+  "left_index_elastomer_fix_joint": "PhysicsFixedJoint",
+  "left_index_fingertip_fix_joint": "PhysicsFixedJoint",
+  "left_middle_MCP_AA": "PhysicsRevoluteJoint",
+  "left_middle_PIP": "PhysicsRevoluteJoint",
+  "left_middle_DIP": "PhysicsRevoluteJoint",
+  "left_middle_elastomer_fix_joint": "PhysicsFixedJoint",
+  "left_middle_fingertip_fix_joint": "PhysicsFixedJoint",
+  "left_ring_MCP_AA": "PhysicsRevoluteJoint",
+  "left_ring_PIP": "PhysicsRevoluteJoint",
+  "left_ring_DIP": "PhysicsRevoluteJoint",
+  "left_ring_elastomer_fix_joint": "PhysicsFixedJoint",
+  "left_ring_fingertip_fix_joint": "PhysicsFixedJoint",
+  "left_pinky_MCP_FE": "PhysicsRevoluteJoint",
+  "left_pinky_MCP_AA": "PhysicsRevoluteJoint",
+  "left_pinky_PIP": "PhysicsRevoluteJoint",
+  "left_pinky_DIP": "PhysicsRevoluteJoint",
+  "left_pinky_elastomer_fix_joint": "PhysicsFixedJoint",
+  "left_pinky_fingertip_fix_joint": "PhysicsFixedJoint",
+  "right_shoulder_roll_joint": "PhysicsRevoluteJoint",
+  "right_shoulder_yaw_joint": "PhysicsRevoluteJoint",
+  "right_elbow_joint": "PhysicsRevoluteJoint",
+  "right_wrist_roll_joint": "PhysicsRevoluteJoint",
+  "right_wrist_pitch_joint": "PhysicsRevoluteJoint",
+  "right_wrist_yaw_joint": "PhysicsRevoluteJoint",
+  "right_hand_joint": "PhysicsFixedJoint",
+  "right_thumb_CMC_FE": "PhysicsRevoluteJoint",
+  "right_index_MCP_FE": "PhysicsRevoluteJoint",
+  "right_middle_MCP_FE": "PhysicsRevoluteJoint",
+  "right_ring_MCP_FE": "PhysicsRevoluteJoint",
+  "right_pinky_CMC": "PhysicsRevoluteJoint",
+  "right_thumb_CMC_AA": "PhysicsRevoluteJoint",
+  "right_thumb_MCP_FE": "PhysicsRevoluteJoint",
+  "right_thumb_MCP_AA": "PhysicsRevoluteJoint",
+  "right_thumb_IP": "PhysicsRevoluteJoint",
+  "right_thumb_elastomer_fix_joint": "PhysicsFixedJoint",
+  "right_thumb_fingertip_fix_joint": "PhysicsFixedJoint",
+  "right_index_MCP_AA": "PhysicsRevoluteJoint",
+  "right_index_PIP": "PhysicsRevoluteJoint",
+  "right_index_DIP": "PhysicsRevoluteJoint",
+  "right_index_elastomer_fix_joint": "PhysicsFixedJoint",
+  "right_index_fingertip_fix_joint": "PhysicsFixedJoint",
+  "right_middle_MCP_AA": "PhysicsRevoluteJoint",
+  "right_middle_PIP": "PhysicsRevoluteJoint",
+  "right_middle_DIP": "PhysicsRevoluteJoint",
+  "right_middle_elastomer_fix_joint": "PhysicsFixedJoint",
+  "right_middle_fingertip_fix_joint": "PhysicsFixedJoint",
+  "right_ring_MCP_AA": "PhysicsRevoluteJoint",
+  "right_ring_PIP": "PhysicsRevoluteJoint",
+  "right_ring_DIP": "PhysicsRevoluteJoint",
+  "right_ring_elastomer_fix_joint": "PhysicsFixedJoint",
+  "right_ring_fingertip_fix_joint": "PhysicsFixedJoint",
+  "right_pinky_MCP_FE": "PhysicsRevoluteJoint",
+  "right_pinky_MCP_AA": "PhysicsRevoluteJoint",
+  "right_pinky_PIP": "PhysicsRevoluteJoint",
+  "right_pinky_DIP": "PhysicsRevoluteJoint",
+  "right_pinky_elastomer_fix_joint": "PhysicsFixedJoint",
+  "right_pinky_fingertip_fix_joint": "PhysicsFixedJoint"
+ },
+ "collisions": {
+  "/H2/Geometry/pelvis/left_hip_pitch_link/left_hip_roll_link/left_hip_yaw_link/left_knee_link/left_ankle_roll_link/left_ankle_pitch_link/left_ankle_pitch_link_1/left_ankle_pitch_link_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/left_hip_pitch_link/left_hip_roll_link/left_hip_yaw_link/left_knee_link/cylinder": [
+   "Cylinder",
+   null
+  ],
+  "/H2/Geometry/pelvis/left_hip_pitch_link/left_hip_roll_link/left_hip_yaw_link/left_hip_yaw_link_1/left_hip_yaw_link_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/left_hip_pitch_link/left_hip_roll_link/sphere": [
+   "Sphere",
+   null
+  ],
+  "/H2/Geometry/pelvis/right_hip_pitch_link/right_hip_roll_link/right_hip_yaw_link/right_knee_link/right_ankle_roll_link/right_ankle_pitch_link/right_ankle_pitch_link_1/right_ankle_pitch_link_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/right_hip_pitch_link/right_hip_roll_link/right_hip_yaw_link/right_knee_link/cylinder": [
+   "Cylinder",
+   null
+  ],
+  "/H2/Geometry/pelvis/right_hip_pitch_link/right_hip_roll_link/right_hip_yaw_link/right_hip_yaw_link_1/right_hip_yaw_link_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/right_hip_pitch_link/right_hip_roll_link/sphere": [
+   "Sphere",
+   null
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/head_pitch_link/head_yaw_link/head_yaw_link_1/head_yaw_link_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_thumb_CMC_VL/left_thumb_MC/left_thumb_MCP_VL/left_thumb_PP/left_thumb_DP/left_thumb_elastomer/elastomer_HB1_TH_1/elastomer_HB1_TH": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_thumb_CMC_VL/left_thumb_MC/left_thumb_MCP_VL/left_thumb_PP/left_thumb_DP/DP_HB1_TH/DP_HB1_TH": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_thumb_CMC_VL/left_thumb_MC/left_thumb_MCP_VL/left_thumb_PP/left_thumb_PP/left_thumb_PP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_thumb_CMC_VL/left_thumb_MC/left_thumb_MC/left_thumb_MC": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_index_MCP_VL/left_index_PP/left_index_MP/left_index_DP/left_index_elastomer/elastomer_HB1_4F_1/elastomer_HB1_4F": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_index_MCP_VL/left_index_PP/left_index_MP/left_index_DP/DP_HB1_4F/DP_HB1_4F": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_index_MCP_VL/left_index_PP/left_index_MP/left_MP/left_MP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_index_MCP_VL/left_index_PP/left_PP/left_PP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_index_MCP_VL/MCP_VL/MCP_VL": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_middle_MCP_VL/left_middle_PP/left_middle_MP/left_middle_DP/left_middle_elastomer/elastomer_HB1_4F_1/elastomer_HB1_4F": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_middle_MCP_VL/left_middle_PP/left_middle_MP/left_middle_DP/DP_HB1_4F/DP_HB1_4F": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_middle_MCP_VL/left_middle_PP/left_middle_MP/left_MP/left_MP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_middle_MCP_VL/left_middle_PP/left_PP/left_PP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_middle_MCP_VL/MCP_VL/MCP_VL": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_ring_MCP_VL/left_ring_PP/left_ring_MP/left_ring_DP/left_ring_elastomer/elastomer_HB1_4F_1/elastomer_HB1_4F": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_ring_MCP_VL/left_ring_PP/left_ring_MP/left_ring_DP/DP_HB1_4F/DP_HB1_4F": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_ring_MCP_VL/left_ring_PP/left_ring_MP/left_MP/left_MP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_ring_MCP_VL/left_ring_PP/left_PP/left_PP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_ring_MCP_VL/MCP_VL/MCP_VL": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_pinky_MC/left_pinky_MCP_VL/left_pinky_PP/left_pinky_MP/left_pinky_DP/left_pinky_elastomer/elastomer_HB1_4F_1/elastomer_HB1_4F": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_pinky_MC/left_pinky_MCP_VL/left_pinky_PP/left_pinky_MP/left_pinky_DP/DP_HB1_4F/DP_HB1_4F": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_pinky_MC/left_pinky_MCP_VL/left_pinky_PP/left_pinky_MP/left_MP/left_MP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_pinky_MC/left_pinky_MCP_VL/left_pinky_PP/left_PP/left_PP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_pinky_MC/left_pinky_MCP_VL/MCP_VL/MCP_VL": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_pinky_MC/left_pinky_MC/left_pinky_MC": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_C_MC/left_hand_C_MC/left_hand_C_MC": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_wrist_yaw_link_1/left_wrist_yaw_link_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_elbow_link_1/left_elbow_link_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_shoulder_yaw_link_1/left_shoulder_yaw_link_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_roll_link_1/left_shoulder_roll_link_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/left_shoulder_pitch_link/left_shoulder_pitch_link_1/left_shoulder_pitch_link_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_thumb_CMC_VL/right_thumb_MC/right_thumb_MCP_VL/right_thumb_PP/right_thumb_DP/right_thumb_elastomer/elastomer_HB1_TH_1/elastomer_HB1_TH": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_thumb_CMC_VL/right_thumb_MC/right_thumb_MCP_VL/right_thumb_PP/right_thumb_DP/DP_HB1_TH/DP_HB1_TH": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_thumb_CMC_VL/right_thumb_MC/right_thumb_MCP_VL/right_thumb_PP/right_thumb_PP/right_thumb_PP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_thumb_CMC_VL/right_thumb_MC/right_thumb_MC/right_thumb_MC": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_index_MCP_VL/right_index_PP/right_index_MP/right_index_DP/right_index_elastomer/elastomer_HB1_4F_1/elastomer_HB1_4F": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_index_MCP_VL/right_index_PP/right_index_MP/right_index_DP/DP_HB1_4F/DP_HB1_4F": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_index_MCP_VL/right_index_PP/right_index_MP/right_MP/left_MP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_index_MCP_VL/right_index_PP/right_PP/right_PP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_index_MCP_VL/MCP_VL/MCP_VL_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_middle_MCP_VL/right_middle_PP/right_middle_MP/right_middle_DP/right_middle_elastomer/elastomer_HB1_4F_1/elastomer_HB1_4F": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_middle_MCP_VL/right_middle_PP/right_middle_MP/right_middle_DP/DP_HB1_4F/DP_HB1_4F": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_middle_MCP_VL/right_middle_PP/right_middle_MP/right_MP/left_MP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_middle_MCP_VL/right_middle_PP/right_PP/right_PP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_middle_MCP_VL/MCP_VL/MCP_VL_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_ring_MCP_VL/right_ring_PP/right_ring_MP/right_ring_DP/right_ring_elastomer/elastomer_HB1_4F_1/elastomer_HB1_4F": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_ring_MCP_VL/right_ring_PP/right_ring_MP/right_ring_DP/DP_HB1_4F/DP_HB1_4F": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_ring_MCP_VL/right_ring_PP/right_ring_MP/right_MP/left_MP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_ring_MCP_VL/right_ring_PP/right_PP/right_PP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_ring_MCP_VL/MCP_VL/MCP_VL_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_pinky_MC/right_pinky_MCP_VL/right_pinky_PP/right_pinky_MP/right_pinky_DP/right_pinky_elastomer/elastomer_HB1_4F_1/elastomer_HB1_4F": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_pinky_MC/right_pinky_MCP_VL/right_pinky_PP/right_pinky_MP/right_pinky_DP/DP_HB1_4F/DP_HB1_4F": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_pinky_MC/right_pinky_MCP_VL/right_pinky_PP/right_pinky_MP/right_MP/left_MP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_pinky_MC/right_pinky_MCP_VL/right_pinky_PP/right_PP/right_PP": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_pinky_MC/right_pinky_MCP_VL/MCP_VL/MCP_VL_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_pinky_MC/right_pinky_MC/right_pinky_MC": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_C_MC/right_hand_C_MC/right_hand_C_MC": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_wrist_yaw_link_1/right_wrist_yaw_link_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_elbow_link_1/right_elbow_link_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_shoulder_yaw_link_1/right_shoulder_yaw_link_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_roll_link_1/right_shoulder_roll_link_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/right_shoulder_pitch_link/right_shoulder_pitch_link_1/right_shoulder_pitch_link_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/waist_yaw_link/waist_roll_link/torso_link/torso_link_1/torso_link_1": [
+   "Mesh",
+   "convexHull"
+  ],
+  "/H2/Geometry/pelvis/pelvis_1/pelvis_1": [
+   "Mesh",
+   "convexHull"
+  ]
+ }
+}

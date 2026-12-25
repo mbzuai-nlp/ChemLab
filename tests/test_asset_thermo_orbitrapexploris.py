@@ -218,4 +218,28 @@ class RuntimeTests(unittest.TestCase):
   r=fixture();r.invoke('sample.load',**sample());r.invoke('source.set',enabled=True);r.invoke('scan.start');self.reject(r,'method.configure','BUSY',**r.method)
  def test_81_default_room_temperature_maintenance(self):
   r=fixture();m=copy.deepcopy(r.method);m['transfer_temperature_k']=323.15;r.invoke('method.configure',**m);r.invoke('source.set',enabled=True);r.step(2);r.invoke('source.set',enabled=False);r.invoke('source.fluid',connected=False);self.reject(r,'source.latch','COLD_SOURCE_REQUIRED',side='left',unlocked=True);r.step(1.6);self.assertLess(r.temperature,r.plant['maintenance_temperature_k']);r.invoke('source.latch',side='left',unlocked=True)
+class Round5T1Quant(unittest.TestCase):
+ """material world (2026-10-28): host-registered compounds (formula ions) and the nitrogen supply (trusted host methods)."""
+ IONS={'w_caffeine':('C8H10N4O2',{'C':8,'H':10,'N':4,'O':2},.19419,195.087652),'w_acetanilide':('C8H9NO',{'C':8,'H':9,'N':1,'O':1},.135166,136.075690),
+       'w_paracetamol':('C8H9NO2',{'C':8,'H':9,'N':1,'O':2},.151163,152.070605)}
+ def reg(self,r,tid):
+  f,ec,mm,mz=self.IONS[tid];r.register_compound(template_id=tid,formula=f,element_counts=ec,molar_mass_kg_mol=mm,polarity='positive',precursor_type='[M+H]+',
+                                                 precursor_mz=mz,pattern_mz=[mz,mz+1.00335],pattern_probability=[.9,.09],evidence='test',name=tid)
+ def test_host_compounds_calibrate_the_mass_axis(self):
+  r=fixture();run(r,kind='blank')
+  for tid in self.IONS:self.reg(r,tid)
+  ids=[run(r,tid,'standard')['record_id'] for tid in self.IONS]
+  r.invoke('calibration.fit',curve_id='w',record_ids=ids);r.invoke('calibration.select',curve_id='w')
+  res=run(r,'w_paracetamol','sample');p=max(res['scans'][0]['centroids'],key=lambda q:q['intensity_relative'])   # inside the calibrated span
+  self.assertTrue(p['mass_calibrated']);self.assertLess(abs(p['mass_to_charge_relative']/152.070605-1),3e-6)
+  self.assertGreater(abs(p['raw_mass_to_charge_relative']/152.070605-1),5e-6)                                         # the raw axis was off
+  with self.assertRaises(ActionRejected) as cm:r.invoke('template.read',substance_id='w_caffeine')
+  self.assertEqual(str(cm.exception),'UNKNOWN_TEMPLATE')
+  with self.assertRaises(ActionRejected):r.register_compound(template_id='sm808001',formula='C7H7NO',element_counts={'C':7},molar_mass_kg_mol=.121,polarity='positive',precursor_type='[M+H]+',precursor_mz=122.06,pattern_mz=[122.06],pattern_probability=[1.],evidence='x')
+  with self.assertRaises(ActionRejected):r.register_compound(template_id='w9',formula='X',element_counts={'C':1},molar_mass_kg_mol=.1,polarity='positive',precursor_type='[M-H]-',precursor_mz=100.,pattern_mz=[100.],pattern_probability=[1.],evidence='x')
+ def test_supply_nitrogen_keeps_the_ledger(self):
+  r=fixture();n0=r.source_gas;r.step(20.);used=n0-r.source_gas
+  r.supply_gas(source_nitrogen_mol=used,collision_nitrogen_mol=0.,evidence='test generator');self.assertAlmostEqual(r.source_gas,n0,places=12)
+  l=r.invoke('product.read');self.assertAlmostEqual(l['source_nitrogen_residual_mol'],0.,places=12)
+
 if __name__=='__main__':unittest.main()

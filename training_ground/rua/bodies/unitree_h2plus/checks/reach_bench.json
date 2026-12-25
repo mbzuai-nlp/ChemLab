@@ -1,0 +1,2683 @@
+{
+ "bench": {
+  "top": 0.857,
+  "depth": 0.75,
+  "width": 1.5,
+  "gap": 0.001,
+  "front_face_x_from_standing_pelvis_m": 0.1825,
+  "solid_down_to_floor": true
+ },
+ "grasp_point": {
+  "frame": "right_hand_C_MC",
+  "xyz_m": [
+   0.06,
+   0.01,
+   0.06
+  ]
+ },
+ "left_arm": {
+  "left_shoulder_pitch_joint": 0.5,
+  "left_shoulder_roll_joint": 0.2,
+  "left_elbow_joint": 1.57
+ },
+ "method": "numpy pose search (FK from the URDF, model/kin.py): for each target height the pose that puts the grasp point farthest\n beyond the bench front edge without body-bench or body-floor penetration (points on the convex hulls of the URDF\n collision meshes, about 1.5 cm apart, must stay 5 mm clear of the box; a coarse self-collision guard: forearms / hands / torso / head against the hulls of\n torso, pelvis, head and thighs). Also the lowest grasp point 0.25 m in front of the toes with no bench.",
+ "samples_first_round": 300000,
+ "position_only": "the hand's orientation at the target is free; items on the bench are not modelled",
+ "bench_reach": {
+  "waist_pitch__pelvis_held": {
+   "0.90": {
+    "pelvis": {
+     "shift_x_m": 0.1094,
+     "height_m": 1.0349,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -1.01863,
+     "right_shoulder_roll_joint": -0.03227,
+     "right_shoulder_yaw_joint": -2.09508,
+     "right_elbow_joint": 1.39108,
+     "right_wrist_roll_joint": 2.56826,
+     "right_wrist_pitch_joint": -0.07509,
+     "right_wrist_yaw_joint": -0.61426,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.11886,
+     "left_hip_roll_joint": -0.00225,
+     "left_hip_yaw_joint": 0.0593,
+     "left_knee_joint": 0.03009,
+     "left_ankle_roll_joint": -0.00081,
+     "left_ankle_pitch_joint": -0.1331,
+     "right_hip_pitch_joint": 0.11886,
+     "right_hip_roll_joint": 0.00225,
+     "right_hip_yaw_joint": -0.0593,
+     "right_knee_joint": 0.03009,
+     "right_ankle_roll_joint": 0.00081,
+     "right_ankle_pitch_joint": -0.1331
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.392,
+     "in_front_of_toes_m": 0.393,
+     "y_m": -0.1636,
+     "height_m": 0.9
+    },
+    "com_x_from_heel_m": 0.2205,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "pose_taken_from": "waist_pitch__com_above_feet",
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.3877,
+      "height_m": 0.8982
+     },
+     "max_joint_error_no_bench_rad": 0.01452,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.3877,
+      "height_m": 0.8982
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.046,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "0.95": {
+    "pelvis": {
+     "shift_x_m": 0.1081,
+     "height_m": 1.035,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -1.18575,
+     "right_shoulder_roll_joint": -0.06659,
+     "right_shoulder_yaw_joint": -2.06941,
+     "right_elbow_joint": 1.40168,
+     "right_wrist_roll_joint": 2.37028,
+     "right_wrist_pitch_joint": 0.01744,
+     "right_wrist_yaw_joint": -0.52622,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.10718,
+     "left_hip_roll_joint": -0.00175,
+     "left_hip_yaw_joint": 0.05348,
+     "left_knee_joint": 0.04635,
+     "left_ankle_roll_joint": -0.00074,
+     "left_ankle_pitch_joint": -0.13922,
+     "right_hip_pitch_joint": 0.10718,
+     "right_hip_roll_joint": 0.00175,
+     "right_hip_yaw_joint": -0.05348,
+     "right_knee_joint": 0.04635,
+     "right_ankle_roll_joint": 0.00074,
+     "right_ankle_pitch_joint": -0.13922
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.48,
+     "in_front_of_toes_m": 0.481,
+     "y_m": -0.1723,
+     "height_m": 0.95
+    },
+    "com_x_from_heel_m": 0.2243,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "pose_taken_from": "waist_pitch__com_above_feet",
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.475,
+      "height_m": 0.947
+     },
+     "max_joint_error_no_bench_rad": 0.01404,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.475,
+      "height_m": 0.947
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0452,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.00": {
+    "pelvis": {
+     "shift_x_m": 0.1083,
+     "height_m": 1.035,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -1.26057,
+     "right_shoulder_roll_joint": -0.19164,
+     "right_shoulder_yaw_joint": -1.37034,
+     "right_elbow_joint": 1.52577,
+     "right_wrist_roll_joint": -1.58594,
+     "right_wrist_pitch_joint": 0.07402,
+     "right_wrist_yaw_joint": -0.38349,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.11761,
+     "left_hip_roll_joint": -0.00219,
+     "left_hip_yaw_joint": 0.05868,
+     "left_knee_joint": 0.03005,
+     "left_ankle_roll_joint": -0.0008,
+     "left_ankle_pitch_joint": -0.13197,
+     "right_hip_pitch_joint": 0.11761,
+     "right_hip_roll_joint": 0.00219,
+     "right_hip_yaw_joint": -0.05868,
+     "right_knee_joint": 0.03005,
+     "right_ankle_roll_joint": 0.0008,
+     "right_ankle_pitch_joint": -0.13197
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.5424,
+     "in_front_of_toes_m": 0.5434,
+     "y_m": -0.1887,
+     "height_m": 1.0
+    },
+    "com_x_from_heel_m": 0.2265,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.5372,
+      "height_m": 0.9959
+     },
+     "max_joint_error_no_bench_rad": 0.01257,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.5372,
+      "height_m": 0.9959
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0448,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.20": {
+    "pelvis": {
+     "shift_x_m": 0.108,
+     "height_m": 1.035,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -1.79481,
+     "right_shoulder_roll_joint": -0.1143,
+     "right_shoulder_yaw_joint": -2.45703,
+     "right_elbow_joint": 1.15695,
+     "right_wrist_roll_joint": 2.30575,
+     "right_wrist_pitch_joint": -0.09283,
+     "right_wrist_yaw_joint": -0.69546,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.10573,
+     "left_hip_roll_joint": -0.00169,
+     "left_hip_yaw_joint": 0.05276,
+     "left_knee_joint": 0.04843,
+     "left_ankle_roll_joint": -0.00073,
+     "left_ankle_pitch_joint": -0.14005,
+     "right_hip_pitch_joint": 0.10573,
+     "right_hip_roll_joint": 0.00169,
+     "right_hip_yaw_joint": -0.05276,
+     "right_knee_joint": 0.04843,
+     "right_ankle_roll_joint": 0.00073,
+     "right_ankle_pitch_joint": -0.14005
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.6907,
+     "in_front_of_toes_m": 0.6917,
+     "y_m": -0.142,
+     "height_m": 1.2
+    },
+    "com_x_from_heel_m": 0.234,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "pose_taken_from": "waist_pitch__com_above_feet",
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.6858,
+      "height_m": 1.1908
+     },
+     "max_joint_error_no_bench_rad": 0.01594,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.6858,
+      "height_m": 1.1908
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0416,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.50": {
+    "pelvis": {
+     "shift_x_m": 0.1075,
+     "height_m": 1.0351,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_pitch_joint": 0.5234,
+     "right_shoulder_pitch_joint": -2.16081,
+     "right_shoulder_roll_joint": -0.46125,
+     "right_shoulder_yaw_joint": -2.18771,
+     "right_elbow_joint": 1.60099,
+     "right_wrist_roll_joint": 2.33519,
+     "right_wrist_pitch_joint": -0.04066,
+     "right_wrist_yaw_joint": -0.21117,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.10364,
+     "left_hip_roll_joint": -0.00161,
+     "left_hip_yaw_joint": 0.05171,
+     "left_knee_joint": 0.05078,
+     "left_ankle_roll_joint": -0.00072,
+     "left_ankle_pitch_joint": -0.14058,
+     "right_hip_pitch_joint": 0.10364,
+     "right_hip_roll_joint": 0.00161,
+     "right_hip_yaw_joint": -0.05171,
+     "right_knee_joint": 0.05078,
+     "right_ankle_roll_joint": 0.00072,
+     "right_ankle_pitch_joint": -0.14058
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.754,
+     "in_front_of_toes_m": 0.755,
+     "y_m": -0.181,
+     "height_m": 1.5
+    },
+    "com_x_from_heel_m": 0.2363,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "pose_taken_from": "waist_pitch__com_above_feet",
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.754,
+      "height_m": 1.4913
+     },
+     "max_joint_error_no_bench_rad": 0.01397,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.754,
+      "height_m": 1.4913
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0625,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.70": {
+    "pelvis": {
+     "shift_x_m": 0.1088,
+     "height_m": 1.035,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_pitch_joint": 0.52346,
+     "right_shoulder_pitch_joint": -2.47514,
+     "right_shoulder_roll_joint": -0.41433,
+     "right_shoulder_yaw_joint": -2.618,
+     "right_elbow_joint": 1.45056,
+     "right_wrist_roll_joint": 2.38356,
+     "right_wrist_pitch_joint": 0.05023,
+     "right_wrist_yaw_joint": -0.58934,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.11815,
+     "left_hip_roll_joint": -0.00222,
+     "left_hip_yaw_joint": 0.05895,
+     "left_knee_joint": 0.03006,
+     "left_ankle_roll_joint": -0.00081,
+     "left_ankle_pitch_joint": -0.13245,
+     "right_hip_pitch_joint": 0.11815,
+     "right_hip_roll_joint": 0.00222,
+     "right_hip_yaw_joint": -0.05895,
+     "right_knee_joint": 0.03006,
+     "right_ankle_roll_joint": 0.00081,
+     "right_ankle_pitch_joint": -0.13245
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.7223,
+     "in_front_of_toes_m": 0.7233,
+     "y_m": -0.1534,
+     "height_m": 1.7
+    },
+    "com_x_from_heel_m": 0.2346,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.7261,
+      "height_m": 1.6903
+     },
+     "max_joint_error_no_bench_rad": 0.01324,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.7261,
+      "height_m": 1.6903
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0672,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   }
+  },
+  "waist_pitch__com_above_feet": {
+   "0.90": {
+    "pelvis": {
+     "shift_x_m": 0.1094,
+     "height_m": 1.0349,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -1.01863,
+     "right_shoulder_roll_joint": -0.03227,
+     "right_shoulder_yaw_joint": -2.09508,
+     "right_elbow_joint": 1.39108,
+     "right_wrist_roll_joint": 2.56826,
+     "right_wrist_pitch_joint": -0.07509,
+     "right_wrist_yaw_joint": -0.61426,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.11886,
+     "left_hip_roll_joint": -0.00225,
+     "left_hip_yaw_joint": 0.0593,
+     "left_knee_joint": 0.03009,
+     "left_ankle_roll_joint": -0.00081,
+     "left_ankle_pitch_joint": -0.1331,
+     "right_hip_pitch_joint": 0.11886,
+     "right_hip_roll_joint": 0.00225,
+     "right_hip_yaw_joint": -0.0593,
+     "right_knee_joint": 0.03009,
+     "right_ankle_roll_joint": 0.00081,
+     "right_ankle_pitch_joint": -0.1331
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.392,
+     "in_front_of_toes_m": 0.393,
+     "y_m": -0.1636,
+     "height_m": 0.9
+    },
+    "com_x_from_heel_m": 0.2205,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.3877,
+      "height_m": 0.8982
+     },
+     "max_joint_error_no_bench_rad": 0.01452,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.3877,
+      "height_m": 0.8982
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.046,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "0.95": {
+    "pelvis": {
+     "shift_x_m": 0.1081,
+     "height_m": 1.035,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -1.18575,
+     "right_shoulder_roll_joint": -0.06659,
+     "right_shoulder_yaw_joint": -2.06941,
+     "right_elbow_joint": 1.40168,
+     "right_wrist_roll_joint": 2.37028,
+     "right_wrist_pitch_joint": 0.01744,
+     "right_wrist_yaw_joint": -0.52622,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.10718,
+     "left_hip_roll_joint": -0.00175,
+     "left_hip_yaw_joint": 0.05348,
+     "left_knee_joint": 0.04635,
+     "left_ankle_roll_joint": -0.00074,
+     "left_ankle_pitch_joint": -0.13922,
+     "right_hip_pitch_joint": 0.10718,
+     "right_hip_roll_joint": 0.00175,
+     "right_hip_yaw_joint": -0.05348,
+     "right_knee_joint": 0.04635,
+     "right_ankle_roll_joint": 0.00074,
+     "right_ankle_pitch_joint": -0.13922
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.48,
+     "in_front_of_toes_m": 0.481,
+     "y_m": -0.1723,
+     "height_m": 0.95
+    },
+    "com_x_from_heel_m": 0.2243,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.475,
+      "height_m": 0.947
+     },
+     "max_joint_error_no_bench_rad": 0.01404,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.475,
+      "height_m": 0.947
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0452,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.00": {
+    "pelvis": {
+     "shift_x_m": 0.1086,
+     "height_m": 1.035,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -1.34751,
+     "right_shoulder_roll_joint": -0.06126,
+     "right_shoulder_yaw_joint": -1.96427,
+     "right_elbow_joint": 1.27037,
+     "right_wrist_roll_joint": 2.59625,
+     "right_wrist_pitch_joint": -0.20827,
+     "right_wrist_yaw_joint": -0.46068,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.11502,
+     "left_hip_roll_joint": -0.00208,
+     "left_hip_yaw_joint": 0.05739,
+     "left_knee_joint": 0.0347,
+     "left_ankle_roll_joint": -0.00079,
+     "left_ankle_pitch_joint": -0.13438,
+     "right_hip_pitch_joint": 0.11502,
+     "right_hip_roll_joint": 0.00208,
+     "right_hip_yaw_joint": -0.05739,
+     "right_knee_joint": 0.0347,
+     "right_ankle_roll_joint": 0.00079,
+     "right_ankle_pitch_joint": -0.13438
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.5411,
+     "in_front_of_toes_m": 0.5421,
+     "y_m": -0.1638,
+     "height_m": 1.0
+    },
+    "com_x_from_heel_m": 0.2276,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.5356,
+      "height_m": 0.9958
+     },
+     "max_joint_error_no_bench_rad": 0.0149,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.5356,
+      "height_m": 0.9958
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.044,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.20": {
+    "pelvis": {
+     "shift_x_m": 0.108,
+     "height_m": 1.035,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -1.79481,
+     "right_shoulder_roll_joint": -0.1143,
+     "right_shoulder_yaw_joint": -2.45703,
+     "right_elbow_joint": 1.15695,
+     "right_wrist_roll_joint": 2.30575,
+     "right_wrist_pitch_joint": -0.09283,
+     "right_wrist_yaw_joint": -0.69546,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.10573,
+     "left_hip_roll_joint": -0.00169,
+     "left_hip_yaw_joint": 0.05276,
+     "left_knee_joint": 0.04843,
+     "left_ankle_roll_joint": -0.00073,
+     "left_ankle_pitch_joint": -0.14005,
+     "right_hip_pitch_joint": 0.10573,
+     "right_hip_roll_joint": 0.00169,
+     "right_hip_yaw_joint": -0.05276,
+     "right_knee_joint": 0.04843,
+     "right_ankle_roll_joint": 0.00073,
+     "right_ankle_pitch_joint": -0.14005
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.6907,
+     "in_front_of_toes_m": 0.6917,
+     "y_m": -0.142,
+     "height_m": 1.2
+    },
+    "com_x_from_heel_m": 0.234,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.6858,
+      "height_m": 1.1908
+     },
+     "max_joint_error_no_bench_rad": 0.01594,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.6858,
+      "height_m": 1.1908
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0416,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.50": {
+    "pelvis": {
+     "shift_x_m": 0.1075,
+     "height_m": 1.0351,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_pitch_joint": 0.5234,
+     "right_shoulder_pitch_joint": -2.16081,
+     "right_shoulder_roll_joint": -0.46125,
+     "right_shoulder_yaw_joint": -2.18771,
+     "right_elbow_joint": 1.60099,
+     "right_wrist_roll_joint": 2.33519,
+     "right_wrist_pitch_joint": -0.04066,
+     "right_wrist_yaw_joint": -0.21117,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.10364,
+     "left_hip_roll_joint": -0.00161,
+     "left_hip_yaw_joint": 0.05171,
+     "left_knee_joint": 0.05078,
+     "left_ankle_roll_joint": -0.00072,
+     "left_ankle_pitch_joint": -0.14058,
+     "right_hip_pitch_joint": 0.10364,
+     "right_hip_roll_joint": 0.00161,
+     "right_hip_yaw_joint": -0.05171,
+     "right_knee_joint": 0.05078,
+     "right_ankle_roll_joint": 0.00072,
+     "right_ankle_pitch_joint": -0.14058
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.754,
+     "in_front_of_toes_m": 0.755,
+     "y_m": -0.181,
+     "height_m": 1.5
+    },
+    "com_x_from_heel_m": 0.2363,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.754,
+      "height_m": 1.4913
+     },
+     "max_joint_error_no_bench_rad": 0.01397,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.754,
+      "height_m": 1.4913
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0625,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.70": {
+    "pelvis": {
+     "shift_x_m": 0.1079,
+     "height_m": 1.035,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_pitch_joint": 0.52355,
+     "right_shoulder_pitch_joint": -2.46512,
+     "right_shoulder_roll_joint": -0.41136,
+     "right_shoulder_yaw_joint": -2.37355,
+     "right_elbow_joint": 1.59718,
+     "right_wrist_roll_joint": 2.35288,
+     "right_wrist_pitch_joint": 0.03823,
+     "right_wrist_yaw_joint": -0.34618,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.10796,
+     "left_hip_roll_joint": -0.00178,
+     "left_hip_yaw_joint": 0.05387,
+     "left_knee_joint": 0.04469,
+     "left_ankle_roll_joint": -0.00074,
+     "left_ankle_pitch_joint": -0.13824,
+     "right_hip_pitch_joint": 0.10796,
+     "right_hip_roll_joint": 0.00178,
+     "right_hip_yaw_joint": -0.05387,
+     "right_knee_joint": 0.04469,
+     "right_ankle_roll_joint": 0.00074,
+     "right_ankle_pitch_joint": -0.13824
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.7177,
+     "in_front_of_toes_m": 0.7187,
+     "y_m": -0.1158,
+     "height_m": 1.7
+    },
+    "com_x_from_heel_m": 0.2343,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.7208,
+      "height_m": 1.6918
+     },
+     "max_joint_error_no_bench_rad": 0.01312,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.7208,
+      "height_m": 1.6918
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0691,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   }
+  },
+  "waist_all__pelvis_held": {
+   "0.90": {
+    "pelvis": {
+     "shift_x_m": 0.1083,
+     "height_m": 1.035,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_yaw_joint": 0.965,
+     "waist_roll_joint": 0.5236,
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -1.01848,
+     "right_shoulder_roll_joint": -1.1812,
+     "right_shoulder_yaw_joint": -0.76222,
+     "right_elbow_joint": 1.43346,
+     "right_wrist_roll_joint": -2.08586,
+     "right_wrist_pitch_joint": -0.05135,
+     "right_wrist_yaw_joint": -0.26955,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.10819,
+     "left_hip_roll_joint": -0.00179,
+     "left_hip_yaw_joint": 0.05398,
+     "left_knee_joint": 0.04497,
+     "left_ankle_roll_joint": -0.00075,
+     "left_ankle_pitch_joint": -0.13872,
+     "right_hip_pitch_joint": 0.10819,
+     "right_hip_roll_joint": 0.00179,
+     "right_hip_yaw_joint": -0.05398,
+     "right_knee_joint": 0.04497,
+     "right_ankle_roll_joint": 0.00075,
+     "right_ankle_pitch_joint": -0.13872
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.7184,
+     "in_front_of_toes_m": 0.7194,
+     "y_m": 0.0067,
+     "height_m": 0.9
+    },
+    "com_x_from_heel_m": 0.2448,
+    "foot_length_m": 0.24,
+    "com_above_feet": false,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.7103,
+      "height_m": 0.8922
+     },
+     "max_joint_error_no_bench_rad": 0.01441,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.7103,
+      "height_m": 0.8922
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0944,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "0.95": {
+    "pelvis": {
+     "shift_x_m": 0.1088,
+     "height_m": 1.035,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_yaw_joint": 0.91418,
+     "waist_roll_joint": 0.52301,
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -1.30449,
+     "right_shoulder_roll_joint": -1.18949,
+     "right_shoulder_yaw_joint": -0.89631,
+     "right_elbow_joint": 1.52837,
+     "right_wrist_roll_joint": -2.08353,
+     "right_wrist_pitch_joint": 0.1173,
+     "right_wrist_yaw_joint": -0.26949,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.11336,
+     "left_hip_roll_joint": -0.00201,
+     "left_hip_yaw_joint": 0.05656,
+     "left_knee_joint": 0.03785,
+     "left_ankle_roll_joint": -0.00078,
+     "left_ankle_pitch_joint": -0.13608,
+     "right_hip_pitch_joint": 0.11336,
+     "right_hip_roll_joint": 0.00201,
+     "right_hip_yaw_joint": -0.05656,
+     "right_knee_joint": 0.03785,
+     "right_ankle_roll_joint": 0.00078,
+     "right_ankle_pitch_joint": -0.13608
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.7615,
+     "in_front_of_toes_m": 0.7625,
+     "y_m": 0.0091,
+     "height_m": 0.95
+    },
+    "com_x_from_heel_m": 0.248,
+    "foot_length_m": 0.24,
+    "com_above_feet": false,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.7551,
+      "height_m": 0.9428
+     },
+     "max_joint_error_no_bench_rad": 0.01601,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.7551,
+      "height_m": 0.9428
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0996,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.00": {
+    "pelvis": {
+     "shift_x_m": 0.0984,
+     "height_m": 1.0359,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_yaw_joint": 0.87876,
+     "waist_roll_joint": 0.5236,
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -1.52013,
+     "right_shoulder_roll_joint": -1.2024,
+     "right_shoulder_yaw_joint": 0.82792,
+     "right_elbow_joint": 1.79068,
+     "right_wrist_roll_joint": 1.47947,
+     "right_wrist_pitch_joint": 0.07921,
+     "right_wrist_yaw_joint": -0.39026,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.10523,
+     "left_hip_roll_joint": -0.00167,
+     "left_hip_yaw_joint": 0.05252,
+     "left_knee_joint": 0.0299,
+     "left_ankle_roll_joint": -0.00073,
+     "left_ankle_pitch_joint": -0.12107,
+     "right_hip_pitch_joint": 0.10523,
+     "right_hip_roll_joint": 0.00167,
+     "right_hip_yaw_joint": -0.05252,
+     "right_knee_joint": 0.0299,
+     "right_ankle_roll_joint": 0.00073,
+     "right_ankle_pitch_joint": -0.12107
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.7814,
+     "in_front_of_toes_m": 0.7824,
+     "y_m": -0.0351,
+     "height_m": 1.0
+    },
+    "com_x_from_heel_m": 0.2397,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "pose_taken_from": "waist_all__com_above_feet",
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.7784,
+      "height_m": 0.9958
+     },
+     "max_joint_error_no_bench_rad": 0.01157,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.7784,
+      "height_m": 0.9958
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0929,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.20": {
+    "pelvis": {
+     "shift_x_m": 0.0962,
+     "height_m": 1.0361,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_yaw_joint": 1.04194,
+     "waist_roll_joint": 0.5236,
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -2.29743,
+     "right_shoulder_roll_joint": -1.44217,
+     "right_shoulder_yaw_joint": 0.77698,
+     "right_elbow_joint": 1.79053,
+     "right_wrist_roll_joint": 2.02289,
+     "right_wrist_pitch_joint": 0.20771,
+     "right_wrist_yaw_joint": -0.40738,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.09616,
+     "left_hip_roll_joint": -0.00133,
+     "left_hip_yaw_joint": 0.048,
+     "left_knee_joint": 0.03996,
+     "left_ankle_roll_joint": -0.00067,
+     "left_ankle_pitch_joint": -0.12327,
+     "right_hip_pitch_joint": 0.09616,
+     "right_hip_roll_joint": 0.00133,
+     "right_hip_yaw_joint": -0.048,
+     "right_knee_joint": 0.03996,
+     "right_ankle_roll_joint": 0.00067,
+     "right_ankle_pitch_joint": -0.12327
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.8663,
+     "in_front_of_toes_m": 0.8673,
+     "y_m": 0.0329,
+     "height_m": 1.2
+    },
+    "com_x_from_heel_m": 0.2399,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "pose_taken_from": "waist_all__com_above_feet",
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.8637,
+      "height_m": 1.1929
+     },
+     "max_joint_error_no_bench_rad": 0.0121,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.8637,
+      "height_m": 1.1929
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.1308,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.50": {
+    "pelvis": {
+     "shift_x_m": 0.1072,
+     "height_m": 1.035,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_yaw_joint": 0.84306,
+     "waist_roll_joint": 0.5236,
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -2.56345,
+     "right_shoulder_roll_joint": -1.08618,
+     "right_shoulder_yaw_joint": 0.86789,
+     "right_elbow_joint": 1.50108,
+     "right_wrist_roll_joint": 2.07624,
+     "right_wrist_pitch_joint": 0.07182,
+     "right_wrist_yaw_joint": -0.21647,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.09665,
+     "left_hip_roll_joint": -0.00135,
+     "left_hip_yaw_joint": 0.04823,
+     "left_knee_joint": 0.06142,
+     "left_ankle_roll_joint": -0.00067,
+     "left_ankle_pitch_joint": -0.14516,
+     "right_hip_pitch_joint": 0.09665,
+     "right_hip_roll_joint": 0.00135,
+     "right_hip_yaw_joint": -0.04823,
+     "right_knee_joint": 0.06142,
+     "right_ankle_roll_joint": 0.00067,
+     "right_ankle_pitch_joint": -0.14516
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.8902,
+     "in_front_of_toes_m": 0.8912,
+     "y_m": -0.0046,
+     "height_m": 1.5
+    },
+    "com_x_from_heel_m": 0.2543,
+    "foot_length_m": 0.24,
+    "com_above_feet": false,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.8934,
+      "height_m": 1.4871
+     },
+     "max_joint_error_no_bench_rad": 0.01326,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.8934,
+      "height_m": 1.4871
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0863,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.70": {
+    "pelvis": {
+     "shift_x_m": 0.1064,
+     "height_m": 1.0352,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_yaw_joint": 0.91962,
+     "waist_roll_joint": 0.40083,
+     "waist_pitch_joint": 0.38996,
+     "right_shoulder_pitch_joint": -2.618,
+     "right_shoulder_roll_joint": -1.07298,
+     "right_shoulder_yaw_joint": 0.56226,
+     "right_elbow_joint": 1.32974,
+     "right_wrist_roll_joint": 1.8527,
+     "right_wrist_pitch_joint": -0.02328,
+     "right_wrist_yaw_joint": -0.53832,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.10468,
+     "left_hip_roll_joint": -0.00165,
+     "left_hip_yaw_joint": 0.05223,
+     "left_knee_joint": 0.04676,
+     "left_ankle_roll_joint": -0.00072,
+     "left_ankle_pitch_joint": -0.13746,
+     "right_hip_pitch_joint": 0.10468,
+     "right_hip_roll_joint": 0.00165,
+     "right_hip_yaw_joint": -0.05223,
+     "right_knee_joint": 0.04676,
+     "right_ankle_roll_joint": 0.00072,
+     "right_ankle_pitch_joint": -0.13746
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.8041,
+     "in_front_of_toes_m": 0.8051,
+     "y_m": -0.0207,
+     "height_m": 1.7
+    },
+    "com_x_from_heel_m": 0.2332,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "pose_taken_from": "waist_all__com_above_feet",
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.8185,
+      "height_m": 1.6737
+     },
+     "max_joint_error_no_bench_rad": 0.01346,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.8185,
+      "height_m": 1.6737
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0506,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   }
+  },
+  "waist_all__com_above_feet": {
+   "0.90": {
+    "pelvis": {
+     "shift_x_m": 0.1045,
+     "height_m": 1.0354,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_yaw_joint": 1.03197,
+     "waist_roll_joint": 0.5236,
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -0.9402,
+     "right_shoulder_roll_joint": -1.23101,
+     "right_shoulder_yaw_joint": 0.82187,
+     "right_elbow_joint": 1.5949,
+     "right_wrist_roll_joint": 0.9669,
+     "right_wrist_pitch_joint": -0.07157,
+     "right_wrist_yaw_joint": -0.48952,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.10645,
+     "left_hip_roll_joint": -0.00172,
+     "left_hip_yaw_joint": 0.05312,
+     "left_knee_joint": 0.04023,
+     "left_ankle_roll_joint": -0.00074,
+     "left_ankle_pitch_joint": -0.13247,
+     "right_hip_pitch_joint": 0.10645,
+     "right_hip_roll_joint": 0.00172,
+     "right_hip_yaw_joint": -0.05312,
+     "right_knee_joint": 0.04023,
+     "right_ankle_roll_joint": 0.00074,
+     "right_ankle_pitch_joint": -0.13247
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.712,
+     "in_front_of_toes_m": 0.713,
+     "y_m": 0.0195,
+     "height_m": 0.9
+    },
+    "com_x_from_heel_m": 0.2393,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.7061,
+      "height_m": 0.8939
+     },
+     "max_joint_error_no_bench_rad": 0.01304,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.7061,
+      "height_m": 0.8939
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0981,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "0.95": {
+    "pelvis": {
+     "shift_x_m": 0.1023,
+     "height_m": 1.0355,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_yaw_joint": 1.02015,
+     "waist_roll_joint": 0.5236,
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -1.16018,
+     "right_shoulder_roll_joint": -1.19304,
+     "right_shoulder_yaw_joint": 0.86412,
+     "right_elbow_joint": 1.6927,
+     "right_wrist_roll_joint": 1.25295,
+     "right_wrist_pitch_joint": -0.17576,
+     "right_wrist_yaw_joint": -0.51591,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.09309,
+     "left_hip_roll_joint": -0.00123,
+     "left_hip_yaw_joint": 0.04646,
+     "left_knee_joint": 0.05715,
+     "left_ankle_roll_joint": -0.00065,
+     "left_ankle_pitch_joint": -0.1378,
+     "right_hip_pitch_joint": 0.09309,
+     "right_hip_roll_joint": 0.00123,
+     "right_hip_yaw_joint": -0.04646,
+     "right_knee_joint": 0.05715,
+     "right_ankle_roll_joint": 0.00065,
+     "right_ankle_pitch_joint": -0.1378
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.7487,
+     "in_front_of_toes_m": 0.7497,
+     "y_m": 0.0444,
+     "height_m": 0.95
+    },
+    "com_x_from_heel_m": 0.2396,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.7443,
+      "height_m": 0.9443
+     },
+     "max_joint_error_no_bench_rad": 0.01123,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.7443,
+      "height_m": 0.9443
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0795,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.00": {
+    "pelvis": {
+     "shift_x_m": 0.0984,
+     "height_m": 1.0359,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_yaw_joint": 0.87876,
+     "waist_roll_joint": 0.5236,
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -1.52013,
+     "right_shoulder_roll_joint": -1.2024,
+     "right_shoulder_yaw_joint": 0.82792,
+     "right_elbow_joint": 1.79068,
+     "right_wrist_roll_joint": 1.47947,
+     "right_wrist_pitch_joint": 0.07921,
+     "right_wrist_yaw_joint": -0.39026,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.10523,
+     "left_hip_roll_joint": -0.00167,
+     "left_hip_yaw_joint": 0.05252,
+     "left_knee_joint": 0.0299,
+     "left_ankle_roll_joint": -0.00073,
+     "left_ankle_pitch_joint": -0.12107,
+     "right_hip_pitch_joint": 0.10523,
+     "right_hip_roll_joint": 0.00167,
+     "right_hip_yaw_joint": -0.05252,
+     "right_knee_joint": 0.0299,
+     "right_ankle_roll_joint": 0.00073,
+     "right_ankle_pitch_joint": -0.12107
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.7814,
+     "in_front_of_toes_m": 0.7824,
+     "y_m": -0.0351,
+     "height_m": 1.0
+    },
+    "com_x_from_heel_m": 0.2397,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.7784,
+      "height_m": 0.9958
+     },
+     "max_joint_error_no_bench_rad": 0.01157,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.7784,
+      "height_m": 0.9958
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0929,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.20": {
+    "pelvis": {
+     "shift_x_m": 0.0962,
+     "height_m": 1.0361,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_yaw_joint": 1.04194,
+     "waist_roll_joint": 0.5236,
+     "waist_pitch_joint": 0.5236,
+     "right_shoulder_pitch_joint": -2.29743,
+     "right_shoulder_roll_joint": -1.44217,
+     "right_shoulder_yaw_joint": 0.77698,
+     "right_elbow_joint": 1.79053,
+     "right_wrist_roll_joint": 2.02289,
+     "right_wrist_pitch_joint": 0.20771,
+     "right_wrist_yaw_joint": -0.40738,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.09616,
+     "left_hip_roll_joint": -0.00133,
+     "left_hip_yaw_joint": 0.048,
+     "left_knee_joint": 0.03996,
+     "left_ankle_roll_joint": -0.00067,
+     "left_ankle_pitch_joint": -0.12327,
+     "right_hip_pitch_joint": 0.09616,
+     "right_hip_roll_joint": 0.00133,
+     "right_hip_yaw_joint": -0.048,
+     "right_knee_joint": 0.03996,
+     "right_ankle_roll_joint": 0.00067,
+     "right_ankle_pitch_joint": -0.12327
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.8663,
+     "in_front_of_toes_m": 0.8673,
+     "y_m": 0.0329,
+     "height_m": 1.2
+    },
+    "com_x_from_heel_m": 0.2399,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.8637,
+      "height_m": 1.1929
+     },
+     "max_joint_error_no_bench_rad": 0.0121,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.8637,
+      "height_m": 1.1929
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.1308,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.50": {
+    "pelvis": {
+     "shift_x_m": 0.1018,
+     "height_m": 1.0356,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_yaw_joint": 0.99591,
+     "waist_roll_joint": 0.46307,
+     "waist_pitch_joint": 0.45171,
+     "right_shoulder_pitch_joint": -2.29654,
+     "right_shoulder_roll_joint": -1.46402,
+     "right_shoulder_yaw_joint": 0.5704,
+     "right_elbow_joint": 1.10592,
+     "right_wrist_roll_joint": 1.68248,
+     "right_wrist_pitch_joint": 0.19026,
+     "right_wrist_yaw_joint": -0.4929,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.09469,
+     "left_hip_roll_joint": -0.00128,
+     "left_hip_yaw_joint": 0.04726,
+     "left_knee_joint": 0.05361,
+     "left_ankle_roll_joint": -0.00066,
+     "left_ankle_pitch_joint": -0.13564,
+     "right_hip_pitch_joint": 0.09469,
+     "right_hip_roll_joint": 0.00128,
+     "right_hip_yaw_joint": -0.04726,
+     "right_knee_joint": 0.05361,
+     "right_ankle_roll_joint": 0.00066,
+     "right_ankle_pitch_joint": -0.13564
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.8647,
+     "in_front_of_toes_m": 0.8657,
+     "y_m": 0.0051,
+     "height_m": 1.5
+    },
+    "com_x_from_heel_m": 0.2392,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.8728,
+      "height_m": 1.4725
+     },
+     "max_joint_error_no_bench_rad": 0.01582,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.8728,
+      "height_m": 1.4725
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0495,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.70": {
+    "pelvis": {
+     "shift_x_m": 0.1064,
+     "height_m": 1.0352,
+     "pitch_rad": 0.0
+    },
+    "joints": {
+     "waist_yaw_joint": 0.91962,
+     "waist_roll_joint": 0.40083,
+     "waist_pitch_joint": 0.38996,
+     "right_shoulder_pitch_joint": -2.618,
+     "right_shoulder_roll_joint": -1.07298,
+     "right_shoulder_yaw_joint": 0.56226,
+     "right_elbow_joint": 1.32974,
+     "right_wrist_roll_joint": 1.8527,
+     "right_wrist_pitch_joint": -0.02328,
+     "right_wrist_yaw_joint": -0.53832,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": 0.10468,
+     "left_hip_roll_joint": -0.00165,
+     "left_hip_yaw_joint": 0.05223,
+     "left_knee_joint": 0.04676,
+     "left_ankle_roll_joint": -0.00072,
+     "left_ankle_pitch_joint": -0.13746,
+     "right_hip_pitch_joint": 0.10468,
+     "right_hip_roll_joint": 0.00165,
+     "right_hip_yaw_joint": -0.05223,
+     "right_knee_joint": 0.04676,
+     "right_ankle_roll_joint": 0.00072,
+     "right_ankle_pitch_joint": -0.13746
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.8041,
+     "in_front_of_toes_m": 0.8051,
+     "y_m": -0.0207,
+     "height_m": 1.7
+    },
+    "com_x_from_heel_m": 0.2332,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.8185,
+      "height_m": 1.6737
+     },
+     "max_joint_error_no_bench_rad": 0.01346,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.8185,
+      "height_m": 1.6737
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0506,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   }
+  },
+  "hip_hinge__pelvis_held": {
+   "0.90": {
+    "pelvis": {
+     "shift_x_m": 0.1764,
+     "height_m": 0.9993,
+     "pitch_rad": 0.9953
+    },
+    "joints": {
+     "waist_yaw_joint": 0.89229,
+     "waist_roll_joint": 0.01162,
+     "waist_pitch_joint": 0.32776,
+     "right_shoulder_pitch_joint": -2.55989,
+     "right_shoulder_roll_joint": -1.1765,
+     "right_shoulder_yaw_joint": -2.15809,
+     "right_elbow_joint": 1.69319,
+     "right_wrist_roll_joint": -0.33099,
+     "right_wrist_pitch_joint": -0.00379,
+     "right_wrist_yaw_joint": -0.11473,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": -0.88707,
+     "left_hip_roll_joint": -0.18546,
+     "left_hip_yaw_joint": -0.39898,
+     "left_knee_joint": -0.08605,
+     "left_ankle_roll_joint": 0.01071,
+     "left_ankle_pitch_joint": -0.08893,
+     "right_hip_pitch_joint": -0.88707,
+     "right_hip_roll_joint": 0.18546,
+     "right_hip_yaw_joint": 0.39898,
+     "right_knee_joint": -0.08605,
+     "right_ankle_roll_joint": -0.01071,
+     "right_ankle_pitch_joint": -0.08893
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 1.099,
+     "in_front_of_toes_m": 1.1,
+     "y_m": 0.0222,
+     "height_m": 0.9
+    },
+    "com_x_from_heel_m": 0.3719,
+    "foot_length_m": 0.24,
+    "com_above_feet": false,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 1.0914,
+      "height_m": 0.8627
+     },
+     "max_joint_error_no_bench_rad": 0.02014,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 1.0914,
+      "height_m": 0.8627
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0477,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "0.95": {
+    "pelvis": {
+     "shift_x_m": 0.1691,
+     "height_m": 1.0082,
+     "pitch_rad": 0.8509
+    },
+    "joints": {
+     "waist_yaw_joint": 0.79033,
+     "waist_roll_joint": 0.22797,
+     "waist_pitch_joint": 0.38462,
+     "right_shoulder_pitch_joint": -2.618,
+     "right_shoulder_roll_joint": -0.98044,
+     "right_shoulder_yaw_joint": -2.40214,
+     "right_elbow_joint": 1.66768,
+     "right_wrist_roll_joint": -0.46229,
+     "right_wrist_pitch_joint": 0.19395,
+     "right_wrist_yaw_joint": -0.1418,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": -0.74944,
+     "left_hip_roll_joint": -0.13296,
+     "left_hip_yaw_joint": -0.34826,
+     "left_knee_joint": -0.07702,
+     "left_ankle_roll_joint": 0.00872,
+     "left_ankle_pitch_joint": -0.09237,
+     "right_hip_pitch_joint": -0.74944,
+     "right_hip_roll_joint": 0.13296,
+     "right_hip_yaw_joint": 0.34826,
+     "right_knee_joint": -0.07702,
+     "right_ankle_roll_joint": -0.00872,
+     "right_ankle_pitch_joint": -0.09237
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 1.0929,
+     "in_front_of_toes_m": 1.0939,
+     "y_m": -0.0216,
+     "height_m": 0.95
+    },
+    "com_x_from_heel_m": 0.3691,
+    "foot_length_m": 0.24,
+    "com_above_feet": false,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 1.0862,
+      "height_m": 0.9086
+     },
+     "max_joint_error_no_bench_rad": 0.02078,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 1.0862,
+      "height_m": 0.9086
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0456,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.00": {
+    "pelvis": {
+     "shift_x_m": 0.159,
+     "height_m": 1.0172,
+     "pitch_rad": 0.6746
+    },
+    "joints": {
+     "waist_yaw_joint": 0.89506,
+     "waist_roll_joint": 0.28799,
+     "waist_pitch_joint": 0.42524,
+     "right_shoulder_pitch_joint": -2.52952,
+     "right_shoulder_roll_joint": -1.07206,
+     "right_shoulder_yaw_joint": -2.22065,
+     "right_elbow_joint": 1.62421,
+     "right_wrist_roll_joint": -0.62595,
+     "right_wrist_pitch_joint": 0.18092,
+     "right_wrist_yaw_joint": -0.21133,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": -0.56453,
+     "left_hip_roll_joint": -0.07614,
+     "left_hip_yaw_joint": -0.27132,
+     "left_knee_joint": -0.08198,
+     "left_ankle_roll_joint": 0.00614,
+     "left_ankle_pitch_joint": -0.0893,
+     "right_hip_pitch_joint": -0.56453,
+     "right_hip_roll_joint": 0.07614,
+     "right_hip_yaw_joint": 0.27132,
+     "right_knee_joint": -0.08198,
+     "right_ankle_roll_joint": -0.00614,
+     "right_ankle_pitch_joint": -0.0893
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 1.0634,
+     "in_front_of_toes_m": 1.0644,
+     "y_m": 0.0601,
+     "height_m": 1.0
+    },
+    "com_x_from_heel_m": 0.3487,
+    "foot_length_m": 0.24,
+    "com_above_feet": false,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 1.0579,
+      "height_m": 0.9614
+     },
+     "max_joint_error_no_bench_rad": 0.02076,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 1.0579,
+      "height_m": 0.9614
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0467,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.20": {
+    "pelvis": {
+     "shift_x_m": 0.1515,
+     "height_m": 1.0223,
+     "pitch_rad": 0.566
+    },
+    "joints": {
+     "waist_yaw_joint": 0.88654,
+     "waist_roll_joint": 0.22545,
+     "waist_pitch_joint": 0.42349,
+     "right_shoulder_pitch_joint": -2.53406,
+     "right_shoulder_roll_joint": -1.07362,
+     "right_shoulder_yaw_joint": -2.27499,
+     "right_elbow_joint": 1.66643,
+     "right_wrist_roll_joint": -0.48341,
+     "right_wrist_pitch_joint": 0.34698,
+     "right_wrist_yaw_joint": -0.24557,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": -0.46014,
+     "left_hip_roll_joint": -0.05109,
+     "left_hip_yaw_joint": -0.2242,
+     "left_knee_joint": -0.06278,
+     "left_ankle_roll_joint": 0.00477,
+     "left_ankle_pitch_joint": -0.09674,
+     "right_hip_pitch_joint": -0.46014,
+     "right_hip_roll_joint": 0.05109,
+     "right_hip_yaw_joint": 0.2242,
+     "right_knee_joint": -0.06278,
+     "right_ankle_roll_joint": -0.00477,
+     "right_ankle_pitch_joint": -0.09674
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 1.0431,
+     "in_front_of_toes_m": 1.0441,
+     "y_m": 0.0915,
+     "height_m": 1.2
+    },
+    "com_x_from_heel_m": 0.3301,
+    "foot_length_m": 0.24,
+    "com_above_feet": false,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 1.045,
+      "height_m": 1.1617
+     },
+     "max_joint_error_no_bench_rad": 0.01854,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 1.045,
+      "height_m": 1.1617
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0428,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.50": {
+    "pelvis": {
+     "shift_x_m": 0.1495,
+     "height_m": 1.0239,
+     "pitch_rad": 0.5049
+    },
+    "joints": {
+     "waist_yaw_joint": 1.01151,
+     "waist_roll_joint": 0.14698,
+     "waist_pitch_joint": 0.17403,
+     "right_shoulder_pitch_joint": -2.60817,
+     "right_shoulder_roll_joint": -0.94815,
+     "right_shoulder_yaw_joint": -2.27573,
+     "right_elbow_joint": 1.4704,
+     "right_wrist_roll_joint": -0.48159,
+     "right_wrist_pitch_joint": 0.32725,
+     "right_wrist_yaw_joint": 0.00559,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": -0.37734,
+     "left_hip_roll_joint": -0.03481,
+     "left_hip_yaw_joint": -0.1856,
+     "left_knee_joint": -0.08507,
+     "left_ankle_roll_joint": 0.00376,
+     "left_ankle_pitch_joint": -0.08849,
+     "right_hip_pitch_joint": -0.37734,
+     "right_hip_roll_joint": 0.03481,
+     "right_hip_yaw_joint": 0.1856,
+     "right_knee_joint": -0.08507,
+     "right_ankle_roll_joint": -0.00376,
+     "right_ankle_pitch_joint": -0.08849
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.9747,
+     "in_front_of_toes_m": 0.9757,
+     "y_m": 0.0349,
+     "height_m": 1.5
+    },
+    "com_x_from_heel_m": 0.3027,
+    "foot_length_m": 0.24,
+    "com_above_feet": false,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.9869,
+      "height_m": 1.466
+     },
+     "max_joint_error_no_bench_rad": 0.01721,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.9869,
+      "height_m": 1.466
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0477,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.70": {
+    "pelvis": {
+     "shift_x_m": 0.1485,
+     "height_m": 1.0248,
+     "pitch_rad": 0.4825
+    },
+    "joints": {
+     "waist_yaw_joint": 1.30049,
+     "waist_roll_joint": 0.12065,
+     "waist_pitch_joint": -0.09122,
+     "right_shoulder_pitch_joint": -2.60816,
+     "right_shoulder_roll_joint": -0.90304,
+     "right_shoulder_yaw_joint": -2.54093,
+     "right_elbow_joint": 1.67978,
+     "right_wrist_roll_joint": -0.69486,
+     "right_wrist_pitch_joint": 0.11796,
+     "right_wrist_yaw_joint": -0.14916,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": -0.35422,
+     "left_hip_roll_joint": -0.03082,
+     "left_hip_yaw_joint": -0.1746,
+     "left_knee_joint": -0.08137,
+     "left_ankle_roll_joint": 0.00348,
+     "left_ankle_pitch_joint": -0.0906,
+     "right_hip_pitch_joint": -0.35422,
+     "right_hip_roll_joint": 0.03082,
+     "right_hip_yaw_joint": 0.1746,
+     "right_knee_joint": -0.08137,
+     "right_ankle_roll_joint": -0.00348,
+     "right_ankle_pitch_joint": -0.0906
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.8753,
+     "in_front_of_toes_m": 0.8763,
+     "y_m": -0.0055,
+     "height_m": 1.7
+    },
+    "com_x_from_heel_m": 0.2836,
+    "foot_length_m": 0.24,
+    "com_above_feet": false,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.8922,
+      "height_m": 1.6741
+     },
+     "max_joint_error_no_bench_rad": 0.01754,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.8922,
+      "height_m": 1.6741
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0525,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   }
+  },
+  "hip_hinge__com_above_feet": {
+   "0.90": {
+    "pelvis": {
+     "shift_x_m": 0.0221,
+     "height_m": 1.0024,
+     "pitch_rad": 0.9864
+    },
+    "joints": {
+     "waist_yaw_joint": 0.82411,
+     "waist_roll_joint": 0.01616,
+     "waist_pitch_joint": 0.30367,
+     "right_shoulder_pitch_joint": -2.618,
+     "right_shoulder_roll_joint": -1.10712,
+     "right_shoulder_yaw_joint": -2.30855,
+     "right_elbow_joint": 1.54958,
+     "right_wrist_roll_joint": -0.55252,
+     "right_wrist_pitch_joint": 0.15084,
+     "right_wrist_yaw_joint": -0.42908,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": -1.03983,
+     "left_hip_roll_joint": -0.25345,
+     "left_hip_yaw_joint": -0.44694,
+     "left_knee_joint": -0.08663,
+     "left_ankle_roll_joint": 0.01293,
+     "left_ankle_pitch_joint": 0.08136,
+     "right_hip_pitch_joint": -1.03983,
+     "right_hip_roll_joint": 0.25345,
+     "right_hip_yaw_joint": 0.44694,
+     "right_knee_joint": -0.08663,
+     "right_ankle_roll_joint": -0.01293,
+     "right_ankle_pitch_joint": 0.08136
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.9505,
+     "in_front_of_toes_m": 0.9515,
+     "y_m": 0.0052,
+     "height_m": 0.9
+    },
+    "com_x_from_heel_m": 0.2399,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.9417,
+      "height_m": 0.8616
+     },
+     "max_joint_error_no_bench_rad": 0.02119,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.9417,
+      "height_m": 0.8616
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0458,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "0.95": {
+    "pelvis": {
+     "shift_x_m": 0.0259,
+     "height_m": 1.0053,
+     "pitch_rad": 0.9469
+    },
+    "joints": {
+     "waist_yaw_joint": 0.8812,
+     "waist_roll_joint": 0.01717,
+     "waist_pitch_joint": 0.29895,
+     "right_shoulder_pitch_joint": -2.618,
+     "right_shoulder_roll_joint": -1.10678,
+     "right_shoulder_yaw_joint": -2.28829,
+     "right_elbow_joint": 1.5351,
+     "right_wrist_roll_joint": -0.58579,
+     "right_wrist_pitch_joint": 0.13423,
+     "right_wrist_yaw_joint": -0.36926,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": -0.99951,
+     "left_hip_roll_joint": -0.23457,
+     "left_hip_yaw_joint": -0.43516,
+     "left_knee_joint": -0.08195,
+     "left_ankle_roll_joint": 0.01235,
+     "left_ankle_pitch_joint": 0.07309,
+     "right_hip_pitch_joint": -0.99951,
+     "right_hip_roll_joint": 0.23457,
+     "right_hip_yaw_joint": 0.43516,
+     "right_knee_joint": -0.08195,
+     "right_ankle_roll_joint": -0.01235,
+     "right_ankle_pitch_joint": 0.07309
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.9574,
+     "in_front_of_toes_m": 0.9584,
+     "y_m": 0.0337,
+     "height_m": 0.95
+    },
+    "com_x_from_heel_m": 0.2399,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.9505,
+      "height_m": 0.911
+     },
+     "max_joint_error_no_bench_rad": 0.02001,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.9505,
+      "height_m": 0.911
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0462,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.00": {
+    "pelvis": {
+     "shift_x_m": 0.0321,
+     "height_m": 1.0089,
+     "pitch_rad": 0.8954
+    },
+    "joints": {
+     "waist_yaw_joint": 0.87061,
+     "waist_roll_joint": 0.00746,
+     "waist_pitch_joint": 0.25766,
+     "right_shoulder_pitch_joint": -2.57408,
+     "right_shoulder_roll_joint": -1.07191,
+     "right_shoulder_yaw_joint": -2.30589,
+     "right_elbow_joint": 1.43343,
+     "right_wrist_roll_joint": -0.62464,
+     "right_wrist_pitch_joint": 0.10694,
+     "right_wrist_yaw_joint": -0.3794,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": -0.94132,
+     "left_hip_roll_joint": -0.20848,
+     "left_hip_yaw_joint": -0.41705,
+     "left_knee_joint": -0.08251,
+     "left_ankle_roll_joint": 0.0115,
+     "left_ankle_pitch_joint": 0.0637,
+     "right_hip_pitch_joint": -0.94132,
+     "right_hip_roll_joint": 0.20848,
+     "right_hip_yaw_joint": 0.41705,
+     "right_knee_joint": -0.08251,
+     "right_ankle_roll_joint": -0.0115,
+     "right_ankle_pitch_joint": 0.0637
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.9575,
+     "in_front_of_toes_m": 0.9585,
+     "y_m": 0.0177,
+     "height_m": 1.0
+    },
+    "com_x_from_heel_m": 0.2396,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.9516,
+      "height_m": 0.9622
+     },
+     "max_joint_error_no_bench_rad": 0.01954,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.9516,
+      "height_m": 0.9622
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0443,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.20": {
+    "pelvis": {
+     "shift_x_m": 0.0468,
+     "height_m": 1.0208,
+     "pitch_rad": 0.6889
+    },
+    "joints": {
+     "waist_yaw_joint": 1.04636,
+     "waist_roll_joint": 0.20611,
+     "waist_pitch_joint": 0.12978,
+     "right_shoulder_pitch_joint": -2.61195,
+     "right_shoulder_roll_joint": -0.99203,
+     "right_shoulder_yaw_joint": -2.59118,
+     "right_elbow_joint": 1.4538,
+     "right_wrist_roll_joint": -0.70639,
+     "right_wrist_pitch_joint": 0.09568,
+     "right_wrist_yaw_joint": -0.37309,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": -0.70821,
+     "left_hip_roll_joint": -0.11891,
+     "left_hip_yaw_joint": -0.33196,
+     "left_knee_joint": -0.08397,
+     "left_ankle_roll_joint": 0.00813,
+     "left_ankle_pitch_joint": 0.03599,
+     "right_hip_pitch_joint": -0.70821,
+     "right_hip_roll_joint": 0.11891,
+     "right_hip_yaw_joint": 0.33196,
+     "right_knee_joint": -0.08397,
+     "right_ankle_roll_joint": -0.00813,
+     "right_ankle_pitch_joint": 0.03599
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.9599,
+     "in_front_of_toes_m": 0.9609,
+     "y_m": 0.0162,
+     "height_m": 1.2
+    },
+    "com_x_from_heel_m": 0.2397,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.9605,
+      "height_m": 1.159
+     },
+     "max_joint_error_no_bench_rad": 0.02194,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.9605,
+      "height_m": 1.159
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0445,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.50": {
+    "pelvis": {
+     "shift_x_m": 0.0787,
+     "height_m": 1.0183,
+     "pitch_rad": 0.7481
+    },
+    "joints": {
+     "waist_yaw_joint": 0.617,
+     "waist_roll_joint": -0.34166,
+     "waist_pitch_joint": 0.16074,
+     "right_shoulder_pitch_joint": -2.6108,
+     "right_shoulder_roll_joint": -1.06703,
+     "right_shoulder_yaw_joint": -1.94263,
+     "right_elbow_joint": 1.53202,
+     "right_wrist_roll_joint": -0.55708,
+     "right_wrist_pitch_joint": -0.06026,
+     "right_wrist_yaw_joint": -0.50812,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": -0.73999,
+     "left_hip_roll_joint": -0.12967,
+     "left_hip_yaw_joint": -0.34456,
+     "left_knee_joint": -0.0776,
+     "left_ankle_roll_joint": 0.00858,
+     "left_ankle_pitch_joint": 0.00166,
+     "right_hip_pitch_joint": -0.73999,
+     "right_hip_roll_joint": 0.12967,
+     "right_hip_yaw_joint": 0.34456,
+     "right_knee_joint": -0.0776,
+     "right_ankle_roll_joint": -0.00858,
+     "right_ankle_pitch_joint": 0.00166
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.9207,
+     "in_front_of_toes_m": 0.9217,
+     "y_m": 0.0374,
+     "height_m": 1.5
+    },
+    "com_x_from_heel_m": 0.24,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.9296,
+      "height_m": 1.4751
+     },
+     "max_joint_error_no_bench_rad": 0.02131,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.9296,
+      "height_m": 1.4751
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0419,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   },
+   "1.70": {
+    "pelvis": {
+     "shift_x_m": 0.1054,
+     "height_m": 1.0181,
+     "pitch_rad": 0.7391
+    },
+    "joints": {
+     "waist_yaw_joint": 0.61953,
+     "waist_roll_joint": -0.4036,
+     "waist_pitch_joint": -0.04425,
+     "right_shoulder_pitch_joint": -2.618,
+     "right_shoulder_roll_joint": -1.00299,
+     "right_shoulder_yaw_joint": -2.00845,
+     "right_elbow_joint": 1.43281,
+     "right_wrist_roll_joint": -0.96727,
+     "right_wrist_pitch_joint": -0.02592,
+     "right_wrist_yaw_joint": -0.30747,
+     "left_shoulder_pitch_joint": 0.5,
+     "left_shoulder_roll_joint": 0.2,
+     "left_elbow_joint": 1.57,
+     "left_hip_pitch_joint": -0.69784,
+     "left_hip_roll_joint": -0.1155,
+     "left_hip_yaw_joint": -0.32775,
+     "left_knee_joint": -0.08192,
+     "left_ankle_roll_joint": 0.00799,
+     "left_ankle_pitch_joint": -0.02631,
+     "right_hip_pitch_joint": -0.69784,
+     "right_hip_roll_joint": 0.1155,
+     "right_hip_yaw_joint": 0.32775,
+     "right_knee_joint": -0.08192,
+     "right_ankle_roll_joint": -0.00799,
+     "right_ankle_pitch_joint": -0.02631
+    },
+    "grasp_point": {
+     "beyond_bench_front_m": 0.8409,
+     "in_front_of_toes_m": 0.8419,
+     "y_m": 0.025,
+     "height_m": 1.7
+    },
+    "com_x_from_heel_m": 0.2399,
+    "foot_length_m": 0.24,
+    "com_above_feet": true,
+    "feasible_recheck": true,
+    "sim": {
+     "grasp_point_no_bench": {
+      "beyond_bench_front_m": 0.8532,
+      "height_m": 1.6803
+     },
+     "max_joint_error_no_bench_rad": 0.01638,
+     "grasp_point_with_bench": {
+      "beyond_bench_front_m": 0.8532,
+      "height_m": 1.6803
+     },
+     "max_joint_change_caused_by_bench_rad": 0.0,
+     "joint_most_changed": "left_hip_pitch_joint",
+     "grasp_point_moved_by_bench_m": 0.0,
+     "max_joint_speed_end_rad_s": 0.0473,
+     "bench_pushes_robot": false,
+     "finite": true
+    }
+   }
+  }
+ },
+ "floor_point": {
+  "waist_pitch__pelvis_held": {
+   "pelvis": {
+    "shift_x_m": 0.0547,
+    "height_m": 0.4231,
+    "pitch_rad": 0.0
+   },
+   "joints": {
+    "waist_pitch_joint": 0.5236,
+    "right_shoulder_pitch_joint": -0.82513,
+    "right_shoulder_roll_joint": 0.18098,
+    "right_shoulder_yaw_joint": -1.03494,
+    "right_elbow_joint": 1.37947,
+    "right_wrist_roll_joint": -2.60527,
+    "right_wrist_pitch_joint": 0.08215,
+    "right_wrist_yaw_joint": -0.42157,
+    "left_shoulder_pitch_joint": 0.5,
+    "left_shoulder_roll_joint": 0.2,
+    "left_elbow_joint": 1.57,
+    "left_hip_pitch_joint": -1.45766,
+    "left_hip_roll_joint": -0.37237,
+    "left_hip_yaw_joint": -0.46898,
+    "left_knee_joint": 2.52999,
+    "left_ankle_roll_joint": 0.09133,
+    "left_ankle_pitch_joint": -1.13056,
+    "right_hip_pitch_joint": -1.45766,
+    "right_hip_roll_joint": 0.37237,
+    "right_hip_yaw_joint": 0.46898,
+    "right_knee_joint": 2.52999,
+    "right_ankle_roll_joint": -0.09133,
+    "right_ankle_pitch_joint": -1.13056
+   },
+   "grasp_point": {
+    "beyond_bench_front_m": 0.249,
+    "in_front_of_toes_m": 0.25,
+    "y_m": -0.0832,
+    "height_m": 0.2621
+   },
+   "com_x_from_heel_m": 0.24,
+   "foot_length_m": 0.24,
+   "com_above_feet": true,
+   "feasible_recheck": true,
+   "pose_taken_from": "waist_pitch__com_above_feet",
+   "sim": {
+    "grasp_point_no_bench": {
+     "beyond_bench_front_m": 0.2454,
+     "height_m": 0.2611
+    },
+    "max_joint_error_no_bench_rad": 0.01299,
+    "max_joint_speed_end_rad_s": 0.0861,
+    "finite": true
+   }
+  },
+  "waist_pitch__com_above_feet": {
+   "pelvis": {
+    "shift_x_m": 0.0547,
+    "height_m": 0.4231,
+    "pitch_rad": 0.0
+   },
+   "joints": {
+    "waist_pitch_joint": 0.5236,
+    "right_shoulder_pitch_joint": -0.82513,
+    "right_shoulder_roll_joint": 0.18098,
+    "right_shoulder_yaw_joint": -1.03494,
+    "right_elbow_joint": 1.37947,
+    "right_wrist_roll_joint": -2.60527,
+    "right_wrist_pitch_joint": 0.08215,
+    "right_wrist_yaw_joint": -0.42157,
+    "left_shoulder_pitch_joint": 0.5,
+    "left_shoulder_roll_joint": 0.2,
+    "left_elbow_joint": 1.57,
+    "left_hip_pitch_joint": -1.45766,
+    "left_hip_roll_joint": -0.37237,
+    "left_hip_yaw_joint": -0.46898,
+    "left_knee_joint": 2.52999,
+    "left_ankle_roll_joint": 0.09133,
+    "left_ankle_pitch_joint": -1.13056,
+    "right_hip_pitch_joint": -1.45766,
+    "right_hip_roll_joint": 0.37237,
+    "right_hip_yaw_joint": 0.46898,
+    "right_knee_joint": 2.52999,
+    "right_ankle_roll_joint": -0.09133,
+    "right_ankle_pitch_joint": -1.13056
+   },
+   "grasp_point": {
+    "beyond_bench_front_m": 0.249,
+    "in_front_of_toes_m": 0.25,
+    "y_m": -0.0832,
+    "height_m": 0.2621
+   },
+   "com_x_from_heel_m": 0.24,
+   "foot_length_m": 0.24,
+   "com_above_feet": true,
+   "feasible_recheck": true,
+   "sim": {
+    "grasp_point_no_bench": {
+     "beyond_bench_front_m": 0.2454,
+     "height_m": 0.2611
+    },
+    "max_joint_error_no_bench_rad": 0.01299,
+    "max_joint_speed_end_rad_s": 0.0861,
+    "finite": true
+   }
+  },
+  "waist_all__pelvis_held": {
+   "pelvis": {
+    "shift_x_m": 0.0557,
+    "height_m": 0.4229,
+    "pitch_rad": 0.0
+   },
+   "joints": {
+    "waist_yaw_joint": 0.4511,
+    "waist_roll_joint": 0.5236,
+    "waist_pitch_joint": 0.5236,
+    "right_shoulder_pitch_joint": -0.59311,
+    "right_shoulder_roll_joint": -0.7432,
+    "right_shoulder_yaw_joint": 2.45128,
+    "right_elbow_joint": 1.53353,
+    "right_wrist_roll_joint": 1.45344,
+    "right_wrist_pitch_joint": 0.02188,
+    "right_wrist_yaw_joint": -0.25922,
+    "left_shoulder_pitch_joint": 0.5,
+    "left_shoulder_roll_joint": 0.2,
+    "left_elbow_joint": 1.57,
+    "left_hip_pitch_joint": -1.45453,
+    "left_hip_roll_joint": -0.37076,
+    "left_hip_yaw_joint": -0.46887,
+    "left_knee_joint": 2.52999,
+    "left_ankle_roll_joint": 0.09114,
+    "left_ankle_pitch_joint": -1.13406,
+    "right_hip_pitch_joint": -1.45453,
+    "right_hip_roll_joint": 0.37076,
+    "right_hip_yaw_joint": 0.46887,
+    "right_knee_joint": 2.52999,
+    "right_ankle_roll_joint": -0.09114,
+    "right_ankle_pitch_joint": -1.13406
+   },
+   "grasp_point": {
+    "beyond_bench_front_m": 0.249,
+    "in_front_of_toes_m": 0.25,
+    "y_m": -0.2349,
+    "height_m": 0.1101
+   },
+   "com_x_from_heel_m": 0.2524,
+   "foot_length_m": 0.24,
+   "com_above_feet": false,
+   "feasible_recheck": true,
+   "sim": {
+    "grasp_point_no_bench": {
+     "beyond_bench_front_m": 0.2451,
+     "height_m": 0.1096
+    },
+    "max_joint_error_no_bench_rad": 0.01108,
+    "max_joint_speed_end_rad_s": 0.1252,
+    "finite": true
+   }
+  },
+  "waist_all__com_above_feet": {
+   "pelvis": {
+    "shift_x_m": 0.04,
+    "height_m": 0.4245,
+    "pitch_rad": 0.0
+   },
+   "joints": {
+    "waist_yaw_joint": 0.48631,
+    "waist_roll_joint": 0.5236,
+    "waist_pitch_joint": 0.5236,
+    "right_shoulder_pitch_joint": -0.64224,
+    "right_shoulder_roll_joint": -0.77111,
+    "right_shoulder_yaw_joint": 2.51487,
+    "right_elbow_joint": 1.41524,
+    "right_wrist_roll_joint": 1.50423,
+    "right_wrist_pitch_joint": -0.05516,
+    "right_wrist_yaw_joint": -0.39982,
+    "left_shoulder_pitch_joint": 0.5,
+    "left_shoulder_roll_joint": 0.2,
+    "left_elbow_joint": 1.57,
+    "left_hip_pitch_joint": -1.50258,
+    "left_hip_roll_joint": -0.39554,
+    "left_hip_yaw_joint": -0.46993,
+    "left_knee_joint": 2.53011,
+    "left_ankle_roll_joint": 0.09393,
+    "left_ankle_pitch_joint": -1.08031,
+    "right_hip_pitch_joint": -1.50258,
+    "right_hip_roll_joint": 0.39554,
+    "right_hip_yaw_joint": 0.46993,
+    "right_knee_joint": 2.53011,
+    "right_ankle_roll_joint": -0.09393,
+    "right_ankle_pitch_joint": -1.08031
+   },
+   "grasp_point": {
+    "beyond_bench_front_m": 0.249,
+    "in_front_of_toes_m": 0.25,
+    "y_m": -0.2057,
+    "height_m": 0.1103
+   },
+   "com_x_from_heel_m": 0.2392,
+   "foot_length_m": 0.24,
+   "com_above_feet": true,
+   "feasible_recheck": true,
+   "sim": {
+    "grasp_point_no_bench": {
+     "beyond_bench_front_m": 0.2451,
+     "height_m": 0.1098
+    },
+    "max_joint_error_no_bench_rad": 0.0111,
+    "max_joint_speed_end_rad_s": 0.1159,
+    "finite": true
+   }
+  },
+  "hip_hinge__pelvis_held": {
+   "pelvis": {
+    "shift_x_m": 0.4043,
+    "height_m": 0.7048,
+    "pitch_rad": 1.1435
+   },
+   "joints": {
+    "waist_yaw_joint": 1.00369,
+    "waist_roll_joint": 0.5236,
+    "waist_pitch_joint": 0.5236,
+    "right_shoulder_pitch_joint": -0.63893,
+    "right_shoulder_roll_joint": -0.64027,
+    "right_shoulder_yaw_joint": -1.21064,
+    "right_elbow_joint": 1.00408,
+    "right_wrist_roll_joint": 1.45834,
+    "right_wrist_pitch_joint": 0.03219,
+    "right_wrist_yaw_joint": -0.66368,
+    "left_shoulder_pitch_joint": 0.5,
+    "left_shoulder_roll_joint": 0.2,
+    "left_elbow_joint": 1.57,
+    "left_hip_pitch_joint": -1.46263,
+    "left_hip_roll_joint": -0.46586,
+    "left_hip_yaw_joint": -0.491,
+    "left_knee_joint": 1.43776,
+    "left_ankle_roll_joint": 0.02949,
+    "left_ankle_pitch_joint": -1.13298,
+    "right_hip_pitch_joint": -1.46263,
+    "right_hip_roll_joint": 0.46586,
+    "right_hip_yaw_joint": 0.491,
+    "right_knee_joint": 1.43776,
+    "right_ankle_roll_joint": -0.02949,
+    "right_ankle_pitch_joint": -1.13298
+   },
+   "grasp_point": {
+    "beyond_bench_front_m": 0.249,
+    "in_front_of_toes_m": 0.25,
+    "y_m": 0.0286,
+    "height_m": 0.0412
+   },
+   "com_x_from_heel_m": 0.5842,
+   "foot_length_m": 0.24,
+   "com_above_feet": false,
+   "feasible_recheck": true,
+   "sim": {
+    "grasp_point_no_bench": {
+     "beyond_bench_front_m": 0.2578,
+     "height_m": 0.0344
+    },
+    "max_joint_error_no_bench_rad": 0.01539,
+    "max_joint_speed_end_rad_s": 0.1351,
+    "finite": true
+   }
+  },
+  "hip_hinge__com_above_feet": {
+   "pelvis": {
+    "shift_x_m": 0.0352,
+    "height_m": 0.453,
+    "pitch_rad": 0.1396
+   },
+   "joints": {
+    "waist_yaw_joint": 1.2857,
+    "waist_roll_joint": 0.5236,
+    "waist_pitch_joint": 0.50258,
+    "right_shoulder_pitch_joint": -0.40773,
+    "right_shoulder_roll_joint": -0.70972,
+    "right_shoulder_yaw_joint": 0.23695,
+    "right_elbow_joint": 1.47625,
+    "right_wrist_roll_joint": -1.5146,
+    "right_wrist_pitch_joint": 0.17111,
+    "right_wrist_yaw_joint": -0.55645,
+    "left_shoulder_pitch_joint": 0.5,
+    "left_shoulder_roll_joint": 0.2,
+    "left_elbow_joint": 1.57,
+    "left_hip_pitch_joint": -1.61444,
+    "left_hip_roll_joint": -0.46673,
+    "left_hip_yaw_joint": -0.46696,
+    "left_knee_joint": 2.46199,
+    "left_ankle_roll_joint": 0.09142,
+    "left_ankle_pitch_joint": -1.01946,
+    "right_hip_pitch_joint": -1.61444,
+    "right_hip_roll_joint": 0.46673,
+    "right_hip_yaw_joint": 0.46696,
+    "right_knee_joint": 2.46199,
+    "right_ankle_roll_joint": -0.09142,
+    "right_ankle_pitch_joint": -1.01946
+   },
+   "grasp_point": {
+    "beyond_bench_front_m": 0.249,
+    "in_front_of_toes_m": 0.25,
+    "y_m": 0.0968,
+    "height_m": 0.0865
+   },
+   "com_x_from_heel_m": 0.2399,
+   "foot_length_m": 0.24,
+   "com_above_feet": true,
+   "feasible_recheck": true,
+   "sim": {
+    "grasp_point_no_bench": {
+     "beyond_bench_front_m": 0.2479,
+     "height_m": 0.0851
+    },
+    "max_joint_error_no_bench_rad": 0.04685,
+    "max_joint_speed_end_rad_s": 0.2931,
+    "finite": true
+   }
+  }
+ },
+ "search_wall_s": [
+  1228.5,
+  1221.1,
+  1207.2
+ ],
+ "answer_items_at_bench_height": {
+  "waist_pitch__pelvis_held": {
+   "at_0.90_m": {
+    "max_beyond_front_m": 0.392,
+    "reaches_0.45": false,
+    "reaches_0.62": false,
+    "reaches_0.71": false
+   },
+   "at_0.95_m": {
+    "max_beyond_front_m": 0.48,
+    "reaches_0.45": true,
+    "reaches_0.62": false,
+    "reaches_0.71": false
+   },
+   "at_1.00_m": {
+    "max_beyond_front_m": 0.5424,
+    "reaches_0.45": true,
+    "reaches_0.62": false,
+    "reaches_0.71": false
+   }
+  },
+  "waist_pitch__com_above_feet": {
+   "at_0.90_m": {
+    "max_beyond_front_m": 0.392,
+    "reaches_0.45": false,
+    "reaches_0.62": false,
+    "reaches_0.71": false
+   },
+   "at_0.95_m": {
+    "max_beyond_front_m": 0.48,
+    "reaches_0.45": true,
+    "reaches_0.62": false,
+    "reaches_0.71": false
+   },
+   "at_1.00_m": {
+    "max_beyond_front_m": 0.5411,
+    "reaches_0.45": true,
+    "reaches_0.62": false,
+    "reaches_0.71": false
+   }
+  },
+  "waist_all__pelvis_held": {
+   "at_0.90_m": {
+    "max_beyond_front_m": 0.7184,
+    "reaches_0.45": true,
+    "reaches_0.62": true,
+    "reaches_0.71": true
+   },
+   "at_0.95_m": {
+    "max_beyond_front_m": 0.7615,
+    "reaches_0.45": true,
+    "reaches_0.62": true,
+    "reaches_0.71": true
+   },
+   "at_1.00_m": {
+    "max_beyond_front_m": 0.7814,
+    "reaches_0.45": true,
+    "reaches_0.62": true,
+    "reaches_0.71": true
+   }
+  },
+  "waist_all__com_above_feet": {
+   "at_0.90_m": {
+    "max_beyond_front_m": 0.712,
+    "reaches_0.45": true,
+    "reaches_0.62": true,
+    "reaches_0.71": true
+   },
+   "at_0.95_m": {
+    "max_beyond_front_m": 0.7487,
+    "reaches_0.45": true,
+    "reaches_0.62": true,
+    "reaches_0.71": true
+   },
+   "at_1.00_m": {
+    "max_beyond_front_m": 0.7814,
+    "reaches_0.45": true,
+    "reaches_0.62": true,
+    "reaches_0.71": true
+   }
+  },
+  "hip_hinge__pelvis_held": {
+   "at_0.90_m": {
+    "max_beyond_front_m": 1.099,
+    "reaches_0.45": true,
+    "reaches_0.62": true,
+    "reaches_0.71": true
+   },
+   "at_0.95_m": {
+    "max_beyond_front_m": 1.0929,
+    "reaches_0.45": true,
+    "reaches_0.62": true,
+    "reaches_0.71": true
+   },
+   "at_1.00_m": {
+    "max_beyond_front_m": 1.0634,
+    "reaches_0.45": true,
+    "reaches_0.62": true,
+    "reaches_0.71": true
+   }
+  },
+  "hip_hinge__com_above_feet": {
+   "at_0.90_m": {
+    "max_beyond_front_m": 0.9505,
+    "reaches_0.45": true,
+    "reaches_0.62": true,
+    "reaches_0.71": true
+   },
+   "at_0.95_m": {
+    "max_beyond_front_m": 0.9574,
+    "reaches_0.45": true,
+    "reaches_0.62": true,
+    "reaches_0.71": true
+   },
+   "at_1.00_m": {
+    "max_beyond_front_m": 0.9575,
+    "reaches_0.45": true,
+    "reaches_0.62": true,
+    "reaches_0.71": true
+   }
+  }
+ },
+ "floor_point_note": "lowest grasp-point height 0.25 m in front of the toes, no bench; hand and body may not go below the floor",
+ "sim_positive_control": {
+  "pose": "standing, right arm straight, 0.5 rad forward of straight down: the fingers end about 6 cm below the bench top",
+  "grasp_point_no_bench": {
+   "beyond_bench_front_m": 0.1039,
+   "height_m": 0.979
+  },
+  "max_joint_error_no_bench_rad": 0.01249,
+  "grasp_point_with_bench": {
+   "beyond_bench_front_m": 0.1079,
+   "height_m": 0.9818
+  },
+  "max_joint_change_caused_by_bench_rad": 1.03273,
+  "joint_most_changed": "right_pinky_DIP",
+  "grasp_point_moved_by_bench_m": 0.00536,
+  "max_joint_speed_end_rad_s": 2.4029,
+  "bench_pushes_robot": true,
+  "finite": true
+ },
+ "sim_method": "each pose: pelvis pose + joint angles written, joint targets = the same angles, 1 s of physics at 200 Hz with the bench (kinematic box) 10 m away, then again with the bench in place; 'bench_pushes_robot' = any joint differs by > 0.002 rad or the grasp point by > 2 mm between the two runs"
+}

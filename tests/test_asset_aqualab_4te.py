@@ -15,7 +15,7 @@ def ledger(h):
     return h.water_input+h.ambient_in-(h.sample_water+h.vapor+h.water_removed+h.ambient_out)
 class Test4TE(unittest.TestCase):
     def test_setpoint_and_reads_pure(self):
-        h=Aqualab4teRuntime();h.invoke('thermal.set_temperature',temperature_k=303.15);self.assertEqual(h.block_k,298.15)
+        h=Aqualab4teRuntime();h.invoke('power.set',enabled=True);h.invoke('thermal.set_temperature',temperature_k=303.15)   # fix: switched on first;self.assertEqual(h.block_k,298.15)
         old=copy.deepcopy(h.__dict__);h.read();h.describe();h.session().read(instance_id=h.instance_id);h.invoke('water_activity.measure');self.assertEqual(old,h.__dict__)
     def test_rejection_atomic(self):
         h=Aqualab4teRuntime()
@@ -94,4 +94,86 @@ class FixRoundB(unittest.TestCase):
         h.invoke('power.set',enabled=True)
         with self.assertRaises(ActionRejected) as e:h.invoke('acquisition.start')
         self.assertEqual(str(e.exception),'PRECONDITION_FAILED');self.assertIn('no sample cup',e.exception.detail)
+
+class FixRoundH(unittest.TestCase):
+    """chemlab fix (2026-10-27): the stored equilibrium criteria of method.configure are readable state."""
+    def test_method_criteria_are_readable(self):
+        h=Aqualab4teRuntime()
+        v=h._values()
+        self.assertEqual((v['method.stability_delta'],v['method.consecutive_readings'],v['method.temperature_tolerance_k']),(.0005,1,.5))
+        h.invoke('power.set',enabled=True)
+        h.invoke('method.configure',mode='custom',stability_delta=.001,temperature_tolerance_k=.2,consecutive_readings=3)
+        v=h._values()
+        self.assertEqual((v['method.mode'],v['method.stability_delta'],v['method.consecutive_readings'],v['method.temperature_tolerance_k']),('custom',.001,3,.2))
+        meta=export_aqualab_4te_contract_metadata()
+        for sid in ('method.stability_delta','method.consecutive_readings','method.temperature_tolerance_k'):
+            self.assertEqual(meta['state_slots'][sid]['visibility'],'agent')
+            self.assertEqual(asset_tool.validate_value(v[sid],meta['state_slots'][sid]['value_schema']),[])
+
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled, added
+    with the manual locator); switched off they are refused with PRECONDITION_FAILED and the set point is unchanged."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.aqualab_4te import Aqualab4teRuntime as _Rt, ActionRejected as _Rej, export_aqualab_4te_contract_metadata as _export
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.aqualab_4te import Aqualab4teRuntime as _Rt, ActionRejected as _Rej, export_aqualab_4te_contract_metadata as _export
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch04/t4_measure/aqualab_4te/asset.contract.json').read_text())
+        _m = _export()                                                    # the runtime export (the contract copies its preconditions)
+        h = _Rt()
+        if h.powered:
+            h.invoke('power.set', enabled=False)
+        for cap in ['thermal.set_temperature']:
+            self.assertIn('power.enabled', [s for p in _m['capabilities'][cap]['preconditions'] for s in p['state_ids']], cap)
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            before = h.read('evaluator') if callable(getattr(h, 'read', None)) else None
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+            if before is not None:
+                self.assertEqual(before, h.read('evaluator'), cap)
+
+
+
+class Round5WorldSample(unittest.TestCase):
+    """Material world (2026-10-28, 1.3.4): host_load_world_sample - a cup of the host's material model with its own (T, aw) points; the
+    reading follows the world aw at the block temperature, the start check uses the data's temperature span (+-1 K), the library path is
+    unchanged."""
+    def _world(self,pts=((298.15,.9500),(308.15,.9530)),**kw):
+        h=Aqualab4teRuntime();h.invoke('power.set',enabled=True);h.invoke('lid.set_angle',angle_rad=math.pi/2)
+        a=dict(mass_kg=.004,water_mass_fraction=.9,aw_points=pts,label='glycerol_water',evidence='test');a.update(kw)
+        h.host_load_world_sample(**a);return h
+    def _close(self,h,t_c):
+        h.invoke('thermal.set_temperature',temperature_k=273.15+t_c);h.invoke('lid.set_angle',angle_rad=0.);h.invoke('latch.set_angle',angle_rad=math.pi/2)
+    def test_world_reading_follows_world_aw(self):
+        h=self._world();self._close(h,25.);h.invoke('acquisition.start');h.step(900)
+        r=h.invoke('water_activity.measure');self.assertTrue(r['equilibrated']);self.assertLess(abs(r['water_activity']-.9500),.002)
+        self.assertAlmostEqual(ledger(h),0.,14)
+    def test_world_interpolates_in_temperature(self):
+        h=self._world();self._close(h,30.);h.invoke('acquisition.start');h.step(900)
+        self.assertLess(abs(h.invoke('water_activity.measure')['water_activity']-.9515),.002)
+    def test_world_start_refused_outside_the_data_span(self):
+        h=self._world();self._close(h,40.)
+        with self.assertRaises(ActionRejected) as e:h.invoke('acquisition.start')
+        self.assertEqual(str(e.exception),'PRECONDITION_FAILED');self.assertIn('outside the temperatures',e.exception.detail)
+    def test_world_preconditions_and_atomic(self):
+        h=Aqualab4teRuntime();old=copy.deepcopy(h.__dict__)
+        with self.assertRaises(ActionRejected):h.host_load_world_sample(.004,.9,[(298.15,.95)])          # lid closed
+        self.assertEqual(old,h.__dict__)
+        h.invoke('lid.set_angle',angle_rad=math.pi/2);old=copy.deepcopy(h.__dict__)
+        for bad in ([],[(298.15,1.2)],[(298.15,0.)]):
+            with self.assertRaises(ActionRejected):h.host_load_world_sample(.004,.9,bad)
+            self.assertEqual(old,h.__dict__)
+        h.host_load_world_sample(.004,.9,[(298.15,.95)])
+        with self.assertRaises(ActionRejected):h.host_load_world_sample(.004,.9,[(298.15,.95)])          # a cup is in already
+        h.invoke('sample.unload');self.assertIsNone(h.sample)
+    def test_library_path_unchanged(self):
+        h=Aqualab4teRuntime();ready(h);self.assertNotIn('aw_points',h.sample);h.invoke('acquisition.start');h.step(600)
+        self.assertLess(abs(h.invoke('water_activity.measure')['water_activity']-h.sample['reference']['value']),.003)
+
+
 if __name__=='__main__':unittest.main()

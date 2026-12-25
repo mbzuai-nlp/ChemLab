@@ -177,7 +177,7 @@ class CallerRules(unittest.TestCase):
     """Keys pressed through a session act as that session's caller (1.2.1): a program started with START belongs to the caller, and another agent
     can stop or switch off the run neither through the keys nor directly."""
     def test_hard_power_switch_is_never_refused(self):
-        """Lead rule 10-19 (1.2.2): the rear power switch is a physical action; another agent switching it off stops the run as a power loss, and
+        """rule 10-19 (1.2.2): the rear power switch is a physical action; another agent switching it off stops the run as a power loss, and
         power.set / power.toggle, which model that switch, follow it."""
         g = Rig()
         g.switch('on')
@@ -395,6 +395,33 @@ class PanelRules(unittest.TestCase):
         self.assertIsNone(c['artifacts']['panel_engine']['sha256'])
         for i in range(10):
             self.assertIn('panel.press', c['components'][f'key_menu_{i}']['capability_ids'])
+
+
+
+class FixRoundI(unittest.TestCase):
+    """Fix (2026-10-27, pilotH): 120 rpm is the coater's minimum speed (manual p.13 'Speed 120 RPM to 6,000 RPM'), so +100 from an
+    unprogrammed 0000 step gives 120 rpm; the key help (input names) says so and names the step of each value column."""
+
+    def test_key_help_names_the_speed_range(self):
+        names = {k: rt.PANEL_SPEC['inputs'][k].get('name', '') for k in rt.PANEL_SPEC['inputs']}
+        for k in ('value_large_up', 'value_medium_up', 'value_small_up', 'value_large_down', 'value_medium_down', 'value_small_down'):
+            self.assertIn('120-6000 rpm', names[k])
+            self.assertIn('p.13', names[k])
+        self.assertIn('100 (Speed: 1000 rpm)', names['value_large_up'])
+        for k in ('select_up', 'select_down', 'user_left', 'user_right', 'start', 'stop'):
+            self.assertIn('manual p.17', names[k])
+
+    def test_first_increase_of_an_unprogrammed_step_is_the_minimum_speed(self):
+        g = Rig()
+        g.switch('on')
+        g.call(g.A, 'program.select', user=2, program=4)
+        g.call(g.A, 'program.set_steps_count', count=1)
+        g.call(g.A, 'program.set_step', step=1, speed_rad_s=0.0, duration_s=0.0)
+        g.call(g.A, 'program.select', user=2, program=4)
+        g.goto_line(3)
+        g.press('value_medium_up')                                                   # +100 from 0000
+        steps = [x for x in g.val('programs.state')['steps'] if x['step'] == 1]
+        self.assertAlmostEqual(steps[0]['speed_rad_s'], 120 * 2 * math.pi / 60, places=9)
 
 
 if __name__ == '__main__':

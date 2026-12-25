@@ -15,7 +15,8 @@ PHASE=dict(type='string',enum=['idle','running','succeeded','cancelled','failed'
 STREAM=dict(type='string',enum=['distillate','concentrate'])
 def integer(lo,hi):return dict(type='integer',minimum=lo,maximum=hi,**{'x-unit':'1'})
 PLANT=obj({'compatible_vacuum_confirmed':BOOL,'compatible_heating_confirmed':BOOL,'cooling_confirmed':BOOL,'vent_confirmed':BOOL,'cold_trap_confirmed':BOOL,'low_viscosity_liquid_reviewed':BOOL,'ideal_mixture_reviewed':BOOL,'vacuum_min_pa':number('Pa',5,101325),'heating_max_k':number('K',293.15,473.15),'pressure_tau_s':number('s',.1,1000),'thermal_tau_s':number('s',.1,10000),'initial_temperature_k':number('K',293.15,313.15),'max_feed_kg_s':number('kg/s',1e-9,.001),'max_speed_rad_s':number('rad/s',.1,300),'rotor_acceleration_rad_s2':number('rad/s^2',.1,100),'residence_reference_s':number('s',1,1000),'speed_reference_rad_s':number('rad/s',.1,300),'wetting_thickness_m':number('m',1e-6,.001),'maximum_film_thickness_m':number('m',1e-5,.005),'effective_accommodation':number('1',0,1),'condenser_efficiency':number('1',0,1),'condenser_delta_k':number('K',1,200),'trap_efficiency':number('1',0,1),'trap_capacity_m3':number('m^3',1e-8,.001),'collision_diameter_m':number('m',1e-10,1e-8),'vapor_gap_m':number('m',.001,.1),'coefficient_evidence':TEXT})
-PLANT_EXAMPLE=dict(compatible_vacuum_confirmed=True,compatible_heating_confirmed=True,cooling_confirmed=True,vent_confirmed=True,cold_trap_confirmed=True,low_viscosity_liquid_reviewed=True,ideal_mixture_reviewed=True,vacuum_min_pa=5.,heating_max_k=473.15,pressure_tau_s=1.,thermal_tau_s=2.,initial_temperature_k=303.15,max_feed_kg_s=.15/3600,max_speed_rad_s=100.,rotor_acceleration_rad_s2=10.,residence_reference_s=6.,speed_reference_rad_s=10.,wetting_thickness_m=.0001,maximum_film_thickness_m=.001,effective_accommodation=.00002,condenser_efficiency=.98,condenser_delta_k=20.,trap_efficiency=.95,trap_capacity_m3=.00005,collision_diameter_m=5e-10,vapor_gap_m=.013,coefficient_evidence='explicit_host_assumptions_not_UIC_calibration')
+ASSET_VERSION='1.0.2'   # 1.0.2 (2026-10-28): trusted-host world coupling (world_attach / world_update / world_status); 1.0.1 (2026-10-27): example plant feed limit 0.4 kg/h = upper end of the brochure's typical feed rate (UIC brochure p.3), was 0.15 kg/h
+PLANT_EXAMPLE=dict(compatible_vacuum_confirmed=True,compatible_heating_confirmed=True,cooling_confirmed=True,vent_confirmed=True,cold_trap_confirmed=True,low_viscosity_liquid_reviewed=True,ideal_mixture_reviewed=True,vacuum_min_pa=5.,heating_max_k=473.15,pressure_tau_s=1.,thermal_tau_s=2.,initial_temperature_k=303.15,max_feed_kg_s=.4/3600,max_speed_rad_s=100.,rotor_acceleration_rad_s2=10.,residence_reference_s=6.,speed_reference_rad_s=10.,wetting_thickness_m=.0001,maximum_film_thickness_m=.001,effective_accommodation=.00002,condenser_efficiency=.98,condenser_delta_k=20.,trap_efficiency=.95,trap_capacity_m3=.00005,collision_diameter_m=5e-10,vapor_gap_m=.013,coefficient_evidence='explicit_host_assumptions_not_UIC_calibration')
 METHOD=obj({'wall_temperature_k':number('K',293.15,473.15),'condenser_temperature_k':number('K',253.15,473.15),'pressure_pa':number('Pa',5,101325),'feed_rate_kg_s':number('kg/s',0,.001),'wiper_speed_rad_s':number('rad/s',0,300),'duration_s':number('s',.1,86400),'timeout_s':number('s',.1,86400)})
 METHOD_EXAMPLE=dict(wall_temperature_k=323.15,condenser_temperature_k=293.15,pressure_pa=5.,feed_rate_kg_s=.1/3600,wiper_speed_rad_s=10.,duration_s=120.,timeout_s=150.)
 SPECIES=obj({'substance_id':TEXT,'fit_id':TEXT,'amount_mol':number('mol',1e-12,1000),'reference_molar_volume_m3_mol':number('m^3/mol',1e-6,.01)})
@@ -61,7 +62,7 @@ slot('truth.feed_mol',number('mol',0),'mol','剩余进料真值','process_truth'
 
 class UicKdl1basicRuntime:
  def __init__(self,instance_id='kdl1_01'):
-  self.instance_id=instance_id;self.time_s=0.;self.revision=0;self.plant=None;self.method=None;self.sample=None;self.powered=False;self.phase='idle';self.fault='';self.elapsed_s=0.;self.wall_t=303.15;self.cond_t=303.15;self.pressure=101325.;self.speed=0.;self.angle=0.;self.rate=0.;self.kn=0.;self.tau=0.;self.feed=np.zeros(0);self.film=np.zeros((3,0));self.products=np.zeros((2,3,0));self.trap=np.zeros(0);self.exhaust=np.zeros(0);self.initial=np.zeros(0);self.vm=np.zeros(0);self.mw=np.zeros(0);self.selection=[0,0];self.valve_angles=[0.,0.];self.bottles=[[0,1],[0,1]];self.history=[];self.operation_id=None;self._operation_count=0;self._principals={'__public_agent__':'agent'};self._requests={};self._owners={};self.templates={r['substance_id']:r for r in json.loads((ROOT/TEMPLATE_REL).read_text())['templates']}
+  self.instance_id=instance_id;self.time_s=0.;self.revision=0;self.plant=None;self.method=None;self.sample=None;self.powered=False;self.phase='idle';self.fault='';self.elapsed_s=0.;self.wall_t=303.15;self.cond_t=303.15;self.pressure=101325.;self.speed=0.;self.angle=0.;self.rate=0.;self.kn=0.;self.tau=0.;self.feed=np.zeros(0);self.film=np.zeros((3,0));self.products=np.zeros((2,3,0));self.trap=np.zeros(0);self.exhaust=np.zeros(0);self.initial=np.zeros(0);self.vm=np.zeros(0);self.mw=np.zeros(0);self.selection=[0,0];self.valve_angles=[0.,0.];self.bottles=[[0,1],[0,1]];self.history=[];self.operation_id=None;self._operation_count=0;self._principals={'__public_agent__':'agent'};self._requests={};self._owners={};self.templates={r['substance_id']:r for r in json.loads((ROOT/TEMPLATE_REL).read_text())['templates']};self.world=None;self._ready=False
  def register_principal(self,principal_id,visibility='agent'):
   if visibility not in ['agent','evaluator','debug']:raise ActionRejected('INVALID_ARGUMENT')
   if principal_id in self._principals:raise ActionRejected('REQUEST_CONFLICT')
@@ -70,6 +71,30 @@ class UicKdl1basicRuntime:
   if principal_id not in self._principals:raise ActionRejected('ACCESS_DENIED')
   return UicKdl1basicSession(self,principal_id)
  def describe(self):return self.session().describe(instance_id=self.instance_id)
+ # 1.0.2: world coupling.  A trusted host that owns the matter (chemlab's material world: feed vessel, film, distillate and residue
+ # flasks, cold trap) attaches once; from then on this runtime is the controller and display (wall and condenser temperatures,
+ # vacuum, wiper, valves, run state, end conditions) and the built-in three-cell transport is not run: the host reads world_status
+ # (ready = the run is at its set points with the valves in place) and pushes the feed it holds, the actual feed rate and the flask
+ # volumes each clock step (world_update).  A new recipe after a finished, failed or cancelled run readies a new run.
+ def world_attach(self,instance_id,evidence=''):
+  if instance_id!=self.instance_id:raise ActionRejected('UNKNOWN_INSTANCE')
+  if self.phase=='running':raise ActionRejected('BUSY')
+  self.sample=None;self.initial=np.zeros(0);self.vm=np.zeros(0);self.mw=np.zeros(0);self.feed=np.zeros(0);self.film=np.zeros((3,0));self.products=np.zeros((2,3,0));self.trap=np.zeros(0);self.exhaust=np.zeros(0)
+  self.world=dict(charged=False,feed_mol=0.,film_mol=0.,film_volume_m3=0.,product_volumes_m3=[[0.]*3,[0.]*3],evidence=str(evidence))
+  self.rate=0.;self.revision+=1;return dict(attached=True)
+ def world_update(self,instance_id,charged,feed_rate_kg_s,product_volumes_m3,feed_mol=0.,film_mol=0.,film_volume_m3=0.):
+  if instance_id!=self.instance_id:raise ActionRejected('UNKNOWN_INSTANCE')
+  if not self.world:raise ActionRejected('PRECONDITION_FAILED')
+  pv=[[float(v) for v in row] for row in product_volumes_m3]
+  vals=[float(feed_rate_kg_s),float(feed_mol),float(film_mol),float(film_volume_m3)]+[v for row in pv for v in row]
+  if len(pv)!=2 or any(len(row)!=3 for row in pv) or not all(math.isfinite(v) and v>=0 for v in vals):raise ActionRejected('INVALID_ARGUMENT')
+  self.world.update(charged=bool(charged),feed_mol=float(feed_mol),film_mol=float(film_mol),film_volume_m3=float(film_volume_m3),product_volumes_m3=pv)
+  self.rate=min(float(feed_rate_kg_s),.001);return dict(updated=True)
+ def world_status(self,instance_id):
+  if instance_id!=self.instance_id:raise ActionRejected('UNKNOWN_INSTANCE')
+  return copy.deepcopy(dict(phase=self.phase,running=self.phase=='running',ready=bool(self._ready and self.phase=='running'),powered=self.powered,wall_temperature_k=self.wall_t,condenser_temperature_k=self.cond_t,pressure_pa=self.pressure,speed_rad_s=self.speed,method=self.method,plant=self.plant,selection=list(self.selection),bottles=[list(b) for b in self.bottles],elapsed_s=self.elapsed_s,time_s=self.time_s))
+ def _charged(self):return bool(self.world['charged']) if self.world else bool(self.sample)
+ def _product_volume(self,j,bottle):return float(self.world['product_volumes_m3'][j][bottle]) if self.world else float(self.products[j,bottle]@self.vm)
  def _fit(self,sid,fid):
   if sid not in self.templates:raise ActionRejected('UNKNOWN_REFERENCE')
   for f in self.templates[sid]['fits']:
@@ -82,7 +107,7 @@ class UicKdl1basicRuntime:
  def _values(self):
   m=self.method or METHOD_EXAMPLE
   knob=-5*math.pi/6 if not self.method else (m['wiper_speed_rad_s']/self.plant['max_speed_rad_s']-.5)*5*math.pi/3
-  return {**{n+'.configured':bool(getattr(self,n)) for n in ['plant','method','sample']},'panel.knob_angle_rad':knob,'power.enabled':self.powered,'cycle.phase':self.phase,'cycle.fault':self.fault,'cycle.elapsed_s':self.elapsed_s,'thermal.wall_target_k':m['wall_temperature_k'],'thermal.wall_temperature_k':self.wall_t,'thermal.condenser_target_k':m['condenser_temperature_k'],'thermal.condenser_temperature_k':self.cond_t,'vacuum.target_pa':m['pressure_pa'],'vacuum.pressure_pa':self.pressure,'wiper.target_rad_s':m['wiper_speed_rad_s'],'wiper.speed_rad_s':self.speed,'wiper.angle_rad':self.angle,'feed.target_kg_s':m['feed_rate_kg_s'],'feed.rate_kg_s':self.rate,'distillate.slot':self.selection[0],'concentrate.slot':self.selection[1],'distillate.angle_rad':self.valve_angles[0],'concentrate.angle_rad':self.valve_angles[1],'distillate.bottles':list(self.bottles[0]),'concentrate.bottles':list(self.bottles[1]),'transport.knudsen_estimate':self.kn,'truth.feed_mol':float(self.feed.sum()),'truth.film_mol':float(self.film.sum()),'truth.film_thickness_m':float(self.film.sum(axis=0)@self.vm)/.01,'truth.residence_s':self.tau}
+  return {**{n+'.configured':bool(getattr(self,n)) for n in ['plant','method']},'sample.configured':self._charged(),'panel.knob_angle_rad':knob,'power.enabled':self.powered,'cycle.phase':self.phase,'cycle.fault':self.fault,'cycle.elapsed_s':self.elapsed_s,'thermal.wall_target_k':m['wall_temperature_k'],'thermal.wall_temperature_k':self.wall_t,'thermal.condenser_target_k':m['condenser_temperature_k'],'thermal.condenser_temperature_k':self.cond_t,'vacuum.target_pa':m['pressure_pa'],'vacuum.pressure_pa':self.pressure,'wiper.target_rad_s':m['wiper_speed_rad_s'],'wiper.speed_rad_s':self.speed,'wiper.angle_rad':self.angle,'feed.target_kg_s':m['feed_rate_kg_s'],'feed.rate_kg_s':self.rate,'distillate.slot':self.selection[0],'concentrate.slot':self.selection[1],'distillate.angle_rad':self.valve_angles[0],'concentrate.angle_rad':self.valve_angles[1],'distillate.bottles':list(self.bottles[0]),'concentrate.bottles':list(self.bottles[1]),'transport.knudsen_estimate':self.kn,'truth.feed_mol':(self.world['feed_mol'] if self.world else float(self.feed.sum())),'truth.film_mol':(self.world['film_mol'] if self.world else float(self.film.sum())),'truth.film_thickness_m':(self.world['film_volume_m3'] if self.world else float(self.film.sum(axis=0)@self.vm))/.01,'truth.residence_s':self.tau}
  def read(self,visibility='agent'):return copy.deepcopy({k:v for k,v in self._values().items() if SLOTS[k][3]=='agent' or visibility in ['debug','evaluator']})
  def debug_snapshot(self):return copy.deepcopy(dict(values=self._values(),plant=self.plant,method=self.method,sample=self.sample,feed=self.feed.tolist(),film=self.film.tolist(),products=self.products.tolist(),trap=self.trap.tolist(),exhaust=self.exhaust.tolist(),bottles=self.bottles,history=self.history,time=self.time_s,revision=self.revision,operation=self.operation_id))
  def _check_method(self,m):
@@ -96,8 +121,11 @@ class UicKdl1basicRuntime:
   if capability=='plant.configure':
    if self.plant or not all(a[k] for k in ['compatible_vacuum_confirmed','compatible_heating_confirmed','cooling_confirmed','vent_confirmed','cold_trap_confirmed','low_viscosity_liquid_reviewed','ideal_mixture_reviewed']) or a['maximum_film_thickness_m']<a['wetting_thickness_m']:raise ActionRejected('PRECONDITION_FAILED')
    self.plant=copy.deepcopy(a);self.wall_t=self.cond_t=a['initial_temperature_k'];out=dict(configured=True)
-  elif capability=='method.configure':self._check_method(a);self.method=copy.deepcopy(a);out=dict(configured=True)
+  elif capability=='method.configure':
+   self._check_method(a);self.method=copy.deepcopy(a);out=dict(configured=True)
+   if self.world and self.phase in ['succeeded','failed','cancelled']:self.phase='idle';self.elapsed_s=0.;self.fault=''
   elif capability=='sample.configure':
+   if self.world:raise ActionRejected('PRECONDITION_FAILED')   # 1.0.2: the world host fills the feed vessel
    if self.sample or not self.method or not a['room_temperature_liquid_confirmed']:raise ActionRejected('PRECONDITION_FAILED')
    ss=a['species'];n=np.array([s['amount_mol'] for s in ss]);vm=np.array([s['reference_molar_volume_m3_mol'] for s in ss]);volume=float(n@vm)
    if len({s['substance_id'] for s in ss})!=len(ss) or not 0<volume<=.00025:raise ActionRejected('FEED_CAPACITY')
@@ -110,7 +138,7 @@ class UicKdl1basicRuntime:
    self.sample=copy.deepcopy(a);self.initial=n;self.vm=vm;self.mw=np.array([self.templates[s['substance_id']]['molar_mass_kg_mol'] for s in ss]);self.feed=n.copy();self.film=np.zeros((3,len(n)));self.products=np.zeros((2,3,len(n)));self.trap=np.zeros(len(n));self.exhaust=np.zeros(len(n));self.fit_lo=lo;self.fit_hi=hi;self.coeff=np.array([[f['A'],f['B_k'],f['C_k']] for f in fits]);out=dict(configured=True,attachment_event='host_finite_feed_initialization_not_robot_attachment')
   elif capability=='receiver.exchange':
    j=0 if a['stream']=='distillate' else 1
-   if not self.sample or self.phase=='running' or self.pressure<100000 or self.speed>1e-6 or 2 in self.bottles[j]:raise ActionRejected('EXCHANGE_INTERLOCK')
+   if not (self.sample or self.world) or self.phase=='running' or self.pressure<100000 or self.speed>1e-6 or 2 in self.bottles[j]:raise ActionRejected('EXCHANGE_INTERLOCK')
    self.bottles[j][a['slot']]=2;out=dict(**a,bottle=2)
   elif capability=='power.set':
    self.powered=a['enabled']
@@ -121,10 +149,10 @@ class UicKdl1basicRuntime:
    key={'temperature.set':'wall_temperature_k','condenser.set':'condenser_temperature_k','vacuum.set':'pressure_pa','feed.set':'feed_rate_kg_s','wiper.set':'wiper_speed_rad_s'}[capability];m=copy.deepcopy(self.method);m[key]=next(iter(a.values()));self._check_method(m);self.method=m;out=a
   elif capability=='fraction.select':
    j=0 if a['stream']=='distillate' else 1
-   if not self.sample or float(self.products[j,self.bottles[j][a['slot']]]@self.vm)>=.0001-1e-12:raise ActionRejected('RECEIVER_FULL')
+   if not (self.sample or self.world) or self._product_volume(j,self.bottles[j][a['slot']])>=.0001-1e-12:raise ActionRejected('RECEIVER_FULL')
    self.selection[j]=a['slot'];out=a
   elif capability=='acquisition.start':
-   if not self.powered or not self.sample or self.phase not in ['idle','cancelled'] or self.elapsed_s>=min(self.method['duration_s'],self.method['timeout_s']) or self.method['wiper_speed_rad_s']<=0:raise ActionRejected('PRECONDITION_FAILED')
+   if not self.powered or not self._charged() or self.phase not in ['idle','cancelled'] or self.elapsed_s>=min(self.method['duration_s'],self.method['timeout_s']) or self.method['wiper_speed_rad_s']<=0:raise ActionRejected('PRECONDITION_FAILED')
    self._check_method(self.method);self.phase='running';self.fault='';self._operation_count+=1;self.operation_id=self.instance_id+':'+str(self._operation_count);out=dict(phase=self.phase,operation_id=self.operation_id)
   elif capability=='acquisition.stop':
    if self.phase=='running':self.phase='cancelled'
@@ -163,7 +191,7 @@ class UicKdl1basicRuntime:
  def step(self,dt_s):
   validate(number('s',0,86400),dt_s);remaining=float(dt_s)
   while remaining>1e-12:
-   h=min(remaining,.1);p=self.plant;m=self.method;running=self.phase=='running';self.rate=0.
+   h=min(remaining,.1);p=self.plant;m=self.method;running=self.phase=='running';self.rate=self.rate if self.world else 0.;self._ready=self._ready and running
    if running:
     if self.elapsed_s>=m['duration_s']-1e-9:self.phase='succeeded';running=False
     elif self.elapsed_s>=m['timeout_s']-1e-9:self.phase='failed';self.fault='TIMEOUT';running=False
@@ -174,11 +202,13 @@ class UicKdl1basicRuntime:
     target_p=m['pressure_pa'] if running else 101325.;self.pressure=target_p+(self.pressure-target_p)*math.exp(-h/p['pressure_tau_s'])
     wall=m['wall_temperature_k'] if running else p['initial_temperature_k'];cond=m['condenser_temperature_k'] if running else p['initial_temperature_k'];self.wall_t=wall+(self.wall_t-wall)*math.exp(-h/p['thermal_tau_s']);self.cond_t=cond+(self.cond_t-cond)*math.exp(-h/p['thermal_tau_s']);self.kn=1.380649e-23*self.wall_t/(math.sqrt(2)*math.pi*p['collision_diameter_m']**2*self.pressure*p['vapor_gap_m'])
     if running:
-     ready=self.fit_lo<=self.wall_t<=self.fit_hi and abs(self.wall_t-wall)<.1 and abs(self.pressure-target_p)<max(.01,.001*target_p) and self.speed>0 and abs(self.speed-target_speed)<.01 and all(abs(self.valve_angles[j]-self.selection[j]*math.pi)<1e-9 for j in range(2))
-     if ready:self._transport(h)
+     ready=(bool(self.world) or self.fit_lo<=self.wall_t<=self.fit_hi) and abs(self.wall_t-wall)<.1 and abs(self.pressure-target_p)<max(.01,.001*target_p) and self.speed>0 and abs(self.speed-target_speed)<.01 and all(abs(self.valve_angles[j]-self.selection[j]*math.pi)<1e-9 for j in range(2))
+     self._ready=ready
+     if ready and not self.world:self._transport(h)
+     if self.world and any(self._product_volume(j,self.bottles[j][self.selection[j]])>=.0001-1e-12 for j in range(2)):self.phase='failed';self.fault='RECEIVER_CAPACITY_TERMINATION';self._ready=False
      self.elapsed_s+=h
    self.time_s+=h;self.revision+=1;remaining-=h
-   if self.sample:self.history.append(dict(time_s=self.time_s,wall_temperature_k=self.wall_t,condenser_temperature_k=self.cond_t,pressure_pa=self.pressure,speed_rad_s=self.speed))
+   if self.sample or self.world:self.history.append(dict(time_s=self.time_s,wall_temperature_k=self.wall_t,condenser_temperature_k=self.cond_t,pressure_pa=self.pressure,speed_rad_s=self.speed))
   if self.phase=='running':
    if self.elapsed_s>=self.method['duration_s']-1e-9:self.phase='succeeded'
    elif self.elapsed_s>=self.method['timeout_s']-1e-9:self.phase='failed';self.fault='TIMEOUT'
@@ -197,7 +227,7 @@ class UicKdl1basicSession:
         if instance_id is not None: self._target(instance_id)
         if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID: raise ActionRejected('UNKNOWN_INSTANCE')
         meta=export_uic_kdl1basic_contract_metadata()
-        return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',
+        return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,
           capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},
           state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
 

@@ -12,13 +12,21 @@ import copy,hashlib,importlib.util,json,math,tempfile
 from pathlib import Path
 from asset_runtime.mt_hx204 import ActionRejected,number,obj,BOOL,TEXT
 from asset_runtime.pccell_ed64002 import validate
-ROOT=Path(__file__).resolve().parents[2];ASSET_VERSION='1.2.0';SLUG='genevac_mivac2';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-036';PROTOCOL_VERSION='1.0.0';TEMPLATE_REL='assets/reactions/genevac_mivac2_evaporation_library/templates.json'
+ROOT=Path(__file__).resolve().parents[2];ASSET_VERSION='1.3.0';SLUG='genevac_mivac2';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-036';PROTOCOL_VERSION='1.0.0';TEMPLATE_REL='assets/reactions/genevac_mivac2_evaporation_library/templates.json'
 MAX_SPEED=1465*2*math.pi/60;AMBIENT=101325.
 def nullable(s):return {'anyOf':[s,{'type':'null'}]}
 FAULT_CODES={'Er01':'software error - memory failure','Er02':'lid not closed during run','Er03':'lid not locked during run','Er04':'motor drive error','Er05':'rotor failed to spin',
              'Er06':'rotor failed to reach speed','Er08':'lid failed to lock','Er09':'lid failed to unlock','Er10':'software error - sensor read error',
              'Er11':'software error - chamber temperature low','Er12':'software error - chamber temperature high'}   # manual p.16 (section 8); Er07 comes from a rotor imbalance
 POWER_OFF_WAIT_S=5.   # manual p.16 NOTE: switch the system power OFF, wait 5 seconds, switch it back ON
+# 1.3.0 (fix, 2026-10-27): rotors.  two_swing_six_shallow = the original microplate swing rotor (six plates, sample.configure);
+# jetrotor_15cct_012 = the solid-aluminium JetRotor DRC-15CCT-012 for 12 x 15 mL conical-base centrifuge tubes (17 x 120 mm; rotors &
+# spare parts brochure 04-5524 Issue 2.1 PDF p.9), positions k and k+6 opposite (assumption: evenly spaced holders); its tubes are what
+# the lab put in (trusted host load_tubes, the world's containers), balanced within 10 g (manual 04-5057 PDF p.5 'Always balance the
+# rotor within 10g for the DNA, Duo and Quattro').
+ROTOR_TYPES={'two_swing_six_shallow':dict(positions=6,opposite=3,loaded_by='sample.configure'),
+             'jetrotor_15cct_012':dict(positions=12,opposite=6,loaded_by='host load_tubes',part='DRC-15CCT-012',container='15 mL conical-base centrifuge tube, 17 x 120 mm')}
+TUBE_BALANCE_KG=.010
 PHASE=dict(type='string',enum=['idle','running','succeeded','cancelled','failed'])
 PLANT=obj({'external_vacuum_confirmed':BOOL,'external_trap_confirmed':BOOL,'compatibility_reviewed':BOOL,'ventilation_clearance_m':number('m',.05,10),'pressure_controller_installed':BOOL,'ultimate_pressure_pa':number('Pa',1,10000),'pressure_tau_s':number('s',.1,1000),'vent_tau_s':number('s',.1,1000),'temperature_tau_s':number('s',.1,10000),'initial_temperature_k':number('K',303.15,353.15),'mass_transfer_mol_s_pa':number('mol/(s*Pa)',1e-14,1e-5),'trap_efficiency':number('1',0,1),'trap_capacity_kg':number('kg',1e-6,100),'acceleration_rad_s2':number('rad/s^2',.1,100),'balance_tolerance_kg':number('kg',1e-9,.001),'program_period_s':number('s',1,3600),'water_pump_duty':number('1',.05,1),'alcohol_pump_duty':number('1',.05,1),'coefficient_evidence':TEXT})
 PLANT_EXAMPLE=dict(external_vacuum_confirmed=True,external_trap_confirmed=True,compatibility_reviewed=True,ventilation_clearance_m=.05,pressure_controller_installed=True,ultimate_pressure_pa=100.,pressure_tau_s=3.,vent_tau_s=2.,temperature_tau_s=20.,initial_temperature_k=303.15,mass_transfer_mol_s_pa=1e-8,trap_efficiency=.95,trap_capacity_kg=.01,acceleration_rad_s2=20.,balance_tolerance_kg=.00001,program_period_s=60.,water_pump_duty=.8,alcohol_pump_duty=.9,coefficient_evidence='explicit_host_assumptions_not_manufacturer_firmware_or_calibration')
@@ -29,11 +37,11 @@ PLATE=obj({'plate_index':dict(type='integer',minimum=0,maximum=5,**{'x-unit':'1'
 SAMPLE=obj({'sample_id':TEXT,'plates':dict(type='array',items=PLATE,minItems=6,maxItems=6),'uniform_plate_contents_confirmed':BOOL})
 def example_sample():return dict(sample_id='six_matched_water_ethanol_plates',uniform_plate_contents_confirmed=True,plates=[dict(plate_index=i,species=[dict(substance_id='water',fit_id='3',amount_mol=.03),dict(substance_id='ethanol',fit_id='0',amount_mol=.015)],nonvolatile_amount_mol=.0005,nonvolatile_mass_kg=.0001,tare_mass_kg=.03) for i in range(6)])
 MEASURE=obj({'phase':PHASE,'fault':TEXT,'temperature_k':number('K',303.15,353.15),'pressure_pa':number('Pa',0),'speed_rad_s':number('rad/s',0,MAX_SPEED),'remaining_fraction':nullable(number('1',0,1)),'captured_mass_kg':number('kg',0),'exhaust_mass_kg':number('kg',0),'lid_locked':BOOL,'evidence':TEXT,'template_source':TEXT})
-PRODUCT_ROW=obj({'plate_index':dict(type='integer',minimum=0,maximum=5,**{'x-unit':'1'}),'substance_id':TEXT,'liquid_mol':number('mol',0),'captured_mol':number('mol',0),'exhaust_mol':number('mol',0),'initial_mol':number('mol',0)})
+PRODUCT_ROW=obj({'plate_index':dict(type='integer',minimum=0,maximum=11,**{'x-unit':'1'}),'substance_id':TEXT,'liquid_mol':number('mol',0),'captured_mol':number('mol',0),'exhaust_mol':number('mol',0),'initial_mol':number('mol',0)})
 POINT=obj({'time_s':number('s',0),'temperature_k':number('K',303.15,353.15),'pressure_pa':number('Pa',0),'speed_rad_s':number('rad/s',0,MAX_SPEED),'remaining_fraction':number('1',0,1)})
 CAPS={
  'plant.configure':(PLANT,obj({'configured':BOOL}),['port_vacuum','port_gas_vent'],'宿主明确外接真空/冷阱与未知传质、热、转速、通气边界','configuration','evaluator',PLANT_EXAMPLE),
- 'rotor.configure':(obj({'configuration':dict(type='string',enum=['two_swing_six_shallow']),'accessory_compatibility_reviewed':BOOL}),obj({'configured':BOOL}),['rotor','basket_left','basket_right'],'选定双摆篮和四叠板件；管转子未实现','configuration','evaluator',dict(configuration='two_swing_six_shallow',accessory_compatibility_reviewed=True)),
+ 'rotor.configure':(obj({'configuration':dict(type='string',enum=list(ROTOR_TYPES)),'accessory_compatibility_reviewed':BOOL}),obj({'configured':BOOL}),['rotor','basket_left','basket_right'],'选定转子：two_swing_six_shallow双摆篮四叠板件（六板，sample.configure装样）或jetrotor_15cct_012（JetRotor DRC-15CCT-012，12支15 mL锥底离心管，宿主load_tubes按实验室放入的管装样，转子手册04-5524 p.9）','configuration','evaluator',dict(configuration='two_swing_six_shallow',accessory_compatibility_reviewed=True)),
  'method.configure':(METHOD,obj({'configured':BOOL}),['panel','display_digits'],'温度/加热时间/运行时间/溶剂程序；压力目标需可选控制器','configuration','agent',METHOD_EXAMPLE),
  'sample.configure':(SAMPLE,obj({'configured':BOOL,'attachment_event':TEXT}),['plate_'+str(i) for i in range(6)],'宿主装入六板聚合库存；不是机器人已插入576孔','configuration','evaluator',example_sample()),
  'lid.set_open':(obj({'open':BOOL}),obj({'open':BOOL}),['lid'],'安全停转且接近大气压才能开盖，宿主锁止代理','device_command','agent',dict(open=False)),
@@ -116,20 +124,61 @@ class GenevacMivac2Runtime:
                                  program=self.method['program'] if self.method else None,total_s=self.method['duration_s'] if self.method else None,
                                  heat_s=self.method['heating_time_s'] if self.method else None)});return v
  def read(self,visibility='agent'):return copy.deepcopy({k:v for k,v in self._values().items() if SLOTS[k][3]=='agent' or visibility in ['debug','evaluator']})
+ def load_tubes(self,tubes,evidence=''):
+  """Trusted host (world bridge, 1.3.0): the 15 mL tubes standing in the JetRotor DRC-15CCT-012 now, as the world holds them.
+  tubes: [{'position': 1..12, 'tare_mass_kg': >=0, 'nonvolatile_mass_kg': >=0 (everything that does not evaporate here),
+           'species': [{'substance_id': <evaporation library id>, 'amount_mol': >=0}, ...]}]; [] = rotor empty.
+  The runtime takes the load as it is (balance, sample.configured, remaining fraction); during a run it does not evaporate the tubes
+  itself (the world does): a decrease of a solvent since the last call goes to the cold trap (trap efficiency and capacity of the plant)
+  or the exhaust, as its own model would.  Tubes are put in or taken out only with the lid open and no run."""
+  if not self.rotor or self.rotor['configuration']!='jetrotor_15cct_012':raise ValueError('the JetRotor DRC-15CCT-012 is not the configured rotor')
+  if not isinstance(tubes,list) or len(tubes)>12:raise ValueError('at most 12 tubes')
+  seen,clean=set(),[]
+  for t in tubes:
+   pos=t.get('position') if isinstance(t,dict) else None
+   if not isinstance(pos,int) or isinstance(pos,bool) or not 1<=pos<=12 or pos in seen:raise ValueError('positions 1..12, once each')
+   seen.add(pos);species=[]
+   for x in t.get('species') or []:
+    if x.get('substance_id') not in self.templates or not isinstance(x.get('amount_mol'),(int,float)) or not math.isfinite(x['amount_mol']) or x['amount_mol']<0:raise ValueError('species: evaporation library id and amount_mol >= 0')
+    species.append(dict(substance_id=x['substance_id'],amount_mol=float(x['amount_mol'])))
+   for k in ('tare_mass_kg','nonvolatile_mass_kg'):
+    if not isinstance(t.get(k,0.),(int,float)) or not math.isfinite(t.get(k,0.)) or t.get(k,0.)<0:raise ValueError(k+' >= 0')
+   clean.append(dict(position=pos,tare_mass_kg=float(t.get('tare_mass_kg',0.)),nonvolatile_mass_kg=float(t.get('nonvolatile_mass_kg',0.)),species=species))
+  old=set(t['position'] for t in (self.sample or {}).get('tubes',[])) if (self.sample or {}).get('world') else set()
+  if self.phase=='running' and set(t['position'] for t in clean)!=old:raise ValueError('tubes cannot be put in or taken out during a run')
+  prev={(r['plate_index'],r['substance_id']):r for r in self.records} if (self.sample or {}).get('world') else {}
+  records=[];p=self.plant
+  for t in sorted(clean,key=lambda t:t['position']):
+   for x in t['species']:
+    r=prev.get((t['position']-1,x['substance_id'])) or dict(plate_index=t['position']-1,substance_id=x['substance_id'],fit_id=None,liquid_mol=x['amount_mol'],captured_mol=0.,exhaust_mol=0.,initial_mol=x['amount_mol'])
+    dn=r['liquid_mol']-x['amount_mol']
+    if self.phase=='running' and dn>0 and p:                         # evaporated in the world: trap or exhaust (as the own model, step())
+     mm=self.templates[r['substance_id']]['molar_mass_kg_mol'];free=max(0.,p['trap_capacity_kg']-self._mass('captured_mol'))
+     cap=min(p['trap_efficiency']*dn,free/mm);r['captured_mol']+=cap;r['exhaust_mol']+=dn-cap
+    elif self.phase!='running':r['initial_mol']=x['amount_mol']        # loaded / changed by the lab before the run: a new start amount
+    else:r['initial_mol']+=max(0.,-dn)
+    r['liquid_mol']=x['amount_mol'];records.append(r)
+  self.records=records
+  self.sample=dict(sample_id='world_tubes',world=True,tubes=clean,evidence=str(evidence)) if clean else None
+  self.revision+=1
  def debug_snapshot(self):return copy.deepcopy(dict(values=self._values(),plant=self.plant,rotor=self.rotor,method=self.method,sample=self.sample,records=self.records,history=self.history,time=self.time_s,revision=self.revision,operation=self.operation_id))
  def _valid_temperature_path(self,target,plates=None):
+  if plates is None and (self.sample or {}).get('world'):return            # world tubes: the world evaporates them (no fit range here)
   for p in plates if plates is not None else (self.sample or {}).get('plates',[]):
    for s in p['species']:
     for t in [self.temperature,target]:self._psat(s['substance_id'],s['fit_id'],t)
  def _foreign_run(self,k,a):
   """An agent may not stop another agent's running evaporation: direct acquisition.stop and the panel STOP key (the session sets _caller around the
-  call); unowned runs and evaluators are not restricted.  1.2.0 (lead rule 10-19): the rear power switch is a hard switch, a physical action that
+  call); unowned runs and evaluators are not restricted.  1.2.0 (rule 10-19): the rear power switch is a hard switch, a physical action that
   is never refused - switching it off (panel or power.set, which models it) cancels the run as a power loss."""
   if self.phase!='running' or k!='acquisition.stop':return False
   owner=self._owners.get(self.operation_id);c=self._caller
   return owner is not None and c is not None and c!=owner and self._principals.get(c)=='agent'
  def _balanced(self):
   if not self.sample:return False
+  if self.sample.get('world'):                                       # 1.3.0: tube rotor, opposite positions k / k+6 within 10 g (manual PDF p.5)
+   m={t['position']:t['tare_mass_kg']+t['nonvolatile_mass_kg']+sum(r['liquid_mol']*self.templates[r['substance_id']]['molar_mass_kg_mol'] for r in self.records if r['plate_index']==t['position']-1) for t in self.sample['tubes']}
+   return all(abs(m.get(k,0.)-m.get(k+6,0.))<=TUBE_BALANCE_KG+1e-12 for k in range(1,7))
   masses=[]
   for p in self.sample['plates']:masses.append(p['tare_mass_kg']+p['nonvolatile_mass_kg']+sum(r['liquid_mol']*self.templates[r['substance_id']]['molar_mass_kg_mol'] for r in self.records if r['plate_index']==p['plate_index']))
   return all(abs(masses[i]-masses[i+3])<=self.plant['balance_tolerance_kg'] for i in range(3))
@@ -150,6 +199,7 @@ class GenevacMivac2Runtime:
    self.method=copy.deepcopy(a);out=dict(configured=True)
   elif capability=='sample.configure':
    if self.sample or not self.rotor or not self.method or not self.open or not a['uniform_plate_contents_confirmed']:raise ActionRejected('PRECONDITION_FAILED')
+   if self.rotor['configuration']!='two_swing_six_shallow':raise ActionRejected('PRECONDITION_FAILED')   # 1.3.0: tube rotor -> host load_tubes
    if sorted(p['plate_index'] for p in a['plates'])!=list(range(6)):raise ActionRejected('INVALID_ARGUMENT')
    self._valid_temperature_path(self.method['temperature_k'],a['plates']);records=[]
    for p in a['plates']:
@@ -173,9 +223,15 @@ class GenevacMivac2Runtime:
    if not self.method:raise ActionRejected('PRECONDITION_FAILED')
    self._valid_temperature_path(a['temperature_k']);self.method['temperature_k']=a['temperature_k'];self.heat_off=False;out=a
   elif capability in ('acquisition.start','run.start'):
-   if not self.powered or self.open or not self.sample or self.phase not in ['idle','cancelled'] or self.err:raise ActionRejected('PRECONDITION_FAILED')
+   # 1.2.1 (fix, 2026-10-27): a finished run ('succeeded') or a stopped one ('failed' without a self-check code: TIMEOUT, imbalance)
+   # does not block the next start - the manual's run procedure (p.9 steps 10-13: the end of the run is confirmed by 4 beeps and the lid
+   # unlocks; MANUAL / AUTO start a run) and p.16 ('try again'); a self-check code (self.err) still needs the power cycle.  A run after a
+   # finished one counts its own time from 0 (MANUAL counts up, AUTO counts the TOTAL time down, p.10); after STOP ('cancelled') the
+   # accumulated time is kept as before (original design, test_07).
+   if not self.powered or self.open or not self.sample or self.phase=='running' or self.err:raise ActionRejected('PRECONDITION_FAILED')
    if not self._balanced():raise ActionRejected('ROTOR_IMBALANCE')
    self.run_mode=a.get('mode','auto');self.preheat=False                    # a start button cancels pre-heat (manual p.10)
+   if self.phase in ('succeeded','failed'):self.elapsed_s=0.
    self.phase='running';self.fault='';self._operation_count+=1;self.operation_id=self.instance_id+':'+str(self._operation_count);out=dict(phase=self.phase,operation_id=self.operation_id)
   elif capability=='run.configure':
    if not self.method:raise ActionRejected('PRECONDITION_FAILED')
@@ -199,7 +255,7 @@ class GenevacMivac2Runtime:
    if self.phase=='running':self.phase='cancelled'
    out=dict(phase=self.phase)
   elif capability=='evaporation.measure':out=dict(phase=self.phase,fault=self.fault,temperature_k=self.temperature,pressure_pa=self.pressure,speed_rad_s=self.speed,remaining_fraction=self._fraction(),captured_mass_kg=self._mass('captured_mol'),exhaust_mass_kg=self._mass('exhaust_mol'),lid_locked=self._locked(),evidence='derived_Psat_synthetic_dynamics_ideal_host_observations',template_source=TEMPLATE_REL)
-  elif capability=='product.read':out=dict(records=[{k:v for k,v in r.items() if k!='fit_id'} for r in self.records],nonvolatile_mass_kg=sum(p['nonvolatile_mass_kg'] for p in (self.sample or {}).get('plates',[])),evidence='simulation_truth_not_assayed_dryness',template_source=TEMPLATE_REL)
+  elif capability=='product.read':out=dict(records=[{k:v for k,v in r.items() if k!='fit_id'} for r in self.records],nonvolatile_mass_kg=sum(p['nonvolatile_mass_kg'] for p in (self.sample or {}).get('plates',(self.sample or {}).get('tubes',[]))),evidence='simulation_truth_not_assayed_dryness',template_source=TEMPLATE_REL)
   elif capability=='history.read':out=dict(records=copy.deepcopy(self.history),evidence='synthetic_engineering_time_curve_with_real_NIST_Psat')
   elif capability=='reference.lookup':out=dict(pressure_pa=self._psat(a['substance_id'],a['fit_id'],a['temperature_k']),source=self.templates[a['substance_id']]['source'],evidence='derived',template_source=TEMPLATE_REL)
   validate(CAPS[capability][1],out)
@@ -211,7 +267,7 @@ class GenevacMivac2Runtime:
    h=min(remaining,.1);p=self.plant;m=self.method;running=self.phase=='running'
    if running:
     auto=self.run_mode=='auto'                                       # MANUAL runs until STOP (manual p.10)
-    if (auto and self.elapsed_s>=m['duration_s']-1e-9) or self._fraction()<=m['endpoint_remaining_fraction']:self.phase='succeeded';running=False
+    if (auto and self.elapsed_s>=m['duration_s']-1e-9) or (self._fraction() or 0.)<=m['endpoint_remaining_fraction'] and bool(self.records):self.phase='succeeded';running=False
     elif self.elapsed_s>=m['timeout_s']-1e-9:self.phase='failed';self.fault='TIMEOUT';running=False
     else:h=min(h,m['duration_s']-self.elapsed_s if auto else h,m['timeout_s']-self.elapsed_s)
    if p:
@@ -231,7 +287,7 @@ class GenevacMivac2Runtime:
      else:self.preheat=False
      next_t=self.temperature
     self.temperature=next_t
-    if running and pump:
+    if running and pump and not self.sample.get('world'):              # world tubes evaporate in the world (load_tubes reports them)
      for plate in self.sample['plates']:
       rr=[r for r in self.records if r['plate_index']==plate['plate_index']];den=sum(r['liquid_mol'] for r in rr)+plate['nonvolatile_amount_mol']
       partial=[r['liquid_mol']/max(den,1e-30)*self._psat(r['substance_id'],r['fit_id'],self.temperature) for r in rr];bubble=sum(partial);factor=max(0.,1-self.pressure/max(bubble,1e-30))
@@ -242,9 +298,9 @@ class GenevacMivac2Runtime:
      if not self._balanced():self.phase='failed';self.fault='ROTOR_IMBALANCE';running=False
     if self.phase=='running':self.elapsed_s+=h
    self.time_s+=h;remaining-=h;self.revision+=1
-   if self.sample:self.history.append(dict(time_s=self.time_s,temperature_k=self.temperature,pressure_pa=self.pressure,speed_rad_s=self.speed,remaining_fraction=self._fraction()))
+   if self.sample:self.history.append(dict(time_s=self.time_s,temperature_k=self.temperature,pressure_pa=self.pressure,speed_rad_s=self.speed,remaining_fraction=self._fraction() or 0.))
   if self.phase=='running':
-   if (self.run_mode=='auto' and self.elapsed_s>=self.method['duration_s']-1e-9) or self._fraction()<=self.method['endpoint_remaining_fraction']:self.phase='succeeded'
+   if (self.run_mode=='auto' and self.elapsed_s>=self.method['duration_s']-1e-9) or (self._fraction() or 0.)<=self.method['endpoint_remaining_fraction'] and bool(self.records):self.phase='succeeded'
    elif self.elapsed_s>=self.method['timeout_s']-1e-9:self.phase='failed';self.fault='TIMEOUT'
   if self.phase!='running' and self.preheat_latched and self.powered:self.preheat=True    # latched pre-heat keeps the chamber warm between runs
   return self.read()

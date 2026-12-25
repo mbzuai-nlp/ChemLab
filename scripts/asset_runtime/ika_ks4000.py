@@ -4,7 +4,7 @@ import copy,json,math
 from asset_runtime import _annotations as _ann
 from asset_runtime.mt_hx204 import ActionRejected,number,obj,BOOL,TEXT,PHASE
 from asset_runtime.antonpaar_abbematadvanced import validate
-ASSET_TYPE_ID='instrument.ika_ks4000';CATALOG_ID='CHEM-009';PROTOCOL_VERSION='1.0.0';RPM=math.pi/30
+ASSET_TYPE_ID='instrument.ika_ks4000';CATALOG_ID='CHEM-009';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.1';RPM=math.pi/30
 TEMP=number('K',288.15,363.15);TARGET=number('K',293.15,353.15);SPEED=number('rad/s',10*RPM,500*RPM);ANGLE=number('rad',0,math.pi/2);DURATION=number('s',60,3596400);NULL_TIME={'anyOf':[number('s',0),{'type':'null'}]}
 IND_TEMP=number('K',283.15,368.15)
 RESULT=obj({'speed_rad_s':number('rad/s',0,500*RPM),'temperature_k':IND_TEMP,'remaining_s':NULL_TIME,'elapsed_s':number('s',0),'phase':PHASE,'paused':BOOL,'error':TEXT,'evidence':TEXT})
@@ -85,6 +85,10 @@ class IkaKs4000Runtime:
     def debug_snapshot(self):return dict(state=self.read('evaluator'),loads=copy.deepcopy(self.loads))
     def _measure(self):
         s=self._values();return dict(speed_rad_s=s['shaking.indicated_rad_s'],temperature_k=s['thermal.indicated_temperature_k'],remaining_s=s['timer.remaining_s'],elapsed_s=self.elapsed_s,phase=self.phase,paused=self.paused,error=self.error,evidence='engineering_assumption')
+    def _powered(self):
+        """1.0.1 (fix, 2026-10-26): set points are entered on the switched-on appliance (operating instructions p.17-18: switch on, then the Temp / speed keys)."""
+        if not self.powered:
+            e=ActionRejected('PRECONDITION_FAILED');e.message='switched off: switch it on (power.set enabled true, the main switch) before changing its set points (fix, 2026-10-26)';raise e
     def _access(self):return self.hood>=1.4 and self.speed<.001 and self.phase!='running'
     def invoke(self,capability,**a):
         if capability not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
@@ -99,6 +103,7 @@ class IkaKs4000Runtime:
         elif capability=='thermal.set_temperature':
             t=a['temperature_k']
             if t<self.ambient+5 or t>self.temperature_limit or abs((t-273.15)*10-round((t-273.15)*10))>1e-7:raise ActionRejected('INVALID_ARGUMENT')
+            self._powered()
             self.target=t;r=dict(a)
         elif capability=='thermal.set_enabled':
             if a['enabled'] and (not self.powered or self.hood>1e-4 or self.error or self.temperature>=self.temperature_limit):raise ActionRejected('PRECONDITION_FAILED')
@@ -106,6 +111,7 @@ class IkaKs4000Runtime:
         elif capability=='shaking.set_speed':
             v=a['speed_rad_s'];rpm=v/RPM
             if abs(rpm-round(rpm))>1e-7 or v>min(self.speed_limit,load_limit(self.fixture_mass+self._mass()))+1e-9:raise ActionRejected('PRECONDITION_FAILED')
+            self._powered()
             self.speed_target=v;r=dict(a)
         elif capability=='hood.set_angle':
             was_closed=self.hood<=1e-4;self.hood=a['angle_rad']
@@ -180,7 +186,7 @@ class IkaKs4000Session:
         if instance_id is not None: self._target(instance_id)
         if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID: raise ActionRejected('UNKNOWN_INSTANCE')
         meta=export_ika_ks4000_contract_metadata()
-        return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',
+        return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,
           capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},
           state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
 
@@ -197,7 +203,7 @@ class IkaKs4000Session:
         except ActionRejected as exc:
             return dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=None,
                 status='rejected',state_revision=self._host.revision,clock={'domain':'simulation','time_s':self._host.time_s},
-                result={},observations={},error=dict(code=str(exc),message=str(exc),retryable=False,side_effects='none'))
+                result={},observations={},error=dict(code=str(exc),message=getattr(exc,'message',str(exc)),retryable=False,side_effects='none'))
 
     def _invoke(self,*,instance_id,capability_id,arguments,request_id):
         self._target(instance_id); h=self._host

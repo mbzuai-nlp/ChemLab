@@ -44,12 +44,27 @@ class LabServer:
 
     def stop(self):
         self._stop.set()
+        if self._sock and self._thread and self._thread.is_alive():
+            self._wake()                            # accept() returns now instead of after its 0.2 s timeout
         if self._thread:
             self._thread.join(timeout=2)
         if self._sock:
             self._sock.close()
         if os.path.exists(self.path):
             os.unlink(self.path)
+
+    def _wake(self):
+        """Connect once to our own socket so that the accept() in _serve returns and sees the stop flag."""
+        dfd = os.open(self.socket_dir, os.O_PATH | os.O_DIRECTORY)
+        c = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        try:
+            c.settimeout(0.5)
+            c.connect('/proc/self/fd/%d/lab.sock' % dfd)                 # socket paths are limited to 108 bytes
+        except OSError:
+            pass
+        finally:
+            c.close()
+            os.close(dfd)
 
     def _serve(self):
         while not self._stop.is_set():
@@ -58,6 +73,9 @@ class LabServer:
             except socket.timeout:
                 continue
             except OSError:
+                return
+            if self._stop.is_set():
+                conn.close()
                 return
             threading.Thread(target=self._handle, args=(conn,), daemon=True).start()
 

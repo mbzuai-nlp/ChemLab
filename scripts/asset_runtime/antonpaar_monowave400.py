@@ -4,6 +4,10 @@ No reaction kinetics, product yield, electromagnetic field or manufacturer contr
 Trusted host establishes sample, gas boundary and mechanical attachment events.
 Library v1.1: 72 cold-loadable pure liquids (NIST Antoine, NIST SRD 69 refits, composite low-T fits); real NIST liquid Cp
 is used when the host passes heat_capacity_j_kg_k=None; `template.read` exposes the public reference data per substance.
+
+1.2.3 (chemlab fix, E16, 2026-10-26): the vapour pressure follows the liquid's Antoine fits by temperature (fit chain,
+fit_chain / chain_psat_pa below) instead of the one fit chosen at the load, so a sealed vial can be heated above the normal
+boiling point as far as the library's fits reach (at most 573.15 K, the instrument's 300 C; spec p.11/p.13, SOP p.1 step 6f).
 """
 from __future__ import annotations
 import copy,hashlib,json,math,os,tempfile
@@ -25,7 +29,8 @@ LIB_SOURCES=['nist_templates','pubchem_annotations','nist_srd69_fluid','nist_con
 FIT_INFO=obj({'fit_id':TEXT,'kind':TEXT,'evidence':TEXT,'source_interval_k':{'type':'array','items':number('K',0),'minItems':2,'maxItems':2},'runtime_interval_k':nullable({'type':'array','items':number('K',0),'minItems':2,'maxItems':2}),'psat_298_pa':NUM_OR_NULL('Pa'),'reference':TEXT})
 DIEL=obj({'dielectric_constant':number('1',0),'tan_delta':number('1',0),'dielectric_loss':number('1',0),'frequency_hz':number('Hz',0),'evidence':TEXT,'licence_flag':TEXT,'coupling_class_vendor':{'type':'string','enum':['high','medium','low']}})
 SEALED=obj({'fill_volume_m3':number('m^3',0),'vessel_volume_m3':number('m^3',0),'temperature_k':number('K',0),'pressure_psi_reading':number('psi',0)})
-TEMPLATE_INFO=obj({'substance_id':TEXT,'cas':TEXT,'inchikey':nullable(TEXT),'name_zh':TEXT,'molar_mass_kg_mol':number('kg/mol',0),'runtime_eligible':BOOL,'cold_start_fit_ids':{'type':'array','items':TEXT},'blocked_reason':nullable(TEXT),'fits':{'type':'array','items':FIT_INFO},'heat_capacity_j_kg_k':NUM_OR_NULL('J/(kg*K)'),'heat_capacity_temperature_k':NUM_OR_NULL('K'),'heat_capacity_evidence':nullable(TEXT),'liquid_density_kg_m3':NUM_OR_NULL('kg/m^3'),'liquid_density_temperature_k':NUM_OR_NULL('K'),'dielectric_2450mhz':nullable(DIEL),'sealed_vessel_reference':{'type':'array','items':SEALED},'licence_flags':{'type':'array','items':TEXT},'template_source':TEXT,'evidence':TEXT})
+CHAIN=obj({'fit_id':TEXT,'chain_fit_ids':{'type':'array','items':TEXT},'runtime_interval_k':{'type':'array','items':number('K',0),'minItems':2,'maxItems':2}})
+TEMPLATE_INFO=obj({'substance_id':TEXT,'cas':TEXT,'inchikey':nullable(TEXT),'name_zh':TEXT,'molar_mass_kg_mol':number('kg/mol',0),'runtime_eligible':BOOL,'cold_start_fit_ids':{'type':'array','items':TEXT},'cold_start_chains':{'type':'array','items':CHAIN},'blocked_reason':nullable(TEXT),'fits':{'type':'array','items':FIT_INFO},'heat_capacity_j_kg_k':NUM_OR_NULL('J/(kg*K)'),'heat_capacity_temperature_k':NUM_OR_NULL('K'),'heat_capacity_evidence':nullable(TEXT),'liquid_density_kg_m3':NUM_OR_NULL('kg/m^3'),'liquid_density_temperature_k':NUM_OR_NULL('K'),'dielectric_2450mhz':nullable(DIEL),'sealed_vessel_reference':{'type':'array','items':SEALED},'licence_flags':{'type':'array','items':TEXT},'template_source':TEXT,'evidence':TEXT})
 CAPS={
  'power.set':(obj({'enabled':BOOL}),obj({'enabled':BOOL}),['power_inlet','button_power','magnetron'],'电源；断电取消加热并保留热/压状态','device_command','agent',{'enabled':True},['power.enabled','cycle.phase','microwave.output_w']),
  'lid.set_lift':(obj({'lift_m':LIFT}),obj({'lift_m':LIFT}),['lid'],'宿主控制示意顶盖；锁住时禁止移动','device_command','agent',{'lift_m':.15},['lid.lift_m']),
@@ -33,12 +38,12 @@ CAPS={
  'gas.configure':(obj({'connected':BOOL,'pressure_pa':number('Pa',0,1e6),'flow_l_min':number('L/min',0,500)}),obj({'configured':BOOL}),['cooling_gas_inlet','cooling_nozzle','gas_exhaust'],'宿主冷却气边界；流量参考状态未知，不求质量流量','configuration','evaluator',{'connected':True,'pressure_pa':575000.,'flow_l_min':200.},['gas.connected','gas.ready']),
  'sample.configure':(SAMPLE,obj({'configured':BOOL,'attachment_event':TEXT}),['sample_vial','vial_cap','vial_septum','vial_interface'],'宿主确认密闭G30装入；实际约束创建由宿主负责','configuration','evaluator',EXAMPLE,['sample.loaded','sample.input_kg','sample.retained_kg','sample.input_m3','sample.retained_m3','attachment.container_id']),
  'sample.unload':(obj({}),obj({'unloaded':BOOL,'attachment_event':TEXT}),['sample_vial','vial_interface'],'安全开盖后宿主移出；不替代机器人抓取','configuration','evaluator',{},['sample.loaded','sample.removed_kg','sample.retained_kg','sample.removed_m3','sample.retained_m3','attachment.container_id']),
- 'method.configure':(METHOD,obj({'configured':BOOL}),['display_digits'],'单段升温-保温-冷却程序；范围以选定物性拟合约束','configuration','agent',dict(target_k=308.15,ramp_s=2.,hold_s=1.,cool_to_k=301.15,stir_rpm=600.,power_limit_w=850.,pressure_limit_pa=3e6),['method.target_k','method.stir_rpm','method.power_limit_w','method.pressure_limit_pa']),
+ 'method.configure':(METHOD,obj({'configured':BOOL}),['display_digits'],'单段升温-保温-冷却程序；范围以装样拟合起的拟合链约束（template.read的cold_start_chains；1.2.3）','configuration','agent',dict(target_k=308.15,ramp_s=2.,hold_s=1.,cool_to_k=301.15,stir_rpm=600.,power_limit_w=850.,pressure_limit_pa=3e6),['method.target_k','method.stir_rpm','method.power_limit_w','method.pressure_limit_pa']),
  'acquisition.start':(obj({}),obj({'phase':PHASE,'operation_id':TEXT}),['magnetron','cavity','stir_motor','pressure_sensor','ir_sensor'],'闭盖锁紧、气源合格且有样后启动异步程序','device_command','agent',{},['cycle.phase','cycle.elapsed_s','microwave.output_w','stir.actual_rpm']),
  'acquisition.stop':(obj({}),obj({'phase':PHASE}),['magnetron','stir_motor'],'取消并保留已发生的热量、蒸发和记录','device_command','agent',{},['cycle.phase','microwave.output_w','stir.actual_rpm']),
  'reaction.measure':(obj({}),RESULT,['display_digits','ir_sensor','pressure_sensor'],'纯读未标定T/P代理，反应转化率与产率不可用','query','agent',{},[]),
  'history.read':(obj({}),obj({'records':{'type':'array','items':POINT},'truncated':BOOL,'evidence':TEXT,'template_source':TEXT}),['display_digits','usb_port'],'纯读1秒间隔、最多1000点的合成时间记录；非真实USB通信','query','agent',{},[]),
- 'template.read':(obj({'substance_id':TEXT}),TEMPLATE_INFO,['display_digits'],'纯读公开物性参考：拟合区间、NIST液相Cp、密度、2.45GHz介电与CEM密闭管压力读数（参考，不改变吸收率）','query','agent',{'substance_id':'dmf'},[]),
+ 'template.read':(obj({'substance_id':TEXT}),TEMPLATE_INFO,['display_digits'],'纯读公开物性参考：拟合区间与冷装拟合链（可加热到的范围）、NIST液相Cp、密度、2.45GHz介电与CEM密闭管压力读数（参考，不改变吸收率）','query','agent',{'substance_id':'dmf'},[]),
  'product.read':(obj({}),obj({'retained_mass_kg':number('kg',0),'substance_id':nullable(TEXT),'conversion_fraction':{'type':'null'},'yield_fraction':{'type':'null'},'evidence':TEXT}),['sample_vial'],'宿主产品真值：仅热处理，无验证反应则身份质量不变','query','evaluator',{},[]),
 }
 SLOTS={}
@@ -54,7 +59,44 @@ for axis,unit in [('kg','kg'),('m3','m^3')]:
 # ---------------------------------------------------------------- front panel and its device layer (8.4 in touch screen; panel_ui.json beside the contract)
 # From the facility SOP of the Monowave 400 ('sop p.1 step N') and the specification sheet ('spec p.N').  The run screen, the alarm texts
 # and the step dialog layout are not in the saved documents (assumptions, listed in the spec).
-ASSET_VERSION='1.2.2';SERIAL='MW400-0001'
+ASSET_VERSION='1.2.3';SERIAL='MW400-0001'
+# ---- vapour-pressure fit chain (1.2.3, chemlab fix, E16).  The fit chosen at the load (it must cover the load temperature and
+# 298.15 K) is followed upwards by the liquid's other fits: from the upper end `top` of the current fit, the next fit is the one whose
+# runtime range contains `top` and reaches highest (first in the library on a tie); if none contains it, the one starting nearest above
+# `top` within CHAIN_GAP_K.  The join is continuous: log10(p) is linear in 1/T (Clausius-Clapeyron with a constant enthalpy over the
+# join) from the current fit at t1 = max(top - CHAIN_JOIN_K, start of the current segment) to the next fit at t2 = max(top, its start);
+# above t2 the next fit alone.  The chain never extrapolates a fit: it ends where the last fit ends (the template_temperature_boundary
+# fault).  The latent heat stays the load fit's Clausius-Clapeyron value at the load temperature (constant, as before).
+CHAIN_GAP_K=40.;CHAIN_JOIN_K=5.
+def _lp(f,t):return f['A']-f['B_k']/(t+f['C_k'])
+def fit_chain(rec,fit_id):
+ """{'segments': [{'fit_id', 'fit', 'lo_k', 'hi_k', 'join'}], 'range_k': [lo, hi]} of a liquid record loaded with fit fit_id
+ (None for an unknown fit or one without a runtime range).  join = [t1, t2, log10 p(t1) bar, log10 p(t2) bar] of the window before
+ the segment (None for the first)."""
+ fits=[f for f in rec['fits'] if f.get('runtime_temperature_range_k')]
+ cur=next((f for f in fits if f['fit_id']==fit_id),None)
+ if cur is None:return None
+ lo,top=cur['runtime_temperature_range_k'];segs=[dict(fit_id=fit_id,fit=cur,lo_k=lo,hi_k=top,join=None)];used={fit_id}
+ while True:
+  free=[f for f in fits if f['fit_id'] not in used]
+  over=[f for f in free if f['runtime_temperature_range_k'][0]<=top<f['runtime_temperature_range_k'][1]]
+  if over:nxt=max(over,key=lambda f:f['runtime_temperature_range_k'][1])
+  else:
+   gap=[f for f in free if top<f['runtime_temperature_range_k'][0]<=top+CHAIN_GAP_K]
+   if not gap:break
+   nxt=min(gap,key=lambda f:(f['runtime_temperature_range_k'][0],-f['runtime_temperature_range_k'][1]))
+  nlo,nhi=nxt['runtime_temperature_range_k'];prev=segs[-1]
+  t1=max(top-CHAIN_JOIN_K,prev['lo_k']);t2=max(top,nlo);prev['hi_k']=t1
+  segs.append(dict(fit_id=nxt['fit_id'],fit=nxt,lo_k=t2,hi_k=nhi,join=[t1,t2,_lp(prev['fit'],t1),_lp(nxt,t2)]));used.add(nxt['fit_id']);top=nhi
+ return dict(segments=segs,range_k=[lo,top])
+def chain_psat_pa(chain,t):
+ """Saturation pressure (Pa) of the chain at t (K); inside the chain's range_k."""
+ segs=chain['segments']
+ for i,s in enumerate(segs):
+  if t<=s['hi_k'] or i==len(segs)-1:
+   if s['join'] and t<s['lo_k']:
+    t1,t2,y1,y2=s['join'];return 1e5*10**(y1+(y2-y1)*(1/t-1/t1)/(1/t2-1/t1))
+   return 1e5*10**_lp(s['fit'],t)
 ACCOUNTS=['Administrator','Operator']                                    # assumption: two accounts; passwords are not modelled
 VIALS=['G4','G10','G30','G30 Wide Neck','C10','C30 Wide Neck']           # spec p.12
 HEATING=['As fast as possible','In time'];DEFAULT_COOL_C=55.;FAST_RAMP_S=.1
@@ -131,13 +173,20 @@ class AntonpaarMonowave400Runtime:
   fits=[dict(fit_id=f['fit_id'],kind=f.get('kind','nist_antoine'),evidence=f['evidence'],source_interval_k=list(f['temperature_range_k']),runtime_interval_k=list(f['runtime_temperature_range_k']) if f['runtime_temperature_range_k'] else None,psat_298_pa=1e5*10**(f['A']-f['B_k']/(298.15+f['C_k'])) if f['temperature_range_k'][0]<=298.15<=f['temperature_range_k'][1] else None,reference=f['reference']) for f in rec['fits']]
   diel=None
   if di:diel=dict(dielectric_constant=di['dielectric_constant'],tan_delta=di['tan_delta'],dielectric_loss=di['dielectric_loss'],frequency_hz=di['conditions']['frequency_hz'],evidence=di['evidence'],licence_flag=di['licence_flag'],coupling_class_vendor='high' if di['dielectric_loss']>14 else 'medium' if di['dielectric_loss']>=1 else 'low')
-  return dict(substance_id=sid,cas=rec['cas'],inchikey=rec.get('inchikey'),name_zh=rec['name_zh'],molar_mass_kg_mol=rec['molar_mass_kg_mol'],runtime_eligible=rec['runtime_eligible'],cold_start_fit_ids=list(rec['cold_start_fit_ids']),blocked_reason=rec.get('blocked_reason'),fits=fits,
+  return dict(substance_id=sid,cas=rec['cas'],inchikey=rec.get('inchikey'),name_zh=rec['name_zh'],molar_mass_kg_mol=rec['molar_mass_kg_mol'],runtime_eligible=rec['runtime_eligible'],cold_start_fit_ids=list(rec['cold_start_fit_ids']),cold_start_chains=self._chains(rec),blocked_reason=rec.get('blocked_reason'),fits=fits,
    heat_capacity_j_kg_k=hc.get('value_j_kg_k'),heat_capacity_temperature_k=hc.get('temperature_k'),heat_capacity_evidence=hc.get('evidence'),liquid_density_kg_m3=de.get('value_kg_m3'),liquid_density_temperature_k=de.get('temperature_k'),dielectric_2450mhz=diel,
    sealed_vessel_reference=[dict(fill_volume_m3=x['fill_volume_m3'],vessel_volume_m3=x['vessel_volume_m3'],temperature_k=x['temperature_k'],pressure_psi_reading=float(x['pressure_psi'])) for x in rec.get('sealed_vessel_reference',[]) if not x.get('source_anomaly')],
    licence_flags=list(rec.get('licence_flags',[])),template_source=TEMPLATE_REL,evidence='public_reference_data_not_this_vial_state')
+ @staticmethod
+ def _chains(rec):
+  out=[]
+  for fid in rec['cold_start_fit_ids']:
+   ch=fit_chain(rec,fid)
+   if ch:out.append(dict(fit_id=fid,chain_fit_ids=[s['fit_id'] for s in ch['segments']],runtime_interval_k=list(ch['range_k'])))
+  return out
  def _gas_ready(self):return self.gas['connected'] and 550000<=self.gas['pressure_pa']<=600000 and self.gas['flow_l_min']>50
  def _equilibrium(self,t):
-  s=self.sample;f=s['fit'];ps=1e5*10**(f['A']-f['B_k']/(t+f['C_k']));mv=min(s['mass_kg'],ps*s['headspace_m3']*s['mw']/(8.314462618*t));pv=mv/s['mw']*8.314462618*t/s['headspace_m3']
+  s=self.sample;ps=chain_psat_pa(s['chain'],t);mv=min(s['mass_kg'],ps*s['headspace_m3']*s['mw']/(8.314462618*t));pv=mv/s['mw']*8.314462618*t/s['headspace_m3']
   return mv,pv+s['noncondensable_pressure_pa']*t/s['temperature_k']
  def _energy(self,t):
   s=self.sample;mv,_=self._equilibrium(t);return s['capacity']*(t-s['temperature_k'])+s['latent_j_kg']*(mv-s['initial_vapor_kg'])
@@ -158,7 +207,7 @@ class AntonpaarMonowave400Runtime:
   if a['cool_to_k']>a['target_k'] or a['ramp_s']+a['hold_s']>360000:raise ActionRejected('INVALID_ARGUMENT')
   s=s or self.sample
   if s:
-   lo,hi=s['fit']['runtime_temperature_range_k']
+   lo,hi=s['chain']['range_k']
    if not lo<=min(a['cool_to_k'],s['temperature_k'])<=max(a['target_k'],s['temperature_k'])<=hi or a['cool_to_k']<298.15:raise ActionRejected('PRECONDITION_FAILED')
  def invoke(self,capability,**a):
   if capability not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
@@ -189,8 +238,8 @@ class AntonpaarMonowave400Runtime:
    lo,hi=fit['runtime_temperature_range_k']
    if not lo<=a['temperature_k']<=min(hi,323.15) or not lo<=298.15<=hi:raise ActionRejected('PRECONDITION_FAILED')
    cp,cp_source=self._heat_capacity(rec,a['heat_capacity_j_kg_k'])
-   s=copy.deepcopy(a);s.update(fit=copy.deepcopy(fit),mw=rec['molar_mass_kg_mol'],headspace_m3=30e-6-a['volume_m3'],heat_capacity_j_kg_k=cp,heat_capacity_source=cp_source,capacity=a['mass_kg']*cp+a['vial_heat_capacity_j_k'])
-   t=a['temperature_k'];ps=1e5*10**(fit['A']-fit['B_k']/(t+fit['C_k']));s['initial_vapor_kg']=min(a['mass_kg'],ps*s['headspace_m3']*s['mw']/(8.314462618*t));s['latent_j_kg']=8.314462618*math.log(10)*fit['B_k']*t*t/(t+fit['C_k'])**2/s['mw']
+   s=copy.deepcopy(a);s.update(fit=copy.deepcopy(fit),chain=copy.deepcopy(fit_chain(rec,a['fit_id'])),mw=rec['molar_mass_kg_mol'],headspace_m3=30e-6-a['volume_m3'],heat_capacity_j_kg_k=cp,heat_capacity_source=cp_source,capacity=a['mass_kg']*cp+a['vial_heat_capacity_j_k'])
+   t=a['temperature_k'];ps=chain_psat_pa(s['chain'],t);s['initial_vapor_kg']=min(a['mass_kg'],ps*s['headspace_m3']*s['mw']/(8.314462618*t));s['latent_j_kg']=8.314462618*math.log(10)*fit['B_k']*t*t/(t+fit['C_k'])**2/s['mw']
    if ps+a['noncondensable_pressure_pa']>120000 or s['initial_vapor_kg']>=a['mass_kg']:raise ActionRejected('PRECONDITION_FAILED')
    self.sample=s;self.temperature=t;self.absorbed=0.;self.heat_out=0.;self.input_kg+=a['mass_kg'];self.input_m3+=a['volume_m3'];self.history=[];self.history_truncated=False;r=dict(configured=True,attachment_event='host_attach:'+a['container_id'])
   elif capability=='sample.unload':
@@ -222,7 +271,7 @@ class AntonpaarMonowave400Runtime:
   while left>1e-9:
    h=min(.1,left);s=self.sample;active=self.phase=='running';self.output_w=0.;self.actual_rpm=0.
    if s:
-    old=self.temperature;lo,hi=s['fit']['runtime_temperature_range_k'];ua=s['passive_ua_w_k']+(s['cooling_ua_w_k'] if self._gas_ready() and (self.stage=='cooling' or not active) else 0.)
+    old=self.temperature;lo,hi=s['chain']['range_k'];ua=s['passive_ua_w_k']+(s['cooling_ua_w_k'] if self._gas_ready() and (self.stage=='cooling' or not active) else 0.)
     if active:
      self.elapsed_s+=h;self.actual_rpm=self.method['stir_rpm']
      if self.stage=='heating' and old>=self.method['target_k']-.1 and self.elapsed_s>=self.method['ramp_s']:self.stage='holding'
@@ -234,7 +283,7 @@ class AntonpaarMonowave400Runtime:
       self.output_w=min(self.method['power_limit_w'],max(0.,(ua*(target-298.15)+20*(target-old))/s['absorption_fraction']))
      if self.elapsed_s>=360000:self.phase='failed';self.fault='maximum_program_time';self.stage='cooling';self.output_w=0.
     loss=ua*(old-298.15)*h;absorbed=self.output_w*s['absorption_fraction']*h;u=self._energy(old);wanted=u+absorbed-loss
-    # Explicit no-extrapolation temperature boundary. Source fit is never switched.
+    # Explicit no-extrapolation temperature boundary: the upper end of the fit chain (1.2.3; fits switch by temperature inside it).
     new=self._invert(max(self._energy(lo),min(self._energy(hi),wanted)),lo,hi)
     if active and self._equilibrium(new)[1]>self.method['pressure_limit_pa']:
      a,b=old,new
@@ -449,7 +498,7 @@ class AntonpaarMonowave400Session:
         h._requests[key]=(digest,copy.deepcopy(response)); return response
 
     def _guard(self,capability_id,arguments):
-        """An agent may not stop another agent's running experiment (direct call or panel gesture alike; lead rule 2026-10-19).  The mains switch
+        """An agent may not stop another agent's running experiment (direct call or panel gesture alike; rule 2026-10-19).  The mains switch
         (power.set) is a hard switch and the lid a physical part: never refused; a switch-off cancels the run as a power loss, the lid lock refuses
         opening during a run for everyone."""
         h=self._host; owner=h._owners.get(h.operation_id)
@@ -482,7 +531,7 @@ def export_antonpaar_monowave400_contract_metadata():
     for key,(inp,out,components,meaning,kind,vis,example,effects) in CAPS.items():
         async_=key=='acquisition.start'; pre=[]
         conditions={
-         'acquisition.start':('供电、已装密闭G30、闭盖锁紧、冷却气就绪、选定拟合覆盖程序',['power.enabled','sample.loaded','lid.lift_m','lock.travel_m','gas.ready'],'powered and loaded and lift<=1e-5 and lock>=.009 and gas_ready and chosen_fit_covers_method'),
+         'acquisition.start':('供电、已装密闭G30、闭盖锁紧、冷却气就绪、装样拟合起的拟合链覆盖程序（1.2.3）',['power.enabled','sample.loaded','lid.lift_m','lock.travel_m','gas.ready'],'powered and loaded and lift<=1e-5 and lock>=.009 and gas_ready and fit_chain_covers_method'),
          'sample.configure':('受信任宿主、空位开盖、真实物性拟合、低温低压安全封装；比热为null时需模板含NIST液相Cp',['sample.loaded','lid.lift_m'],'empty and lift>=.14 and compatible_sealed_g30 and valid_fit and initial_T<=323.15 and initial_P<=120000 and (heat_capacity given or template liquid Cp within 10 K of 298.15 K)'),
          'sample.unload':('受信任宿主、开盖、有样且热压安全',['sample.loaded','lid.lift_m'],'loaded and lift>=.14 and safe'),
          'lid.set_lift':('未运行、未锁紧且热压安全',['cycle.phase','lock.travel_m'],'not running and unlocked and (closed or safe)'),

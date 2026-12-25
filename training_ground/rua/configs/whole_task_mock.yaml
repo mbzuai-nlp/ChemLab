@@ -1,0 +1,21 @@
+# Whole-task plumbing on CPU: robot_harness runner + chemlab text world; every robot verb whose class has a frozen program runs it
+# against the B2 mock host (stand-in step task mock/1/<class>), the rest falls back to robot_harness's mock executor (rate 0).
+#   robot_harness/run.sh run rua/configs/whole_task_mock.yaml --out <dir>          (mock host on :18971 first)
+# PLUMBING ONLY (mock host; the commit is the mock readout, not Isaac where()).
+name: rua-mock__gold__shell
+tasks: [l4_leak_hunt_1]
+executor: rua
+executor_cfg:
+  session: http
+  host_url: "http://127.0.0.1:18971"
+  fallback: scripted
+  fallback_backend: mock
+  perception: truth
+  frames: placeholder
+  agent: gold
+  instrument_classifier: none
+  rows_path: rua/results/1205_1525/tasks.jsonl
+agent: gold
+profile: shell
+inproc: true
+workers: 1

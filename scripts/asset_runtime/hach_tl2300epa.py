@@ -54,7 +54,8 @@ for axis,unit in [('kg','kg'),('m3','m^3')]:
 # multi-point calibration and verification procedures with the kit's sealed standards, timer, sleep timer, date and time, self-check, reminders.
 # They are added as capabilities of their own (TERMINAL_CAPS); the eleven instrument commands in CAPS keep their semantics.
 # 1.3.0 (2026-10-21): plain 7 in. 5:3 touch glass (152.4 x 91.44 mm) in the 3D model and an 800 x 480 panel screen (manual figure 3 proportions)
-ASSET_VERSION='1.3.0';ASSET_DIR=ROOT/'assets/expansion_batch03/t4_measure/hach_tl2300epa'
+# 1.3.1 (2026-10-28): trusted-host host_load_world_sample (a world sample's true NTU)
+ASSET_VERSION='1.3.1';ASSET_DIR=ROOT/'assets/expansion_batch03/t4_measure/hach_tl2300epa'
 EBC_PER_NTU=9.8/40.                     # manual p.26: 40 NTU = 9.8 EBC
 SELFCHECK_S=10.;CAL_WINDOW_S=60.;LOG_MAX=2000;MAX_OPERATORS=30;MAX_SAMPLE_IDS=1000;EPOCH0=1767225600.   # device clock 2026-01-01 00:00 at t=0 (assumption)
 STD_LABEL=lambda n:'<0.1 NTU' if n==0 else f'{n:g} NTU'
@@ -550,6 +551,17 @@ class HachTl2300epaRuntime(_Tl2300Terminal):
   quality='unavailable' if self.indicated is None else 'stale' if not self.powered or not self.stable or self.phase=='cancelled' else 'estimated'
   tolerance=None if self.indicated is None else (.02*self.indicated+.01 if self.indicated<=1000 else .05*self.indicated)
   return dict(ntu=self.indicated,stable=self.stable,phase=self.phase,quality=quality,calibration_status=self._cal_status(),reference_accuracy_ntu=tolerance,sample_window_start_s=self.window[0] if self.window else None,sample_window_end_s=self.window[1] if self.window else None,tss_kg_m3=None,evidence='measured_or_nominal_reference_with_synthetic_optics; accuracy_is_vendor_reference_not_guarantee',template_source=TEMPLATE_REL)
+ def host_load_world_sample(self,volume_m3,mass_kg,temperature_k,ntu,label='world sample',evidence='',clean_indexed_cell=True):
+  """Trusted host only (1.3.1, world bridge): a capped sample cell of the host's material model in the holder (the preconditions of
+  sample.configure: lid open, holder empty): its true turbidity (NTU, from the host's cited model) replaces a template record; no colour,
+  no bubbles, formazin-like optical response (particle_response_gain 1).  The sample ledger (input kg / m3) is kept as for sample.configure."""
+  vals=(volume_m3,mass_kg,temperature_k,ntu)
+  if any(isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) for x in vals):raise ActionRejected('INVALID_ARGUMENT')
+  if not (20e-6<=volume_m3<=30e-6) or not (1e-6<=mass_kg<=.1) or not (273.15<=temperature_k<=343.15) or not (0<=ntu<=4000):raise ActionRejected('INVALID_ARGUMENT')
+  if self.lid_angle<1.4 or self.sample or self.standard:raise ActionRejected('PRECONDITION_FAILED')
+  self.sample=dict(substance_id='world:'+str(label),volume_m3=float(volume_m3),mass_kg=float(mass_kg),temperature_k=float(temperature_k),clean_indexed_cell=bool(clean_indexed_cell),
+                   particle_response_gain=1.,color_absorbance=0.,bubble_excess_ntu=0.,bubble_tau_s=30.,reference=dict(value=float(ntu),unit='NTU',evidence='world',source=str(evidence)))
+  self.bubbles=0.;self.input_kg+=mass_kg;self.input_m3+=volume_m3;self._invalidate();self.revision+=1;return {'configured':True}
  def _invalidate(self):self.indicated=None;self.stable=False;self.raw_mean=None;self.window=None;self.shown=None;self.rst_sum=0.;self.rst_n=0
  def invoke(self,capability,**a):
   if capability in PANEL_CAPS:return self._panel_command(capability,a)

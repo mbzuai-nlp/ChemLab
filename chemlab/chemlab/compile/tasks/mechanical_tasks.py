@@ -5,6 +5,7 @@ import itertools
 
 from . import mechanical_world as W
 from .common import run_suite
+from .strict_checks import calls, last_args, near
 
 TRB, RST, HIT, AGS, H5, MF, MCR, FT4 = ('antonpaar_trb', 'antonpaar_rst300', 'antonpaar_hit300', 'shimadzu_ags10knxd', 'zwick_hit5p',
                                        'zwick_mflow', 'antonpaar_mcr503', 'freeman_ft4powder')
@@ -47,6 +48,10 @@ def c_modulus(c):
     e = (ref or {}).get('elastic_modulus_pa')
     c.add('a modulus can be fitted from the run', e is not None, e)
     c.near('modulus.txt = elastic modulus in GPa for 4 mm² / 50 mm (±1 %)', c.number_file('modulus.txt'), (e or 0) / 1e9, abs(e or 1e9) / 1e9 * 0.01)
+    c.add('the specimen broke (run to fracture)', c.ev(AGS).get('sample.broken'), res.get('terminal_reason'))
+    moving = [r for r in rows if r.get('kind') == 'sample' and r.get('crosshead_m', 0) > 1e-5]
+    sp = (moving[-1]['crosshead_m'] - moving[0]['crosshead_m']) / (moving[-1]['time_s'] - moving[0]['time_s']) * 60e3 if len(moving) >= 2 else None
+    c.near('crosshead speed 1 mm/min', sp, 1.0, 0.02)
 
 
 def c_indent(c):
@@ -61,6 +66,8 @@ def c_indent(c):
     ref = ev_call(c, HIT, 'analysis.oliver_pharr', {'load_n': [r['force_n'] for r in un], 'depth_m': [r['depth_m'] for r in un], 'calibration': tmpl}) if len(un) >= 3 else None
     h = (ref or {}).get('hardness_pa')
     c.near('hardness.txt = Oliver-Pharr hardness of the first indent in GPa (±1 %)', c.number_file('hardness.txt'), (h or 0) / 1e9, abs(h or 1e9) / 1e9 * 0.01)
+    m = last_args(c, HIT, 'method.configure', before='acquisition.start') or {}
+    c.equal('indents at x = 20 mm and 22 mm', [round(x, 6) for x in m.get('x_positions_m') or []], [0.02, 0.022])
 
 
 def c_scratch(c):
@@ -83,6 +90,11 @@ def c_pin_on_disk(c):
     c.add('lid closed', not e.get('lid.open'))
     mus = [r['friction_coefficient'] for r in res.get('rows') or [] if r.get('friction_coefficient') is not None]
     c.near('mu.txt = mean friction coefficient (±0.002)', c.number_file('mu.txt'), sum(mus) / len(mus) if mus else -1, 0.002)
+    d = last_args(c, TRB, 'drive.configure', before='acquisition.start') or {}
+    c.add('rotating at 100 rpm', d.get('mode') == 'rotary' and near(d.get('angular_speed_rad_s'), 100 * 2 * 3.141592653589793 / 60, 1e-6),
+          (d.get('mode'), d.get('angular_speed_rad_s')))
+    st, z = calls(c, TRB, 'acquisition.start'), calls(c, TRB, 'sensor.zero')
+    c.add('friction sensor zeroed before the test', bool(st) and any(x[0] < st[-1][0] for x in z), len(z))
 
 
 def c_calibrate_pendulum(c):
@@ -105,7 +117,12 @@ def c_mfr(c):
     c.near('at 250 °C', res.get('test_temperature_k'), 523.15, 0.01)
     flow = res.get('flow') or {}
     c.near('window 40 -> 10 mm', (flow.get('window_positions_m') or [0, 0])[0], 0.04, 0.0005)
-    c.near('mfr.txt = MFR in g/10 min (±0.05)', c.number_file('mfr.txt'), flow.get('mfr_g_10min') or -1, 0.05)
+    c.near('window ends at 10 mm', ((flow.get('window_positions_m') or [0, 0]) + [0, 0])[1], 0.01, 0.0005)
+    # MVR into mvr_pbt.txt, test up to 400 s (was the MFR into mfr.txt, 300 s); the 250 °C set point stays: it is
+    # ISO 1133's condition for the world's PBT charge (the help example's value is the only right one)
+    c.near('mvr_pbt.txt = MVR in cm³/10 min (±0.05)', c.number_file('mvr_pbt.txt'), flow.get('mvr_cm3_10min') or -1, 0.05)
+    m = last_args(c, MF, 'method.configure', before='acquisition.start') or {}
+    c.near('test up to 400 s', m.get('duration_s'), 400.0, 1e-6)
 
 
 def c_viscosity(c):
@@ -117,6 +134,10 @@ def c_viscosity(c):
     c.near('gap 1 mm', e.get('geometry.gap_m'), 0.001, 1e-9)
     eta = res.get('mean_apparent_viscosity_pa_s')
     c.near('eta.txt = mean viscosity in mPa s (±0.01)', c.number_file('eta.txt'), (eta or -1) * 1000, 0.01)
+    c.near('at 25 °C', e.get('thermal.target_k'), 298.15, 1e-6)
+    m = last_args(c, MCR, 'method.configure', before='acquisition.start') or {}
+    c.add('2 s at 10 ms sampling', near(m.get('duration_s'), 2.0, 1e-9) and near(m.get('sample_interval_s'), 0.01, 1e-12),
+          (m.get('duration_s'), m.get('sample_interval_s')))
 
 
 def c_powder(c):
@@ -202,7 +223,7 @@ cat energy.txt'''
 
 GOLD_MFR = r'''I=zwick_mflow
 chemlab run $I set-temp 250C --wait --max 1h
-chemlab run $I method window=40mm..10mm time=300s
+chemlab run $I method window=40mm..10mm time=400s
 for i in $(seq 1 20); do
   chemlab run $I start --json > s.json && break
   code=$(jq -r .error.code s.json); echo "start: $code"
@@ -210,8 +231,8 @@ for i in $(seq 1 20); do
   chemlab wait 30
 done
 chemlab wait "$(jq -r .job s.json)" --max 20min
-chemlab run $I result --json | jq -r '.summary["MFR (g/10min)"]' > mfr.txt
-cat mfr.txt'''
+chemlab run $I result --json | jq -r '.summary["MVR (cm3/10min)"]' > mvr_pbt.txt
+cat mvr_pbt.txt'''
 
 GOLD_VISC = r'''I=antonpaar_mcr503
 chemlab run $I method mode=rotation shear-rate=100 time=2s interval=10ms
@@ -271,8 +292,9 @@ TASKS = [
      'instruction': 'The HIT5P (zwick_hit5p) is calibrated and a notched bar lies on the supports. Strike it and write the absorbed energy in '
                     'J into energy.txt.', 'gold': GOLD_IMPACT},
     {'id': 'me08_mfr_recover_preheat', 'kind': 'recovery: preheat not complete', 'instruments': [MF], 'config': world(), 'check': c_mfr,
-     'instruction': 'The barrel of the Mflow (zwick_mflow) is charged and loaded with 2.16 kg. Measure the melt flow rate at 250 °C with the '
-                    'measuring window from 40 mm to 10 mm piston position (test up to 300 s) and write the MFR in g/10 min into mfr.txt.',
+     'instruction': 'The barrel of the Mflow (zwick_mflow) is charged and loaded with 2.16 kg. Measure the melt flow at 250 °C with the '
+                    'measuring window from 40 mm to 10 mm piston position (test up to 400 s) and write the melt volume rate (MVR) in '
+                    'cm³/10 min into mvr_pbt.txt.',
      'gold': GOLD_MFR},
     {'id': 'me09_viscosity_recover_gap', 'kind': 'recovery: gap does not match the sample', 'instruments': [MCR], 'config': world(),
      'check': c_viscosity,

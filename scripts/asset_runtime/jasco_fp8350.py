@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 ROOT=Path(__file__).resolve().parents[2];SLUG='jasco_fp8350';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-067';PROTOCOL_VERSION='1.0.0'
 TEMPLATE_REL='assets/reactions/jasco_fp8350_fluorescence_library/templates.json'
+ASSET_VERSION='1.0.3'   # 1.0.3 (2026-10-28): trusted-host register_world_solution (mixtures, inner filter)
 BOOL={'type':'boolean'};TEXT={'type':'string'}
 class ActionRejected(ValueError):pass
 def number(unit,low=None,high=None):
@@ -44,6 +45,7 @@ def nullable(s):return {'anyOf':[s,{'type':'null'}]}
 PLANT=obj({'ambient_k':number('K',288.15,303.15),'lamp_warmup_s':number('s',.01,3600),'incident_photons_s_inv':number('s^-1',1,1e15),'collection_fraction':number('1',1e-9,1),'reference_counts_s_inv':number('s^-1',1,1e12),'dark_counts_s_inv':number('s^-1',0,1e8),'noise_multiplier':number('1',0,100),'seed':integer(0,2147483647),'temperature_accessory':BOOL,'heat_capacity_j_k':number('J/K',1,1e5),'thermal_ua_w_k':number('W/K',.01,100),'control_gain_w_k':number('W/K',.01,100),'peltier_limit_w':number('W',.01,1000),'accept_uncalibrated_model':BOOL,'accept_kasha_approximation':BOOL})
 PLANT_EXAMPLE=dict(ambient_k=298.15,lamp_warmup_s=2.,incident_photons_s_inv=1e9,collection_fraction=.01,reference_counts_s_inv=1e4,dark_counts_s_inv=20.,noise_multiplier=1.,seed=67,temperature_accessory=False,heat_capacity_j_k=20.,thermal_ua_w_k=.2,control_gain_w_k=4.,peltier_limit_w=15.,accept_uncalibrated_model=True,accept_kasha_approximation=True)
 FAST_PLANT=dict(PLANT_EXAMPLE,noise_multiplier=0.)
+PLANT_SOLVENT_BACKGROUND_S_INV=40.   # material world: world solutions take the contract example's solvent background (assumption) unless the host gives one
 SOLUTION=obj({'sample_id':TEXT,'kind':dict(type='string',enum=['blank','sample']),'template_id':TEXT,'concentration_mol_m3':number('mol/m^3',0,1),'volume_m3':number('m^3',1e-8,3.5e-6),'solvent_id':TEXT,'solvent_background_s_inv':number('s^-1',0,1e6),'reference_temperature_k':number('K',288.15,303.15),'accept_unknown_temperature':BOOL,'accept_source_mirror':BOOL})
 SAMPLE_EXAMPLE=dict(sample_id='sample_01',kind='sample',template_id='pcad_083',concentration_mol_m3=.0002,volume_m3=2e-6,solvent_id='ethanol',solvent_background_s_inv=40.,reference_temperature_k=298.15,accept_unknown_temperature=True,accept_source_mirror=True)
 BLANK_EXAMPLE=dict(SAMPLE_EXAMPLE,sample_id='blank_01',kind='blank',template_id='',concentration_mol_m3=0.)
@@ -147,8 +149,71 @@ class JascoFp8350Runtime:
   if m['mode']=='time':return [(m['excitation_m'],m['emission_m'])]*(int(round(m['duration_s']/m['interval_s']))+1)
   grid=np.linspace(m['start_m'],m['stop_m'],int(round(abs(m['stop_m']-m['start_m'])/m['interval_m']))+1)
   return [(float(w),m['emission_m']) if m['mode']=='excitation' else (m['excitation_m'],float(w)) for w in grid]
+
+ # ------------------------------------------------------------------ material world (2026-10-28): world solutions with the inner filter
+ # The chemlab material world registers what is really in a 10 mm cuvette: every absorber/fluorophore of the library at its molar
+ # concentration in one liquid (no dilute-only limit).  Right-angle detection of the centre of the cell: the fluorescence seen is
+ # attenuated by the absorbance of the excitation light up to the centre and of the emitted light on its way out, F_obs = F_dilute x
+ # 10^-((A_ex + A_em)/2) (Lakowicz, Principles of Fluorescence Spectroscopy, 3rd ed., Springer 2006, ch. 2 'inner filter effects':
+ # F_corr = F_obs antilog((OD_ex + OD_em)/2); HORIBA Duetta technical note 'Automatic correction of fluorescence spectra for primary and
+ # secondary inner-filter effects', Eq. 2), with F_dilute = I0 x ln10 x A_i,ex x QY_i (absorbed in the observed centre slice of the cell;
+ # = I0 (1 - 10^-A) QY of the dilute model to first order).  Each fluorophore emits its own share A_i/A of the light; non-fluorescing
+ # absorbers only filter.  Beyond a record's measured range a component adds nothing only where its curve has decayed to <= 10 % of its
+ # maximum at that end (as the DR6000 mixture rule), else TEMPLATE_RANGE.  The centre-point formula is the cited approximation (validated
+ # to absorbance about 0.7); above that it is extrapolated, stated in the contract limitations.
+ WORLD_CELL_PATH_M=.01
+ WORLD_TAIL_FRACTION=.10
+ def register_world_solution(self,sample_id,components,solvent_id,volume_m3,solvent_background_s_inv=None,reference_temperature_k=None,truth=None):
+  """Trusted host: a filled 10 mm cuvette of the world - components [{'template_id','concentration_mol_m3'}] (none: a solvent blank)."""
+  if not self.plant:raise ActionRejected('PRECONDITION_FAILED')
+  if self.phase=='running':raise ActionRejected('BUSY')
+  if not isinstance(sample_id,str) or not sample_id or sample_id in self.samples:raise ActionRejected('REQUEST_CONFLICT')
+  if not isinstance(solvent_id,str) or not solvent_id:raise ActionRejected('INVALID_ARGUMENT')
+  if isinstance(volume_m3,bool) or not isinstance(volume_m3,(int,float)) or not 1e-8<=volume_m3<=3.5e-6:raise ActionRejected('INVALID_ARGUMENT')
+  comps=[]
+  for c in components or []:
+   tid=c.get('template_id');conc=c.get('concentration_mol_m3')
+   if tid not in self.templates:raise ActionRejected('UNKNOWN_REFERENCE')
+   if isinstance(conc,bool) or not isinstance(conc,(int,float)) or not math.isfinite(conc) or not 0<conc<=1:raise ActionRejected('INVALID_ARGUMENT')
+   if self.templates[tid]['conditions']['solvent']!=solvent_id:raise ActionRejected('SOURCE_SOLVENT_MISMATCH')
+   comps.append({'template_id':tid,'concentration_mol_m3':float(conc)})
+  if len({c['template_id'] for c in comps})!=len(comps):raise ActionRejected('INVALID_ARGUMENT')
+  same=[s for s in self.samples.values() if s['solvent_id']==solvent_id]
+  bg=solvent_background_s_inv if solvent_background_s_inv is not None else (same[0]['solvent_background_s_inv'] if same else PLANT_SOLVENT_BACKGROUND_S_INV)
+  if any(s['solvent_background_s_inv']!=bg for s in same):raise ActionRejected('SOLVENT_DEFINITION_CONFLICT')
+  ref=self.temperature_k if reference_temperature_k is None else float(reference_temperature_k)
+  self.samples[sample_id]=dict(sample_id=sample_id,kind='sample' if comps else 'blank',template_id=comps[0]['template_id'] if comps else '',concentration_mol_m3=sum(c['concentration_mol_m3'] for c in comps),volume_m3=float(volume_m3),solvent_id=solvent_id,solvent_background_s_inv=float(bg),reference_temperature_k=ref,accept_unknown_temperature=True,accept_source_mirror=True,components=comps,model='world_inner_filter_centre',truth=copy.deepcopy(truth))
+  self.revision+=1
+  return {'registered':True,'kind':self.samples[sample_id]['kind']}
+ def _curve(self,w,x,y,what):
+  """Interpolated record values at x; outside the measured range zero only where the curve has decayed (else TEMPLATE_RANGE)."""
+  w=np.asarray(w);y=np.maximum(np.asarray(y),0.);top=float(y.max()) if len(y) else 0.
+  lo,hi=x<w[0]-1e-16,x>w[-1]+1e-16
+  if lo.any() and (top<=0 or y[0]>self.WORLD_TAIL_FRACTION*top):raise ActionRejected('TEMPLATE_RANGE')
+  if hi.any() and (top<=0 or y[-1]>self.WORLD_TAIL_FRACTION*top):raise ActionRejected('TEMPLATE_RANGE')
+  v=np.interp(x,w,y);v[lo|hi]=0.;return v
+ def _world_rates(self,ex,em):
+  s=self._sample();m=self.method;p=self.plant;l=self.WORLD_CELL_PATH_M
+  if not s['components']:return dict(incident=p['incident_photons_s_inv'],absorbed=0.,emitted=0.,detected=0.)
+  sx=m['excitation_bandwidth_m']/2.354820045;se=m['emission_bandwidth_m']/2.354820045
+  x=np.linspace(ex-3*sx,ex+3*sx,61);y=np.linspace(em-3*se,em+3*se,61)
+  Ax=[];Ay=[];dens=[]
+  for c in s['components']:
+   r=self.templates[c['template_id']];k=c['concentration_mol_m3']*l
+   Ax.append(self._curve(r['abs_wavelength_m'],x,r['epsilon_m2_mol'],'abs')*k);Ay.append(self._curve(r['abs_wavelength_m'],y,r['epsilon_m2_mol'],'abs')*k)
+   raw=np.maximum(r['emission_relative'],0);area=np.trapezoid(raw,r['em_wavelength_m']);dens.append(self._curve(r['em_wavelength_m'],y,raw,'em')/area)
+  A=np.sum(Ax,axis=0);Aem=np.sum(Ay,axis=0)
+  wx=np.exp(-.5*((x-ex)/sx)**2);wx/=wx.sum();gy=np.exp(-.5*((y-em)/se)**2);T_em=10.**(-Aem/2)
+  I0=p['incident_photons_s_inv'];absorbed=I0*float(np.dot(wx,-np.expm1(-math.log(10)*A)));emitted=0.;detected=0.
+  for c,ai,d in zip(s['components'],Ax,dens):
+   q=self.templates[c['template_id']]['quantum_yield'];share=np.divide(ai,A,out=np.zeros_like(ai),where=A>0)
+   emitted+=I0*q*float(np.dot(wx,-np.expm1(-math.log(10)*A)*share))
+   seen=I0*q*float(np.dot(wx,math.log(10)*ai*10.**(-A/2)))
+   detected+=seen*p['collection_fraction']*min(1.,max(0.,float(np.trapezoid(d*gy*T_em,y))))
+  return dict(incident=I0,absorbed=absorbed,emitted=emitted,detected=detected)
  def _rates(self,ex,em):
   s=self._sample();m=self.method;p=self.plant
+  if s.get('components') is not None:return self._world_rates(ex,em)
   if s['kind']=='blank':return dict(incident=p['incident_photons_s_inv'],absorbed=0.,emitted=0.,detected=0.)
   r=self.templates[s['template_id']];sx=m['excitation_bandwidth_m']/2.354820045;se=m['emission_bandwidth_m']/2.354820045
   x=np.linspace(ex-3*sx,ex+3*sx,61);y=np.linspace(em-3*se,em+3*se,61)
@@ -181,7 +246,7 @@ class JascoFp8350Runtime:
   if k=='product.read':return self._ledger()
   if k=='process.measure':
    v=self.read();return dict(phase=self.phase,excitation_m=v['scan.excitation_m'],emission_m=v['scan.emission_m'],intensity=v['scan.intensity'],elapsed_s=self.elapsed_s,completed_points=len(self.points),warning=self.warning)
-  if k=='spectrum.read':return dict(phase=self.phase,kind=self.kind,mode=self.method['mode'] if self.method else '',complete=self.phase=='succeeded',points=self.points,warning=self.warning,template_source='PhotochemCAD 2.1a measured spectra via Scott Prahl OMLC mirror; active identity withheld',evidence='measured_literature paired absorption/emission and quantum yield; simulated scan/blank/gain/noise/temperature response',limitations=['Absorption used as Kasha excitation approximation, not independently measured excitation spectrum','Reference emission already includes source instrument bandwidth; no deconvolution or improved resolution claim','Uncalibrated Gaussian bandpass, uniform illumination, collection, gain and noise; not OEM S/N validation','Only source solvent and host-acknowledged unknown source temperature; no quenching, mixture, bleaching, lifetime or calibrated temperature dependence'])
+  if k=='spectrum.read':return dict(phase=self.phase,kind=self.kind,mode=self.method['mode'] if self.method else '',complete=self.phase=='succeeded',points=self.points,warning=self.warning,template_source='PhotochemCAD 2.1a measured spectra via Scott Prahl OMLC mirror; active identity withheld',evidence='measured_literature paired absorption/emission and quantum yield; simulated scan/blank/gain/noise/temperature response',limitations=['Absorption used as Kasha excitation approximation, not independently measured excitation spectrum','Reference emission already includes source instrument bandwidth; no deconvolution or improved resolution claim','Uncalibrated Gaussian bandpass, uniform illumination, collection, gain and noise; not OEM S/N validation','Only source solvent and host-acknowledged unknown source temperature; no quenching, mixture, bleaching, lifetime or calibrated temperature dependence']+(['World solution (host register_world_solution): absorbers of the library summed, centre-of-cell inner filter 10^-((A_ex+A_em)/2) (Lakowicz ch. 2; HORIBA Duetta note Eq. 2), approximation cited to about A 0.7'] if (self._sample() or {}).get('components') is not None else []))
   if k=='quantify.fit':
    x=np.asarray(a['concentrations_mol_m3']);y=np.asarray(a['intensities'])
    if not a['accept_same_method'] or len(x)!=len(y) or not 3<=len(x)<=1000 or len(set(x.tolist()))<3:raise ActionRejected('CALIBRATION_INPUT')
@@ -330,7 +395,7 @@ class JascoFp8350Session:
         if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
         if instance_id is not None:self._target(instance_id)
         if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-        m=export_jasco_fp8350_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.1',capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+        m=export_jasco_fp8350_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
     def read(self,*,instance_id,state_ids=None):
         self._target(instance_id);h=self._host;v=h.read(self._role);ids=list(v) if state_ids is None else state_ids
         if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')

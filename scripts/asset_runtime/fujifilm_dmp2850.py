@@ -4,7 +4,7 @@ import copy, importlib.util, json, math
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-SLUG='fujifilm_dmp2850'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-058'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.1.1'
+SLUG='fujifilm_dmp2850'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-058'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.1.2'
 TEMPLATE_REL='assets/reactions/fujifilm_dmp2850_ink_library/templates.json'
 BOOL={'type':'boolean'}; TEXT={'type':'string'}
 
@@ -194,6 +194,7 @@ class FujifilmDmp2850Runtime:
     def invoke(self,capability_id,**arguments):
         if capability_id not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
         validate(CAPS[capability_id][0],arguments);a=copy.deepcopy(arguments);k=capability_id
+        if capability_id in ('thermal.set_temperature',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (contract precondition power.enabled)
         if k=='reference.lookup':return self._reference(a['substance_id'],a['temperature_k'])
         if k=='reference.properties':return self._properties(a['substance_id'])
         if k=='ink.printability':return self._printability(a)

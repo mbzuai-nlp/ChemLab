@@ -1,5 +1,19 @@
-"""SX20 standard stopped-flow; real optical references and explicit synthetic reaction states."""
+"""SX20 standard stopped-flow; real optical references and explicit synthetic reaction states.
+
+1.0.2 (2026-10-28, chemlab material world): trusted-host entry points for reagents from the material world -
+host_register_world_template(record) adds a cited optical record of a world absorber (runtime-owned copy of the template table),
+host_load_world_sample(...) refills the drive syringes with a new reagent pair (the operator's load: drive valves to Load, the old
+drive-syringe contents to waste, the new solutions in, valves back to Drive and the circuit flushed by drives - user manual
+4140Q001 p.30 and p.52), replacing the loaded pair; the reaction is the world's pseudo-first-order rate constant (k1) with a
+colourless product.  The agent-visible capabilities are unchanged.
+
+1.0.3 (2026-10-28): no external flush after every shot - a drive itself pushes the stop volume (>= 7 cell volumes) of fresh
+mixture through the cell and the stop syringe empties automatically, so repeat shots from one load follow each other (manual
+4140Q001 p.30 'Do at least 5 repeat drives', p.44 step 6 four drives to prime, step 8 spectra-kinetics 'an automated series of
+stopped-flow drives').  fluid.needs_flush is no longer set by a shot; fluid.flush (evaluator) stays as an optional operator flush.
+"""
 from __future__ import annotations
+ASSET_VERSION='1.0.4'   # 1.0.4 (2026-11-03): female Luer bores in the drive valves (collision only); 1.0.1: delivered; 1.0.2 (2026-10-28): trusted-host world reagents (host_register_world_template, host_load_world_sample); 1.0.3: repeat shots without an external flush
 import copy,hashlib,importlib.util,json,math
 from pathlib import Path
 import numpy as np
@@ -68,7 +82,7 @@ cap('valves.set',obj({'drive':BOOL}),obj({'drive':BOOL}),['valve_a','valve_b'],'
 cap('power.set',obj({'enabled':BOOL}),obj({'enabled':BOOL}),['power_inlet','controller'],'供电逻辑；断电立即取消但不回滚液量',ex={'enabled':True})
 cap('gas.set',obj({'enabled':BOOL}),obj({'enabled':BOOL}),['gas_inlet','drive_ram'],'宿主确认外部气源连接；不等于实际压力传感/闭环','device_command','evaluator',{'enabled':True})
 cap('method.configure',METHOD,obj({'configured':BOOL}),['monochromator','detector','cell'],'混合比必须等于实装针筒容量比；换探测通道/光程须断电；所选2012手册单通道配置','configuration','agent',METHOD_EXAMPLE)
-cap('acquisition.start',obj({}),obj({'phase':PHASE,'operation_id':TEXT}),['drive_yoke','stop_plunger','stop_valve','cell','detector'],'有限驱动、自动排空停流针筒、停流触发与毫秒死时间；不补造不可见早期样点')
+cap('acquisition.start',obj({}),obj({'phase':PHASE,'operation_id':TEXT}),['drive_yoke','stop_plunger','stop_valve','cell','detector'],'有限驱动、自动排空停流针筒、停流触发与毫秒死时间；不补造不可见早期样点；同一次装液可连续多次驱动采集，无需外部清洗（每次驱动以停流体积≥7倍池体积的新混合液置换池内液体，手册p.30、p.44）')
 cap('acquisition.stop',obj({}),obj({'phase':PHASE}),['drive_ram','stop_plunger'],'停止并保留已消耗试剂/已观测样点，无液量回滚')
 cap('fluid.flush',obj({}),obj({'flushed':BOOL}),['cell','stop_plunger','waste_port'],'宿主已完成外部排液/新缓冲液装池；不是自动清洗机器人','device_command','evaluator')
 cap('process.measure',obj({}),MEASURE,['host_screen'],'最近真实生成观测，无数据null','query')
@@ -95,7 +109,7 @@ slot('valves.angle_rad',number('rad',0,math.pi/2),'rad','两只手动阀同位90
 slot('drive.stroke_m',number('m',0,.08),'m','共同驱动柱塞累计位移，80mm为工程映射行程','scene',c='drive_yoke')
 slot('stop.stroke_m',number('m',0,.08),'m','停流针筒柱塞位移，80mm工程映射','scene',c='stop_plunger')
 slot('stop.valve_angle_rad',number('rad',0,math.pi),'rad','自动Drive/Empty阀180°','scene',c='stop_valve')
-slot('fluid.needs_flush',BOOL,'1','再次采集前需外部完整清洗','derived',c='cell')
+slot('fluid.needs_flush',BOOL,'1','操作者外部清洗标记；1.0.3起采集不再置位（驱动本身置换流路与池内液体，手册p.30、p.44）','derived',c='cell')
 slot('scan.phase',PHASE,'1','操作生命周期')
 slot('scan.stage',dict(type='string',enum=['idle','returning','driving','acquiring']),'1','实际排空/驱动/触发后采样阶段')
 slot('scan.elapsed_s',number('s',0),'s','本次过程经过时间')
@@ -233,7 +247,7 @@ class AppliedSx20Runtime:
     if abs(m['wavelength_m']-t['conditions']['reference_excitation_m'])>1e-15:raise ActionRejected('EXCITATION_REFERENCE_REQUIRED')
     if m['filter_low_m']<t['em_wavelength_m'][0] or m['filter_high_m']>t['em_wavelength_m'][-1]:raise ActionRejected('SOURCE_COVERAGE')
    self._archive_operation();self._result_method=copy.deepcopy(self.method)
-   self.phase='running';self.stage='returning' if self._vs>1e-18 else 'driving';self.elapsed_s=0.;self.points=[];self._drive_volume=0.;self._stop_time=None;self.needs_flush=True;self.warning=''
+   self.phase='running';self.stage='returning' if self._vs>1e-18 else 'driving';self.elapsed_s=0.;self.points=[];self._drive_volume=0.;self._stop_time=None;self.warning=''   # 1.0.3: a shot no longer sets needs_flush
    self._op_count+=1;self.operation_id=self.instance_id+'_op_'+str(self._op_count)
    self._acquire_grid=(np.linspace(0,m['duration_s'],m['points']) if m['timebase']=='uniform' else np.r_[0.,np.geomspace(m['duration_s']/(m['points']-1)**2,m['duration_s'],m['points']-1)]).tolist()
    return dict(phase=self.phase,operation_id=self.operation_id)
@@ -278,6 +292,40 @@ class AppliedSx20Runtime:
    except (RuntimeError,ValueError,ArithmeticError):raise ActionRejected('FIT_UNIDENTIFIABLE') from None
    return dict(**out,evidence='single exponential least squares of caller observations, time zero at first supplied point; scale-normalized fit with conditional covariance, not mechanism identification; two-step traces can be poor fits')
   raise ActionRejected('UNKNOWN_CAPABILITY')
+ def host_register_world_template(self,record):
+  """1.0.2 trusted host: the optical record of a world absorber (keys of a library template: substance_id 'world_*', name, source,
+  conditions {'solvent', ...}, abs_wavelength_m ascending, epsilon_m2_mol, em_wavelength_m, emission_relative, quantum_yield,
+  kinetic_constants_s_inv None, evidence).  Kept in this runtime's own copy of the template table (the shared library is not touched);
+  template.read shows it like a library record."""
+  r=copy.deepcopy(record);sid=r.get('substance_id')
+  if not isinstance(sid,str) or not sid.startswith('world_'):raise ActionRejected('INVALID_ARGUMENT')
+  x=r.get('abs_wavelength_m') or [];e=r.get('epsilon_m2_mol') or []
+  if len(x)<2 or len(x)!=len(e) or any(b<=a for a,b in zip(x,x[1:])) or any((not isinstance(v,(int,float))) or v<0 for v in e):raise ActionRejected('INVALID_ARGUMENT')
+  if not isinstance(r.get('conditions'),dict) or not isinstance(r['conditions'].get('solvent'),str) or not r.get('source'):raise ActionRejected('INVALID_ARGUMENT')
+  for k,v in (('name',sid),('em_wavelength_m',[]),('emission_relative',[]),('quantum_yield',0.),('kinetic_constants_s_inv',None),('evidence','material_world_host_record')):r.setdefault(k,v)
+  self.templates=dict(self.templates);self.templates[sid]=r;self.revision+=1;return {'registered':sid}
+ def host_load_world_sample(self,sample_id,template_id,solvent,stock_concentration_mol_m3,k1_s_inv,k2_s_inv=1e5,intermediate_response=0.,product_response=0.,volume_a_m3=2.5e-6,volume_b_m3=None):
+  """1.0.2 trusted host: the operator loaded a new reagent pair from reservoir syringes (manual p.30, p.52): drive syringe A holds
+  volume_a_m3 of the absorber solution (stock_concentration_mol_m3 of template_id in solvent), B volume_b_m3 (default: its full
+  capacity) of the partner; the pair reacts A -> I -> P with k1 (the world's pseudo-first-order rate constant at this temperature;
+  0 = no reaction) and k2, the optical responses of I and P relative to A.  Any loaded pair is replaced (its drive-syringe contents
+  go to waste); the circuit counts as flushed (needs_flush false).  Not while a shot runs."""
+  if self.phase=='running':raise ActionRejected('BUSY')
+  if not self.plant:raise ActionRejected('PLANT_REQUIRED')
+  if template_id not in self.templates:raise ActionRejected('UNKNOWN_REFERENCE')
+  if solvent!=self.templates[template_id]['conditions']['solvent']:raise ActionRejected('SOLVENT_MISMATCH')
+  vb=self.plant['drive_b_capacity_m3'] if volume_b_m3 is None else volume_b_m3
+  nums=(stock_concentration_mol_m3,k1_s_inv,k2_s_inv,intermediate_response,product_response,volume_a_m3,vb)
+  if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or v<0 for v in nums) or not sample_id:raise ActionRejected('INVALID_ARGUMENT')
+  if stock_concentration_mol_m3>10 or volume_a_m3>2.5e-6*(1+1e-12) or vb>self.plant['drive_b_capacity_m3']*(1+1e-12) or k1_s_inv>1e5 or k2_s_inv>1e5:raise ActionRejected('INVALID_ARGUMENT')
+  old=self.sample['stock_concentration_mol_m3'] if self.sample else 0.
+  self._vw+=self._va+self._vb;self._nw+=self._va*old;self._va=0.;self._vb=0.
+  self.sample=dict(sample_id=str(sample_id),template_id=template_id,solvent=solvent,stock_concentration_mol_m3=float(stock_concentration_mol_m3),k1_s_inv=float(k1_s_inv),
+                   k2_s_inv=float(k2_s_inv),intermediate_response=float(intermediate_response),product_response=float(product_response),accept_hypothetical_kinetics=True,world=True)
+  self._va=float(volume_a_m3);self._vb=float(vb)
+  if self._registered_v<=0:self._vc=self.cell_volume;self._registered_v+=self._vc
+  self._registered_v+=self._va+self._vb;self._registered_n+=self._va*self.sample['stock_concentration_mol_m3']
+  self.needs_flush=False;self.revision+=1;return {'loaded':True}
  def _flow(self,dv):
   m=self.method;ca=self.sample['stock_concentration_mol_m3'];f=m['mix_ratio_a_b']/(1+m['mix_ratio_a_b'])
   # Limit actual transfers by both physical stocks so rounding at exhaustion
@@ -333,7 +381,7 @@ class AppliedSx20Session:
         if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
         if instance_id is not None:self._target(instance_id)
         if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-        m=export_applied_sx20_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.1',capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+        m=export_applied_sx20_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
     def read(self,*,instance_id,state_ids=None):
         self._target(instance_id);h=self._host;v=h.read(self._role);ids=list(v) if state_ids is None else state_ids
         if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')

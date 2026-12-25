@@ -3,7 +3,7 @@ from __future__ import annotations
 import copy,hashlib,importlib.util,json,math
 from pathlib import Path
 import numpy as np
-ROOT=Path(__file__).resolve().parents[2];SLUG='jasco_j1500';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-065';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.1'
+ROOT=Path(__file__).resolve().parents[2];SLUG='jasco_j1500';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-065';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.3'   # 1.0.3 (2026-10-28): trusted-host register_world_solution
 TEMPLATE_REL='assets/reactions/jasco_j1500_cd_library/templates.json'
 R=8.31446261815324;STD_T=273.15;STD_P=101325.;MDEG=math.pi/180000;CD_FACTOR=math.log(10)/4;CD_LIMIT=8000*MDEG
 BOOL={'type':'boolean'};TEXT={'type':'string'}
@@ -137,16 +137,73 @@ class JascoJ1500Runtime:
  def _ready(self):
   if not self.plant or not self.powered or self.opened or not self.lamp or self.lamp_age<self.plant['lamp_warmup_s'] or self.air>.02 or self.n2<=1e-14:raise ActionRejected('OPTICS_NOT_READY')
  def _minimum_flow(self,w):
-  if w>185e-9+1e-16:return 2e-3/60
-  if w>180e-9+1e-16:return 5e-3/60
-  if w>175e-9+1e-16:return 15e-3/60
+  # 1.0.2 (2026-10-27, fix, G6): Spectra Manager v2.5 CFR software manual, 2.1.1 step (2), p.7: 'Nitrogen flow rate for different
+  # measurement wavelength ranges: Up to 185 nm 2 L/min; Up to 180 nm 5 L/min; Up to 175 nm 15 L/min; Less than 175 nm More than 15 L/min'
+  # (hardware manual p.7-8: 2 L/min (more than 185 nm)).  'Up to X nm' includes X: a scan down to 185 nm needs 2 L/min (was 5 L/min), to 180 nm
+  # 5 L/min (was 15), to 175 nm 15 L/min (was 'more than 15'); below 175 nm 'more than 15' (15.001 L/min, assumption for 'more than').
+  if w>=185e-9-1e-16:return 2e-3/60
+  if w>=180e-9-1e-16:return 5e-3/60
+  if w>=175e-9-1e-16:return 15e-3/60
   if w>170e-9+1e-16:return 15.001e-3/60
   raise ActionRejected('PURGE_REQUIREMENT_UNKNOWN')
  def _grid(self):
   m=self.method;n=int(round(abs(m['stop_m']-m['start_m'])/m['interval_m']));return np.linspace(m['start_m'],m['stop_m'],n+1).tolist()
+
+ # ------------------------------------------------------------------ material world (2026-10-28): world solutions of small molecules
+ # The chemlab material world registers a filled cell with the CD and mean absorption curves of its chiral solutes (host-supplied cited
+ # records of the shared spectral library, e.g. camphor-10-sulfonate from the manufacturer's CD scale check, hardware manual 4.3 p.34):
+ # absorbance = (sum c_i eps_i) l, CD = (sum c_i deps_i) l on the records' own wavelength grid (the protein path keeps its 175-240 nm grid).
+ # Below a record's first wavelength other transitions absorb (no data): TEMPLATE_RANGE; beyond its last wavelength a component adds 0
+ # where its CD and absorption curves have decayed to <= 10 % of their maxima (else TEMPLATE_RANGE).  The solvent (water, dilute acids)
+ # is taken as transparent from WORLD_MIN_M up (assumption: the UV absorption edge of liquid water lies near 190 nm).
+ WORLD_MIN_M=250e-9
+ WORLD_MAX_M=950e-9
+ WORLD_TAIL_FRACTION=.10
+ WORLD_OPAQUE=6.     # absorbance added outside the cell material's window: beyond the detector's 0-5 range
+ WORLD_EDGE_M=2e-9      # the band-pass wing may reach 2 nm below a record's first wavelength (edge value held): the manual's own CD scale
+                        # check scans from 250 nm with 1 nm bandwidth (hardware manual 4.3 p.34), and the camphorsulfonate record starts at 250 nm
+ def register_world_solution(self,sample_id,components,solvent_id,path_length_m,volume_m3,cell_shape='rectangular',cell_window_m=None,truth=None):
+  """Trusted host: a filled cell of the world - components [{'record','wavelength_m','delta_epsilon_m2_mol','mean_epsilon_m2_mol',
+  'concentration_mol_m3'}] (none: a solvent blank); cell_window_m: the cell material's transmission range [lo, hi] (catalog data), outside
+  it the cell wall is opaque (absorbance far beyond the detector range: DETECTOR_SATURATED), None = fused quartz."""
+  if not self.plant:raise ActionRejected('PRECONDITION_FAILED')
+  if self.phase=='running':raise ActionRejected('BUSY')
+  if not isinstance(sample_id,str) or not sample_id or sample_id in self.samples:raise ActionRejected('REQUEST_CONFLICT')
+  if cell_shape not in ('rectangular','cylindrical') or not isinstance(solvent_id,str) or not solvent_id:raise ActionRejected('INVALID_ARGUMENT')
+  for v,lo,hi in ((path_length_m,.0001,.02),(volume_m3,1e-10,1e-5)):
+   if isinstance(v,bool) or not isinstance(v,(int,float)) or not lo<=v<=hi:raise ActionRejected('INVALID_ARGUMENT')
+  if cell_shape=='rectangular' and path_length_m<.001:raise ActionRejected('CELL_PATH_RANGE')
+  if volume_m3>path_length_m*(.01*.035 if cell_shape=='rectangular' else math.pi*.01**2):raise ActionRejected('CELL_VOLUME_PROXY')
+  grid=None;lo=self.WORLD_MIN_M;parts=[]
+  for c in components or []:
+   w=np.asarray(c['wavelength_m'],float);d=np.asarray(c['delta_epsilon_m2_mol'],float);e=np.asarray(c['mean_epsilon_m2_mol'],float);k=float(c['concentration_mol_m3'])
+   if w.ndim!=1 or len(w)<2 or d.shape!=w.shape or e.shape!=w.shape or not np.all(np.diff(w)>0) or not math.isfinite(k) or k<=0:raise ActionRejected('INVALID_ARGUMENT')
+   if np.any(e+1e-15<abs(d)/2):raise ActionRejected('NEGATIVE_POLARIZATION_ABSORPTION')
+   lo=max(lo,float(w[0]));parts.append((w,d,e,k))
+  grid=np.unique(np.concatenate([p[0] for p in parts]+[np.linspace(lo,self.WORLD_MAX_M,701)]));grid=grid[grid>=lo-1e-16]
+  A=np.zeros_like(grid);D=np.zeros_like(grid);tail=[]
+  for w,d,e,k in parts:
+   decayed=abs(d[-1])<=self.WORLD_TAIL_FRACTION*max(abs(d).max(),1e-300) and e[-1]<=self.WORLD_TAIL_FRACTION*max(e.max(),1e-300)
+   tail.append(float(w[-1]) if not decayed else self.WORLD_MAX_M)
+   A+=k*np.interp(grid,w,e,right=0.);D+=k*np.interp(grid,w,d,right=0.)
+  hi=min([self.WORLD_MAX_M]+tail)
+  self.samples[sample_id]=dict(sample_id=sample_id,kind='sample' if parts else 'blank',template_id=(components[0].get('record') or 'world') if parts else '',residue_concentration_mol_m3=sum(p[3] for p in parts),path_length_m=float(path_length_m),cell_shape=cell_shape,volume_m3=float(volume_m3),solvent_id=solvent_id,world=True,grid=grid.tolist(),a_coef_m_inv=A.tolist(),d_coef_m_inv=D.tolist(),valid_m=[float(lo),float(hi)],cell_window_m=list(cell_window_m) if cell_window_m else None,records=[c.get('record') for c in components or []],truth=copy.deepcopy(truth))
+  self.revision+=1
+  return {'registered':True,'kind':self.samples[sample_id]['kind'],'valid_m':[float(lo),float(hi)]}
+ def _world_spectral(self,wavelength_m):
+  s=self._sample();m=self.method;sig=m['bandwidth_m']/2.354820045;lo=wavelength_m-3*sig;hi=wavelength_m+3*sig
+  if wavelength_m<s['valid_m'][0]-1e-16 or lo<s['valid_m'][0]-self.WORLD_EDGE_M-1e-16 or hi>s['valid_m'][1]+1e-16:raise ActionRejected('TEMPLATE_RANGE')
+  nodes=np.linspace(lo,hi,61);weight=np.exp(-.5*((nodes-wavelength_m)/sig)**2);weight/=weight.sum();x=np.asarray(s['grid'])
+  a=np.interp(nodes,x,np.asarray(s['a_coef_m_inv']))*s['path_length_m'];d=np.interp(nodes,x,np.asarray(s['d_coef_m_inv']))*s['path_length_m']
+  if s.get('cell_window_m'):a=a+np.where((nodes<s['cell_window_m'][0])|(nodes>s['cell_window_m'][1]),self.WORLD_OPAQUE,0.)
+  left=np.dot(weight,10.**(-(a+d/2)));right=np.dot(weight,10.**(-(a-d/2)))
+  if min(left,right)<=1e-300:raise ActionRejected('DETECTOR_SATURATED')
+  theta=math.atan((math.sqrt(right)-math.sqrt(left))/(math.sqrt(right)+math.sqrt(left)));absorbance=max(0.,-math.log10((left+right)/2))   # no rounding below 0
+  return theta,absorbance
  def _spectral(self,wavelength_m):
   """Two incoherent intensity channels integrated under a normalized Gaussian bandpass."""
   s=self._sample();m=self.method;sig=m['bandwidth_m']/2.354820045;lo=wavelength_m-3*sig;hi=wavelength_m+3*sig
+  if s.get('world'):return self._world_spectral(wavelength_m)
   if lo<175e-9-1e-16 or hi>240e-9+1e-16:raise ActionRejected('TEMPLATE_RANGE')
   nodes=np.linspace(lo,hi,61);weight=np.exp(-.5*((nodes-wavelength_m)/sig)**2);weight/=weight.sum();x=np.arange(175,241)*1e-9
   delta=np.zeros(66) if s['kind']=='blank' else np.asarray(self.templates[s['template_id']]['delta_epsilon_m2_mol'])

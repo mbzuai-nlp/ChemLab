@@ -87,7 +87,8 @@ for k in ['pressure','temperature','volume','density']:slot('display.'+k+'_text'
 # Approximate: no Ultrapyc 5000 manual is saved.  The menu functions follow the predecessor Ultrapyc 1200e operating manual ('up p.N'):
 # Run (Run Parameters, Sample Parameters, Start), Calibrate (cell), System Settings, User ID, Shutdown; the overview screen follows the
 # brochure ('bro p.3': temperature, pressure, valve status, preliminary results).
-ASSET_VERSION='1.2.0';SHUTDOWN_S=60.
+ASSET_VERSION='1.2.5';   # 1.2.4 (2026-11-02): the cell holder's well / sleeve / thermal block / entry collar collide through their walls, the scene through the URDF primitives (geometry / scene only); 1.2.3 (2026-11-02): the lid is taken off along a 20 deg path to behind the holder, the modelled cell is a hidden slot occupant (geometry / scene only); 1.2.2 (2026-10-28): host_load_world_sample
+SHUTDOWN_S=60.
 UP_LANGUAGES=['English','German','French','Spanish','Italian']   # 6-Change Languages (up p.31): the manual names no list; assumed, texts stay English
 UP_SETTINGS=dict(sample_id=dict(type='string',maxLength=16),user_id=dict(type='string',maxLength=16),pressure_unit=enum(['kPa','psig']),gas_name=dict(type='string',maxLength=16),
                  number_reports=BOOL,language=enum(UP_LANGUAGES))
@@ -146,8 +147,23 @@ class AntonpaarUltrapyc5000Runtime:
  def describe(self):return export_antonpaar_ultrapyc5000_contract_metadata()
  def skeleton(self):
   if not self.sample:return 0.
-  s=self.sample;v=s['true_mass_kg']/self.library['substances'][s['reference_id']]['density_kg_m3'];return v*(1+s['volume_expansion_per_k']*(self.temp-s['reference_temperature_k']))+s['closed_pore_m3']
+  s=self.sample;v=s['true_mass_kg']/(s.get('world_density_kg_m3') or self.library['substances'][s['reference_id']]['density_kg_m3']);return v*(1+s['volume_expansion_per_k']*(self.temp-s['reference_temperature_k']))+s['closed_pore_m3']
  def volumes(self):return [self.cell-self.skeleton(),self.ref]
+ def host_load_world_sample(self,sample_id,true_mass_kg,density_kg_m3,open_pore_m3=0.,closed_pore_m3=0.,reference_temperature_k=298.15,volume_expansion_per_k=0.,evidence=''):
+  """Trusted host only (1.2.2, world bridge): a finite solid of the host's material model in the raised cup (the preconditions of
+  sample.load: plant and method configured, no sample, lid lifted, cup raised); its skeletal density (kg/m3, the host's cited mixture
+  value) replaces a density_library record.  open_pore_m3: gas-accessible voids that still take cell space (the powder bed);
+  closed_pore_m3: pores helium does not reach (counted as sample volume).  The cell-capacity rule of sample.load applies."""
+  vals=(true_mass_kg,density_kg_m3,open_pore_m3,closed_pore_m3,reference_temperature_k,volume_expansion_per_k)
+  if any(isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) for x in vals):raise ActionRejected('INVALID_ARGUMENT')
+  if not (1e-7<=true_mass_kg<=3.) or not (100.<=density_kg_m3<=25000.) or not (0<=open_pore_m3<=.00013) or not (0<=closed_pore_m3<=.00013) or not (276.15<=reference_temperature_k<=323.15) or not (0<=volume_expansion_per_k<=.001):raise ActionRejected('INVALID_ARGUMENT')
+  if not self.plant or not self.method or self.sample or self.lid<.11 or self.cup<.10:raise ActionRejected('LOAD_PRECONDITION')
+  s=dict(sample_id=str(sample_id),reference_id='world',true_mass_kg=float(true_mass_kg),closed_pore_m3=float(closed_pore_m3),open_pore_m3=float(open_pore_m3),
+         reference_temperature_k=float(reference_temperature_k),volume_expansion_per_k=float(volume_expansion_per_k),accept_reference_transfer=True,
+         world_density_kg_m3=float(density_kg_m3),evidence=str(evidence))
+  self.sample=s
+  if self.skeleton()+s['open_pore_m3']>=self.cell*.98:self.sample=None;raise ActionRejected('CELL_CAPACITY')
+  self.mass_loaded+=s['true_mass_kg'];self.mass_input=None;self._reset_ambient();self.revision+=1;return {'loaded':True}
  def pressure(self,i):
   if not self.plant:return 101325.
   return sum(self.ns if i==0 else self.nr)*R*self.temp/self.volumes()[i]
@@ -187,6 +203,7 @@ class AntonpaarUltrapyc5000Runtime:
   if k not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
   if k in UNSUPPORTED:raise ActionRejected('UNSUPPORTED')
   validate(CAPS[k][0],a);before=copy.deepcopy({x:v for x,v in self.__dict__.items() if x not in ('library','_panel_session')})
+  if k in ('thermal.set_temperature',) and not self.powered:raise ActionRejected('NOT_READY')   # fix: set points need the instrument switched on (contract precondition power.enabled)
   try:
    result=self._invoke(k,a);validate(CAPS[k][1],result)
    if CAPS[k][4] not in ['query','analysis']:self.revision+=1
@@ -534,7 +551,7 @@ class AntonpaarUltrapyc5000Session:
    response=dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=op,status='accepted' if op else 'succeeded',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result=result,observations={},error=None);h._requests[key]=(digest,copy.deepcopy(response));return response
   except ActionRejected as exc:return dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=None,status='unsupported' if str(exc)=='UNSUPPORTED' else 'rejected',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result={},observations={},error=dict(code=str(exc),message=str(exc),retryable=False,side_effects='none'))
  def _guard(self,capability_id,arguments):
-  """Lead rule 2026-10-19: an agent may not stop another agent's run (measurement, calibration run, leak check), nor change the sample /
+  """rule 2026-10-19: an agent may not stop another agent's run (measurement, calibration run, leak check), nor change the sample /
   user / gas / report settings that go into its report, by a direct call or a panel gesture alike; the evaluator is not restricted.  The rear
   power switch (power.set) is a hard switch and the lid / lock rings are physical parts: never refused; a switch-off cancels the run as a power
   loss, the instrument's own interlocks refuse the lid during a run for everyone."""

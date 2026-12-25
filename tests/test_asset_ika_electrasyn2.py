@@ -84,4 +84,65 @@ class ElectrasynTest(unittest.TestCase):
    with self.assertRaises(ValueError):h.step(dt)
   h.invoke('cap.set_lift',lift_m=.08)
   with self.assertRaises(ActionRejected):h.invoke('sample.configure',**dict(EXAMPLE,working_substance_id='elhajj2024_q290'))
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled, added
+    with the manual locator); switched off they are refused with PRECONDITION_FAILED and the set point is unchanged."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.ika_electrasyn2 import IkaElectrasyn2Runtime as _Rt, ActionRejected as _Rej, export_ika_electrasyn2_contract_metadata as _export
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.ika_electrasyn2 import IkaElectrasyn2Runtime as _Rt, ActionRejected as _Rej, export_ika_electrasyn2_contract_metadata as _export
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch03/t5_automation/ika_electrasyn2/asset.contract.json').read_text())
+        _m = _export()                                                    # the runtime export (the contract copies its preconditions)
+        h = _Rt()
+        if h.powered:
+            h.invoke('power.set', enabled=False)
+        for cap in ['stir.set_speed']:
+            self.assertIn('power.enabled', [s for p in _m['capabilities'][cap]['preconditions'] for s in p['state_ids']], cap)
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            before = h.read('evaluator') if callable(getattr(h, 'read', None)) else None
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+            if before is not None:
+                self.assertEqual(before, h.read('evaluator'), cap)
+
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from mass_budget_r4_check import mass_budget_case
+class MassBudgetR4(mass_budget_case('assets/expansion_batch03/t5_automation/ika_electrasyn2','outputs/expansion_batch03/t5_automation/ika_electrasyn2',documented_kg=1.5)):
+ pass   # geometry (2026-10-27): device mass 1.5 kg (operating instructions p.21, not the 3.72 kg package) + accessories
+class FixRound5EchemWorldCell(unittest.TestCase):
+ """1.1.5 (2026-10-28: trusted-host world cell (host_load_world_cell / host_update_world_cell)."""
+ CELL=dict(container_id='vial_1',volume_m3=8e-6,mass_kg=.008,conductivity_s_m=1.5,electrode_area_m2=1.9e-4,electrode_gap_m=.003,emf_v=.43)
+ def ready(self,**changes):
+  h=IkaElectrasyn2Runtime();h.invoke('power.set',enabled=True);h.invoke('cap.set_lift',lift_m=.08)
+  h.host_load_world_cell(**dict(self.CELL,**changes));h.invoke('cap.set_lift',lift_m=0.);return h
+ def test_constant_current_to_charge_with_circuit_voltage(self):
+  h=self.ready();self.assertTrue(h.connected)
+  h.invoke('method.configure',mode='constant_current',current_a=.01,cell_voltage_v=4.,voltage_limit_v=10.,stop_by='charge',duration_s=360000.,charge_target_c=20.)
+  h.invoke('acquisition.start');h.step(1000.)
+  self.assertAlmostEqual(h.voltage,.43+.01*.003/(1.5*1.9e-4),9)
+  h.step(1500.);self.assertEqual(h.phase,'succeeded');self.assertAlmostEqual(h.charge,20.,9)
+  self.assertIsNone(h.read('evaluator')['truth.working_oxidized_mol'])
+ def test_low_conductivity_trips_the_voltage_limit(self):
+  h=self.ready(conductivity_s_m=1e-5)
+  h.invoke('method.configure',mode='constant_current',current_a=.01,cell_voltage_v=4.,voltage_limit_v=10.,stop_by='time',duration_s=100.,charge_target_c=1.)
+  h.invoke('acquisition.start');h.step(1.);self.assertEqual((h.phase,h.fault),('failed','voltage_limit'));self.assertEqual(h.charge,0.)
+ def test_preconditions_and_update(self):
+  h=IkaElectrasyn2Runtime()
+  with self.assertRaises(ActionRejected):h.host_load_world_cell(**self.CELL)            # cap down
+  h=self.ready()
+  with self.assertRaises(ActionRejected):h.host_load_world_cell(**self.CELL)            # a sample is in
+  with self.assertRaises(ActionRejected):h.host_update_world_cell(working_mol=1.)        # not a circuit value
+  self.assertEqual(h.host_update_world_cell(conductivity_s_m=.5),{'conductivity_s_m':.5})
+  with self.assertRaises(ActionRejected):prepared().host_update_world_cell(conductivity_s_m=.5)   # a library sample is not a world cell
+ def test_library_sample_path_unchanged(self):
+  h=prepared();h.invoke('acquisition.start');h.step(2.4);self.assertEqual(h.phase,'succeeded');self.assertAlmostEqual(h.extent,.8*.02/F,14)
+
+
 if __name__=='__main__':unittest.main()

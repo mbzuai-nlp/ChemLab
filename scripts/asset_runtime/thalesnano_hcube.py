@@ -9,11 +9,15 @@ from asset_runtime import _annotations as _ann
 from pathlib import Path
 from asset_runtime.mt_hx204 import ActionRejected,number,obj,BOOL,TEXT,PHASE
 from asset_runtime.antonpaar_abbematadvanced import validate
-ROOT=Path(__file__).resolve().parents[2];ASSET_TYPE_ID='instrument.thalesnano_hcube';CATALOG_ID='CHEM-020';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.1.1';ASSET_DIR=ROOT/'assets/expansion_batch03/t5_automation/thalesnano_hcube'
+ROOT=Path(__file__).resolve().parents[2];ASSET_TYPE_ID='instrument.thalesnano_hcube';CATALOG_ID='CHEM-020';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.1.2';ASSET_DIR=ROOT/'assets/expansion_batch03/t5_automation/thalesnano_hcube'
 TEMPLATE_REL='assets/reactions/thalesnano_hcube_hydrogenation_library/templates.json';REFERENCE_REL='assets/reactions/thalesnano_hcube_hydrogenation_library/conversion_reference.json'
 R=8.314462618;PN=101325.;TN=273.15;MLMIN=1e-6/60;MH=.00201588;MO=.0319988;MW=MH+.5*MO;MA=.134178;MB=MA+MH;RHO_W=997.
 CARTS={'30mm':(296e-9,.0236),'70mm':(799e-9,.0636)}
 def nullable(s):return {'anyOf':[s,{'type':'null'}]}
+class _Refused(ActionRejected):
+ """A refusal that says its cause and remedy (fix, 2026-10-26); str(exc) stays the declared code."""
+ def __init__(self,code,detail):super().__init__(code);self.detail=detail
+COLLECTORS={'product_01':'product','waste_01':'waste'}                   # the two receivers under the outlet valve (lab vessels)
 def arr(s,n=None):
  a={'type':'array','items':s}
  if n is not None:a.update(minItems=n,maxItems=n)
@@ -32,8 +36,8 @@ CAPS={
  'power.set':(obj({'enabled':BOOL}),obj({'enabled':BOOL}),['power_inlet'],'供电；断电停止流量和电解，不回滚库存','device_command','agent',{'enabled':True},['power.enabled','cycle.phase']),
  'clamp.set_lift':(obj({'lift_m':LIFT}),obj({'lift_m':LIFT}),['cartridge_clamp'],'虚拟柱夹升降；运行/模型高压或高温时禁止打开','device_command','agent',{'lift_m':.05},['clamp.lift_m']),
  'water_lid.set_lift':(obj({'lift_m':WATERLIFT}),obj({'lift_m':WATERLIFT}),['water_lid'],'水箱盖教学升降，运行中禁止','device_command','agent',{'lift_m':.03},['water_lid.lift_m']),
- 'water.fill':(obj({'volume_m3':number('m^3',1e-9,300e-6),'conductivity_s_m':number('S/m',0,7.1e-6)}),obj({'filled':BOOL}),['water_inlet'],'宿主打开水盖补DI水，容量300mL；水质量记账','configuration','evaluator',{'volume_m3':100e-6,'conductivity_s_m':1e-6},['water.volume_m3','truth.input_mass_kg']),
- 'plant.configure':(PLANT,obj({'configured':BOOL,'attachment_event':TEXT}),['cartridge','external_pump','feed_port'],'宿主一次装柱/预充/外接泵；同载液下的肉桂醇形式氢化模型','configuration','evaluator',EXAMPLE,['plant.configured','truth.input_mass_kg','truth.initial_substrate_mol']),
+ 'water.fill':(obj({'volume_m3':number('m^3',1e-9,300e-6),'conductivity_s_m':number('S/m',0,7.1e-6)}),obj({'filled':BOOL}),['water_inlet'],'宿主（实验室/机器人）打开水盖补去离子水，容量300 mL（宣传册p.4）；水质量记账。水来自实验室的去离子水容器：在物质世界中由机器人倒水完成（世界桥调用本命令），没有机器人的实验室由操作员加水，因此不是agent命令（agent不能凭空产生水）','configuration','evaluator',{'volume_m3':100e-6,'conductivity_s_m':1e-6},['water.volume_m3','truth.input_mass_kg']),
+ 'plant.configure':(PLANT,obj({'configured':BOOL,'attachment_event':TEXT}),['cartridge','external_pump','feed_port'],'宿主装柱/预充/外接泵；同载液下的肉桂醇形式氢化模型。1.1.2起可在停泵、夹具打开、常压时重新配置（换柱或换进料/溶剂瓶，载液须相同）：原瓶中余液与管路/柱内持液随旧瓶旧柱移出（计入removed），新的按新输入计；换柱（cartridge_id变化）时动力学须重新配置','configuration','evaluator',EXAMPLE,['plant.configured','truth.input_mass_kg','truth.initial_substrate_mol']),
  'kinetics.configure':(KINETICS,obj({'configured':BOOL}),['cartridge'],'首次运行前明确输入条件性速率与衰减，非厂家内置真实动力学','configuration','evaluator',KINETIC_EXAMPLE,['kinetics.configured','truth.catalyst_activity']),
  'method.configure':(METHOD,obj({'configured':BOOL}),['display_digits','external_pump','electrolyzer','heater'],'流量、参考供氢量、温压目标、时长；只写目标','configuration','agent',METHOD_EXAMPLE,['flow.target_m3_s','hydrogen.target_reference_m3_s','temperature.target_k','pressure.target_abs_pa','method.duration_s']),
  'inlet.set':(obj({'route':INLET}),obj({'route':INLET}),['inlet_valve'],'切换外接泵供液：纯溶剂或底物溶液','device_command','agent',{'route':'sample'},['inlet.route','inlet.angle_rad']),
@@ -45,7 +49,7 @@ CAPS={
  'product.read':(obj({}),obj({'substrate_mol':number('mol',0),'formal_product_mol':number('mol',0),'dissolved_hydrogen_mol':number('mol',0),'conditional_conversion_fraction':nullable(FRAC),'evidence':TEXT}),['product_port'],'宿主读取条件性C9H10O+H2→C9H12O库存，不等于鉴定/真实收率','query','evaluator',{},[]),
  'thermo.lookup':(obj({'substance_id':TEXT,'fit_id':TEXT,'temperature_k':TEMP}),obj({'vapor_pressure_pa':number('Pa',0),'carrier_not_recommended':BOOL,'template_source':TEXT,'evidence':TEXT}),['display_digits'],'纯物质文献温段内蒸气压；材料/反应兼容性不由此保证','query','agent',{'substance_id':'ethanol','fit_id':'1','temperature_k':313.15},[]),
  'calibration.reference':(obj({'liquid_flow_m3_s':{'type':'number','enum':[MLMIN,2*MLMIN,3*MLMIN],'x-unit':'m^3/s'}}),obj({'reported_conversion_fraction':FRAC,'temperature_k':TEMP,'reported_pressure_pa':PRESS,'hydrogen_reference_flow_m3_s':H2FLOW,'substrate_concentration_mol_m3':number('mol/m^3',0),'conditions_zh':TEXT,'template_source':TEXT,'evidence':TEXT}),['display_digits'],'肉桂醇特定配置3个真实稳态参考标签，仅返回原条件，不外推/不隐式标定实例','query','agent',{'liquid_flow_m3_s':2*MLMIN},[]),
- 'collector.unload':(obj({'container_id':TEXT}),obj({'unloaded':BOOL,'attachment_event':TEXT}),['product_port'],'停泵移走产品瓶及其库存，宿主记录释放事件','configuration','evaluator',{'container_id':'product_01'},['truth.removed_mass_kg','collection.product_m3']),
+ 'collector.unload':(obj({'container_id':TEXT}),obj({'unloaded':BOOL,'attachment_event':TEXT}),['product_port'],'停泵移走产品瓶（product_01）或废液瓶（waste_01）及其库存，宿主记录释放事件；两个接收瓶都是实验室容器，运行层不限制其容量（1.1.2）','configuration','evaluator',{'container_id':'product_01'},['truth.removed_mass_kg','collection.product_m3','collection.waste_m3']),
 }
 METHOD_SLOT=dict(type='integer',minimum=1,maximum=5,**{'x-unit':'1'})
 CAPS.update({  # method storage of the touch screen (brochure p.2): five stored methods, assumed count
@@ -99,7 +103,8 @@ class ThalesnanoHcubeRuntime:
   p=self.plant;m=self.method;u=m['liquid_flow_m3_s']/(math.pi*.004**2/4);eps=p['porosity'];d=p['particle_diameter_m'];length=CARTS[p['cartridge_size']][1];liquid=(150*p['viscosity_pa_s']*(1-eps)**2/(eps**3*d*d)*u+1.75*p['density_kg_m3']*(1-eps)/(eps**3*d)*u*u)*length;gas_actual=m['hydrogen_reference_flow_m3_s']*PN/m['pressure_abs_pa']*self.temp_k/TN
   return liquid*(1+p['gas_drag_multiplier']*gas_actual/m['liquid_flow_m3_s'])
  def _guard(self):
-  if self.method['pressure_abs_pa']+self.dp()>1e7:return 'bed_overpressure'
+  # 1.1.2 (fix): no limit on set point + bed pressure drop - the brochure (p.4) gives the reaction pressure range "atmospheric to 100 bar"
+  # (the set point, schema max 100 bar; p.2 shows runs at 100 bar); the bed drop is carried by the external HPLC pump, whose limit is not published
   if self.method['pressure_abs_pa']<=max(self.vapor(self.temp_k),self.vapor(self.method['temperature_k'])):return 'carrier_vapor_risk'
   return ''
  def _pool_mass(self,pool):return pool[0]*(self.plant['density_kg_m3'] if self.plant else 0)+sum(n*m for n,m in zip(pool[1],[MA,MB,MH]))
@@ -168,12 +173,21 @@ class ThalesnanoHcubeRuntime:
    mass=a['volume_m3']*RHO_W;self.water_kg+=mass;self.water_input_kg+=mass;out={'filled':True}
   elif capability=='plant.configure':
    t=self.templates.get(a['solvent_id'])
-   if self.plant or self.lift<.049 or not t or t['manufacturer_carrier_not_recommended'] or not all(a[k] for k in ['external_pump_connected','materials_and_recipe_reviewed','pure_carrier_confirmed','pre_equilibrated']):raise ActionRejected('PRECONDITION_FAILED')
+   if self.lift<.049 or not t or t['manufacturer_carrier_not_recommended'] or not all(a[k] for k in ['external_pump_connected','materials_and_recipe_reviewed','pure_carrier_confirmed','pre_equilibrated']):raise ActionRejected('PRECONDITION_FAILED')
+   if self.plant:                                                        # 1.1.2 (fix): a new set-up (cartridge, feed / solvent bottles)
+    if self.pressure>PN+1:raise _Refused('PRECONDITION_FAILED','the system is still under pressure: let it return to atmospheric pressure first')
+    if a['solvent_id']!=self.plant['solvent_id'] or a['density_kg_m3']!=self.plant['density_kg_m3']:raise _Refused('PRECONDITION_FAILED','a different carrier (%s) needs the lines flushed from %s; that is not modelled - keep the carrier or rebuild the set-up'%(a['solvent_id'],self.plant['solvent_id']))
    # Review flag does not turn documented incompatible neat carrier materials into compatible ones.
    if a['solvent_id'] in ('benzene','ethyl_acetate','acetic_anhydride','carbon_tetrachloride'):raise ActionRejected('PRECONDITION_FAILED')
-   self._fit(a['solvent_id'],a['fit_id'],a['initial_temperature_k']);self._fit(a['solvent_id'],a['fit_id'],self.method['temperature_k']);p=copy.deepcopy(a);volume=CARTS[p['cartridge_size']][0]*p['porosity'];self.plant=p;self.volumes=[p['dead_volumes_m3'][0]]+[volume/4]*4+[p['dead_volumes_m3'][1]];self.temp_k=p['initial_temperature_k'];self.feed=p['feed_volume_m3'];self.solvent=p['solvent_volume_m3'];self.initial_liquid=self.feed+self.solvent+sum(self.volumes);self.initial_a=self.feed*p['substrate_concentration_mol_m3'];out=dict(configured=True,attachment_event='host_attach:'+p['cartridge_id'])
+   self._fit(a['solvent_id'],a['fit_id'],a['initial_temperature_k']);self._fit(a['solvent_id'],a['fit_id'],self.method['temperature_k'])
+   if self.plant:                                                        # the old bottles and the old line / cartridge hold-up leave with them
+    old=self.plant;fa=self.feed*old['substrate_concentration_mol_m3'];cell=[sum(c[i] for c in self.cells) for i in range(3)]
+    self.removed[0]+=self.feed+self.solvent+sum(self.volumes);self.removed[1]=[self.removed[1][0]+fa+cell[0],self.removed[1][1]+cell[1],self.removed[1][2]+cell[2]]
+    self.cells=[[0.,0.,0.] for _ in range(6)]
+    if a['cartridge_id']!=old['cartridge_id']:self.kinetics=None;self.activity=0.     # a new CatCart: its catalyst is configured again
+   p=copy.deepcopy(a);volume=CARTS[p['cartridge_size']][0]*p['porosity'];self.plant=p;self.volumes=[p['dead_volumes_m3'][0]]+[volume/4]*4+[p['dead_volumes_m3'][1]];self.temp_k=p['initial_temperature_k'];self.feed=p['feed_volume_m3'];self.solvent=p['solvent_volume_m3'];self.initial_liquid+=self.feed+self.solvent+sum(self.volumes);self.initial_a+=self.feed*p['substrate_concentration_mol_m3'];out=dict(configured=True,attachment_event='host_attach:'+p['cartridge_id'])
   elif capability=='kinetics.configure':
-   if self.kinetics is not None or self.operation_id or not self.plant:raise ActionRejected('PRECONDITION_FAILED')
+   if self.kinetics is not None or self.phase=='running' or not self.plant:raise ActionRejected('PRECONDITION_FAILED')   # (after a new CatCart, 1.1.2)
    self.kinetics=copy.deepcopy(a);self.activity=a['initial_activity'];out={'configured':True}
   elif capability=='method.configure':
    if self.plant:self.vapor(a['temperature_k'])
@@ -195,8 +209,10 @@ class ThalesnanoHcubeRuntime:
    if self.phase=='running':self.phase='cancelled'
    out={'phase':self.phase}
   elif capability=='collector.unload':
-   if a['container_id']!='product_01' or self.product[0]<=0:raise ActionRejected('PRECONDITION_FAILED')
-   self.removed[0]+=self.product[0];self.removed[1]=[self.removed[1][i]+self.product[1][i] for i in range(3)];self.product=[0.,[0.,0.,0.]];out=dict(unloaded=True,attachment_event='host_release:product_01')
+   which=COLLECTORS.get(a['container_id'])                               # 1.1.2: the waste receiver can be emptied too
+   pool=getattr(self,which) if which else None
+   if pool is None or pool[0]<=0:raise _Refused('PRECONDITION_FAILED','%s holds nothing to take away'%a['container_id'] if which else 'unknown receiver %s (product_01 or waste_01)'%a['container_id'])
+   self.removed[0]+=pool[0];self.removed[1]=[self.removed[1][i]+pool[1][i] for i in range(3)];setattr(self,which,[0.,[0.,0.,0.]]);out=dict(unloaded=True,attachment_event='host_release:'+a['container_id'])
   elif capability=='thermo.lookup':return dict(vapor_pressure_pa=self._fit(a['substance_id'],a['fit_id'],a['temperature_k']),carrier_not_recommended=self.templates[a['substance_id']]['manufacturer_carrier_not_recommended'],template_source=TEMPLATE_REL,evidence='derived_from_NIST_literature_fit; not_whole_recipe_compatibility')
   elif capability=='calibration.reference':
    row=next(x for x in self.reference['values'] if abs(x['liquid_flow_m3_s']-a['liquid_flow_m3_s'])<1e-16);return dict(reported_conversion_fraction=row['reported_conversion_fraction'],temperature_k=313.15,reported_pressure_pa=4e6,hydrogen_reference_flow_m3_s=42*MLMIN,substrate_concentration_mol_m3=500.,conditions_zh='H-Cube Pro2.2/10%Pd-C；肉桂醇甲醇0.5M；压力基准未明、柱尺寸未知；100%为报道标签，不自动标定本实例。',template_source=REFERENCE_REL,evidence='measured_literature_steady_state_labels; no_extrapolation')
@@ -215,7 +231,8 @@ class ThalesnanoHcubeRuntime:
     h=min(h,m['duration_s']-self.elapsed_s);needed_h2=m['hydrogen_reference_flow_m3_s']*PN/(R*TN)*h;available=self.feed if self.inlet=='sample' else self.solvent;fault=self._guard()
     if available<q*h-1e-15:fault='liquid_feed_empty'
     if needed_h2*MW>self.water_kg+1e-15:fault='water_empty'
-    if (self.product if self.outlet=='product' else self.waste)[0]+q*h>100e-6+1e-15:fault='collector_full'
+    # 1.1.2 (fix): no collector_full at 100 mL - the receivers are the lab's vessels (brochure p.4: "collects in the collection vial",
+    # no volume); the host / world models their size and overflow
     if fault:self.phase='failed';self.fault=fault;active=False
     else:
      gas=needed_h2;self.h2_generated+=gas;self.o2_vented+=gas/2;self.water_kg=max(0.,self.water_kg-gas*MW);self.pressure=m['pressure_abs_pa']+self.dp();old=copy.deepcopy(self.cells);outflows=[[n/self.volumes[i]*q*h for n in old[i]] for i in range(6)];feed=[q*h*p['substrate_concentration_mol_m3'] if self.inlet=='sample' else 0.,0.,0.]
@@ -267,7 +284,7 @@ class ThalesnanoHcubeSession:
         except ActionRejected as exc:
             return dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=None,
                 status='rejected',state_revision=self._host.revision,clock={'domain':'simulation','time_s':self._host.time_s},
-                result={},observations={},error=dict(code=str(exc),message=str(exc),retryable=False,side_effects='none'))
+                result={},observations={},error=dict(code=str(exc),message=getattr(exc,'detail',None) or str(exc),retryable=False,side_effects='none'))
 
     def _invoke(self,*,instance_id,capability_id,arguments,request_id):
         self._target(instance_id); h=self._host
@@ -317,12 +334,12 @@ def export_thalesnano_hcube_contract_metadata():
     for key,(inp,out,components,meaning,kind,vis,example,effects) in CAPS.items():
         async_=key=='acquisition.start'; pre=[]
         conditions={
-         'acquisition.start':('供电夹紧、水盖闭合、宿主外接泵/预充/配方确认，压降和汽化边界允许',['power.enabled','clamp.lift_m','water_lid.lift_m','plant.configured','kinetics.configured'],'powered and clamped and closed and configured and hydraulic_guard'),
-         'plant.configure':('首次开夹装柱，宿主确认外泵/材料/液态，源温段支持',['plant.configured','clamp.lift_m'],'not configured and open and valid_pure_carrier'),
+         'acquisition.start':('供电夹紧、水盖闭合、宿主外接泵/预充/配方确认，载液在目标温度下不汽化（设定压力高于蒸气压）；1.1.2起不再限制设定压力+床层压降',['power.enabled','clamp.lift_m','water_lid.lift_m','plant.configured','kinetics.configured'],'powered and clamped and closed and configured and hydraulic_guard'),
+         'plant.configure':('开夹装柱，宿主确认外泵/材料/液态，源温段支持；重新配置须常压且载液相同（1.1.2）',['plant.configured','clamp.lift_m'],'open and valid_pure_carrier and (not configured or (ambient and same_carrier))'),
          'clamp.set_lift':('停泵；模型压力接近大气压、模型柱温不超过50C才允许打开；非安全认证',['cycle.phase','pressure.indicated_abs_pa','temperature.indicated_k'],'not running and ambient_model_pressure and temperature<=323.15'),
          'water.fill':('停泵、水盖打开、DI水导电率和总容量有效',['cycle.phase','water_lid.lift_m','water.volume_m3'],'not running and lid_open and total_volume<=300mL'),
          'method.configure':('停泵，选定载液拟合支持目标温度',['cycle.phase'],'not running and valid_fit_temperature'),
-         'collector.unload':('停泵，有产品液且容器身份匹配',['cycle.phase','collection.product_m3'],'not running and product_nonempty and expected_container')}
+         'collector.unload':('停泵，所选接收瓶（product_01或waste_01）中有液体',['cycle.phase','collection.product_m3','collection.waste_m3'],'not running and receiver_nonempty and known_receiver')}
         if key in conditions:
             description,states,check=conditions[key]
             pre=[dict(description_zh=description,state_ids=states,enforced_by='runtime',check=check)]
@@ -343,7 +360,7 @@ def export_thalesnano_hcube_contract_metadata():
     for key in ['plant.configure','collector.unload','water.fill']:
         caps[key]['state_effects'] += [dict(state_id=k,timing='immediate',description_zh='装入/移除物料影响库存') for k in evolving if k.startswith('truth.') and k not in [e['state_id'] for e in caps[key]['state_effects']]]
     caps['method.configure']['state_effects'].append(dict(state_id='temperature.indicated_k',timing='on_step',description_zh='一阶未标定设定响应，无能量账本'))
-    mechanism=dict(component_ids=['external_pump','electrolyzer','water_tank','mixer','cartridge','heater','outlet_valve'],state_ids=evolving,meaning_zh='固定密度稀载液+形式肉桂醇氢化；气液混合与柱衰减均为宿主参数条件模型',implementation='lumped',equations=['Psat=1e5*10**(A-B/(T+C)); inside selected NIST interval only','Vliquid=empty_CatCart_volume*host_porosity; inlet CSTR -> 4 packed-bed CSTRs -> outlet CSTR','dN_i=Nin-Nout; Nout=C_old*Q*dt; dt<=0.2*V/Q','H2_generated=Q_N*101325/(R*273.15)*dt; H2O -> H2 + 0.5 O2','Ergun dP=L*(150*mu*(1-eps)^2*u/(eps^3*dp^2)+1.75*rho*(1-eps)*u^2/(eps^3*dp))','dP_two_phase=dP_liquid*(1+host_drag*Qgas_actual/Qliquid); Ptarget+dP<=1e7 Pa absolute assumption','Csat=Henry*max(0,P-Psat); gas/liquid transfer=(Csat-C)*V*(1-exp(-kLa*dt)), limited by available H2','A+H2 -> B; extent=min(A*(1-exp(-k*dt)),dissolved_H2); M_B=M_A+M_H2','k=kref*activity*exp(-Ea/R*(1/T-1/Tref)); activity*=exp(-kd*dt)','input mass=retained+product+waste+removed+vent mass; total initial A=remaining A+B; generated H2=dissolved+reacted+vented','T=Ttarget+(Told-Ttarget)*exp(-dt/tau) while powered; unpowered holds temperature (no ambient model)'],parameters={},source_ids=['manufacturer_primary','manufacturer_catcart','vapor_templates','conversion_reference','simulation_assumption'],limitations=['No empirically identified Henry/kLa/drag/kinetics/deactivation or reaction heat. Supplied parameters explicitly conditional.','3 measured conversion labels at specific H-Cube Pro2.2/10%Pd-C/methanol conditions are separate reference queries, not a calibrated universal yield function.','Pressure is algebraic when pumping and returns to atmospheric on next idle step; no compressible gas holdup/real depressurization dynamics or safety certification.','Pure carrier/dilute formal A and B with additive masses but no partial molar volumes; no analytical product identification.','Pre-primed single cartridge; no live swap, drainage, purge, autosampler or external NMR/separator.','Compatibility ratings retain steel/PTFE distinctions and manufacturer bans, but host review flag is not a complete chemical compatibility or safety assessment.','Sequential gas contact and excess vent; catalyst ages while wet including pauses; off temperature held, no energy balance.'])
+    mechanism=dict(component_ids=['external_pump','electrolyzer','water_tank','mixer','cartridge','heater','outlet_valve'],state_ids=evolving,meaning_zh='固定密度稀载液+形式肉桂醇氢化；气液混合与柱衰减均为宿主参数条件模型',implementation='lumped',equations=['Psat=1e5*10**(A-B/(T+C)); inside selected NIST interval only','Vliquid=empty_CatCart_volume*host_porosity; inlet CSTR -> 4 packed-bed CSTRs -> outlet CSTR','dN_i=Nin-Nout; Nout=C_old*Q*dt; dt<=0.2*V/Q','H2_generated=Q_N*101325/(R*273.15)*dt; H2O -> H2 + 0.5 O2','Ergun dP=L*(150*mu*(1-eps)^2*u/(eps^3*dp^2)+1.75*rho*(1-eps)*u^2/(eps^3*dp))','dP_two_phase=dP_liquid*(1+host_drag*Qgas_actual/Qliquid); Ptarget<=1e7 Pa (brochure p.4, reaction pressure atmospheric to 100 bar); Ptarget+dP not limited (external HPLC pump limit not published)','Csat=Henry*max(0,P-Psat); gas/liquid transfer=(Csat-C)*V*(1-exp(-kLa*dt)), limited by available H2','A+H2 -> B; extent=min(A*(1-exp(-k*dt)),dissolved_H2); M_B=M_A+M_H2','k=kref*activity*exp(-Ea/R*(1/T-1/Tref)); activity*=exp(-kd*dt)','input mass=retained+product+waste+removed+vent mass; total initial A=remaining A+B; generated H2=dissolved+reacted+vented','T=Ttarget+(Told-Ttarget)*exp(-dt/tau) while powered; unpowered holds temperature (no ambient model)'],parameters={},source_ids=['manufacturer_primary','manufacturer_catcart','vapor_templates','conversion_reference','simulation_assumption'],limitations=['No empirically identified Henry/kLa/drag/kinetics/deactivation or reaction heat. Supplied parameters explicitly conditional.','3 measured conversion labels at specific H-Cube Pro2.2/10%Pd-C/methanol conditions are separate reference queries, not a calibrated universal yield function.','Pressure is algebraic when pumping and returns to atmospheric on next idle step; no compressible gas holdup/real depressurization dynamics or safety certification.','Pure carrier/dilute formal A and B with additive masses but no partial molar volumes; no analytical product identification.','Pre-primed single cartridge; no live swap, drainage, purge, autosampler or external NMR/separator.','Compatibility ratings retain steel/PTFE distinctions and manufacturer bans, but host review flag is not a complete chemical compatibility or safety assessment.','Sequential gas contact and excess vent; catalyst ages while wet including pauses; off temperature held, no energy balance.'])
     # Cross-cutting side effects remain explicit even after a cancellation.
     for key in ['power.set','acquisition.stop']:
         for state in ['flow.indicated_m3_s','hydrogen.indicated_reference_m3_s']:

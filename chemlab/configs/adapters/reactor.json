@@ -1060,6 +1060,12 @@
     },
     "result": {
      "cap": "flow.measure"
+    },
+    "collector": {
+     "cap": "collector.move",
+     "arg": "vial",
+     "max": 8,
+     "reference": "Asia Manager PC Software manual v1.2 p.67 (Manual Controls - Automated Collector: Move to Vial)"
     }
    },
    "targets": {
@@ -1136,6 +1142,15 @@
       "not": [
        "running"
       ]
+     }
+    ],
+    "collector": [
+     {
+      "slot": "cycle.phase",
+      "not": "running",
+      "code": "RUN_ACTIVE",
+      "message": "a flow run of {inst} is going: the method moves the collector itself.",
+      "fix": "wait for it (`chemlab run {inst} wait`) or stop it first."
      }
     ]
    },
@@ -1298,7 +1313,8 @@
     "flow": "flow.indicated_m3_s",
     "pressure": "pressure.indicated_abs_pa",
     "phase": "cycle.phase",
-    "fault": "cycle.fault"
+    "fault": "cycle.fault",
+    "water": "water.volume_m3"
    },
    "requires": {
     "set-temp": [
@@ -1361,6 +1377,18 @@
       "truthy": true
      },
      {
+      "slot": "water.volume_m3",
+      "code": "NO_WATER",
+      "kind": "volume",
+      "message": "the water reservoir of {inst} is empty ({value}): the H-Cube makes its hydrogen from deionised water (H2O -> H2 + 1/2 O2).",
+      "fix": "fill it with deionised water (up to 300 mL, brochure p.4): open the lid (`chemlab run {inst} open water_lid`), pour the water in - with the robot where the lab has one (`chemlab robot pour --to RESERVOIR ...`), else ask the lab operator - and close the lid (`chemlab run {inst} close water_lid`); or run without hydrogen (method h2=0).",
+      "min": 1e-09,
+      "when": {
+       "slot": "hydrogen.target_reference_m3_s",
+       "gt": 0.0
+      }
+     },
+     {
       "slot": "clamp.lift_m",
       "code": "CLAMP_OPEN",
       "message": "the cartridge clamp of {inst} is open.",
@@ -1399,7 +1427,7 @@
     },
     "acquisition.start:PRECONDITION_FAILED": {
      "code": "NOT_READY",
-     "message": "{inst} cannot start: it needs power, the cartridge clamped, the water lid closed, the set-up confirmed, and a pressure drop and boiling margin that allow it.",
+     "message": "{inst} cannot start: it needs power, the cartridge clamped, the water lid closed, water in the reservoir when hydrogen is asked for, the set-up confirmed, and a carrier that does not boil at the set temperature and pressure.",
      "fix": "check `chemlab run {inst} status`."
     }
    },
@@ -1710,17 +1738,28 @@
    "path": "thermal",
    "params": {
     "tolerance_k": 1.0,
-    "temp2_word": "liquid"
+    "temp2_word": "liquid",
+    "boil_watch": true
+   },
+   "control_temp": {
+    "slot": "zone_1.thermal.probe_mode",
+    "per": "zone_{zone}.thermal.probe_mode",
+    "roles": {
+     "liquid": "temp2"
+    },
+    "about": "the set point of a zone is the block temperature (probe mode block, the default) or the liquid temperature (probe mode liquid, thermal.set_probe_mode): wait-temp follows the one the zone controls"
    },
    "notes": {
     "set-temp": [
-     "every zone is separate: --zone 1..4"
+     "every zone is separate: --zone 1..4",
+     "reflux (the boiling solvent condensing back into the flask) needs the reflux tube RR99918/1 screwed onto the flask (`chemlab robot place TUBE at FLASK:top`), the zone's reflux insert fully seated and coolant flowing through the reflux head; without them the vapour leaves through the open neck (Mya 4 manual issue 16 p.23, p.35, p.58-61, p.69)"
     ],
     "start": [
      "start runs the zone's loaded programme (`program`) and gives a job"
     ],
     "heat": [
-     "heat on needs the cooling water confirmed by the lab (heating and cooling share the Peltier block)"
+     "heat on needs the cooling water confirmed by the lab (heating and cooling share the Peltier block)",
+     "reflux (the boiling solvent condensing back into the flask) needs the reflux tube RR99918/1 screwed onto the flask (`chemlab robot place TUBE at FLASK:top`), the zone's reflux insert fully seated and coolant flowing through the reflux head; without them the vapour leaves through the open neck (Mya 4 manual issue 16 p.23, p.35, p.58-61, p.69)"
     ]
    }
   },

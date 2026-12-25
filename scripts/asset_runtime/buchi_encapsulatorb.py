@@ -71,7 +71,8 @@ slot('strobe.flash_hz',number('Hz',0,6000),'Hz','频闪闪光频率：通电且�
 slot('settings.stored',FREE,'1','store保存的设定值（通电时载入）','setpoint',c='display_digits')
 slot('truth.nozzle_temperature_k',number('K',273.15,400),'K','喷嘴温度真值非屏幕温度','process_truth','evaluator','nozzle');slot('truth.flow_m3_s',number('m^3/s',0),'m^3/s','实际液体体积流率，不是内置流量计','process_truth','evaluator','nozzle');slot('truth.wavelength_ratio',number('1',0),'1','实际波长除Weber最佳波长','process_truth','evaluator','nozzle');slot('truth.ledger',PRODUCT,'1','有限材料/气体/Ca/热量账本','process_truth','evaluator','receiving_bath')
 # ---------------------------------------------------------------- front panel (panel_ui.json beside the contract, generic engine _panel_ui.py)
-ASSET_VERSION='1.1.2';ASSET_DIR=ROOT/'assets/expansion_batch04/t5_automation/buchi_encapsulatorb'
+ASSET_VERSION='1.1.5';ASSET_DIR=ROOT/'assets/expansion_batch04/t5_automation/buchi_encapsulatorb'
+PAYLOAD_NONE='none'                                                          # 1.1.4: world mixture without a payload
 
 
 def _panel_engine():
@@ -134,7 +135,7 @@ class BuchiEncapsulatorbRuntime(_B390Panel):
   return BuchiEncapsulatorbSession(self,principal_id)
  def describe(self):return self.session().describe(instance_id=self.instance_id)
  def _product(self):
-  p={};tot=[sum(x['m'][i] for x in self.packets) for i in range(3)];count=sum(x['count'] for x in self.packets);mw=self.templates[self.sample['payload_id']]['value'] if self.sample else 1.
+  p={};tot=[sum(x['m'][i] for x in self.packets) for i in range(3)];count=sum(x['count'] for x in self.packets);mw=(self.sample.get('payload_mw') or self.templates[self.sample['payload_id']]['value']) if self.sample else 1.
   for i,n in enumerate(['polymer','payload','water']):
    for loc,vals in [('initial',self.initial),('feed',self.feed),('bead',tot),('bath',self.bath_material),('collected',self.collected)]:p[loc+'_'+n+'_kg']=max(0.,vals[i])
   energy=0. if not self.plant else self.plant['heater_capacity_j_k']*(self.h_temp-self.plant['ambient_k'])+self.plant['nozzle_capacity_j_k']*(self.n_temp-self.plant['ambient_k'])
@@ -144,7 +145,7 @@ class BuchiEncapsulatorbRuntime(_B390Panel):
  def read(self,visibility='agent'):return copy.deepcopy({k:v for k,v in self._values().items() if SLOTS[k][3]=='agent' or visibility in ['debug','evaluator']})
  def debug_snapshot(self):return copy.deepcopy({k:v for k,v in self.__dict__.items() if k not in ('templates','panel')})   # the panel holds UI state only
  def _foreign_run(self,k,a):
-  """Lead rule 10-19 (1.1.2): an agent may not stop or change (vibration, heating, electrostatic set values and keys) another agent's running
+  """rule 10-19 (1.1.2): an agent may not stop or change (vibration, heating, electrostatic set values and keys) another agent's running
   encapsulation - direct calls and the same commands from the touch screen (the session sets _caller around every call).  The mains switch (and
   power.set / power.toggle, which model it), the manual air regulator, pinch valve, electrode gap and nozzle are physical and never refused;
   evaluators and unowned runs are free."""
@@ -155,6 +156,7 @@ class BuchiEncapsulatorbRuntime(_B390Panel):
  def invoke(self,capability,**a):
   if capability not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
   validate(CAPS[capability][0],a)
+  if capability in ('air.set_pressure', 'vibration.set_frequency', 'thermal.set_temperature', 'electrostatic.set_voltage') and not self.power:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (contract precondition power.enabled)
   if self._foreign_run(capability,a):raise ActionRejected('ACCESS_DENIED')
   if capability in PANEL_CAPS:
    out=self._panel_cmd(capability,a)
@@ -165,7 +167,7 @@ class BuchiEncapsulatorbRuntime(_B390Panel):
    if self.plant or not a['accept_uncalibrated_model']:raise ActionRejected('PRECONDITION_FAILED')
    self.plant=copy.deepcopy(a);self.h_temp=self.n_temp=a['ambient_k'];out=dict(configured=True)
   elif capability=='method.configure':
-   if self.phase!='idle' or not a['accept_host_observer_only']:raise ActionRejected('PRECONDITION_FAILED')
+   if self.phase=='running' or not a['accept_host_observer_only']:raise ActionRejected('PRECONDITION_FAILED')    # 1.1.4: again after a finished run
    self.method=copy.deepcopy(a);out=dict(configured=True)
   elif capability=='sample.configure':
    if not self.plant or self.sample or self.air or not a['accept_unknown_compatibility'] or a['polymer_kg_m3']+a['payload_kg_m3']>=a['density_kg_m3']:raise ActionRejected('PRECONDITION_FAILED')
@@ -213,7 +215,7 @@ class BuchiEncapsulatorbRuntime(_B390Panel):
    if self.hv or self.flow>1e-12 or self.n_temp>313.15:raise ActionRejected('PRECONDITION_FAILED')
    self.gap_target=a['gap_m'];out=a
   elif capability=='acquisition.start':
-   if not all([self.plant,self.method,self.sample,self.bath,self.air,self.power]) or self.phase!='idle' or self.method['target_volume_m3']>self.feed_volume-self.plant['dead_volume_m3'] or self.method['target_volume_m3']+self.bath['volume_m3']>self.bath['capacity_m3']:raise ActionRejected('PRECONDITION_FAILED')
+   if not all([self.plant,self.method,self.sample,self.bath,self.air,self.power]) or self.phase=='running' or self.method['target_volume_m3']>self.feed_volume-self.plant['dead_volume_m3'] or self.method['target_volume_m3']+self.bath['volume_m3']>self.bath['capacity_m3']:raise ActionRejected('PRECONDITION_FAILED')
    self._operation_count+=1;self.operation_id=self.instance_id+':'+str(self._operation_count);self.start_emitted=self.emitted;self.phase='running';self.stage='observing';out=dict(phase=self.phase,operation_id=self.operation_id)
   elif capability=='acquisition.stop':
    if self.phase!='running':raise ActionRejected('PRECONDITION_FAILED')
@@ -233,6 +235,59 @@ class BuchiEncapsulatorbRuntime(_B390Panel):
    if a['substance_id'] not in self.templates:raise ActionRejected('UNKNOWN_REFERENCE')
    r=self.templates[a['substance_id']];return dict(molar_mass_kg_mol=r['value'],formula=r['formula'],source=r['source'],evidence=r['evidence'],template_source=TEMPLATE_REL)
   self.revision+=1;return copy.deepcopy(out)
+ def world_load_feed(self,volume_m3,polymer_kg_m3,density_kg_m3,viscosity_pa_s,surface_tension_n_m,payload_id=None,payload_kg_m3=0.,
+                     viscosity_activation_k=1500.,payload_diffusion_m2_s=0.,liquid_cp_j_kg_k=4180.,payload_mw_kg_mol=None,note=''):
+  """Trusted host entry (1.1.4, chemlab material world; not a capability): the pressure bottle holds a new polymer mixture.
+  sample.configure takes one mixture per instance (and none after air.configure); in the lab the bottle is opened and refilled between
+  runs (operation manual version E p.26 5.7.1: fill the bottle with the immobilization mixture, screw on the cap; p.38-39: 1.5 % alginate,
+  air pressure 0.1-0.8 bar).  The host gives the mixture's true polymer and payload concentrations and its liquid properties; a payload
+  outside the reference library is accepted with its molar mass (payload_mw_kg_mol; the library only carries reference data); volume 0 =
+  empty bottle.  The remaining mixture of the previous filling goes back to the host (out of 'initial'); opening the bottle vents its gas
+  (pressure 0; atmospheric air for the new head space).  Refused while liquid flows, the pinch valve is open or the bottle is under
+  pressure (more than 10 mbar) (BUSY), without the plant (PRECONDITION_FAILED), or with values outside the sample.configure ranges or a
+  polymer + payload concentration not below the density (INVALID_ARGUMENT); a refusal changes nothing."""
+  if not self.plant:raise ActionRejected('PRECONDITION_FAILED')
+  if self.phase=='running' or self.flow>1e-12 or self.valve_angle>1e-8 or self.pressure>1000.:raise ActionRejected('BUSY')
+  pid=payload_id if payload_id in self.templates else None
+  if payload_kg_m3 and pid is None and not payload_mw_kg_mol:raise ActionRejected('INVALID_ARGUMENT')
+  a=dict(volume_m3=volume_m3,polymer_kg_m3=polymer_kg_m3,payload_id=pid or PAYLOAD_NONE,payload_kg_m3=payload_kg_m3,density_kg_m3=density_kg_m3,
+         viscosity_pa_s=viscosity_pa_s,surface_tension_n_m=surface_tension_n_m,viscosity_activation_k=viscosity_activation_k,
+         payload_diffusion_m2_s=payload_diffusion_m2_s,liquid_cp_j_kg_k=liquid_cp_j_kg_k,accept_unknown_compatibility=True)
+  empty=isinstance(volume_m3,(int,float)) and not isinstance(volume_m3,bool) and volume_m3==0
+  validate(SAMPLE,dict(a,volume_m3=5e-6) if empty else a)
+  if polymer_kg_m3+payload_kg_m3>=density_kg_m3 or volume_m3>self.plant['bottle_volume_m3']:raise ActionRejected('INVALID_ARGUMENT')
+  for i in range(3):self.initial[i]-=self.feed[i]
+  new=[volume_m3*polymer_kg_m3,volume_m3*payload_kg_m3,volume_m3*(density_kg_m3-polymer_kg_m3-payload_kg_m3)]
+  self.sample=dict(a,world=True,payload_mw=payload_mw_kg_mol or (self.templates[pid]['value'] if pid else 1.),note=str(note)[:200])
+  self.feed=list(new);self.feed_volume=volume_m3
+  for i in range(3):self.initial[i]+=new[i]
+  if self.air:
+   self.gas_vent+=self.gas_bottle;g=PAMB*(self.plant['bottle_volume_m3']-volume_m3)/(R*self.plant['ambient_k']);self.gas_initial+=g;self.gas_bottle=g
+  self.pressure=0.;self.revision+=1
+  return dict(loaded=True,feed_volume_m3=volume_m3)
+ def world_set_bath(self,volume_m3=None,capacity_m3=None,calcium_mol_m3=0.,grounded=True):
+  """Trusted host entry (1.1.4): the beaker under the nozzle is taken away or replaced (manual p.39 6.6.2: a large beaker with 100 mM CaCl2,
+  at least 2 cm deep, on the magnetic stirrer, the grounding clip in the liquid).  The beads and the material in the old bath leave with it
+  (to 'collected'; its free calcium to the collected calcium); volume None = no beaker (no bath: the pinch valve cannot be opened, the
+  electrostatic voltage goes off).  Refused while liquid flows (BUSY) or without the plant; a refusal changes nothing."""
+  if not self.plant:raise ActionRejected('PRECONDITION_FAILED')
+  if self.flow>1e-12 or self.valve_angle>1e-8:raise ActionRejected('BUSY')
+  if volume_m3 is not None:
+   b=dict(volume_m3=volume_m3,capacity_m3=capacity_m3,calcium_mol_m3=calcium_mol_m3,grounded=bool(grounded),accept_ca_binding_proxy=True);validate(BATH,b)
+   if volume_m3>=capacity_m3:raise ActionRejected('INVALID_ARGUMENT')
+  for x in self.packets:
+   for i in range(3):self.collected[i]+=x['m'][i]
+   self.ca_collected+=x['ca'];self.collected_volume+=x['volume']
+  self.packets=[]
+  for i in range(3):self.collected[i]+=self.bath_material[i];self.bath_material[i]=0.
+  self.ca_collected+=self.ca_free;self.ca_free=0.;self.collected_volume=self.emitted       # all that was emitted has left with the old bath
+  if volume_m3 is None:
+   self.bath=None;self.hv=False;self.voltage=0.
+  else:
+   self.bath=b;n=volume_m3*calcium_mol_m3;self.ca_initial+=n;self.ca_free=n
+   if not b['grounded']:self.hv=False
+  self.revision+=1
+  return dict(bath=self.bath is not None)
  def step(self,dt_s):
   if isinstance(dt_s,bool) or not isinstance(dt_s,(int,float)) or not math.isfinite(dt_s) or not 0<=dt_s<=7200:raise ActionRejected('INVALID_ARGUMENT')
   left=float(dt_s)

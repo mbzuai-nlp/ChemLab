@@ -1,7 +1,7 @@
 """CHEM-105 finite EQCM educational process; trusted host API, no experimental calibration."""
 from pathlib import Path
 import copy,math,json,importlib.util
-PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.1';SLUG='ch_chi440c';CATALOG_ID='CHEM-105';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.2';SLUG='ch_chi440c';CATALOG_ID='CHEM-105';ASSET_TYPE_ID='instrument.'+SLUG  # 1.0.2 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only)
 ROOT=Path(__file__).resolve().parents[2];TEMPLATE_REL='assets/expansion_batch04/t4_measure/'+SLUG+'/qcm_material_library.json'
 class ActionRejected(ValueError):pass
 def number(unit='1',lo=None,hi=None):

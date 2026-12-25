@@ -196,4 +196,27 @@ class ElementarProcessTests(unittest.TestCase):
  def test_event_budget_rejected_before_sample_consumption(self):
   h=ready(plant={'detector_period_s':.001},method={'maximum_release_s':3600.});load(h,kind='blank');h.invoke('sequence.configure',slot_indices=[0]);self.reject_atomic(h,'EVENT_RESOURCE_LIMIT','sequence.start')
 
+class Round4WbD(unittest.TestCase):
+ """material world (2026-10-27): host-registered sample compositions and the lab time per element (trusted host methods, not capabilities)."""
+ def test_host_template_sample_measures_its_composition_and_stays_private(self):
+  h=calibrated()
+  h.register_template_sample(template_id='world_x1',element_mass_fractions={'C':.45,'H':.045,'N':.09,'S':0.},basis='as_reported_unspecified_dry_basis',evidence='test ledger')
+  load(h,5,'sample',2e-6,'world_x1');res=run(h,[5])['completed_assays'][-1]
+  for e,v in {'C':.45,'H':.045,'N':.09}.items():self.assertAlmostEqual(res['fractions'][e],v,places=6)
+  with self.assertRaisesRegex(r.ActionRejected,'UNKNOWN_REFERENCE'):h.invoke('template.read',substance_id='world_x1')
+  obs=[dict(reference_id='world_x1',sample_mass_kg=m,peak_area_s=1.) for m in (1e-6,2e-6,3e-6)]
+  with self.assertRaisesRegex(r.ActionRejected,'MEASURED_REFERENCE_REQUIRED'):h.invoke('calibration.fit',element='C',observations=obs,accept_same_method_basis=True)
+  with self.assertRaisesRegex(r.ActionRejected,'REQUEST_CONFLICT'):h.register_template_sample(template_id='oem_sulfanilic_acid',element_mass_fractions={'C':.5},basis='x',evidence='y')
+  with self.assertRaisesRegex(r.ActionRejected,'SOURCE_COMPOSITION_RANGE'):h.register_template_sample(template_id='w2',element_mass_fractions={'C':.9,'H':.2},basis='x',evidence='y')
+ def test_analysis_time_per_element(self):
+  fast=calibrated();slow=calibrated()
+  slow.set_analysis_time(per_element_s=210.,evidence='product page: ~3-4 min per element')
+  for h in (fast,slow):load(h,5,'sample',2e-6)
+  t0=slow.time_s;slow.invoke('sequence.configure',slot_indices=[5]);slow.invoke('sequence.start');slow.step(400.)
+  self.assertEqual(slow.phase,'running');self.assertEqual(slow.stage,'desorb')
+  finish(slow,30.);a=slow.invoke('result.read')['completed_assays'][-1];b=run(fast,[5])['completed_assays'][-1]
+  self.assertGreaterEqual(slow.time_s-t0,4*210.);self.assertLess(slow.time_s-t0,4*210.+60.)
+  for e in r.ELEMENTS:self.assertLess(abs(a['areas_s'][e]-b['areas_s'][e]),1e-4*abs(b['areas_s'][e])+1e-12)   # only the earlier gates' tails differ (they decay during the desorption wait)
+  with self.assertRaisesRegex(r.ActionRejected,'INVALID_ARGUMENT'):slow.set_analysis_time(per_element_s=-1.,evidence='x')
+
 if __name__=='__main__':unittest.main()

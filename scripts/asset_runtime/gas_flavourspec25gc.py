@@ -99,7 +99,7 @@ slot('gas.remaining_mol',number('mol',0),'mol','有限载气和漂移气共享�
 # recording, measurement files, modes, system settings, snapshot, error information and log.  The front panel (panel_ui.json, panel.* commands) and the
 # API call the same commands below.  Numbers from the manual: defaults table p.240, program table p.241, technical data p.232-233.
 import datetime,hashlib,re,tempfile,weakref
-ASSET_VERSION='1.3.0';FW_VERSION='4.80';DEVICE_TYPE='FlavourSpec 25';DEVICE_SERIAL='SIM-0001'
+ASSET_VERSION = '1.3.4';FW_VERSION='4.80';DEVICE_TYPE='FlavourSpec 25';DEVICE_SERIAL='SIM-0001'   # 1.3.2 (2026-10-27, geometry): URDF mass budget + total 39 kg (user manual 9.1/9.2); 1.3.3 (2026-10-28): gas stays on after a completed run
 EPOCH_S=1767225600.                     # device clock at host time 0: 2026-01-01 00:00:00 (assumption; System > Settings > Date/Time moves it)
 STORAGE_B=32e9                          # internal flash memory 32 GB (brochure)
 RAW_HZ=1/.021;SPECTRUM_B=150e3*.021*2   # trigger repetition 21 ms, 150 kHz x 14 bit (stored as 2 bytes, assumption) per raw spectrum (manual p.232)
@@ -154,8 +154,8 @@ fwcap('recording.set',obj({'on':BOOL}),obj({'on':BOOL,'file':TEXT}),'Spectra窗�
       effects=['recording.state','files.stored','device.log','device.errors'],errors=['POWER_OFF','MODE_ACTIVE','STORAGE_FULL'])
 fwcap('sample_names.generate',obj({}),obj({'count':integer(0,999)}),'Trigger模式样品名单：自动生成mea_1–mea_999（导入名单需U盘或共享文件夹）','configuration',effects=['sample_names.state'],errors=['POWER_OFF'])
 fwcap('mode.set',oopt({'mode':enum(['normal','trigger','remote','cleaning','standby']),'hours':nullable(integer(1,96)),'hv_on':BOOL},['mode']),obj({'mode':TEXT,'until_s':nullable(number('s'))}),
-      'System > Modes：Trigger模式（自动进样器为主机）、Remote模式（等待Sequence Designer文件）、Cleaning（1–96 h或无限；加热到最高、漂移电压关，HV On可临时开）、Standby（EPC_IMS 10、EPC_GC 5 mL/min）；normal结束模式',
-      ex={'mode':'cleaning','hours':1},effects=['device.mode','device.parameters','snapshot.state','device.log'],errors=['POWER_OFF','RECORDING_ACTIVE'])
+      'System > Modes：Trigger模式（自动进样器为主机）、Remote模式（等待Sequence Designer文件）、Cleaning（1–96 h或无限；加热到最高、漂移电压关，HV On可临时开）、Standby（EPC_IMS 10、EPC_GC 5 mL/min）；normal结束模式。Cleaning/Standby的时长即Modes窗口设置modes.cleaning_h/modes.standby_h：给出hours时存为该设置，不给时用已存时长（同面板Start，p.81、p.203）',
+      ex={'mode':'cleaning','hours':1},effects=['device.mode','device.settings','device.parameters','snapshot.state','device.log'],errors=['POWER_OFF','RECORDING_ACTIVE'])
 fwcap('settings.configure',obj({'settings':FREE}),obj({'settings':FREE}),'System > Settings / Transfer：IP、简化视图与ID、显示亮度与屏保、风扇、过热阈值、序列后动作、快照限值、污染搜索、GC柱数据、漂移管长度/电压、漂移气、隔垫进样次数上限、报警音频率、EPC气体类型、自动导出与服务器',
       'configuration',{'settings':{'display.brightness':4}},['device.settings','device.parameters','snapshot.state'],['UNKNOWN_SETTING','INVALID_SETTING'])
 fwcap('settings.reset_default',obj({}),obj({'reset':BOOL}),'System > Settings > Default：系统设置恢复出厂值，删除全部用户测量程序','configuration',effects=['device.settings','programs.list','device.log','device.parameters','snapshot.state'],errors=['POWER_OFF'])
@@ -398,7 +398,11 @@ class FlavourSpecFirmware:
     if self.phase=='running':raise ActionRejected('BUSY')
     if fw['recording']:raise ActionRejected('RECORDING_ACTIVE')
    if m==fw['mode']=='cleaning' and 'hv_on' in a:fw['hv_on']=a['hv_on'];return dict(mode=m,until_s=fw['mode_until'])
-   h=a.get('hours');fw['mode']=m;fw['mode_until']=self.time_s+3600*h if (m in ('cleaning','standby') and h is not None) else None;fw['hv_on']=bool(a.get('hv_on',False)) if m=='cleaning' else False
+   if m in ('cleaning','standby'):   # 1.3.1: the duration is the Modes window setting (p.81, p.203 "set the cleaning duration time", Start)
+    if 'hours' in a:fw['settings'][f'modes.{m}_h']=a['hours']   # a given duration is stored, as entering it in the window does
+    h=fw['settings'][f'modes.{m}_h']   # none given: the stored duration (the panel Start uses it); None = infinity
+   else:h=None
+   fw['mode']=m;fw['mode_until']=self.time_s+3600*h if (m in ('cleaning','standby') and h is not None) else None;fw['hv_on']=bool(a.get('hv_on',False)) if m=='cleaning' else False
    self._log('info',f'{m} mode');return dict(mode=m,until_s=fw['mode_until'])
   if k=='settings.reset_default':
    fw['settings']={key:copy.deepcopy(v[1]) for key,v in FS_SETTINGS.items()};fw['programs']=[];fw['selected']=None;self._log('info','System settings reset to factory default');return dict(reset=True)
@@ -663,7 +667,7 @@ class GasFlavourspec25gcRuntime(FlavourSpecFirmware):
  def _foreign_run(self,k,a):
   """An agent may not stop or change another agent's running measurement: direct acquisition.stop, Defaults set points, EPC gas types and the factory
   default, and the same commands called by the Spectra Stop button and the windows (the session sets _caller around the call); unowned runs and
-  evaluators are not restricted.  1.3.0 (lead rule 10-19): the rear power switch (and power.set, which models it) is a hard switch - a physical
+  evaluators are not restricted.  1.3.0 (rule 10-19): the rear power switch (and power.set, which models it) is a hard switch - a physical
   action that is never refused; switching off acts as a power loss."""
   change=k in ('defaults.configure','settings.reset_default') or (k=='settings.configure' and any(x.startswith('epc.') for x in a.get('settings',{})))
   if self.phase!='running' or not (change or k=='acquisition.stop'):return False
@@ -801,13 +805,15 @@ class GasFlavourspec25gcRuntime(FlavourSpecFirmware):
    if self.phase!='running':self._advance(remain,False);break
    if self.workflow=='separating':
     duration=min(remain,max(0.,self.fw['run_end_s']-self.elapsed));used=self._advance(duration,True);remain-=used
-    if self.phase=='running' and self.elapsed>=self.fw['run_end_s']-1e-8:self.phase='succeeded';self.workflow='complete';self.gas=False;self.records[self.operation_id]=self._result()
+    # 1.3.3 (fixR5): a completed run leaves drift and carrier gas on at the Defaults set points (manual 6.5.4 p.59-60: the flows ramp from the
+    # default set points and the EPC_GC start pressure must be reached again for the next run; 8.24 p.204: keep the device on in breaks)
+    if self.phase=='running' and self.elapsed>=self.fw['run_end_s']-1e-8:self.phase='succeeded';self.workflow='complete';self.records[self.operation_id]=self._result()
     if used<=0:break
    else:
     name,total,target=next(s for s in self._stages() if s[0]==self.workflow);duration=min(remain,max(0.,total-self.stage_elapsed));collect=self.workflow=='retract_inlet';duration=min(duration,max(0.,self.fw['run_end_s']-self.elapsed)) if collect else duration;used=self._advance(duration,collect);remain-=used;self.stage_elapsed+=used
     fraction=1. if total==0 else min(1.,self.stage_elapsed/total);self.q=[a+(b-a)*fraction for a,b in zip(self.stage_start_q,target)]
     if self.phase!='running':break
-    if collect and self.elapsed>=self.fw['run_end_s']-1e-8:self.phase='succeeded';self.workflow='complete';self.gas=False;self.records[self.operation_id]=self._result();break
+    if collect and self.elapsed>=self.fw['run_end_s']-1e-8:self.phase='succeeded';self.workflow='complete';self.records[self.operation_id]=self._result();break
     if self.stage_elapsed>=total-1e-9:self._transition()
     elif used<=0:break
   if not (self.powered and self.gas):self.fw['live']=[0.]*96

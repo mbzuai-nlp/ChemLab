@@ -31,9 +31,9 @@ class HCubeTest(unittest.TestCase):
   for kwargs in [dict(kla_s_inv=0.),dict(kinetics={'initial_activity':0.})]:
    h=prepared(**kwargs);h.invoke('acquisition.start');h.step(4.);self.assertEqual(h._species(1),0);self.assertGreater(h.h2_generated,0);self.balance(h)
  def test_ergun_pressure_loss_and_limit(self):
-  h=prepared();self.assertGreater(h.dp(),0);h.invoke('acquisition.start');h.step(.02);self.assertAlmostEqual(h.pressure,4e6+h.dp(),5);self.balance(h);h.invoke('acquisition.stop');h.invoke('method.configure',**dict(METHOD_EXAMPLE,pressure_abs_pa=1e7));old=h.debug_snapshot()
-  with self.assertRaises(ActionRejected):h.invoke('acquisition.start')
-  self.assertEqual(old,h.debug_snapshot())
+  h=prepared();self.assertGreater(h.dp(),0);h.invoke('acquisition.start');h.step(.02);self.assertAlmostEqual(h.pressure,4e6+h.dp(),5);self.balance(h);h.invoke('acquisition.stop');h.invoke('method.configure',**dict(METHOD_EXAMPLE,pressure_abs_pa=1e7))
+  h.invoke('acquisition.start');h.step(.02);self.assertEqual(h.phase,'running');self.assertAlmostEqual(h.pressure,1e7+h.dp(),5)   # fix: 100 bar runs (brochure p.4)
+  self.assertEqual(h.read()['pressure.indicated_abs_pa'],1e7);self.balance(h)
  def test_bed_sizes_holdup_distinct_from_empty_volume(self):
   for size,(empty,length) in CARTS.items():
    h=prepared(cartridge_size=size);self.assertAlmostEqual(sum(h.volumes[1:5]),empty*.4,15);self.assertLess(sum(h.volumes[1:5]),empty);h.invoke('acquisition.start');h.step(.1);self.balance(h)
@@ -95,4 +95,35 @@ class HCubeTest(unittest.TestCase):
   h=prepared()
   for dt in [0,-1,True,float('nan'),float('inf')]:
    with self.assertRaises(ValueError):h.step(dt)
+class FixRoundF(unittest.TestCase):
+ """chemlab fix (2026-10-26): 100 bar set point runs (brochure p.4); no invented 100 mL receiver limit, the waste receiver can be
+ emptied; a new set-up (cartridge or bottles, same carrier) without rebuilding the runtime; refusals name the cause."""
+ def test_no_receiver_limit_and_waste_unload(self):
+  h=prepared(feed_volume_m3=300e-6,solvent_volume_m3=300e-6,substrate_concentration_mol_m3=10.)
+  h.invoke('method.configure',**dict(METHOD_EXAMPLE,liquid_flow_m3_s=3*MLMIN,duration_s=2700.,hydrogen_reference_flow_m3_s=1*MLMIN))
+  h.invoke('outlet.set',route='waste');h.invoke('acquisition.start')
+  for _ in range(2800):
+   if h.phase!='running':break
+   h.step(1.)
+  self.assertEqual((h.phase,h.fault),('succeeded',''));self.assertGreater(h.waste[0],100e-6);HCubeTest.balance(self,h)
+  h.invoke('collector.unload',container_id='waste_01');self.assertEqual(h.waste[0],0.);HCubeTest.balance(self,h)
+  for cid in ('waste_01','tray_9'):
+   with self.assertRaises(ActionRejected) as e:h.invoke('collector.unload',container_id=cid)
+   self.assertEqual(str(e.exception),'PRECONDITION_FAILED');self.assertTrue(e.exception.detail)
+ def test_new_set_up_without_a_rebuild(self):
+  h=prepared();h.invoke('acquisition.start')
+  for _ in range(10):h.step(1.)
+  self.assertEqual(h.phase,'succeeded');h.step(1.);b=h._species(1);self.assertGreater(b,0.);HCubeTest.balance(self,h)
+  h.invoke('clamp.set_lift',lift_m=.05)
+  with self.assertRaises(ActionRejected) as e:h.invoke('plant.configure',**dict(EXAMPLE,solvent_id='methanol',density_kg_m3=791.))
+  self.assertIn('different carrier',e.exception.detail)
+  h.invoke('plant.configure',**dict(EXAMPLE,feed_volume_m3=30e-6,substrate_concentration_mol_m3=50.))   # new bottles, same CatCart
+  self.assertIsNotNone(h.kinetics);self.assertAlmostEqual(h.feed,30e-6,15);self.assertGreater(h.removed[0],0.);HCubeTest.balance(self,h)
+  self.assertAlmostEqual(h._species(1),b,15)                                                # the product made so far stays booked
+  h.invoke('plant.configure',**dict(EXAMPLE,cartridge_id='catcart_002'))                    # a new CatCart: its catalyst again
+  self.assertIsNone(h.kinetics);h.invoke('clamp.set_lift',lift_m=0.)
+  with self.assertRaises(ActionRejected):h.invoke('acquisition.start')
+  h.invoke('kinetics.configure',**KINETIC_EXAMPLE);h.invoke('acquisition.start')
+  for _ in range(10):h.step(1.)
+  self.assertEqual(h.phase,'succeeded');HCubeTest.balance(self,h)
 if __name__=='__main__':unittest.main()

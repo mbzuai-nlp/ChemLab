@@ -126,7 +126,7 @@ TARGET_CODES={0,3,11,50,52,61,72,104,119,127,149,164,169,191,199,212,233}
 # appendix 9.1, the materials database (table 3 / 4), the System Editor (tables 13-16), user levels and groups (6.3), the clock (6.5), the FTM
 # status (6.4) and Run Profile with its automatic vent (3.2).  A profile run maps the profile onto the same coating model as method.configure /
 # acquisition.start; the panel layer (panel_ui.json) drives these commands.  CAPS above keep their 1.0.0 meaning.
-ASSET_VERSION='1.2.0'
+ASSET_VERSION='1.2.2'
 ASSET_DIR=ROOT/'assets/expansion_batch04/t5_automation/quorum_q150tes'
 PROCESS_LABELS={'timed_sputter':'Timed sputter','ftm_sputter':'FTM terminated sputter','aperture_cleaning':'Aperture cleaning','metal_evaporation':'Metal evaporation',
 'pulse_cord':'Pulse cord evaporation','controlled_pulse':'Controlled pulse cord','pulse_rod':'Pulse rod evaporation','ramped_carbon':'Ramped carbon',
@@ -387,6 +387,7 @@ class QuorumQ150tesRuntime:
     def invoke(self,capability_id,**a):
         if capability_id not in ALL_CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
         validate(ALL_CAPS[capability_id][0],a)
+        if capability_id in ('user.set_level',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (contract precondition power.enabled)
         if (capability_id in RUN_GUARDED or (capability_id=='vacuum.pump' and not a['enabled'])) and self._foreign_run():
             raise ActionRejected('ACCESS_DENIED')                            # another agent's run: stop / vent / pump off / change refused on every path
             # (the rear mains switch, power.set, is a hard switch: never refused, switching off ends the run as a power loss; 1.2.0 sweep)

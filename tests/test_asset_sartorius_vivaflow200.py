@@ -53,4 +53,26 @@ class TestVivaflow(unittest.TestCase):
   a=configured(method={'timeout_s':10.});b=configured();finish(a,20);self.assertEqual(a.fault,'TIMEOUT_OR_TUBE_6H');self.assertEqual(b.phase,'idle');self.assertEqual(b.volume,.001);self.assertLedger(a)
  def test_15_multi_solute(self):
   h=configured(sample={'solutes':[{'substance_id':'uniprot_p02769','mass_kg':.0005},{'substance_id':'uniprot_p00698','mass_kg':.0005}]});h.invoke('acquisition.start');h.step(500);self.assertLedger(h);self.assertGreater(h.permeate_mass[1],h.permeate_mass[0]);self.assertLessEqual(sum(h.adsorbed),h.plant['adsorption_capacity_kg'])
+class Round5A3poly(unittest.TestCase):
+ """1.0.1 (2026-10-28): host world solutes (register_world_solute) and the operator's unload_sample."""
+ def test_world_solute_sieving_mass_and_privacy(self):
+  h=SartoriusVivaflow200Runtime();h.invoke('cassette.configure',**CASSETTE_EXAMPLE);h.invoke('plant.configure',**EXAMPLE);h.invoke('method.configure',**dict(METHOD_EXAMPLE,timeout_s=21600.))
+  h.register_world_solute('peg_a',osmotic_molar_mass_kg_mol=8.,sieving_molar_mass_kg_mol=57.,evidence='test')
+  h.register_world_solute('peg_b',osmotic_molar_mass_kg_mol=3.35,sieving_molar_mass_kg_mol=16.5,evidence='test')
+  with self.assertRaises(ActionRejected):h.register_world_solute('uniprot_p02769',osmotic_molar_mass_kg_mol=1.,sieving_molar_mass_kg_mol=1.,evidence='x')
+  with self.assertRaises(ActionRejected):h.invoke('reference.lookup',substance_id='peg_a')
+  h.invoke('sample.configure',sample_id='w',volume_m3=.001,solutes=[{'substance_id':'peg_a','mass_kg':.0005},{'substance_id':'peg_b','mass_kg':.0005}],freely_permeating_osmolarity_mol_m3=0.,unmodified_chain_monomer_model_confirmed=True)
+  self.assertEqual(h.mw,[8.,3.35]);self.assertAlmostEqual(h.sieve[0],1/(1+9*(57./10.)**4));self.assertAlmostEqual(h.sieve[1],1/(1+9*(16.5/10.)**4))
+  h.invoke('acquisition.start');h.step(21600);self.assertEqual(h.phase,'succeeded')
+  for i,x in enumerate(h.sample['solutes']):self.assertAlmostEqual(x['mass_kg'],h.mass[i]+h.permeate_mass[i]+h.adsorbed[i],places=12)
+  self.assertGreater(h.permeate_mass[1],h.permeate_mass[0])
+ def test_unload_sample_allows_a_new_method_and_feed(self):
+  h=configured()
+  with self.assertRaises(ActionRejected):h.invoke('method.configure',**METHOD_EXAMPLE)
+  h.invoke('acquisition.start');h.step(100)
+  with self.assertRaises(ActionRejected):h.unload_sample()
+  h.invoke('acquisition.stop');out=h.unload_sample();self.assertGreater(out['permeate_m3'],0.);self.assertAlmostEqual(sum(out['retentate_masses_kg'])+sum(out['permeate_masses_kg'])+sum(out['adsorbed_masses_kg']),.001,places=12)
+  self.assertIsNone(h.sample);self.assertEqual(h.phase,'idle');h.invoke('method.configure',**dict(METHOD_EXAMPLE,target_retentate_m3=.0002));h.invoke('sample.configure',**SAMPLE_EXAMPLE);h.invoke('acquisition.start');h.step(12000);self.assertEqual(h.phase,'succeeded');self.assertAlmostEqual(h.volume,.0002)
+ def test_describe_reports_asset_version(self):
+  self.assertEqual(SartoriusVivaflow200Runtime().describe()['asset_version'],ASSET_VERSION)
 if __name__=='__main__':unittest.main()

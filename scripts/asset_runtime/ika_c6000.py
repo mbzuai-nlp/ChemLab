@@ -33,7 +33,7 @@ import random
 from pathlib import Path
 
 PROTOCOL_VERSION = '1.0.0'
-ASSET_VERSION = '1.2.0'
+ASSET_VERSION = '1.2.2'                         # 1.2.2 (material world 2026-10-28): host_prepare_world_sample; 1.2.1 (fix 2026-10-26): booting -> system test screen (panel spec)
 SLUG = 'ika_c6000'
 ASSET_TYPE_ID = 'instrument.' + SLUG
 CATALOG_ID = 'CHEM-150'
@@ -1099,6 +1099,35 @@ class IkaC6000Runtime:
         return dict(rfid=rfid, balance_sample_kg=quantize(sample['mass_kg'], WEIGH_RESOLUTION_KG) if sample else None,
                     balance_aids_kg=[quantize(a['mass_kg'], WEIGH_RESOLUTION_KG) for a in aids])
 
+    def host_prepare_world_sample(self, rfid, components, mass_kg, form='pellet', aids=(), absorption_water_kg=0.0, label='world sample',
+                                  evidence=''):
+        """Trusted host only (1.2.2, world bridge): the crucible of the clean bench vessel ``rfid`` holds a sample of total mass
+        ``mass_kg`` that is a mixture: ``components`` [{'substance_id': combustion-library id, 'mass_kg'}] burn with their library
+        gross calorific value (benzoic acid with its certified value and bomb-condition factor), oxygen demand and S / N / C content;
+        the rest of the mass (water, salts, ash) does not burn (its heat capacity is neglected, as the library samples').  The
+        vessel is prepared exactly as vessel.prepare does it (same checks, same state), with the aids and the absorption water.
+        Returns the 0.1 mg balance values like vessel.prepare."""
+        lib = _lib()['by_id']
+        comps = []
+        for c in components or []:
+            sid, m = c.get('substance_id'), c.get('mass_kg')
+            if sid not in lib or not isinstance(m, (int, float)) or isinstance(m, bool) or not m > 0:
+                raise ActionRejected('UNKNOWN_SUBSTANCE')
+            comps.append(dict(substance_id=sid, mass_kg=float(m)))
+        burn = sum(c['mass_kg'] for c in comps)
+        if not SAMPLE_MASS_RANGE_KG[0] <= mass_kg <= SAMPLE_MASS_RANGE_KG[1] or burn > mass_kg * (1 + 1e-9) or form not in FORMS:
+            raise ActionRejected('INVALID_ARGUMENT')
+        if form == 'capsule' and not any(a['kind'] == 'gelatine_capsule' for a in aids):
+            raise ActionRejected('CAPSULE_REQUIRED')
+        validate(CAPS['vessel.prepare']['input_schema'], dict(rfid=rfid, sample=None, aids=list(aids), absorption_water_kg=absorption_water_kg))
+        out = self._cmd_vessel_prepare(rfid, None, list(aids), absorption_water_kg)
+        v = self._vessel(rfid)
+        v['sample'] = dict(substance_id='world:' + str(label), mass_kg=float(mass_kg), form=form, components=comps, evidence=str(evidence))
+        for c in comps:
+            self.used_substances.add(c['substance_id'])
+        self.revision += 1
+        return dict(out, balance_sample_kg=quantize(mass_kg, WEIGH_RESOLUTION_KG))
+
     def _cmd_vessel_hang(self, rfid):
         self._need_plant()
         v = self._vessel(rfid)
@@ -1944,7 +1973,7 @@ class IkaC6000Runtime:
     def _flush_losses(self, v, V):
         """Vapour of an uncapsuled volatile liquid sample leaves with the vented flush gas (vapour in equilibrium with the liquid)."""
         s = v['sample']
-        if not s or s['form'] != 'liquid':
+        if not s or s['form'] != 'liquid' or s.get('components') is not None:      # world samples: no flush-vapour loss modelled (stated)
             return
         rec = _lib()['by_id'][s['substance_id']]
         tb = rec.get('boiling_point_K')
@@ -1973,7 +2002,20 @@ class IkaC6000Runtime:
         s = v['sample']
         e_sample, n_s, n_n, n_c, o2_need, frac, residue = 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 'clean'
         rec = q = m = n = None
-        if s:
+        world = None
+        if s and s.get('components') is not None:                                # a world mixture (host_prepare_world_sample, 1.2.2)
+            world = []
+            for c in s['components']:
+                r_ = _lib()['by_id'][c['substance_id']]
+                if c['substance_id'] == 'benzoic_acid':
+                    q_ = r_['certified_calorific_value']['value_J_g'] * 1000.0 * benzoic_condition_factor(
+                        p_fill, c['mass_kg'], v['absorption_water_kg'], VESSEL_VOLUME_M3[v['model']], self._work_k(self.run['mode']))
+                else:
+                    q_ = r_['gross_calorific_value_J_g'] * 1000.0
+                world.append((r_, c['mass_kg'], q_))
+            o2_need = sum(m_ / (r_['molar_mass_g_mol'] / 1000.0) * r_['o2_mol_per_mol'] for r_, m_, q_ in world)
+            frac = min(1.0, max(0.0, (p_fill - 0.5e6) / 1.5e6))
+        elif s:
             rec = _lib()['by_id'][s['substance_id']]
             m = max(0.0, s['mass_kg'] - v['vapour_lost_kg'])
             M = rec['molar_mass_g_mol'] / 1000.0
@@ -1993,7 +2035,19 @@ class IkaC6000Runtime:
             f_ox = max(0.0, 0.9 * gas['O2'] / demand)                           # oxygen-starved: every combustible burns only partly
         e_thread *= f_ox
         e_aids *= f_ox
-        if s:
+        if world is not None:
+            frac *= f_ox
+            e_sample = sum(q_ * m_ for r_, m_, q_ in world) * frac
+            for el, attr in (('S', 'n_s'), ('N', 'n_n'), ('C', 'n_c')):
+                val = sum(m_ / (r_['molar_mass_g_mol'] / 1000.0) * r_['element_counts'].get(el, 0) for r_, m_, q_ in world) * frac
+                if attr == 'n_s':
+                    n_s = val
+                elif attr == 'n_n':
+                    n_n = val
+                else:
+                    n_c = val
+            residue = 'clean' if frac >= 0.9995 else 'soot' if frac >= 0.95 else 'unburnt_sample'
+        elif s:
             frac *= f_ox
             e_sample = q * m * frac
             n_s = n * rec['element_counts'].get('S', 0) * frac

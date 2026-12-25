@@ -3,7 +3,7 @@ from __future__ import annotations
 import ast,copy,csv,hashlib,importlib.util,io,json,math
 from pathlib import Path
 import numpy as np
-ROOT=Path(__file__).resolve().parents[2];SLUG='shimadzu_edx7200';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-084';PROTOCOL_VERSION=ASSET_VERSION='1.0.0'
+ROOT=Path(__file__).resolve().parents[2];SLUG='shimadzu_edx7200';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-084';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.1.1'
 TEMPLATE_REL='assets/expansion_batch04/t3_analytical/shimadzu_edx7200/output_templates/library.json'
 E_CHARGE=1.602176634e-19;R=8.31446261815324;MAX_RESULTS=256;MAX_CURVES=32;MAX_WINDOWS=2000
 FILTERS=['OPEN','F1','F2','F3','F4','F5'];APERTURES=[.001,.003,.005,.010]
@@ -99,7 +99,7 @@ def _values(record):
  return values
 class ShimadzuEdx7200Runtime:
  def __init__(self,instance_id='edx_01',library=None):
-  self.instance_id=instance_id;self.library=copy.deepcopy(library) if library is not None else _library();self.lines=self.library.get('lines',{});self._line_library_sha=hashlib.sha256(json.dumps(self.lines,sort_keys=True).encode()).hexdigest();self.templates=self.library.get('compounds',{});self.plant=self.method=self.sample=None;self.time_s=0.;self.revision=0;self.powered=False;self.opened=False;self.filter_id='OPEN';self.filter_position=0.;self.diameter=.010;self.collimator_position=.045;self.voltage=self.current=0.;self.temperature=298.15;self.atmosphere='air';self.air_mol=self.he_mol=0.;self.initial_gas_mol=self.air_in_mol=self.he_in_mol=self.gas_out_mol=0.;self.air_out_mol=self.he_out_mol=0.;self.he_remaining=0.;self.registered_mass=self.returned_mass=0.;self.element_registered={};self.element_returned={};self.electrical_energy=self.xray_energy=self.absorbed_energy=self.escaped_energy=self.tube_loss=0.;self.phase='idle';self.elapsed_s=0.;self.warning='';self.cursor_j=8000*E_CHARGE;self.assays=[];self._active=None;self._concentrations=[];self._qc=[];self._edges=np.linspace(0,50000*E_CHARGE,2049);self._run_method=None;self._run_key=None;self._run_curve=None;self._run_blank=None;self._run_kind='';self._pending_dt=0.;self._last_point=None;self._spectrum_start=None;self._spectrum_end=None;self._rate=np.zeros(2048);self._pending_mu=np.zeros(2048);self._pending_coeff=None;self._assay_coeff=None;self._profile_history=[];self._correction=1.;self._saturated=False;self._blanks={};self._curves={};self._records={};self._selected='';self.operation_id='';self._op_count=0;self._principals={'__public_agent__':'agent'};self._requests={};self._owners={};self._operation_records={};self._rng=np.random.default_rng(0)
+  self.instance_id=instance_id;self.library=copy.deepcopy(library) if library is not None else _library();self.lines=self.library.get('lines',{});self._line_library_sha=hashlib.sha256(json.dumps(self.lines,sort_keys=True).encode()).hexdigest();self.templates=self.library.get('compounds',{});self.plant=self.method=self.sample=None;self.time_s=0.;self.revision=0;self.powered=False;self.opened=False;self.filter_id='OPEN';self.filter_position=0.;self.diameter=.010;self.collimator_position=.045;self.voltage=self.current=0.;self.temperature=298.15;self.atmosphere='air';self.air_mol=self.he_mol=0.;self.initial_gas_mol=self.air_in_mol=self.he_in_mol=self.gas_out_mol=0.;self.air_out_mol=self.he_out_mol=0.;self.he_remaining=0.;self.registered_mass=self.returned_mass=0.;self.element_registered={};self.element_returned={};self.electrical_energy=self.xray_energy=self.absorbed_energy=self.escaped_energy=self.tube_loss=0.;self.phase='idle';self.elapsed_s=0.;self.warning='';self.cursor_j=8000*E_CHARGE;self.assays=[];self._active=None;self._concentrations=[];self._qc=[];self._edges=np.linspace(0,50000*E_CHARGE,2049);self._run_method=None;self._run_key=None;self._run_curve=None;self._run_blank=None;self._run_kind='';self._pending_dt=0.;self._last_point=None;self._spectrum_start=None;self._spectrum_end=None;self._rate=np.zeros(2048);self._pending_mu=np.zeros(2048);self._pending_coeff=None;self._assay_coeff=None;self._profile_history=[];self._correction=1.;self._saturated=False;self._blanks={};self._curves={};self._records={};self._selected='';self.operation_id='';self._op_count=0;self._principals={'__public_agent__':'agent'};self._requests={};self._owners={};self._operation_records={};self._host_templates={};self._rng=np.random.default_rng(0)
  def register_principal(self,principal_id,visibility='agent'):
   if not isinstance(principal_id,str) or not principal_id or visibility not in ['agent','debug','evaluator']:raise ActionRejected('INVALID_ARGUMENT')
   if principal_id in self._principals:raise ActionRejected('PRINCIPAL_EXISTS')
@@ -109,9 +109,30 @@ class ShimadzuEdx7200Runtime:
   return ShimadzuEdx7200Session(self,principal_id)
  def _idle(self):
   if self.phase=='running':raise ActionRejected('BUSY')
+ def register_template_sample(self,*,template_id,element_mass_fractions,evidence,name='host-registered sample'):
+  """1.1.1 trusted host method (not a capability; material world): book the element mass fractions (kg/kg) of a sample the lab
+  prepared (powder or liquid in a cell) under template_id for sample.load.  Host samples are the lab's truth: template.read does not show
+  them and calibration.fit does not take them as references (REFERENCE_NOT_CALIBRATION_ELIGIBLE)."""
+  return self._host_register(template_id,element_mass_fractions,evidence,name,False)
+ def register_reference(self,*,template_id,element_mass_fractions,evidence,name):
+  """1.1.1 trusted host method: a certified reference material of the lab (certificate mass fractions): public (template.read) and a
+  calibration reference for its elements (calibration.fit; the observation's reference_fraction is its share in the measured sample)."""
+  return self._host_register(template_id,element_mass_fractions,evidence,name,True)
+ def _host_register(self,tid,fr,evidence,name,reference):
+  if not isinstance(tid,str) or not tid or not isinstance(evidence,str) or not evidence.strip() or not isinstance(name,str) or not isinstance(fr,dict):raise ActionRejected('INVALID_ARGUMENT')
+  known={q.get('element') for q in self.lines.values()}
+  for e,v in fr.items():
+   if e not in known:raise ActionRejected('UNKNOWN_ELEMENT')
+   validate(number('1',0,1),v)
+  if sum(fr.values())>1+1e-9 or (reference and not fr):raise ActionRejected('REFERENCE_COMPOSITION_UNAVAILABLE')
+  old=self._host_templates.get(tid)
+  if tid in self.templates or (old is not None and old['host_reference']!=bool(reference)):raise ActionRejected('REQUEST_CONFLICT')
+  self._host_templates[tid]=dict(substance_id=tid,name=name,element_mass_fractions={e:float(v) for e,v in fr.items()},calibration_eligible_elements=sorted(fr) if reference else [],host_registered=True,host_reference=bool(reference),evidence=('host_certified_reference: ' if reference else 'host_registered: ')+evidence.strip())
+  return {'registered':True,'template_id':tid}
  def _reference(self,k):
-  r=self.templates.get(k)
+  r=self._host_templates.get(k) or self.templates.get(k)
   if r is None:raise ActionRejected('UNKNOWN_REFERENCE')
+  if r.get('host_registered') and not r['element_mass_fractions']:return r
   
   if r.get('physical_loading_eligible') is False:raise ActionRejected('REFERENCE_QUERY_ONLY')
   _values(r);return r
@@ -166,7 +187,7 @@ class ShimadzuEdx7200Runtime:
    if not a['accept_conditional_response']:raise ActionRejected('CONDITIONAL_RESPONSE_ACK_REQUIRED')
    if any(x>y for x,y in zip(a['dimensions_m'],[.300,.275,.100])):raise ActionRejected('SAMPLE_ENVELOPE')
    if a['phase']=='liquid' and (not a['sealed_cup'] or self.atmosphere=='vacuum'):raise ActionRejected('LIQUID_CONFIGURATION')
-   r=self._reference(a['template_id']) if a['kind']!='blank' else None;values={e:v*a['reference_fraction'] for e,v in _values(r).items()} if r else {}
+   r=self._reference(a['template_id']) if a['kind']!='blank' else None;values={e:v*a['reference_fraction'] for e,v in (r['element_mass_fractions'].items() if r.get('host_registered') else _values(r).items())} if r else {}
    sample=dict(mass=a['mass_kg'],values=values,phase=a['phase'],kind=a['kind'],reference_id=a['template_id'],matrix=a['matrix_factor'],reference_fraction=a['reference_fraction'],conditions=copy.deepcopy((r or {}).get('conditions',{})))
    self.sample=sample;self.registered_mass+=sample['mass']
    for e,v in values.items():self.element_registered[e]=self.element_registered.get(e,0.)+sample['mass']*v
@@ -244,6 +265,8 @@ class ShimadzuEdx7200Runtime:
    if a['record_id'] not in self._records:raise ActionRejected('UNKNOWN_RECORD')
    del self._records[a['record_id']];return {'removed':True}
   if k=='template.read':
+   if a['substance_id'] in self._host_templates and not self._host_templates[a['substance_id']]['host_reference']:raise ActionRejected('UNKNOWN_REFERENCE')
+   if a['substance_id'] in self._host_templates:return {'template_json':json.dumps(self._host_templates[a['substance_id']],sort_keys=True)}
    value=self.templates.get(a['substance_id'],self.lines.get(a['substance_id'],self.library.get('edges',{}).get(a['substance_id'])))
    if value is None:raise ActionRejected('UNKNOWN_REFERENCE')
    return {'template_json':json.dumps(value,sort_keys=True)}

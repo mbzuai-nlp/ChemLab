@@ -38,7 +38,8 @@ def rv10(iid):
             {'host': 'configure_template_charge', 'kwargs': {'instance_id': iid, 'solvent_id': 'ethanol', 'volume_m3': 0.0002,
                                                              'condensation_efficiency': 0.95, 'heat_transfer_w_k': 20.0, 'evidence': EV + ': 200 mL ethanol'}},
             {'host': 'connect_vacuum_source', 'kwargs': {'instance_id': iid, 'source_instance_id': 'vacuubrand_pc3001_vario_select',
-                                                         'pressure_pa': 17500.0, 'evidence': EV + ': pump at 175 mbar'}}]
+                                                         'pressure_pa': 101325.0,
+                                                         'evidence': EV + ': pump hose connected, pump off (line at room pressure)'}}]
 
 
 def lyovapor(iid, variant='loaded'):

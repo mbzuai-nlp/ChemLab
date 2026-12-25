@@ -1,0 +1,410 @@
+{
+ "urdf": "../g1_d_with_dex3_1.urdf",
+ "converter": "isaaclab.sim.converters.UrdfConverter (Isaac Lab 3.0.0b2, Isaac Sim 6.0.1)",
+ "options": {
+  "fix_base": false,
+  "merge_fixed_joints": false,
+  "collision_from_visuals": false,
+  "collision_type": "Convex Hull",
+  "self_collision": false,
+  "merge_mesh": false,
+  "robot_type": "Mobile Manipulators",
+  "run_asset_transformer": true,
+  "run_multi_physics_conversion": true
+ },
+ "generated": "g1_d_with_dex3_1/g1_d_with_dex3_1.usda",
+ "entry": "g1_d_with_dex3_1.usd",
+ "default_prim": "G1_D_Dex3_1",
+ "up_axis": "Z",
+ "meters_per_unit": 1.0,
+ "articulation_roots": [
+  "/G1_D_Dex3_1/Geometry/AGV_link"
+ ],
+ "n_bodies": 52,
+ "mass_sum_kg": 71.5966,
+ "n_joints": 51,
+ "joint_types": {
+  "PhysicsFixedJoint": 9,
+  "PhysicsPrismaticJoint": 2,
+  "PhysicsRevoluteJoint": 40
+ },
+ "bodies": [
+  "AGV_link",
+  "Left_Wheel_Link",
+  "RIght_Wheel_Link",
+  "Caster_FL_Link",
+  "Caster_FL_Wheel_Link",
+  "Caster_FR_Link",
+  "Caster_FR_Wheel_Link",
+  "Caster_RL_Link",
+  "Caster_RL_Wheel_Link",
+  "Caster_RR_Link",
+  "Caster_RR_Wheel_Link",
+  "LZ_ot_Link",
+  "LZ_mt_Link",
+  "LZ_it_Link",
+  "Pitching_Link",
+  "Yaw_Link",
+  "torso_link",
+  "left_shoulder_pitch_link",
+  "left_shoulder_roll_link",
+  "left_shoulder_yaw_link",
+  "left_elbow_link",
+  "left_wrist_roll_link",
+  "left_wrist_pitch_link",
+  "left_wrist_yaw_link",
+  "left_hand_palm_link",
+  "left_hand_thumb_0_link",
+  "left_hand_thumb_1_link",
+  "left_hand_thumb_2_link",
+  "left_hand_middle_0_link",
+  "left_hand_middle_1_link",
+  "left_hand_index_0_link",
+  "left_hand_index_1_link",
+  "right_shoulder_pitch_link",
+  "right_shoulder_roll_link",
+  "right_shoulder_yaw_link",
+  "right_elbow_link",
+  "right_wrist_roll_link",
+  "right_wrist_pitch_link",
+  "right_wrist_yaw_link",
+  "right_hand_palm_link",
+  "right_hand_thumb_0_link",
+  "right_hand_thumb_1_link",
+  "right_hand_thumb_2_link",
+  "right_hand_middle_0_link",
+  "right_hand_middle_1_link",
+  "right_hand_index_0_link",
+  "right_hand_index_1_link",
+  "logo_link",
+  "head_link",
+  "Body_Depth_Camera_Link",
+  "Agv_depth_Camera_Link",
+  "Lidar_Link"
+ ],
+ "joints": {
+  "Left_Wheel_Joint": "PhysicsRevoluteJoint",
+  "Right_Wheel_Joint": "PhysicsRevoluteJoint",
+  "Caster_FL_Joint": "PhysicsRevoluteJoint",
+  "Caster_FR_Joint": "PhysicsRevoluteJoint",
+  "Caster_RL_Joint": "PhysicsRevoluteJoint",
+  "Caster_RR_Joint": "PhysicsRevoluteJoint",
+  "LZ_ot_Joint": "PhysicsFixedJoint",
+  "Agv_depth_Camera_Joint": "PhysicsFixedJoint",
+  "Lidar_Joint": "PhysicsFixedJoint",
+  "Caster_FL_Wheel_Joint": "PhysicsRevoluteJoint",
+  "Caster_FR_Wheel_Joint": "PhysicsRevoluteJoint",
+  "Caster_RL_Wheel_Joint": "PhysicsRevoluteJoint",
+  "Caster_RR_Wheel_Joint": "PhysicsRevoluteJoint",
+  "LZ_mt_Joint": "PhysicsPrismaticJoint",
+  "LZ_it_Joint": "PhysicsPrismaticJoint",
+  "Pitching_Joint": "PhysicsFixedJoint",
+  "Yaw_Joint": "PhysicsRevoluteJoint",
+  "torso_Joint": "PhysicsRevoluteJoint",
+  "Body_Depth_Camera_Joint": "PhysicsFixedJoint",
+  "left_shoulder_pitch_joint": "PhysicsRevoluteJoint",
+  "right_shoulder_pitch_joint": "PhysicsRevoluteJoint",
+  "logo_joint": "PhysicsFixedJoint",
+  "head_joint": "PhysicsFixedJoint",
+  "left_shoulder_roll_joint": "PhysicsRevoluteJoint",
+  "left_shoulder_yaw_joint": "PhysicsRevoluteJoint",
+  "left_elbow_joint": "PhysicsRevoluteJoint",
+  "left_wrist_roll_joint": "PhysicsRevoluteJoint",
+  "left_wrist_pitch_joint": "PhysicsRevoluteJoint",
+  "left_wrist_yaw_joint": "PhysicsRevoluteJoint",
+  "left_hand_palm_joint": "PhysicsFixedJoint",
+  "left_hand_thumb_0_joint": "PhysicsRevoluteJoint",
+  "left_hand_middle_0_joint": "PhysicsRevoluteJoint",
+  "left_hand_index_0_joint": "PhysicsRevoluteJoint",
+  "left_hand_thumb_1_joint": "PhysicsRevoluteJoint",
+  "left_hand_thumb_2_joint": "PhysicsRevoluteJoint",
+  "left_hand_middle_1_joint": "PhysicsRevoluteJoint",
+  "left_hand_index_1_joint": "PhysicsRevoluteJoint",
+  "right_shoulder_roll_joint": "PhysicsRevoluteJoint",
+  "right_shoulder_yaw_joint": "PhysicsRevoluteJoint",
+  "right_elbow_joint": "PhysicsRevoluteJoint",
+  "right_wrist_roll_joint": "PhysicsRevoluteJoint",
+  "right_wrist_pitch_joint": "PhysicsRevoluteJoint",
+  "right_wrist_yaw_joint": "PhysicsRevoluteJoint",
+  "right_hand_palm_joint": "PhysicsFixedJoint",
+  "right_hand_thumb_0_joint": "PhysicsRevoluteJoint",
+  "right_hand_middle_0_joint": "PhysicsRevoluteJoint",
+  "right_hand_index_0_joint": "PhysicsRevoluteJoint",
+  "right_hand_thumb_1_joint": "PhysicsRevoluteJoint",
+  "right_hand_thumb_2_joint": "PhysicsRevoluteJoint",
+  "right_hand_middle_1_joint": "PhysicsRevoluteJoint",
+  "right_hand_index_1_joint": "PhysicsRevoluteJoint"
+ },
+ "collisions": {
+  "AGV_link/Left_Wheel_Link/Left_Wheel_Link_1/Left_Wheel_Link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/RIght_Wheel_Link/RIght_Wheel_Link_1/RIght_Wheel_Link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/Caster_FL_Link/Caster_FL_Wheel_Link/Caster_FL_Wheel_Link_1/Caster_FL_Wheel_Link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/Caster_FL_Link/Caster_FL_Link_1/Caster_FL_Link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/Caster_FR_Link/Caster_FR_Wheel_Link/Caster_FR_Wheel_Link_1/Caster_FR_Wheel_Link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/Caster_FR_Link/Caster_FR_Link_1/Caster_FL_Link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/Caster_RL_Link/Caster_RL_Wheel_Link/Caster_RL_Wheel_Link_1/Caster_FR_Wheel_Link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/Caster_RL_Link/Caster_RL_Link_1/Caster_FL_Link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/Caster_RR_Link/Caster_RR_Wheel_Link/Caster_RR_Wheel_Link_1/Caster_FR_Wheel_Link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/Caster_RR_Link/Caster_RR_Link_1/Caster_FL_Link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_palm_link/left_hand_thumb_0_link/left_hand_thumb_1_link/left_hand_thumb_2_link/left_hand_thumb_2_link_1/left_hand_thumb_2_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_palm_link/left_hand_thumb_0_link/left_hand_thumb_1_link/box": [
+   "Cube",
+   null
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_palm_link/left_hand_thumb_0_link/left_hand_thumb_0_link_1/left_hand_thumb_0_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_palm_link/left_hand_middle_0_link/left_hand_middle_1_link/left_hand_middle_1_link_1/left_hand_middle_1_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_palm_link/left_hand_middle_0_link/left_hand_middle_0_link_1/left_hand_middle_0_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_palm_link/left_hand_index_0_link/left_hand_index_1_link/left_hand_index_1_link_1/left_hand_middle_1_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_palm_link/left_hand_index_0_link/left_hand_index_0_link_1/left_hand_middle_0_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_hand_palm_link/left_hand_palm_link_1/left_hand_palm_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_yaw_link/left_wrist_yaw_link_1/left_wrist_yaw_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_pitch_link/left_wrist_pitch_link_1/left_wrist_pitch_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_wrist_roll_link/left_wrist_roll_link_1/left_wrist_roll_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_elbow_link/left_elbow_link_1/left_elbow_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/left_shoulder_yaw_link/left_shoulder_yaw_link_1/left_shoulder_yaw_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/left_shoulder_pitch_link/left_shoulder_roll_link/cylinder": [
+   "Cylinder",
+   null
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/left_shoulder_pitch_link/cylinder": [
+   "Cylinder",
+   null
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_palm_link/right_hand_thumb_0_link/right_hand_thumb_1_link/right_hand_thumb_2_link/right_hand_thumb_2_link_1/right_hand_thumb_2_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_palm_link/right_hand_thumb_0_link/right_hand_thumb_1_link/box": [
+   "Cube",
+   null
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_palm_link/right_hand_thumb_0_link/right_hand_thumb_0_link_1/right_hand_thumb_0_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_palm_link/right_hand_middle_0_link/right_hand_middle_1_link/right_hand_middle_1_link_1/right_hand_middle_1_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_palm_link/right_hand_middle_0_link/right_hand_middle_0_link_1/right_hand_middle_0_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_palm_link/right_hand_index_0_link/right_hand_index_1_link/right_hand_index_1_link_1/right_hand_middle_1_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_palm_link/right_hand_index_0_link/right_hand_index_0_link_1/right_hand_middle_0_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_hand_palm_link/right_hand_palm_link_1/right_hand_palm_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_yaw_link/right_wrist_yaw_link_1/right_wrist_yaw_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_pitch_link/right_wrist_pitch_link_1/right_wrist_pitch_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_wrist_roll_link/right_wrist_roll_link_1/right_wrist_roll_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_elbow_link/right_elbow_link_1/right_elbow_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/right_shoulder_yaw_link/right_shoulder_yaw_link_1/right_shoulder_yaw_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/right_shoulder_pitch_link/right_shoulder_roll_link/cylinder": [
+   "Cylinder",
+   null
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/right_shoulder_pitch_link/cylinder": [
+   "Cylinder",
+   null
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/logo_link/logo_link_1/logo_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/head_link/head_link_1/head_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/torso_link/torso_link_1/torso_link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/Body_Depth_Camera_Link/Body_Depth_Camera_Link_1/Body_Depth_Camera_Link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Yaw_Link/Yaw_Link_1/Yaw_Link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_mt_Link/LZ_it_Link/Pitching_Link/Pitching_Link_1/Pitching_Link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/LZ_ot_Link/LZ_ot_Link_1/LZ_ot_Link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/Agv_depth_Camera_Link/Agv_depth_Camera_Link_1/Agv_depth_Camera_Link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/Lidar_Link/Lidar_Link_1/Lidar_Link": [
+   "Mesh",
+   "convexHull"
+  ],
+  "AGV_link/AGV_link_1/AGV_link": [
+   "Mesh",
+   "convexHull"
+  ]
+ },
+ "simulator_side_overrides_in_entry_file": {
+  "wheels": {
+   "Left_Wheel_Link": {
+    "radius": 0.08487,
+    "width": 0.0682,
+    "y_centre": -0.003,
+    "bottom_below_origin": 0.111367,
+    "mesh_collider_switched_off": [
+     "Left_Wheel_Link_1"
+    ],
+    "collision_cylinder_radius": 0.08487,
+    "radius_reduced_by": 0.0
+   },
+   "RIght_Wheel_Link": {
+    "radius": 0.08487,
+    "width": 0.0682,
+    "y_centre": 0.003,
+    "bottom_below_origin": 0.111367,
+    "mesh_collider_switched_off": [
+     "RIght_Wheel_Link_1"
+    ],
+    "collision_cylinder_radius": 0.08487,
+    "radius_reduced_by": 0.0
+   },
+   "Caster_FL_Wheel_Link": {
+    "radius": 0.03147,
+    "width": 0.04156,
+    "y_centre": 0.0,
+    "bottom_below_origin": 0.111466,
+    "mesh_collider_switched_off": [
+     "Caster_FL_Wheel_Link_1"
+    ],
+    "collision_cylinder_radius": 0.03147,
+    "radius_reduced_by": 0.0
+   },
+   "Caster_FR_Wheel_Link": {
+    "radius": 0.03147,
+    "width": 0.04156,
+    "y_centre": 0.0,
+    "bottom_below_origin": 0.111466,
+    "mesh_collider_switched_off": [
+     "Caster_FR_Wheel_Link_1"
+    ],
+    "collision_cylinder_radius": 0.03147,
+    "radius_reduced_by": 0.0
+   },
+   "Caster_RL_Wheel_Link": {
+    "radius": 0.03147,
+    "width": 0.04156,
+    "y_centre": 0.0,
+    "bottom_below_origin": 0.116502,
+    "mesh_collider_switched_off": [
+     "Caster_RL_Wheel_Link_1"
+    ],
+    "collision_cylinder_radius": 0.02583,
+    "radius_reduced_by": 0.00564
+   },
+   "Caster_RR_Wheel_Link": {
+    "radius": 0.03147,
+    "width": 0.04156,
+    "y_centre": 0.0,
+    "bottom_below_origin": 0.116502,
+    "mesh_collider_switched_off": [
+     "Caster_RR_Wheel_Link_1"
+    ],
+    "collision_cylinder_radius": 0.02583,
+    "radius_reduced_by": 0.00564
+   }
+  }
+ }
+}

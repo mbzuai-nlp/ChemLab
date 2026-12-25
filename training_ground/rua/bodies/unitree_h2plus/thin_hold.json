@@ -1,0 +1,10 @@
+{
+ "_what": "rua/bodies/thin_hold.py",
+ "shapes": {
+  "power": {"palm to the side": {"rod": {"lies_mm": {"thumb": [-6, 9], "middle": [-3, 3]}, "off_deg": 126}, "blade": {"lies_mm": {"thumb": [-8, 11], "middle": [-3, 3]}, "off_deg": 143}}, "palm down": {"rod": {"lies_mm": {"thumb": [-36, -18], "middle": [-26, -20]}, "off_deg": 110}, "blade": {"lies_mm": {"thumb": [-36, -19], "middle": [-27, -19]}, "off_deg": 23}}},
+  "pinch": {"palm to the side": {"rod": {"lies_mm": {"thumb": [-2, 5], "index": [-5, -1]}, "off_deg": 28}, "blade": null}, "palm down": {"rod": {"lies_mm": {"thumb": [3, 14], "index": [-1, 6]}, "off_deg": 4}, "blade": null}},
+  "tripod": {"palm to the side": {"rod": {"lies_mm": {"thumb": [-4, 3], "index": [4, 8], "middle": [-16, -12]}, "off_deg": 24}, "blade": null}, "palm down": {"rod": {"lies_mm": {"thumb": [3, 13], "index": [0, 8]}, "off_deg": 1}, "blade": null}},
+  "tip": {"palm to the side": {"rod": {"lies_mm": {"thumb": [1, 7], "index": [-4, 2]}, "off_deg": 10}, "blade": null}, "palm down": {"rod": {"lies_mm": {"thumb": [0, 12], "index": [-4, 5]}, "off_deg": 10}, "blade": null}},
+  "nip": {"palm to the side": {"rod": {"lies_mm": {"thumb": [0, 7], "index": [-1, 4]}, "off_deg": 1}, "blade": {"lies_mm": {"thumb": [0, 8], "index": [0, 6]}, "off_deg": 8}}, "palm down": {"rod": {"lies_mm": {"thumb": [-10, -1], "index": [-3, 3]}, "off_deg": 6}, "blade": {"lies_mm": {"thumb": [-10, 1], "index": [-4, 2]}, "off_deg": 10}}}
+ }
+}

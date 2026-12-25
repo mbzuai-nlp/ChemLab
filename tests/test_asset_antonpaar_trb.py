@@ -202,4 +202,25 @@ class TestTRB(unittest.TestCase):
    errors=m.lint_schema(c['input_schema'],path=k+'.input')+m.lint_schema(c['output_schema'],path=k+'.output');self.assertEqual(errors,[],k)
    for e in c['state_effects']:self.assertIn(e['state_id'],meta['state_slots'])
 
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled);
+    switched off they are refused with NOT_READY and nothing changes."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.antonpaar_trb import AntonpaarTrbRuntime as _Rt, ActionRejected as _Rej
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.antonpaar_trb import AntonpaarTrbRuntime as _Rt, ActionRejected as _Rej
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch04/t1_thermal/antonpaar_trb/asset.contract.json').read_text())
+        h = _Rt()
+        for cap in ['thermal.set_temperature']:
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'NOT_READY', cap)
+
+
 if __name__=='__main__':unittest.main()

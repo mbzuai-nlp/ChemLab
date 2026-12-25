@@ -164,6 +164,21 @@ class KeyProcedures(unittest.TestCase):
         DONE_TASKS.add(SURVEY_TASKS[3])
 
 
+class FixRoundH(unittest.TestCase):
+    def test_test_setup_dimensions_are_agent_visible(self):
+        # round H (2026-10-27): the cross-section entered in Test setup (h x bN) is the agent slot method.remaining_area_m2
+        g = Rig()
+        g.tap('to_setup')
+        g.tap_row('w_setup', 'h')
+        g.type('4.0')
+        g.tap_row('w_setup', 'bn')
+        g.type('8.0')
+        g.tap('setup_save')
+        a = g.h.read('agent')
+        self.assertAlmostEqual(a['method.remaining_area_m2'], 4.0 * 8.0e-6, places=15)
+        self.assertGreaterEqual(tuple(map(int, T.ASSET_VERSION.split('.'))), (1, 1, 3))
+
+
 class EquivalenceAndRefusals(unittest.TestCase):
     def test_panel_equals_direct(self):
         g, d = Rig(), Rig()

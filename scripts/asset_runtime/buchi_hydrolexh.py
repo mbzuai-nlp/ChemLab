@@ -1,11 +1,15 @@
-"""Six-position acid hydrolysis teaching model; not an E500 fat analyzer."""
+"""Six-position acid hydrolysis teaching model; not an E500 fat analyzer.
+
+1.0.1 (2026-10-28): trusted-host entry host_load_world_vessels - the material world tells the runtime which hydrolysis vessels stand in
+the rack (liquid volume, HCl, undissolved solid); the runtime's thermal model, stage machine and filtration then run over them (their fat ledger
+is zero: the world keeps the matter).  The evaluator's sample.configure (the default set-up) is unchanged."""
 from __future__ import annotations
 import copy,importlib.util,json,math
 from pathlib import Path
 from asset_runtime.mt_hx204 import ActionRejected,number,obj,BOOL,TEXT
 from asset_runtime.pccell_ed64002 import validate
 ROOT=Path(__file__).resolve().parents[4] if 'outputs' in str(__file__) else Path(__file__).resolve().parents[2]
-SLUG='buchi_hydrolexh';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-049';PROTOCOL_VERSION='1.0.0';TEMPLATE_REL='assets/reactions/buchi_hydrolexh_hydrolysis_library/templates.json'
+SLUG='buchi_hydrolexh';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-049';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.1';TEMPLATE_REL='assets/reactions/buchi_hydrolexh_hydrolysis_library/templates.json'
 PHASE=dict(type='string',enum=['idle','running','succeeded','cancelled','failed']);MODE=dict(type='string',enum=['off','preheat','work']);POS=dict(type='integer',minimum=1,maximum=6,**{'x-unit':'1'})
 def array(s):return dict(type='array',items=s)
 PLANT=obj({'ambient_K':number('K',278.15,313.15),'heater_capacity_J_K':number('J/K',100,5000),'sample_capacity_J_K':number('J/K',10,2000),'plate_UA_W_K':number('W/K',0,10),'sample_UA_W_K':number('W/K',0,5),'contact_UA_W_K':number('W/K',.1,20),'work_fraction':number('1',.05,1),'sample_boiling_K':number('K',350,400),'filter_rate_m3_s':number('m^3/s',1e-8,10e-6),'tube_holdup_m3':number('m^3',1e-6,64e-6),'neutral_acid_mol_m3':number('mol/m^3',1e-6,.1),'mechanical_speed_fraction_s':number('1/s',.1,10),'accept_uncalibrated_model':BOOL,'coefficient_evidence':TEXT})
@@ -57,6 +61,25 @@ class BuchiHydrolexhRuntime:
   if principal_id not in self._principals:raise ActionRejected('ACCESS_DENIED')
   return BuchiHydrolexhSession(self,principal_id)
  def describe(self):return self.session().describe(instance_id=self.instance_id)
+ def host_load_world_vessels(self,vessels):
+  """1.0.1: trusted host only (chemlab world/bridges_digest.py).  vessels: [{position 1-6, volume_m3, acid_mol, dry_solid_kg}] - the
+  hydrolysis vessels the robot set in the rack, replacing every configured position (the world keeps their matter; their fat ledger is zero, the
+  release / capture inputs neutral).  Allowed only before a hydrolysis (phase idle) with the rack up, as sample.configure."""
+  if not self.plant or self.phase!='idle' or self.rack_fraction<1-1e-9:raise ActionRejected('PRECONDITION_FAILED')
+  if not isinstance(vessels,(list,tuple)) or len(vessels)>6:raise ActionRejected('INVALID_ARGUMENT')
+  new={}
+  for v in vessels:
+   if not isinstance(v,dict):raise ActionRejected('INVALID_ARGUMENT')
+   i=v.get('position');vol=v.get('volume_m3');acid=v.get('acid_mol');solid=v.get('dry_solid_kg',0.)
+   if isinstance(i,bool) or not isinstance(i,int) or not 1<=i<=6 or i in new:raise ActionRejected('INVALID_ARGUMENT')
+   if any(isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) or x<0 for x in (vol,acid,solid)) or vol>200e-6:raise ActionRejected('INVALID_ARGUMENT')
+   cfg=dict(position=i,substance_id='',sample_mass_kg=0.,sample_liquid_m3=0.,acid_volume_m3=float(vol),acid_mol_m3=float(acid)/vol if vol>0 else 0.,bound_fat_fraction=0.,release_rate_s_inverse=0.,fat_capture_fraction=1.,accept_reference_not_hydrolysis_calibration=True,host='world')
+   old=self.channels.get(i)
+   new[i]=dict(config=cfg,temperature=old['temperature'] if old else self.plant['ambient_K'],bound=0.,free=0.,ret_bound=0.,ret_free=0.,solid=float(solid),ret_solid=0.,volume=float(vol),tube_volume=0.,acid=float(acid),tube_acid=0.,rinse_cycles=0,rinse_m3=0.)
+  self.channels=new
+  self.initial_fat=0.;self.initial_acid=sum(c['acid'] for c in new.values());self.initial_volume=sum(c['volume'] for c in new.values())+(self.water or 0.);self.initial_solid=sum(c['solid'] for c in new.values())
+  self.revision+=1
+  return dict(positions=sorted(new),volumes_m3={i:c['volume'] for i,c in new.items()})
  def _product(self):
   s=lambda k:sum(c[k] for c in self.channels.values())
   return dict(initial_fat_kg=self.initial_fat,bound_in_vessels_kg=s('bound'),free_in_vessels_kg=s('free'),retained_bound_kg=s('ret_bound'),retained_extractable_kg=s('ret_free'),waste_fat_kg=self.waste_fat,collected_fat_kg=self.collected_fat,initial_acid_mol=self.initial_acid,remaining_acid_mol=s('acid')+s('tube_acid'),waste_acid_mol=self.waste_acid,collected_acid_mol=self.collected_acid,initial_volume_m3=self.initial_volume,remaining_volume_m3=s('volume')+s('tube_volume')+(self.water or 0.),waste_volume_m3=self.waste_volume,collected_volume_m3=self.collected_volume,initial_dry_solid_kg=self.initial_solid,remaining_dry_solid_kg=s('solid')+s('ret_solid'),collected_dry_solid_kg=self.collected_solid,electrical_J=self.electrical,storage_J=self.storage,loss_J=self.loss,boiling_J=self.boiling,rinse_sensible_J=self.rinse_energy,evidence='synthetic_finite_wet_hydrolysate_model_conditioned_on_real_fat_references;NOT_fat_measurement',template_source=TEMPLATE_REL)
@@ -191,7 +214,7 @@ class BuchiHydrolexhSession:
         if instance_id is not None: self._target(instance_id)
         if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID: raise ActionRejected('UNKNOWN_INSTANCE')
         meta=export_buchi_hydrolexh_contract_metadata()
-        return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',
+        return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,
           capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},
           state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
 

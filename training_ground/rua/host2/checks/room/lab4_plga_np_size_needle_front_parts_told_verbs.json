@@ -1,0 +1,6690 @@
+{
+ "task": "l6_lab4_plga_np_size",
+ "made": "2026-12-23 05:54:26",
+ "how": "the task's gold command list run through the chemlab terminal (robot_harness Session + gold agent) with rua.host2.labtask.executor.LabTaskExecutor and the record runner: every robot verb answered success, the text world goes on as in text mode; verbs from the executor tables (robot_harness/executors/rua.py VERB_CLASS_OF, index_gesture, instruction_for) and the frozen lab's offline gesture planner (rua.isaac.index._ops); base moves made explicit from the room's station table (chemlab world/lab_stations.plan)",
+ "gold_run": {
+  "passed": true,
+  "score": 1.0,
+  "ended": "submit",
+  "commands": 160,
+  "lab_time_s": 8991.498,
+  "world_seed": 101
+ },
+ "start_station": "pads_bench",
+ "totals": {
+  "commands": 160,
+  "commands_needing_robot": 94,
+  "commands_text_only": 66,
+  "robot_verbs": 406,
+  "verbs_by_class": {
+   "base": 131,
+   "pick": 80,
+   "place": 80,
+   "door": 36,
+   "uncap": 22,
+   "recap": 22,
+   "press": 12,
+   "pour": 11,
+   "pipette": 10,
+   "scrape": 1,
+   "swirl": 1
+  },
+  "base_moves": 131,
+  "verbs_spanning_two_stations": 2,
+  "stations_visited": [
+   "pads_storage",
+   "pads_bench",
+   "mt_xpr204e",
+   "fridge_4c",
+   "flammables_cabinet",
+   "pads_prep",
+   "rshelf_B",
+   "cytiva_nanoassemblrignite",
+   "pads_characterization",
+   "antonpaar_litesizerdls",
+   "microtrac_turbiscanlab",
+   "rshelf_C"
+  ],
+  "n_stations": 12,
+  "items": [
+   "acetonitrile_1l",
+   "cuvette_dls_1",
+   "cuvette_dls_2",
+   "hs_vial_20ml_1",
+   "nxgen_cartridge_1",
+   "nxgen_cartridge_2",
+   "plga_75_25_5g",
+   "syringe_10ml_1",
+   "syringe_10ml_2",
+   "syringe_10ml_3",
+   "syringe_10ml_4",
+   "ts_vial_1",
+   "tube_15ml_1",
+   "tube_15ml_2",
+   "tube_15ml_3",
+   "tube_15ml_4",
+   "waste_aq_wetprep",
+   "waste_org_1",
+   "water_type1_1l_a"
+  ],
+  "n_items": 19,
+  "instruments_gestured": [
+   "antonpaar_litesizerdls",
+   "cytiva_nanoassemblrignite",
+   "microtrac_turbiscanlab",
+   "mt_xpr204e"
+  ],
+  "instruments_with_items_placed_in": [
+   "antonpaar_litesizerdls",
+   "cytiva_nanoassemblrignite",
+   "microtrac_turbiscanlab",
+   "mt_xpr204e"
+  ],
+  "instruments_touched": [
+   "antonpaar_litesizerdls",
+   "cytiva_nanoassemblrignite",
+   "microtrac_turbiscanlab",
+   "mt_xpr204e"
+  ],
+  "storage_units_with_doors": [
+   "flammables_cabinet",
+   "fridge_4c"
+  ],
+  "places_put_down_at": [
+   "antonpaar_litesizerdls:cell",
+   "bench_pad:P1",
+   "bench_pad:P2",
+   "bench_pad:P3",
+   "characterization_drawer:C1",
+   "characterization_drawer:C2",
+   "characterization_drawer:C7",
+   "characterization_pad:P1",
+   "characterization_pad:P2",
+   "characterization_pad:P3",
+   "characterization_pad:P4",
+   "characterization_pad:P5",
+   "cytiva_nanoassemblrignite:cartridge",
+   "cytiva_nanoassemblrignite:sample_tube",
+   "cytiva_nanoassemblrignite:syringe_C",
+   "cytiva_nanoassemblrignite:syringe_R",
+   "cytiva_nanoassemblrignite:waste_tube",
+   "flammables_cabinet:S1-05",
+   "flammables_cabinet:S2-02",
+   "form_drawer:X10",
+   "form_drawer:X5",
+   "form_drawer:X6",
+   "form_drawer:X7",
+   "form_drawer:X8",
+   "form_drawer:X9",
+   "fridge_4c:S1-01",
+   "fridge_4c:S1-03",
+   "glassware_cabinet:G41",
+   "glassware_cabinet:G42",
+   "glassware_cabinet:G44",
+   "microtrac_turbiscanlab:cell",
+   "mt_xpr204e:pan",
+   "prep_pad:P1",
+   "prep_pad:P2",
+   "prep_pad:P3",
+   "prep_pad:P4",
+   "prep_pad:P5",
+   "prep_pad:P6",
+   "rshelf_B:T1-03",
+   "rshelf_C:T1-04",
+   "storage_pad:P1",
+   "storage_pad:P2",
+   "storage_pad:P3",
+   "storage_pad:P4",
+   "storage_pad:P6"
+  ],
+  "instrument_verbs_by_source": {
+   "gesture planner": 12,
+   "asset gesture": 22
+  },
+  "asset_gesture_verbs": {
+   "cytiva_nanoassemblrignite block.set -> door": 13,
+   "cytiva_nanoassemblrignite lid.set -> door": 5,
+   "antonpaar_litesizerdls lid.set -> door": 2,
+   "microtrac_turbiscanlab lid.set -> door": 2
+  },
+  "text_side_ops": 26,
+  "text_world_walks": 84,
+  "text_world_travel_m": 593.18
+ },
+ "symbolic_instrument_ops": [
+  {
+   "instrument": "antonpaar_litesizerdls",
+   "capability": "cuvette.set",
+   "count": 5,
+   "why": "cuvette.set: class M, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "antonpaar_litesizerdls",
+   "capability": "cell_cap.set",
+   "count": 5,
+   "why": "cell_cap.set: class M, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "cytiva_nanoassemblrignite",
+   "capability": "power.set",
+   "count": 3,
+   "why": "power.set: class P, the power switch has no geometry in the model (symbolic; geometry round)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "antonpaar_litesizerdls",
+   "capability": "lid.release",
+   "count": 3,
+   "why": "lid.release: class P, no gesture model yet (symbolic); lid.release: text-side: the lid's release button: the asset has the part (open_button_joint, 2 mm of travel) but it is no key of the 3D panel (the build's press targets of this instrument are empty), so the press pack has nothing to press; once it is a key: a row of kind 'press', key 'open_button'",
+   "text_side_because": "the lid's release button: the asset has the part (open_button_joint, 2 mm of travel) but it is no key of the 3D panel (the build's press targets of this instrument are empty), so the press pack has nothing to press; once it is a key: a row of kind 'press', key 'open_button'"
+  },
+  {
+   "instrument": "antonpaar_litesizerdls",
+   "capability": "power.set",
+   "count": 2,
+   "why": "power.set: class P, the power switch has no geometry in the model (symbolic; geometry round)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "cytiva_nanoassemblrignite",
+   "capability": "method.configure",
+   "count": 2,
+   "why": "method.configure: class P, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "cytiva_nanoassemblrignite",
+   "capability": "acquisition.start",
+   "count": 2,
+   "why": "acquisition.start: class P, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "microtrac_turbiscanlab",
+   "capability": "power.set",
+   "count": 2,
+   "why": "power.set: class P, the power switch has no geometry in the model (symbolic; geometry round)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "microtrac_turbiscanlab",
+   "capability": "sample.set_position",
+   "count": 2,
+   "why": "sample.set_position: class M, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  }
+ ],
+ "not_expanded_by_the_executor_tables": {
+  "robot_verbs": [],
+  "storage_door_verbs": "open-door / close-door: not in the executor's VERB_CLASS_OF; mapped here to the 'door' pack (the unit's hinged doors to the text world's angle) - source 'labtask door map'",
+  "instrument_ops_without_gesture": [
+   "antonpaar_litesizerdls cell_cap.set",
+   "antonpaar_litesizerdls cuvette.set",
+   "antonpaar_litesizerdls lid.release",
+   "antonpaar_litesizerdls power.set",
+   "cytiva_nanoassemblrignite acquisition.start",
+   "cytiva_nanoassemblrignite method.configure",
+   "cytiva_nanoassemblrignite power.set",
+   "microtrac_turbiscanlab power.set",
+   "microtrac_turbiscanlab sample.set_position"
+  ],
+  "why": {}
+ },
+ "commands": [
+  {
+   "i": 1,
+   "command": "r() { echo \"+ chemlab $*\"; chemlab \"$@\"; }",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 2,
+   "command": "job() { chemlab \"$@\" --json | jq -r .job; }",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 3,
+   "command": "gross() { chemlab run mt_xpr204e weigh --stable --json | jq '.gross_kg * 1000'; }",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 4,
+   "command": "I=cytiva_nanoassemblrignite; OV=hs_vial_20ml_1; WAT=water_type1_1l_a",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 5,
+   "command": "WORG=waste_org_1; WAQ=waste_aq_wetprep",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 6,
+   "command": "# the Litesizer's laser warms up for 6 min after switching on: on now\nr run antonpaar_litesizerdls power on",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "antonpaar_litesizerdls",
+     "capability": "power.set",
+     "op": "power",
+     "why": "power.set: class P, the power switch has no geometry in the model (symbolic; geometry round)"
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "command": "# ---------------------------------------------------------------- 1) organic phase: ~50 mg PLGA (difference on the XPR204E) + acetonitrile to 10 mg/mL\nr robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 8,
+   "command": "r robot pick $OV",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 1,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 2,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Pick up hs_vial_20ml_1.",
+     "source": "executor table",
+     "from_place": "storage_pad:P5"
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 10,
+   "command": "r robot place bench_pad:P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 3,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 4,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "bench_pad:P2",
+     "station": "pads_bench",
+     "instruction": "Place hs_vial_20ml_1 at bench_pad:P2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "command": "r robot uncap $OV",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 5,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Uncap hs_vial_20ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 12,
+   "command": "r robot pick $OV",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 6,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up hs_vial_20ml_1.",
+     "source": "executor table",
+     "from_place": "bench_pad:P2"
+    }
+   ]
+  },
+  {
+   "i": 13,
+   "command": "r run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 7,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 8,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 9,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 14,
+   "command": "r robot place mt_xpr204e:pan",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 10,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place hs_vial_20ml_1 at mt_xpr204e:pan.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 15,
+   "command": "r run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 11,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 12,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 16,
+   "command": "G0=$(gross)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 17,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 18,
+   "command": "r robot open-door fridge_4c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 13,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "fridge_4c",
+     "station": "fridge_4c",
+     "instruction": "Move the robot to fridge_4c.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 14,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "fridge_4c:door",
+     "instrument": "fridge_4c",
+     "target": "open",
+     "station": "fridge_4c",
+     "instruction": "Open the door of fridge_4c to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 19,
+   "command": "r robot pick plga_75_25_5g",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 15,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "plga_75_25_5g",
+     "instrument": null,
+     "target": null,
+     "station": "fridge_4c",
+     "instruction": "Pick up plga_75_25_5g.",
+     "source": "executor table",
+     "from_place": "fridge_4c:S1-01"
+    }
+   ]
+  },
+  {
+   "i": 20,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 21,
+   "command": "r robot place bench_pad:P1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 16,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "fridge_4c"
+    },
+    {
+     "k": 17,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "plga_75_25_5g",
+     "instrument": null,
+     "target": "bench_pad:P1",
+     "station": "pads_bench",
+     "instruction": "Place plga_75_25_5g at bench_pad:P1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 22,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 23,
+   "command": "r robot close-door fridge_4c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 18,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "fridge_4c",
+     "station": "fridge_4c",
+     "instruction": "Move the robot to fridge_4c.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 19,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "fridge_4c:door",
+     "instrument": "fridge_4c",
+     "target": "shut",
+     "station": "fridge_4c",
+     "instruction": "Close the door of fridge_4c to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 24,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 25,
+   "command": "r robot uncap plga_75_25_5g",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 20,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "fridge_4c"
+    },
+    {
+     "k": 21,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "plga_75_25_5g",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Uncap plga_75_25_5g.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 26,
+   "command": "r run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 22,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 23,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 24,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 27,
+   "command": "r robot scrape --from plga_75_25_5g --to $OV --mass 60mg",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 25,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 26,
+     "verb_class": "scrape",
+     "verb": "scrape",
+     "item": "plga_75_25_5g",
+     "instrument": null,
+     "target": "hs_vial_20ml_1",
+     "station": "pads_bench",
+     "instruction": "Scrape 60 mg of the solid from plga_75_25_5g into hs_vial_20ml_1.",
+     "source": "executor table",
+     "stations": [
+      "pads_bench",
+      "mt_xpr204e"
+     ]
+    }
+   ]
+  },
+  {
+   "i": 28,
+   "command": "r run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 27,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 28,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 29,
+   "command": "G1=$(gross)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 30,
+   "command": "MG=$(jq -n --argjson a \"$G0\" --argjson b \"$G1\" '($b - $a) * 1000')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 31,
+   "command": "ML=$(jq -n --argjson m \"$MG\" '($m / 10 * 100 | round) / 100')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 32,
+   "command": "echo \"PLGA $MG mg -> $ML mL acetonitrile\"",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 33,
+   "command": "r robot recap plga_75_25_5g",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 29,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 30,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "plga_75_25_5g",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Recap plga_75_25_5g.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 34,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 35,
+   "command": "r robot open-door fridge_4c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 31,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "fridge_4c",
+     "station": "fridge_4c",
+     "instruction": "Move the robot to fridge_4c.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 32,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "fridge_4c:door",
+     "instrument": "fridge_4c",
+     "target": "open",
+     "station": "fridge_4c",
+     "instruction": "Open the door of fridge_4c to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 36,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 37,
+   "command": "r robot pick plga_75_25_5g",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 33,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "fridge_4c"
+    },
+    {
+     "k": 34,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "plga_75_25_5g",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up plga_75_25_5g.",
+     "source": "executor table",
+     "from_place": "bench_pad:P1"
+    }
+   ]
+  },
+  {
+   "i": 38,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 39,
+   "command": "r robot place fridge_4c:S1-01",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 35,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "fridge_4c",
+     "station": "fridge_4c",
+     "instruction": "Move the robot to fridge_4c.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 36,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "plga_75_25_5g",
+     "instrument": null,
+     "target": "fridge_4c:S1-01",
+     "station": "fridge_4c",
+     "instruction": "Place plga_75_25_5g at fridge_4c:S1-01.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 40,
+   "command": "r robot close-door fridge_4c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 37,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "fridge_4c:door",
+     "instrument": "fridge_4c",
+     "target": "shut",
+     "station": "fridge_4c",
+     "instruction": "Close the door of fridge_4c to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 41,
+   "command": "r robot open-door flammables_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 38,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "fridge_4c"
+    },
+    {
+     "k": 39,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "flammables_cabinet:door",
+     "instrument": "flammables_cabinet",
+     "target": "open",
+     "station": "flammables_cabinet",
+     "instruction": "Open the door of flammables_cabinet to 1.562 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5621
+     }
+    }
+   ]
+  },
+  {
+   "i": 42,
+   "command": "r robot pick acetonitrile_1l",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 40,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "acetonitrile_1l",
+     "instrument": null,
+     "target": null,
+     "station": "flammables_cabinet",
+     "instruction": "Pick up acetonitrile_1l.",
+     "source": "executor table",
+     "from_place": "flammables_cabinet:S2-02"
+    }
+   ]
+  },
+  {
+   "i": 43,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 44,
+   "command": "r robot place bench_pad:P3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 41,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 42,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "acetonitrile_1l",
+     "instrument": null,
+     "target": "bench_pad:P3",
+     "station": "pads_bench",
+     "instruction": "Place acetonitrile_1l at bench_pad:P3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 45,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 46,
+   "command": "r robot close-door flammables_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 43,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 44,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "flammables_cabinet:door",
+     "instrument": "flammables_cabinet",
+     "target": "shut",
+     "station": "flammables_cabinet",
+     "instruction": "Close the door of flammables_cabinet to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 47,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 48,
+   "command": "r robot uncap acetonitrile_1l",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 45,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 46,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "acetonitrile_1l",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Uncap acetonitrile_1l.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 49,
+   "command": "r run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 47,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 48,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 49,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 50,
+   "command": "r robot pipette --from acetonitrile_1l --to $OV --volume ${ML}mL",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 50,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 51,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "acetonitrile_1l",
+     "instrument": null,
+     "target": "hs_vial_20ml_1",
+     "station": "pads_bench",
+     "instruction": "Pipette 5.61 mL from acetonitrile_1l into hs_vial_20ml_1.",
+     "source": "executor table",
+     "stations": [
+      "pads_bench",
+      "mt_xpr204e"
+     ]
+    }
+   ]
+  },
+  {
+   "i": 51,
+   "command": "r robot recap acetonitrile_1l",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 52,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 53,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "acetonitrile_1l",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Recap acetonitrile_1l.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 52,
+   "command": "r robot pick $OV",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 54,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 55,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up hs_vial_20ml_1.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    }
+   ]
+  },
+  {
+   "i": 53,
+   "command": "r robot place bench_pad:P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 56,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 57,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "bench_pad:P2",
+     "station": "pads_bench",
+     "instruction": "Place hs_vial_20ml_1 at bench_pad:P2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 54,
+   "command": "r run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 58,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 59,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 60,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 55,
+   "command": "r robot recap $OV",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 61,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 62,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Recap hs_vial_20ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 56,
+   "command": "r robot swirl $OV --time 60s",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 63,
+     "verb_class": "swirl",
+     "verb": "swirl",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Swirl hs_vial_20ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 57,
+   "command": "CONC=$(jq -n --argjson m \"$MG\" --argjson v \"$ML\" '$m / $v')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 58,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 59,
+   "command": "r robot open-door flammables_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 64,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 65,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "flammables_cabinet:door",
+     "instrument": "flammables_cabinet",
+     "target": "open",
+     "station": "flammables_cabinet",
+     "instruction": "Open the door of flammables_cabinet to 1.562 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5621
+     }
+    }
+   ]
+  },
+  {
+   "i": 60,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 61,
+   "command": "r robot pick acetonitrile_1l",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 66,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 67,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "acetonitrile_1l",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up acetonitrile_1l.",
+     "source": "executor table",
+     "from_place": "bench_pad:P3"
+    }
+   ]
+  },
+  {
+   "i": 62,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 63,
+   "command": "r robot place flammables_cabinet:S2-02",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 68,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 69,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "acetonitrile_1l",
+     "instrument": null,
+     "target": "flammables_cabinet:S2-02",
+     "station": "flammables_cabinet",
+     "instruction": "Place acetonitrile_1l at flammables_cabinet:S2-02.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 64,
+   "command": "r robot close-door flammables_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 70,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "flammables_cabinet:door",
+     "instrument": "flammables_cabinet",
+     "target": "shut",
+     "station": "flammables_cabinet",
+     "instruction": "Close the door of flammables_cabinet to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 65,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 66,
+   "command": "r robot pick $OV",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 71,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 72,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up hs_vial_20ml_1.",
+     "source": "executor table",
+     "from_place": "bench_pad:P2"
+    }
+   ]
+  },
+  {
+   "i": 67,
+   "command": "r robot goto prep",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 68,
+   "command": "r robot place prep_pad:P1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 73,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 74,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "prep_pad:P1",
+     "station": "pads_prep",
+     "instruction": "Place hs_vial_20ml_1 at prep_pad:P1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 69,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 70,
+   "command": "r robot pick $WAT",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 75,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "rshelf_B",
+     "station": "rshelf_B",
+     "instruction": "Move the robot to rshelf_B.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 76,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": null,
+     "station": "rshelf_B",
+     "instruction": "Pick up water_type1_1l_a.",
+     "source": "executor table",
+     "from_place": "rshelf_B:T1-03"
+    }
+   ]
+  },
+  {
+   "i": 71,
+   "command": "r robot goto prep",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 72,
+   "command": "r robot place prep_pad:P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 77,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "rshelf_B"
+    },
+    {
+     "k": 78,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": "prep_pad:P2",
+     "station": "pads_prep",
+     "instruction": "Place water_type1_1l_a at prep_pad:P2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 73,
+   "command": "# ---------------------------------------------------------------- 2) a batch on the Ignite: batch CART SYR_C SYR_R TUBE WTUBE FRR VOL_mL\nbatch() {\n  CART=$1; SC=$2; SR=$3; T=$4; X=$5; FRR=$6; VOL=$7\n  ORG=$(jq -n --argjson v $VOL --argjson f $FRR '($v / (1 + $f) + 0.6) * 100 | round / 100')\n  AQ=$(jq -n --argjson v $VOL --argjson f $FRR '($v * $f / (1 + $f) + 0.8) * 100 | round / 100')\n  r robot ",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 74,
+   "command": "# ---------------------------------------------------------------- 3) DLS of a batch: dls CUVETTE TUBE  (0.1 mL in 0.9 mL water)\ndls() {\n  CU=$1; T=$2\n  r robot goto characterization\n  r robot pick $CU\n  r robot place characterization_pad:P1\n  r robot goto prep\n  r robot pick $WAT\n  r robot goto characterization\n  r robot place characterization_pad:P2\n  r robot uncap $WAT\n  r robot pipette --from ",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 75,
+   "command": "batch nxgen_cartridge_1 syringe_10ml_1 syringe_10ml_2 tube_15ml_1 tube_15ml_2 2 6 X5 X6 X9 P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 79,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 80,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "rotating_block",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 0.0,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Close the rotating_block of cytiva_nanoassemblrignite to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "block.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "rotating_block",
+      "key": null,
+      "joint": "rotating_block_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 81,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 82,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "nxgen_cartridge_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up nxgen_cartridge_1.",
+     "source": "executor table",
+     "from_place": "form_drawer:X9"
+    },
+    {
+     "k": 83,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 84,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "nxgen_cartridge_1",
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite:cartridge",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Place nxgen_cartridge_1 at cytiva_nanoassemblrignite:cartridge.",
+     "source": "executor table"
+    },
+    {
+     "k": 85,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "rotating_block",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 1.35,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Open the rotating_block of cytiva_nanoassemblrignite to 1.350 rad.",
+     "source": "asset gesture",
+     "capability": "block.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "rotating_block",
+      "key": null,
+      "joint": "rotating_block_joint",
+      "target": 1.35
+     }
+    },
+    {
+     "k": 86,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 87,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Uncap water_type1_1l_a.",
+     "source": "executor table"
+    },
+    {
+     "k": 88,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "syringe_10ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up syringe_10ml_1.",
+     "source": "executor table",
+     "from_place": "form_drawer:X5"
+    },
+    {
+     "k": 89,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "syringe_10ml_1",
+     "instrument": null,
+     "target": "prep_pad:P3",
+     "station": "pads_prep",
+     "instruction": "Place syringe_10ml_1 at prep_pad:P3.",
+     "source": "executor table"
+    },
+    {
+     "k": 90,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": "syringe_10ml_1",
+     "station": "pads_prep",
+     "instruction": "Pipette 4.8 mL from water_type1_1l_a into syringe_10ml_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 91,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Recap water_type1_1l_a.",
+     "source": "executor table"
+    },
+    {
+     "k": 92,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "syringe_10ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up syringe_10ml_1.",
+     "source": "executor table",
+     "from_place": "prep_pad:P3"
+    },
+    {
+     "k": 93,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 94,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "syringe_10ml_1",
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite:syringe_C",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Place syringe_10ml_1 at cytiva_nanoassemblrignite:syringe_C.",
+     "source": "executor table"
+    },
+    {
+     "k": 95,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 96,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Uncap hs_vial_20ml_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 97,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "syringe_10ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up syringe_10ml_2.",
+     "source": "executor table",
+     "from_place": "form_drawer:X6"
+    },
+    {
+     "k": 98,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "syringe_10ml_2",
+     "instrument": null,
+     "target": "prep_pad:P4",
+     "station": "pads_prep",
+     "instruction": "Place syringe_10ml_2 at prep_pad:P4.",
+     "source": "executor table"
+    },
+    {
+     "k": 99,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "syringe_10ml_2",
+     "station": "pads_prep",
+     "instruction": "Pipette 2.6 mL from hs_vial_20ml_1 into syringe_10ml_2.",
+     "source": "executor table"
+    },
+    {
+     "k": 100,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Recap hs_vial_20ml_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 101,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "syringe_10ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up syringe_10ml_2.",
+     "source": "executor table",
+     "from_place": "prep_pad:P4"
+    },
+    {
+     "k": 102,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 103,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "syringe_10ml_2",
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite:syringe_R",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Place syringe_10ml_2 at cytiva_nanoassemblrignite:syringe_R.",
+     "source": "executor table"
+    },
+    {
+     "k": 104,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "rotating_block",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 0.0,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Close the rotating_block of cytiva_nanoassemblrignite to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "block.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "rotating_block",
+      "key": null,
+      "joint": "rotating_block_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 105,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 106,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Pick up tube_15ml_1.",
+     "source": "executor table",
+     "from_place": "glassware_cabinet:G41"
+    },
+    {
+     "k": 107,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 108,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": "prep_pad:P5",
+     "station": "pads_prep",
+     "instruction": "Place tube_15ml_1 at prep_pad:P5.",
+     "source": "executor table"
+    },
+    {
+     "k": 109,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Uncap tube_15ml_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 110,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up tube_15ml_1.",
+     "source": "executor table",
+     "from_place": "prep_pad:P5"
+    },
+    {
+     "k": 111,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 112,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite:sample_tube",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Place tube_15ml_1 at cytiva_nanoassemblrignite:sample_tube.",
+     "source": "executor table"
+    },
+    {
+     "k": 113,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 114,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Pick up tube_15ml_2.",
+     "source": "executor table",
+     "from_place": "glassware_cabinet:G42"
+    },
+    {
+     "k": 115,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 116,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": "prep_pad:P5",
+     "station": "pads_prep",
+     "instruction": "Place tube_15ml_2 at prep_pad:P5.",
+     "source": "executor table"
+    },
+    {
+     "k": 117,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Uncap tube_15ml_2.",
+     "source": "executor table"
+    },
+    {
+     "k": 118,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up tube_15ml_2.",
+     "source": "executor table",
+     "from_place": "prep_pad:P5"
+    },
+    {
+     "k": 119,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 120,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite:waste_tube",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Place tube_15ml_2 at cytiva_nanoassemblrignite:waste_tube.",
+     "source": "executor table"
+    },
+    {
+     "k": 121,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "lid",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 0.0,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Close the lid of cytiva_nanoassemblrignite to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "lid.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "lid",
+      "key": null,
+      "joint": "lid_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 122,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "lid",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 1.75,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Open the lid of cytiva_nanoassemblrignite to 1.750 rad.",
+     "source": "asset gesture",
+     "capability": "lid.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "lid",
+      "key": null,
+      "joint": "lid_joint",
+      "target": 1.75
+     }
+    },
+    {
+     "k": 123,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "rotating_block",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 1.35,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Open the rotating_block of cytiva_nanoassemblrignite to 1.350 rad.",
+     "source": "asset gesture",
+     "capability": "block.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "rotating_block",
+      "key": null,
+      "joint": "rotating_block_joint",
+      "target": 1.35
+     }
+    },
+    {
+     "k": 124,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Pick up tube_15ml_1.",
+     "source": "executor table",
+     "from_place": "cytiva_nanoassemblrignite:sample_tube"
+    },
+    {
+     "k": 125,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 126,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": "prep_pad:P6",
+     "station": "pads_prep",
+     "instruction": "Place tube_15ml_1 at prep_pad:P6.",
+     "source": "executor table"
+    },
+    {
+     "k": 127,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Recap tube_15ml_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 128,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 129,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Pick up tube_15ml_2.",
+     "source": "executor table",
+     "from_place": "cytiva_nanoassemblrignite:waste_tube"
+    },
+    {
+     "k": 130,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 131,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": "prep_pad:P5",
+     "station": "pads_prep",
+     "instruction": "Place tube_15ml_2 at prep_pad:P5.",
+     "source": "executor table"
+    },
+    {
+     "k": 132,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Recap tube_15ml_2.",
+     "source": "executor table"
+    },
+    {
+     "k": 133,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up tube_15ml_2.",
+     "source": "executor table",
+     "from_place": "prep_pad:P5"
+    },
+    {
+     "k": 134,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 135,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": "storage_pad:P2",
+     "station": "pads_storage",
+     "instruction": "Place tube_15ml_2 at storage_pad:P2.",
+     "source": "executor table"
+    },
+    {
+     "k": 136,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 137,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "syringe_10ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Pick up syringe_10ml_1.",
+     "source": "executor table",
+     "from_place": "cytiva_nanoassemblrignite:syringe_C"
+    },
+    {
+     "k": 138,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 139,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "syringe_10ml_1",
+     "instrument": null,
+     "target": "form_drawer:X5",
+     "station": "pads_prep",
+     "instruction": "Place syringe_10ml_1 at form_drawer:X5.",
+     "source": "executor table"
+    },
+    {
+     "k": 140,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 141,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "syringe_10ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Pick up syringe_10ml_2.",
+     "source": "executor table",
+     "from_place": "cytiva_nanoassemblrignite:syringe_R"
+    },
+    {
+     "k": 142,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 143,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "syringe_10ml_2",
+     "instrument": null,
+     "target": "form_drawer:X6",
+     "station": "pads_prep",
+     "instruction": "Place syringe_10ml_2 at form_drawer:X6.",
+     "source": "executor table"
+    },
+    {
+     "k": 144,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 145,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "rotating_block",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 0.0,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Close the rotating_block of cytiva_nanoassemblrignite to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "block.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "rotating_block",
+      "key": null,
+      "joint": "rotating_block_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 146,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "nxgen_cartridge_1",
+     "instrument": null,
+     "target": null,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Pick up nxgen_cartridge_1.",
+     "source": "executor table",
+     "from_place": "cytiva_nanoassemblrignite:cartridge"
+    },
+    {
+     "k": 147,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 148,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "nxgen_cartridge_1",
+     "instrument": null,
+     "target": "form_drawer:X9",
+     "station": "pads_prep",
+     "instruction": "Place nxgen_cartridge_1 at form_drawer:X9.",
+     "source": "executor table"
+    },
+    {
+     "k": 149,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 150,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "rotating_block",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 1.35,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Open the rotating_block of cytiva_nanoassemblrignite to 1.350 rad.",
+     "source": "asset gesture",
+     "capability": "block.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "rotating_block",
+      "key": null,
+      "joint": "rotating_block_joint",
+      "target": 1.35
+     }
+    }
+   ],
+   "symbolic_ops": [
+    {
+     "instrument": "cytiva_nanoassemblrignite",
+     "capability": "power.set",
+     "op": null,
+     "why": "power.set: class P, the power switch has no geometry in the model (symbolic; geometry round)"
+    },
+    {
+     "instrument": "cytiva_nanoassemblrignite",
+     "capability": "method.configure",
+     "op": null,
+     "why": "method.configure: class P, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "cytiva_nanoassemblrignite",
+     "capability": "acquisition.start",
+     "op": null,
+     "why": "acquisition.start: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 76,
+   "command": "dls cuvette_dls_1 tube_15ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 151,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 152,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "cuvette_dls_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up cuvette_dls_1.",
+     "source": "executor table",
+     "from_place": "characterization_drawer:C1"
+    },
+    {
+     "k": 153,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "cuvette_dls_1",
+     "instrument": null,
+     "target": "characterization_pad:P1",
+     "station": "pads_characterization",
+     "instruction": "Place cuvette_dls_1 at characterization_pad:P1.",
+     "source": "executor table"
+    },
+    {
+     "k": 154,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 155,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up water_type1_1l_a.",
+     "source": "executor table",
+     "from_place": "prep_pad:P2"
+    },
+    {
+     "k": 156,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 157,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": "characterization_pad:P2",
+     "station": "pads_characterization",
+     "instruction": "Place water_type1_1l_a at characterization_pad:P2.",
+     "source": "executor table"
+    },
+    {
+     "k": 158,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Uncap water_type1_1l_a.",
+     "source": "executor table"
+    },
+    {
+     "k": 159,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": "cuvette_dls_1",
+     "station": "pads_characterization",
+     "instruction": "Pipette 0.9 mL from water_type1_1l_a into cuvette_dls_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 160,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Recap water_type1_1l_a.",
+     "source": "executor table"
+    },
+    {
+     "k": 161,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up water_type1_1l_a.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P2"
+    },
+    {
+     "k": 162,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 163,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": "prep_pad:P2",
+     "station": "pads_prep",
+     "instruction": "Place water_type1_1l_a at prep_pad:P2.",
+     "source": "executor table"
+    },
+    {
+     "k": 164,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up tube_15ml_1.",
+     "source": "executor table",
+     "from_place": "prep_pad:P6"
+    },
+    {
+     "k": 165,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 166,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": "characterization_pad:P3",
+     "station": "pads_characterization",
+     "instruction": "Place tube_15ml_1 at characterization_pad:P3.",
+     "source": "executor table"
+    },
+    {
+     "k": 167,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Uncap tube_15ml_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 168,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": "cuvette_dls_1",
+     "station": "pads_characterization",
+     "instruction": "Pipette 0.1 mL from tube_15ml_1 into cuvette_dls_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 169,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Recap tube_15ml_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 170,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up tube_15ml_1.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P3"
+    },
+    {
+     "k": 171,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 172,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": "prep_pad:P6",
+     "station": "pads_prep",
+     "instruction": "Place tube_15ml_1 at prep_pad:P6.",
+     "source": "executor table"
+    },
+    {
+     "k": 173,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 174,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "cuvette_dls_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up cuvette_dls_1.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P1"
+    },
+    {
+     "k": 175,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "antonpaar_litesizerdls",
+     "station": "antonpaar_litesizerdls",
+     "instruction": "Move the robot to antonpaar_litesizerdls.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 176,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "cuvette_dls_1",
+     "instrument": null,
+     "target": "antonpaar_litesizerdls:cell",
+     "station": "antonpaar_litesizerdls",
+     "instruction": "Place cuvette_dls_1 at antonpaar_litesizerdls:cell.",
+     "source": "executor table"
+    },
+    {
+     "k": 177,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "sample_lid",
+     "instrument": "antonpaar_litesizerdls",
+     "target": 0.0,
+     "station": "antonpaar_litesizerdls",
+     "instruction": "Close the sample_lid of antonpaar_litesizerdls to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "lid.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "sample_lid",
+      "key": null,
+      "joint": "sample_lid_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 178,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "cuvette_dls_1",
+     "instrument": null,
+     "target": null,
+     "station": "antonpaar_litesizerdls",
+     "instruction": "Pick up cuvette_dls_1.",
+     "source": "executor table",
+     "from_place": "antonpaar_litesizerdls:cell"
+    },
+    {
+     "k": 179,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "antonpaar_litesizerdls"
+    },
+    {
+     "k": 180,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "cuvette_dls_1",
+     "instrument": null,
+     "target": "characterization_pad:P1",
+     "station": "pads_characterization",
+     "instruction": "Place cuvette_dls_1 at characterization_pad:P1.",
+     "source": "executor table"
+    }
+   ],
+   "symbolic_ops": [
+    {
+     "instrument": "antonpaar_litesizerdls",
+     "capability": "lid.release",
+     "op": "unload",
+     "why": "lid.release: class P, no gesture model yet (symbolic); lid.release: text-side: the lid's release button: the asset has the part (open_button_joint, 2 mm of travel) but it is no key of the 3D panel (the build's press targets of this instrument are empty), so the press pack has nothing to press; once it is a key: a row of kind 'press', key 'open_button'"
+    },
+    {
+     "instrument": "antonpaar_litesizerdls",
+     "capability": "cuvette.set",
+     "op": "unload",
+     "why": "cuvette.set: class M, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "antonpaar_litesizerdls",
+     "capability": "cell_cap.set",
+     "op": "unload",
+     "why": "cell_cap.set: class M, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "antonpaar_litesizerdls",
+     "capability": "cell_cap.set",
+     "op": "load",
+     "why": "cell_cap.set: class M, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "antonpaar_litesizerdls",
+     "capability": "cuvette.set",
+     "op": "load",
+     "why": "cuvette.set: class M, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "antonpaar_litesizerdls",
+     "capability": "lid.release",
+     "op": "unload",
+     "why": "lid.release: class P, no gesture model yet (symbolic); lid.release: text-side: the lid's release button: the asset has the part (open_button_joint, 2 mm of travel) but it is no key of the 3D panel (the build's press targets of this instrument are empty), so the press pack has nothing to press; once it is a key: a row of kind 'press', key 'open_button'"
+    },
+    {
+     "instrument": "antonpaar_litesizerdls",
+     "capability": "cuvette.set",
+     "op": "unload",
+     "why": "cuvette.set: class M, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "antonpaar_litesizerdls",
+     "capability": "cell_cap.set",
+     "op": "unload",
+     "why": "cell_cap.set: class M, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 77,
+   "command": "Z1=$Z; P1=$PDI; FRR1=2",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 78,
+   "command": "r robot goto characterization",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 79,
+   "command": "r robot pick cuvette_dls_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 181,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "cuvette_dls_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up cuvette_dls_1.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P1"
+    }
+   ]
+  },
+  {
+   "i": 80,
+   "command": "r robot place characterization_drawer:C1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 182,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "cuvette_dls_1",
+     "instrument": null,
+     "target": "characterization_drawer:C1",
+     "station": "pads_characterization",
+     "instruction": "Place cuvette_dls_1 at characterization_drawer:C1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 81,
+   "command": "PROD=tube_15ml_1; FRR=$FRR1; ZP=$Z1; PP=$P1; CU2=cuvette_dls_1",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 82,
+   "command": "OTUBES=tube_15ml_2; CUS=1; SYR=\"1 2\"; TWO=false",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 83,
+   "command": "if [ \"$(jq -n --argjson z \"$Z1\" '$z < 125 or $z > 145')\" = true ]; then\n  # off target: the size falls as the aqueous share rises; between the measured point and the target, FRR 3.5 (log-linear guess)\n  FRR=$(jq -n --argjson z \"$Z1\" 'if $z > 145 then 3.5 else 1.5 end')\n  # the off-target first batch onto the storage bench (organic waste at the end: 1/3 acetonitrile)\n  r robot goto prep\n  r robot p",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 183,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 184,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up tube_15ml_1.",
+     "source": "executor table",
+     "from_place": "prep_pad:P6"
+    },
+    {
+     "k": 185,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 186,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": "storage_pad:P4",
+     "station": "pads_storage",
+     "instruction": "Place tube_15ml_1 at storage_pad:P4.",
+     "source": "executor table"
+    },
+    {
+     "k": 187,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 188,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "rotating_block",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 0.0,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Close the rotating_block of cytiva_nanoassemblrignite to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "block.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "rotating_block",
+      "key": null,
+      "joint": "rotating_block_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 189,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 190,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "nxgen_cartridge_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up nxgen_cartridge_2.",
+     "source": "executor table",
+     "from_place": "form_drawer:X10"
+    },
+    {
+     "k": 191,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 192,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "nxgen_cartridge_2",
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite:cartridge",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Place nxgen_cartridge_2 at cytiva_nanoassemblrignite:cartridge.",
+     "source": "executor table"
+    },
+    {
+     "k": 193,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "rotating_block",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 1.35,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Open the rotating_block of cytiva_nanoassemblrignite to 1.350 rad.",
+     "source": "asset gesture",
+     "capability": "block.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "rotating_block",
+      "key": null,
+      "joint": "rotating_block_joint",
+      "target": 1.35
+     }
+    },
+    {
+     "k": 194,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 195,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Uncap water_type1_1l_a.",
+     "source": "executor table"
+    },
+    {
+     "k": 196,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "syringe_10ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up syringe_10ml_3.",
+     "source": "executor table",
+     "from_place": "form_drawer:X7"
+    },
+    {
+     "k": 197,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "syringe_10ml_3",
+     "instrument": null,
+     "target": "prep_pad:P3",
+     "station": "pads_prep",
+     "instruction": "Place syringe_10ml_3 at prep_pad:P3.",
+     "source": "executor table"
+    },
+    {
+     "k": 198,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": "syringe_10ml_3",
+     "station": "pads_prep",
+     "instruction": "Pipette 7.02 mL from water_type1_1l_a into syringe_10ml_3.",
+     "source": "executor table"
+    },
+    {
+     "k": 199,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Recap water_type1_1l_a.",
+     "source": "executor table"
+    },
+    {
+     "k": 200,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "syringe_10ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up syringe_10ml_3.",
+     "source": "executor table",
+     "from_place": "prep_pad:P3"
+    },
+    {
+     "k": 201,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 202,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "syringe_10ml_3",
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite:syringe_C",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Place syringe_10ml_3 at cytiva_nanoassemblrignite:syringe_C.",
+     "source": "executor table"
+    },
+    {
+     "k": 203,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 204,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Uncap hs_vial_20ml_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 205,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "syringe_10ml_4",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up syringe_10ml_4.",
+     "source": "executor table",
+     "from_place": "form_drawer:X8"
+    },
+    {
+     "k": 206,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "syringe_10ml_4",
+     "instrument": null,
+     "target": "prep_pad:P4",
+     "station": "pads_prep",
+     "instruction": "Place syringe_10ml_4 at prep_pad:P4.",
+     "source": "executor table"
+    },
+    {
+     "k": 207,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "syringe_10ml_4",
+     "station": "pads_prep",
+     "instruction": "Pipette 2.38 mL from hs_vial_20ml_1 into syringe_10ml_4.",
+     "source": "executor table"
+    },
+    {
+     "k": 208,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Recap hs_vial_20ml_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 209,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "syringe_10ml_4",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up syringe_10ml_4.",
+     "source": "executor table",
+     "from_place": "prep_pad:P4"
+    },
+    {
+     "k": 210,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 211,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "syringe_10ml_4",
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite:syringe_R",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Place syringe_10ml_4 at cytiva_nanoassemblrignite:syringe_R.",
+     "source": "executor table"
+    },
+    {
+     "k": 212,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "rotating_block",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 0.0,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Close the rotating_block of cytiva_nanoassemblrignite to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "block.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "rotating_block",
+      "key": null,
+      "joint": "rotating_block_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 213,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 214,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Pick up tube_15ml_3.",
+     "source": "executor table",
+     "from_place": "glassware_cabinet:G43"
+    },
+    {
+     "k": 215,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 216,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": "prep_pad:P5",
+     "station": "pads_prep",
+     "instruction": "Place tube_15ml_3 at prep_pad:P5.",
+     "source": "executor table"
+    },
+    {
+     "k": 217,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Uncap tube_15ml_3.",
+     "source": "executor table"
+    },
+    {
+     "k": 218,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up tube_15ml_3.",
+     "source": "executor table",
+     "from_place": "prep_pad:P5"
+    },
+    {
+     "k": 219,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 220,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite:sample_tube",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Place tube_15ml_3 at cytiva_nanoassemblrignite:sample_tube.",
+     "source": "executor table"
+    },
+    {
+     "k": 221,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 222,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Pick up tube_15ml_4.",
+     "source": "executor table",
+     "from_place": "glassware_cabinet:G44"
+    },
+    {
+     "k": 223,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 224,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": "prep_pad:P5",
+     "station": "pads_prep",
+     "instruction": "Place tube_15ml_4 at prep_pad:P5.",
+     "source": "executor table"
+    },
+    {
+     "k": 225,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Uncap tube_15ml_4.",
+     "source": "executor table"
+    },
+    {
+     "k": 226,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up tube_15ml_4.",
+     "source": "executor table",
+     "from_place": "prep_pad:P5"
+    },
+    {
+     "k": 227,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 228,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite:waste_tube",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Place tube_15ml_4 at cytiva_nanoassemblrignite:waste_tube.",
+     "source": "executor table"
+    },
+    {
+     "k": 229,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "lid",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 0.0,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Close the lid of cytiva_nanoassemblrignite to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "lid.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "lid",
+      "key": null,
+      "joint": "lid_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 230,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "lid",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 1.75,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Open the lid of cytiva_nanoassemblrignite to 1.750 rad.",
+     "source": "asset gesture",
+     "capability": "lid.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "lid",
+      "key": null,
+      "joint": "lid_joint",
+      "target": 1.75
+     }
+    },
+    {
+     "k": 231,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "rotating_block",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 1.35,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Open the rotating_block of cytiva_nanoassemblrignite to 1.350 rad.",
+     "source": "asset gesture",
+     "capability": "block.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "rotating_block",
+      "key": null,
+      "joint": "rotating_block_joint",
+      "target": 1.35
+     }
+    },
+    {
+     "k": 232,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Pick up tube_15ml_3.",
+     "source": "executor table",
+     "from_place": "cytiva_nanoassemblrignite:sample_tube"
+    },
+    {
+     "k": 233,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 234,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": "prep_pad:P6",
+     "station": "pads_prep",
+     "instruction": "Place tube_15ml_3 at prep_pad:P6.",
+     "source": "executor table"
+    },
+    {
+     "k": 235,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Recap tube_15ml_3.",
+     "source": "executor table"
+    },
+    {
+     "k": 236,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 237,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": null,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Pick up tube_15ml_4.",
+     "source": "executor table",
+     "from_place": "cytiva_nanoassemblrignite:waste_tube"
+    },
+    {
+     "k": 238,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 239,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": "prep_pad:P5",
+     "station": "pads_prep",
+     "instruction": "Place tube_15ml_4 at prep_pad:P5.",
+     "source": "executor table"
+    },
+    {
+     "k": 240,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Recap tube_15ml_4.",
+     "source": "executor table"
+    },
+    {
+     "k": 241,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up tube_15ml_4.",
+     "source": "executor table",
+     "from_place": "prep_pad:P5"
+    },
+    {
+     "k": 242,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 243,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": "storage_pad:P3",
+     "station": "pads_storage",
+     "instruction": "Place tube_15ml_4 at storage_pad:P3.",
+     "source": "executor table"
+    },
+    {
+     "k": 244,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 245,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "syringe_10ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Pick up syringe_10ml_3.",
+     "source": "executor table",
+     "from_place": "cytiva_nanoassemblrignite:syringe_C"
+    },
+    {
+     "k": 246,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 247,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "syringe_10ml_3",
+     "instrument": null,
+     "target": "form_drawer:X7",
+     "station": "pads_prep",
+     "instruction": "Place syringe_10ml_3 at form_drawer:X7.",
+     "source": "executor table"
+    },
+    {
+     "k": 248,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 249,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "syringe_10ml_4",
+     "instrument": null,
+     "target": null,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Pick up syringe_10ml_4.",
+     "source": "executor table",
+     "from_place": "cytiva_nanoassemblrignite:syringe_R"
+    },
+    {
+     "k": 250,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 251,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "syringe_10ml_4",
+     "instrument": null,
+     "target": "form_drawer:X8",
+     "station": "pads_prep",
+     "instruction": "Place syringe_10ml_4 at form_drawer:X8.",
+     "source": "executor table"
+    },
+    {
+     "k": 252,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 253,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "rotating_block",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 0.0,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Close the rotating_block of cytiva_nanoassemblrignite to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "block.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "rotating_block",
+      "key": null,
+      "joint": "rotating_block_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 254,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "nxgen_cartridge_2",
+     "instrument": null,
+     "target": null,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Pick up nxgen_cartridge_2.",
+     "source": "executor table",
+     "from_place": "cytiva_nanoassemblrignite:cartridge"
+    },
+    {
+     "k": 255,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 256,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "nxgen_cartridge_2",
+     "instrument": null,
+     "target": "form_drawer:X10",
+     "station": "pads_prep",
+     "instruction": "Place nxgen_cartridge_2 at form_drawer:X10.",
+     "source": "executor table"
+    },
+    {
+     "k": 257,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 258,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "rotating_block",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 1.35,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Open the rotating_block of cytiva_nanoassemblrignite to 1.350 rad.",
+     "source": "asset gesture",
+     "capability": "block.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "rotating_block",
+      "key": null,
+      "joint": "rotating_block_joint",
+      "target": 1.35
+     }
+    },
+    {
+     "k": 259,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "cytiva_nanoassemblrignite"
+    },
+    {
+     "k": 260,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "cuvette_dls_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up cuvette_dls_2.",
+     "source": "executor table",
+     "from_place": "characterization_drawer:C2"
+    },
+    {
+     "k": 261,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "cuvette_dls_2",
+     "instrument": null,
+     "target": "characterization_pad:P1",
+     "station": "pads_characterization",
+     "instruction": "Place cuvette_dls_2 at characterization_pad:P1.",
+     "source": "executor table"
+    },
+    {
+     "k": 262,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 263,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up water_type1_1l_a.",
+     "source": "executor table",
+     "from_place": "prep_pad:P2"
+    },
+    {
+     "k": 264,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 265,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": "characterization_pad:P2",
+     "station": "pads_characterization",
+     "instruction": "Place water_type1_1l_a at characterization_pad:P2.",
+     "source": "executor table"
+    },
+    {
+     "k": 266,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Uncap water_type1_1l_a.",
+     "source": "executor table"
+    },
+    {
+     "k": 267,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": "cuvette_dls_2",
+     "station": "pads_characterization",
+     "instruction": "Pipette 0.9 mL from water_type1_1l_a into cuvette_dls_2.",
+     "source": "executor table"
+    },
+    {
+     "k": 268,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Recap water_type1_1l_a.",
+     "source": "executor table"
+    },
+    {
+     "k": 269,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up water_type1_1l_a.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P2"
+    },
+    {
+     "k": 270,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 271,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": "prep_pad:P2",
+     "station": "pads_prep",
+     "instruction": "Place water_type1_1l_a at prep_pad:P2.",
+     "source": "executor table"
+    },
+    {
+     "k": 272,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up tube_15ml_3.",
+     "source": "executor table",
+     "from_place": "prep_pad:P6"
+    },
+    {
+     "k": 273,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 274,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": "characterization_pad:P3",
+     "station": "pads_characterization",
+     "instruction": "Place tube_15ml_3 at characterization_pad:P3.",
+     "source": "executor table"
+    },
+    {
+     "k": 275,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Uncap tube_15ml_3.",
+     "source": "executor table"
+    },
+    {
+     "k": 276,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": "cuvette_dls_2",
+     "station": "pads_characterization",
+     "instruction": "Pipette 0.1 mL from tube_15ml_3 into cuvette_dls_2.",
+     "source": "executor table"
+    },
+    {
+     "k": 277,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Recap tube_15ml_3.",
+     "source": "executor table"
+    },
+    {
+     "k": 278,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up tube_15ml_3.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P3"
+    },
+    {
+     "k": 279,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 280,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": "prep_pad:P6",
+     "station": "pads_prep",
+     "instruction": "Place tube_15ml_3 at prep_pad:P6.",
+     "source": "executor table"
+    },
+    {
+     "k": 281,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 282,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "cuvette_dls_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up cuvette_dls_2.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P1"
+    },
+    {
+     "k": 283,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "antonpaar_litesizerdls",
+     "station": "antonpaar_litesizerdls",
+     "instruction": "Move the robot to antonpaar_litesizerdls.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 284,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "cuvette_dls_2",
+     "instrument": null,
+     "target": "antonpaar_litesizerdls:cell",
+     "station": "antonpaar_litesizerdls",
+     "instruction": "Place cuvette_dls_2 at antonpaar_litesizerdls:cell.",
+     "source": "executor table"
+    },
+    {
+     "k": 285,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "sample_lid",
+     "instrument": "antonpaar_litesizerdls",
+     "target": 0.0,
+     "station": "antonpaar_litesizerdls",
+     "instruction": "Close the sample_lid of antonpaar_litesizerdls to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "lid.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "sample_lid",
+      "key": null,
+      "joint": "sample_lid_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 286,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "cuvette_dls_2",
+     "instrument": null,
+     "target": null,
+     "station": "antonpaar_litesizerdls",
+     "instruction": "Pick up cuvette_dls_2.",
+     "source": "executor table",
+     "from_place": "antonpaar_litesizerdls:cell"
+    },
+    {
+     "k": 287,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "antonpaar_litesizerdls"
+    },
+    {
+     "k": 288,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "cuvette_dls_2",
+     "instrument": null,
+     "target": "characterization_pad:P1",
+     "station": "pads_characterization",
+     "instruction": "Place cuvette_dls_2 at characterization_pad:P1.",
+     "source": "executor table"
+    },
+    {
+     "k": 289,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "cuvette_dls_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up cuvette_dls_2.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P1"
+    },
+    {
+     "k": 290,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "cuvette_dls_2",
+     "instrument": null,
+     "target": "characterization_drawer:C2",
+     "station": "pads_characterization",
+     "instruction": "Place cuvette_dls_2 at characterization_drawer:C2.",
+     "source": "executor table"
+    }
+   ],
+   "symbolic_ops": [
+    {
+     "instrument": "cytiva_nanoassemblrignite",
+     "capability": "power.set",
+     "op": null,
+     "why": "power.set: class P, the power switch has no geometry in the model (symbolic; geometry round)"
+    },
+    {
+     "instrument": "cytiva_nanoassemblrignite",
+     "capability": "method.configure",
+     "op": null,
+     "why": "method.configure: class P, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "cytiva_nanoassemblrignite",
+     "capability": "acquisition.start",
+     "op": null,
+     "why": "acquisition.start: class P, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "antonpaar_litesizerdls",
+     "capability": "cell_cap.set",
+     "op": "load",
+     "why": "cell_cap.set: class M, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "antonpaar_litesizerdls",
+     "capability": "cuvette.set",
+     "op": "load",
+     "why": "cuvette.set: class M, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "antonpaar_litesizerdls",
+     "capability": "lid.release",
+     "op": "unload",
+     "why": "lid.release: class P, no gesture model yet (symbolic); lid.release: text-side: the lid's release button: the asset has the part (open_button_joint, 2 mm of travel) but it is no key of the 3D panel (the build's press targets of this instrument are empty), so the press pack has nothing to press; once it is a key: a row of kind 'press', key 'open_button'"
+    },
+    {
+     "instrument": "antonpaar_litesizerdls",
+     "capability": "cuvette.set",
+     "op": "unload",
+     "why": "cuvette.set: class M, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "antonpaar_litesizerdls",
+     "capability": "cell_cap.set",
+     "op": "unload",
+     "why": "cell_cap.set: class M, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 84,
+   "command": "echo \"batch handed in: $PROD at FRR $FRR, $ZP nm\"",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 85,
+   "command": "# ---------------------------------------------------------------- 4) TURBISCAN: 4 mL of the batch, 1 h scan\nr robot goto characterization",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 86,
+   "command": "r robot pick ts_vial_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 291,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "ts_vial_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up ts_vial_1.",
+     "source": "executor table",
+     "from_place": "characterization_drawer:C7"
+    }
+   ]
+  },
+  {
+   "i": 87,
+   "command": "r robot place characterization_pad:P4",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 292,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "ts_vial_1",
+     "instrument": null,
+     "target": "characterization_pad:P4",
+     "station": "pads_characterization",
+     "instruction": "Place ts_vial_1 at characterization_pad:P4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 88,
+   "command": "r robot goto prep",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 89,
+   "command": "r robot pick $PROD",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 293,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 294,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up tube_15ml_3.",
+     "source": "executor table",
+     "from_place": "prep_pad:P6"
+    }
+   ]
+  },
+  {
+   "i": 90,
+   "command": "r robot goto characterization",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 91,
+   "command": "r robot place characterization_pad:P3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 295,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 296,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": "characterization_pad:P3",
+     "station": "pads_characterization",
+     "instruction": "Place tube_15ml_3 at characterization_pad:P3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 92,
+   "command": "r robot uncap $PROD",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 297,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Uncap tube_15ml_3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 93,
+   "command": "r robot pipette --from $PROD --to ts_vial_1 --volume 4mL",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 298,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": "ts_vial_1",
+     "station": "pads_characterization",
+     "instruction": "Pipette 4 mL from tube_15ml_3 into ts_vial_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 94,
+   "command": "r robot recap $PROD",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 299,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Recap tube_15ml_3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 95,
+   "command": "r run microtrac_turbiscanlab power on",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "microtrac_turbiscanlab",
+     "capability": "power.set",
+     "op": "power",
+     "why": "power.set: class P, the power switch has no geometry in the model (symbolic; geometry round)"
+    }
+   ]
+  },
+  {
+   "i": 96,
+   "command": "r run microtrac_turbiscanlab unload",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 97,
+   "command": "r robot pick ts_vial_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 300,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "ts_vial_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up ts_vial_1.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P4"
+    }
+   ]
+  },
+  {
+   "i": 98,
+   "command": "r robot place microtrac_turbiscanlab:cell",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 301,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "microtrac_turbiscanlab",
+     "station": "microtrac_turbiscanlab",
+     "instruction": "Move the robot to microtrac_turbiscanlab.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 302,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "ts_vial_1",
+     "instrument": null,
+     "target": "microtrac_turbiscanlab:cell",
+     "station": "microtrac_turbiscanlab",
+     "instruction": "Place ts_vial_1 at microtrac_turbiscanlab:cell.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 99,
+   "command": "r run microtrac_turbiscanlab load",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 303,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "lid",
+     "instrument": "microtrac_turbiscanlab",
+     "target": 0.0,
+     "station": "microtrac_turbiscanlab",
+     "instruction": "Close the lid of microtrac_turbiscanlab to 0.000 m.",
+     "source": "asset gesture",
+     "capability": "lid.set",
+     "gesture": {
+      "kind": "slide",
+      "part": "lid",
+      "key": null,
+      "joint": "lid_joint",
+      "target": 0.0
+     }
+    }
+   ],
+   "symbolic_ops": [
+    {
+     "instrument": "microtrac_turbiscanlab",
+     "capability": "sample.set_position",
+     "op": "load",
+     "why": "sample.set_position: class M, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 100,
+   "command": "r run microtrac_turbiscanlab method from=2mm to=5mm interval=60s time=3600s",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 101,
+   "command": "r wait $(job run microtrac_turbiscanlab start) --max 90min",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 102,
+   "command": "chemlab call microtrac_turbiscanlab acquisition.result --json > ts.json",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 103,
+   "command": "TSI=$(jq '.result.tsi' ts.json)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 104,
+   "command": "echo \"TSI $TSI\"",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 105,
+   "command": "r run microtrac_turbiscanlab unload",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 304,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "lid",
+     "instrument": "microtrac_turbiscanlab",
+     "target": 0.086,
+     "station": "microtrac_turbiscanlab",
+     "instruction": "Open the lid of microtrac_turbiscanlab to 0.086 m.",
+     "source": "asset gesture",
+     "capability": "lid.set",
+     "gesture": {
+      "kind": "slide",
+      "part": "lid",
+      "key": null,
+      "joint": "lid_joint",
+      "target": 0.086
+     }
+    }
+   ],
+   "symbolic_ops": [
+    {
+     "instrument": "microtrac_turbiscanlab",
+     "capability": "sample.set_position",
+     "op": "unload",
+     "why": "sample.set_position: class M, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 106,
+   "command": "r robot pick ts_vial_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 305,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "ts_vial_1",
+     "instrument": null,
+     "target": null,
+     "station": "microtrac_turbiscanlab",
+     "instruction": "Pick up ts_vial_1.",
+     "source": "executor table",
+     "from_place": "microtrac_turbiscanlab:cell"
+    }
+   ]
+  },
+  {
+   "i": 107,
+   "command": "r robot place characterization_pad:P4",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 306,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "microtrac_turbiscanlab"
+    },
+    {
+     "k": 307,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "ts_vial_1",
+     "instrument": null,
+     "target": "characterization_pad:P4",
+     "station": "pads_characterization",
+     "instruction": "Place ts_vial_1 at characterization_pad:P4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 108,
+   "command": "# where the product tube stands now: characterization_pad:P3\n# ---------------------------------------------------------------- 5) hand in: the batch capped into the fridge\nr robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 109,
+   "command": "r robot open-door fridge_4c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 308,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "fridge_4c",
+     "station": "fridge_4c",
+     "instruction": "Move the robot to fridge_4c.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 309,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "fridge_4c:door",
+     "instrument": "fridge_4c",
+     "target": "open",
+     "station": "fridge_4c",
+     "instruction": "Open the door of fridge_4c to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 110,
+   "command": "r robot goto characterization",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 111,
+   "command": "r robot pick $PROD",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 310,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "fridge_4c"
+    },
+    {
+     "k": 311,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up tube_15ml_3.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P3"
+    }
+   ]
+  },
+  {
+   "i": 112,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 113,
+   "command": "r robot place fridge_4c:S1-03",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 312,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "fridge_4c",
+     "station": "fridge_4c",
+     "instruction": "Move the robot to fridge_4c.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 313,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_3",
+     "instrument": null,
+     "target": "fridge_4c:S1-03",
+     "station": "fridge_4c",
+     "instruction": "Place tube_15ml_3 at fridge_4c:S1-03.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 114,
+   "command": "r robot close-door fridge_4c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 314,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "fridge_4c:door",
+     "instrument": "fridge_4c",
+     "target": "shut",
+     "station": "fridge_4c",
+     "instruction": "Close the door of fridge_4c to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 115,
+   "command": "# ---------------------------------------------------------------- 6) aqueous residues (DLS cuvettes, the TURBISCAN vial) -> the aqueous waste bottle\nr robot pick $WAQ",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 315,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "rshelf_C",
+     "station": "rshelf_C",
+     "instruction": "Move the robot to rshelf_C.",
+     "source": "room walk",
+     "from_station": "fridge_4c"
+    },
+    {
+     "k": 316,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "waste_aq_wetprep",
+     "instrument": null,
+     "target": null,
+     "station": "rshelf_C",
+     "instruction": "Pick up waste_aq_wetprep.",
+     "source": "executor table",
+     "from_place": "rshelf_C:T1-04"
+    }
+   ]
+  },
+  {
+   "i": 116,
+   "command": "r robot goto characterization",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 117,
+   "command": "r robot place characterization_pad:P5",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 317,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "rshelf_C"
+    },
+    {
+     "k": 318,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "waste_aq_wetprep",
+     "instrument": null,
+     "target": "characterization_pad:P5",
+     "station": "pads_characterization",
+     "instruction": "Place waste_aq_wetprep at characterization_pad:P5.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 118,
+   "command": "r robot uncap $WAQ",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 319,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "waste_aq_wetprep",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Uncap waste_aq_wetprep.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 119,
+   "command": "for k in $CUS; do\n  r robot pick cuvette_dls_$k\n  r robot pour --to $WAQ --all\n  r robot place characterization_drawer:C$k\ndone",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 320,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "cuvette_dls_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up cuvette_dls_1.",
+     "source": "executor table",
+     "from_place": "characterization_drawer:C1"
+    },
+    {
+     "k": 321,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "cuvette_dls_1",
+     "instrument": null,
+     "target": "waste_aq_wetprep",
+     "station": "pads_characterization",
+     "instruction": "Pour all of the liquid from cuvette_dls_1 (in the hand) into waste_aq_wetprep.",
+     "source": "executor table"
+    },
+    {
+     "k": 322,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "cuvette_dls_1",
+     "instrument": null,
+     "target": "characterization_drawer:C1",
+     "station": "pads_characterization",
+     "instruction": "Place cuvette_dls_1 at characterization_drawer:C1.",
+     "source": "executor table"
+    },
+    {
+     "k": 323,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "cuvette_dls_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up cuvette_dls_2.",
+     "source": "executor table",
+     "from_place": "characterization_drawer:C2"
+    },
+    {
+     "k": 324,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "cuvette_dls_2",
+     "instrument": null,
+     "target": "waste_aq_wetprep",
+     "station": "pads_characterization",
+     "instruction": "Pour all of the liquid from cuvette_dls_2 (in the hand) into waste_aq_wetprep.",
+     "source": "executor table"
+    },
+    {
+     "k": 325,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "cuvette_dls_2",
+     "instrument": null,
+     "target": "characterization_drawer:C2",
+     "station": "pads_characterization",
+     "instruction": "Place cuvette_dls_2 at characterization_drawer:C2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 120,
+   "command": "r robot pick ts_vial_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 326,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "ts_vial_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up ts_vial_1.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P4"
+    }
+   ]
+  },
+  {
+   "i": 121,
+   "command": "r robot pour --to $WAQ --all",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 327,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "ts_vial_1",
+     "instrument": null,
+     "target": "waste_aq_wetprep",
+     "station": "pads_characterization",
+     "instruction": "Pour all of the liquid from ts_vial_1 (in the hand) into waste_aq_wetprep.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 122,
+   "command": "r robot place characterization_drawer:C7",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 328,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "ts_vial_1",
+     "instrument": null,
+     "target": "characterization_drawer:C7",
+     "station": "pads_characterization",
+     "instruction": "Place ts_vial_1 at characterization_drawer:C7.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 123,
+   "command": "r robot recap $WAQ",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 329,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "waste_aq_wetprep",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Recap waste_aq_wetprep.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 124,
+   "command": "r robot pick $WAQ",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 330,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "waste_aq_wetprep",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up waste_aq_wetprep.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P5"
+    }
+   ]
+  },
+  {
+   "i": 125,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 126,
+   "command": "r robot place rshelf_C:T1-04",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 331,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "rshelf_C",
+     "station": "rshelf_C",
+     "instruction": "Move the robot to rshelf_C.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 332,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "waste_aq_wetprep",
+     "instrument": null,
+     "target": "rshelf_C:T1-04",
+     "station": "rshelf_C",
+     "instruction": "Place waste_aq_wetprep at rshelf_C:T1-04.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 127,
+   "command": "# the water back\nr robot goto prep",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 128,
+   "command": "r robot pick $WAT",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 333,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "rshelf_C"
+    },
+    {
+     "k": 334,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up water_type1_1l_a.",
+     "source": "executor table",
+     "from_place": "prep_pad:P2"
+    }
+   ]
+  },
+  {
+   "i": 129,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 130,
+   "command": "r robot place rshelf_B:T1-03",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 335,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "rshelf_B",
+     "station": "rshelf_B",
+     "instruction": "Move the robot to rshelf_B.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 336,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "water_type1_1l_a",
+     "instrument": null,
+     "target": "rshelf_B:T1-03",
+     "station": "rshelf_B",
+     "instruction": "Place water_type1_1l_a at rshelf_B:T1-03.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 131,
+   "command": "# ---------------------------------------------------------------- 7) organic residues -> the non-halogenated organic waste bottle (on the storage bench)\nr robot open-door flammables_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 337,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "rshelf_B"
+    },
+    {
+     "k": 338,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "flammables_cabinet:door",
+     "instrument": "flammables_cabinet",
+     "target": "open",
+     "station": "flammables_cabinet",
+     "instruction": "Open the door of flammables_cabinet to 1.562 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5621
+     }
+    }
+   ]
+  },
+  {
+   "i": 132,
+   "command": "r robot pick $WORG",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 339,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "waste_org_1",
+     "instrument": null,
+     "target": null,
+     "station": "flammables_cabinet",
+     "instruction": "Pick up waste_org_1.",
+     "source": "executor table",
+     "from_place": "flammables_cabinet:S1-05"
+    }
+   ]
+  },
+  {
+   "i": 133,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 134,
+   "command": "r robot place storage_pad:P1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 340,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 341,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "waste_org_1",
+     "instrument": null,
+     "target": "storage_pad:P1",
+     "station": "pads_storage",
+     "instruction": "Place waste_org_1 at storage_pad:P1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 135,
+   "command": "r robot close-door flammables_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 342,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 343,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "flammables_cabinet:door",
+     "instrument": "flammables_cabinet",
+     "target": "shut",
+     "station": "flammables_cabinet",
+     "instruction": "Close the door of flammables_cabinet to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 136,
+   "command": "r robot uncap $WORG",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 344,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 345,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "waste_org_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Uncap waste_org_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 137,
+   "command": "for t in $OTUBES; do\n  r robot uncap $t\n  r robot pick $t\n  r robot pour --to $WORG --all\n  r robot place storage_pad:$(case $t in tube_15ml_2) echo P2;; tube_15ml_4) echo P3;; tube_15ml_1) echo P4;; esac)\n  r robot recap $t\n  r robot pick $t\n  r robot goto storage\n  r robot place glassware_cabinet:$(case $t in tube_15ml_1) echo G41;; tube_15ml_2) echo G42;; *) echo G44;; esac)\ndone",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 346,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Uncap tube_15ml_2.",
+     "source": "executor table"
+    },
+    {
+     "k": 347,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Pick up tube_15ml_2.",
+     "source": "executor table",
+     "from_place": "storage_pad:P2"
+    },
+    {
+     "k": 348,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": "waste_org_1",
+     "station": "pads_storage",
+     "instruction": "Pour all of the liquid from tube_15ml_2 (in the hand) into waste_org_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 349,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": "storage_pad:P2",
+     "station": "pads_storage",
+     "instruction": "Place tube_15ml_2 at storage_pad:P2.",
+     "source": "executor table"
+    },
+    {
+     "k": 350,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Recap tube_15ml_2.",
+     "source": "executor table"
+    },
+    {
+     "k": 351,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Pick up tube_15ml_2.",
+     "source": "executor table",
+     "from_place": "storage_pad:P2"
+    },
+    {
+     "k": 352,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_2",
+     "instrument": null,
+     "target": "glassware_cabinet:G42",
+     "station": "pads_storage",
+     "instruction": "Place tube_15ml_2 at glassware_cabinet:G42.",
+     "source": "executor table"
+    },
+    {
+     "k": 353,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Uncap tube_15ml_4.",
+     "source": "executor table"
+    },
+    {
+     "k": 354,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Pick up tube_15ml_4.",
+     "source": "executor table",
+     "from_place": "storage_pad:P3"
+    },
+    {
+     "k": 355,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": "waste_org_1",
+     "station": "pads_storage",
+     "instruction": "Pour all of the liquid from tube_15ml_4 (in the hand) into waste_org_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 356,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": "storage_pad:P3",
+     "station": "pads_storage",
+     "instruction": "Place tube_15ml_4 at storage_pad:P3.",
+     "source": "executor table"
+    },
+    {
+     "k": 357,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Recap tube_15ml_4.",
+     "source": "executor table"
+    },
+    {
+     "k": 358,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Pick up tube_15ml_4.",
+     "source": "executor table",
+     "from_place": "storage_pad:P3"
+    },
+    {
+     "k": 359,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_4",
+     "instrument": null,
+     "target": "glassware_cabinet:G44",
+     "station": "pads_storage",
+     "instruction": "Place tube_15ml_4 at glassware_cabinet:G44.",
+     "source": "executor table"
+    },
+    {
+     "k": 360,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Uncap tube_15ml_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 361,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Pick up tube_15ml_1.",
+     "source": "executor table",
+     "from_place": "storage_pad:P4"
+    },
+    {
+     "k": 362,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": "waste_org_1",
+     "station": "pads_storage",
+     "instruction": "Pour all of the liquid from tube_15ml_1 (in the hand) into waste_org_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 363,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": "storage_pad:P4",
+     "station": "pads_storage",
+     "instruction": "Place tube_15ml_1 at storage_pad:P4.",
+     "source": "executor table"
+    },
+    {
+     "k": 364,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Recap tube_15ml_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 365,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Pick up tube_15ml_1.",
+     "source": "executor table",
+     "from_place": "storage_pad:P4"
+    },
+    {
+     "k": 366,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "tube_15ml_1",
+     "instrument": null,
+     "target": "glassware_cabinet:G41",
+     "station": "pads_storage",
+     "instruction": "Place tube_15ml_1 at glassware_cabinet:G41.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 138,
+   "command": "r robot goto prep",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 139,
+   "command": "r robot uncap $OV",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 367,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 368,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Uncap hs_vial_20ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 140,
+   "command": "r robot pick $OV",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 369,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up hs_vial_20ml_1.",
+     "source": "executor table",
+     "from_place": "prep_pad:P1"
+    }
+   ]
+  },
+  {
+   "i": 141,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 142,
+   "command": "r robot pour --to $WORG --all",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 370,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 371,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "waste_org_1",
+     "station": "pads_storage",
+     "instruction": "Pour all of the liquid from hs_vial_20ml_1 (in the hand) into waste_org_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 143,
+   "command": "r robot place storage_pad:P6",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 372,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "storage_pad:P6",
+     "station": "pads_storage",
+     "instruction": "Place hs_vial_20ml_1 at storage_pad:P6.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 144,
+   "command": "r robot recap $OV",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 373,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Recap hs_vial_20ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 145,
+   "command": "r robot goto prep",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 146,
+   "command": "for k in $SYR; do\n  chemlab robot pick syringe_10ml_$k > /dev/null\n  r robot goto storage\n  chemlab robot pour --to $WORG --all || true\n  r robot goto prep\n  r robot place form_drawer:X$((k+4))\ndone",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 374,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 375,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "syringe_10ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up syringe_10ml_1.",
+     "source": "executor table",
+     "from_place": "form_drawer:X5"
+    },
+    {
+     "k": 376,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 377,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "syringe_10ml_1",
+     "instrument": null,
+     "target": "waste_org_1",
+     "station": "pads_storage",
+     "instruction": "Pour all of the liquid from syringe_10ml_1 (in the hand) into waste_org_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 378,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 379,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "syringe_10ml_1",
+     "instrument": null,
+     "target": "form_drawer:X5",
+     "station": "pads_prep",
+     "instruction": "Place syringe_10ml_1 at form_drawer:X5.",
+     "source": "executor table"
+    },
+    {
+     "k": 380,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "syringe_10ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up syringe_10ml_2.",
+     "source": "executor table",
+     "from_place": "form_drawer:X6"
+    },
+    {
+     "k": 381,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 382,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "syringe_10ml_2",
+     "instrument": null,
+     "target": "waste_org_1",
+     "station": "pads_storage",
+     "instruction": "Pour all of the liquid from syringe_10ml_2 (in the hand) into waste_org_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 383,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 384,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "syringe_10ml_2",
+     "instrument": null,
+     "target": "form_drawer:X6",
+     "station": "pads_prep",
+     "instruction": "Place syringe_10ml_2 at form_drawer:X6.",
+     "source": "executor table"
+    },
+    {
+     "k": 385,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "syringe_10ml_3",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up syringe_10ml_3.",
+     "source": "executor table",
+     "from_place": "form_drawer:X7"
+    },
+    {
+     "k": 386,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 387,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "syringe_10ml_3",
+     "instrument": null,
+     "target": "waste_org_1",
+     "station": "pads_storage",
+     "instruction": "Pour all of the liquid from syringe_10ml_3 (in the hand) into waste_org_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 388,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 389,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "syringe_10ml_3",
+     "instrument": null,
+     "target": "form_drawer:X7",
+     "station": "pads_prep",
+     "instruction": "Place syringe_10ml_3 at form_drawer:X7.",
+     "source": "executor table"
+    },
+    {
+     "k": 390,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "syringe_10ml_4",
+     "instrument": null,
+     "target": null,
+     "station": "pads_prep",
+     "instruction": "Pick up syringe_10ml_4.",
+     "source": "executor table",
+     "from_place": "form_drawer:X8"
+    },
+    {
+     "k": 391,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 392,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "syringe_10ml_4",
+     "instrument": null,
+     "target": "waste_org_1",
+     "station": "pads_storage",
+     "instruction": "Pour all of the liquid from syringe_10ml_4 (in the hand) into waste_org_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 393,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_prep",
+     "station": "pads_prep",
+     "instruction": "Move the robot to pads_prep.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 394,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "syringe_10ml_4",
+     "instrument": null,
+     "target": "form_drawer:X8",
+     "station": "pads_prep",
+     "instruction": "Place syringe_10ml_4 at form_drawer:X8.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 147,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 148,
+   "command": "r robot recap $WORG",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 395,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "pads_prep"
+    },
+    {
+     "k": 396,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "waste_org_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Recap waste_org_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 149,
+   "command": "r robot open-door flammables_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 397,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 398,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "flammables_cabinet:door",
+     "instrument": "flammables_cabinet",
+     "target": "open",
+     "station": "flammables_cabinet",
+     "instruction": "Open the door of flammables_cabinet to 1.562 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5621
+     }
+    }
+   ]
+  },
+  {
+   "i": 150,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 151,
+   "command": "r robot pick $WORG",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 399,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 400,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "waste_org_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Pick up waste_org_1.",
+     "source": "executor table",
+     "from_place": "storage_pad:P1"
+    }
+   ]
+  },
+  {
+   "i": 152,
+   "command": "r robot place flammables_cabinet:S1-05",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 401,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 402,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "waste_org_1",
+     "instrument": null,
+     "target": "flammables_cabinet:S1-05",
+     "station": "flammables_cabinet",
+     "instruction": "Place waste_org_1 at flammables_cabinet:S1-05.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 153,
+   "command": "r robot close-door flammables_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 403,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "flammables_cabinet:door",
+     "instrument": "flammables_cabinet",
+     "target": "shut",
+     "station": "flammables_cabinet",
+     "instruction": "Close the door of flammables_cabinet to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 154,
+   "command": "# ---------------------------------------------------------------- 8) instruments left safe\nr call $I block.set --opened false",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 404,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cytiva_nanoassemblrignite",
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Move the robot to cytiva_nanoassemblrignite.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 405,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "rotating_block",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 0.0,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Close the rotating_block of cytiva_nanoassemblrignite to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "block.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "rotating_block",
+      "key": null,
+      "joint": "rotating_block_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 155,
+   "command": "r call $I lid.set --opened false",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 406,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "lid",
+     "instrument": "cytiva_nanoassemblrignite",
+     "target": 0.0,
+     "station": "cytiva_nanoassemblrignite",
+     "instruction": "Close the lid of cytiva_nanoassemblrignite to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "lid.set",
+     "gesture": {
+      "kind": "swing",
+      "part": "lid",
+      "key": null,
+      "joint": "lid_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 156,
+   "command": "r call $I power.set --enabled false",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "cytiva_nanoassemblrignite",
+     "capability": "power.set",
+     "op": null,
+     "why": "power.set: class P, the power switch has no geometry in the model (symbolic; geometry round)"
+    }
+   ]
+  },
+  {
+   "i": 157,
+   "command": "r run antonpaar_litesizerdls power off",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "antonpaar_litesizerdls",
+     "capability": "power.set",
+     "op": "power",
+     "why": "power.set: class P, the power switch has no geometry in the model (symbolic; geometry round)"
+    }
+   ]
+  },
+  {
+   "i": 158,
+   "command": "r run microtrac_turbiscanlab power off",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "microtrac_turbiscanlab",
+     "capability": "power.set",
+     "op": "power",
+     "why": "power.set: class P, the power switch has no geometry in the model (symbolic; geometry round)"
+    }
+   ]
+  },
+  {
+   "i": 159,
+   "command": "# ---------------------------------------------------------------- report (the waste log from the volumes poured; densities of the lab's sheet)\njq -n --argjson mg \"$MG\" --argjson c \"$CONC\" --argjson z1 \"$Z1\" --argjson p1 \"$P1\" --argjson z \"$ZP\" --argjson p \"$PP\" --argjson f \"$FRR\" \\\n  --argjson tsi \"$TSI\" --argjson ml \"$ML\" --argjson two $TWO --argjson f1 \"$FRR1\" '\n  (1 / (1 + $f1)) as $o1 | (1 / ",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 160,
+   "command": "cat report.json",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  }
+ ],
+ "text_world_start": {
+  "hs_vial_20ml_1": [
+   {
+    "place": "glassware_cabinet",
+    "position": "G29"
+   },
+   {
+    "place": "storage_pad",
+    "position": "P5"
+   }
+  ]
+ },
+ "gold_changes": [
+  [
+   "r robot place storage_pad:P6\nr robot recap $t",
+   "r robot place storage_pad:$(case $t in tube_15ml_2) echo P2;; tube_15ml_4) echo P3;; tube_15ml_1) echo P4;; esac)\nr robot recap $t",
+   "the three rinsed 15 mL tubes are capped in the rack each came from; a round-bottomed tube does not stand loose on the bare pad P6. The racks are empty from the picks before on, nothing else is put there; chemistry, amounts and readings stay"
+  ]
+ ],
+ "person_steps": []
+}

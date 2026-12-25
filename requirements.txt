@@ -7,5 +7,7 @@ CoolProp==7.2.0        # sft_sft110 and tousimis_autosamdri815 only
 # tests
 pytest>=8
 jsonschema>=4.10
+trimesh>=4             # the labware tests read the meshes
+rtree>=1               # and send rays through them
 # tools/download_assets.py
 huggingface_hub>=0.24

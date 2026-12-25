@@ -759,7 +759,7 @@ class Sweep20261019(unittest.TestCase):
         self.assertTrue(r.call(B, 'panel.touch', display_id=D, x=x + w // 2, y=y + h // 2)['accepted'])   # B starts its own process
         self.assertEqual(r.h._instances[INST].g03['run_owners'], {'process': 'agent_b'})
         r.call(r.E, 'vacuum.set_pressure', pressure_pa=5000.0)                   # the evaluator is not restricted
-        self.assertTrue(r.switch('0'))                                           # the rocker is a hard switch (lead clarification 10-19):
+        self.assertTrue(r.switch('0'))                                           # the rocker is a hard switch (clarification 10-19):
         self.assertFalse(r.val('unit.power', 'mains'))                           # A may switch it off, B's process ends as on a power loss
         self.assertFalse(r.val('vacuum.running'))
         self.assertNotIn('run_owners', r.h._instances[INST].g03)
@@ -775,6 +775,48 @@ class Sweep20261019(unittest.TestCase):
         r.tap('fault_ind')
         r.ok('Acknowledge')
         self.assertEqual(r.val('faults.list'), [])
+
+
+class FixRoundE(unittest.TestCase):
+    """chemlab fix (2026-10-26): a red error blocks every process start - the direct vacuum.start as well as app.start - until
+    its cause is remedied and the error acknowledged (manual 8.1.1-8.1.2, p.86-87); the refusal names the error.  Before, vacuum.start was
+    accepted and pumped until the next step tripped the error again."""
+    def test_direct_start_refused_while_a_red_error_is_pending(self):
+        r = Rig()
+        r.call(r.E, 'fault.inject', code='pump')
+        p0 = r.val('vacuum.pressure_pa')
+        for cap in ('vacuum.start', 'app.start'):
+            e = r.call(r.A, cap, expect='rejected')['error']
+            self.assertEqual(e['code'], 'PRECONDITION_FAILED');self.assertIn('Error at pump', e['message'])
+        r.call(r.A, 'fault.acknowledge')                                         # cause still present: stays, still no start
+        self.assertTrue(r.val('faults.list')[0]['acknowledged'])
+        self.assertEqual(r.call(r.A, 'vacuum.start', expect='rejected')['error']['code'], 'PRECONDITION_FAILED')
+        r.step(5)
+        self.assertFalse(r.val('vacuum.running'));self.assertEqual(r.val('vacuum.pressure_pa'), p0)   # nothing pumped
+        r.call(r.E, 'fault.inject', code='none')                                 # remedied but not acknowledged: still no start
+        self.assertEqual(r.call(r.A, 'vacuum.start', expect='rejected')['error']['code'], 'PRECONDITION_FAILED')
+        r.call(r.A, 'fault.acknowledge')
+        self.assertEqual(r.val('faults.list'), [])
+        r.call(r.A, 'vacuum.start');r.step(5)
+        self.assertTrue(r.val('vacuum.running'));self.assertLess(r.val('vacuum.pressure_pa'), p0)
+
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): switched off (PC 3001 VARIO select manual p.51, p.59) the set points are refused with PRECONDITION_FAILED, nothing
+    changes; the contract lists power.enabled; switched on they are accepted."""
+    def test_set_points_refused_while_switched_off(self):
+        c = json.loads((rt.PC3001_ASSET_DIR / 'asset.contract.json').read_text())
+        r = Rig(on=False)
+        for cap, args in [('vacuum.set_pressure', dict(pressure_pa=5000.0))]:
+            self.assertIn('power.enabled', [x for p in c['capabilities'][cap]['preconditions'] for x in p['state_ids']], cap)
+            sids = [k for k, v in c['state_slots'].items() if (v.get('write_via') or {}).get('capability_id') == cap and k in r.E.read(instance_id=INST)['observations']]
+            before = r.E.read(instance_id=INST, state_ids=sids)['observations'] if sids else None
+            self.assertEqual(r.call(r.A, cap, expect='rejected', **args)['error']['code'], 'PRECONDITION_FAILED', cap)
+            if sids:
+                self.assertEqual(before, r.E.read(instance_id=INST, state_ids=sids)['observations'], cap)
+        r.power_up()
+        for cap, args in [('vacuum.set_pressure', dict(pressure_pa=5000.0))]:
+            r.call(r.A, cap, **args)
 
 
 if __name__ == '__main__':

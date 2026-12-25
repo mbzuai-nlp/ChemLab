@@ -9,7 +9,8 @@ def _rejected(code,detail):
     e=ActionRejected(code);e.detail=detail;return e   # 1.0.1: a refusal whose message names the cause
 from asset_runtime.pccell_ed64002 import validate
 ROOT=Path(__file__).resolve().parents[4] if 'outputs' in str(__file__) else Path(__file__).resolve().parents[2]
-SLUG='specac_atlasmanual';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-051';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.1';TEMPLATE_REL='assets/reactions/specac_atlasmanual_compaction_library/templates.json';TF=9806.65;MAX_LOAD=15*TF;OIL=.000284
+# ASSET_VERSION 1.0.2 (2026-11-02): the modelled 13 mm die hidden in the Matterix scene and the lower_bolster slot at the pressing face (scene metadata only)
+SLUG='specac_atlasmanual';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-051';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.2';TEMPLATE_REL='assets/reactions/specac_atlasmanual_compaction_library/templates.json';TF=9806.65;MAX_LOAD=15*TF;OIL=.000284
 PHASE=dict(type='string',enum=['idle','running','succeeded','cancelled','failed'])
 def nullable(s):return dict(anyOf=[s,dict(type='null')])
 PLANT=obj({'hydraulic_area_m2':number('m^2',.0005,.01),'oil_compliance_m3_Pa':number('m^3/Pa',1e-15,1e-11),'pump_stroke_m3':number('m^3',1e-8,5e-6),'stroke_period_s':number('s',.2,5),'internal_leak_m3_Pa_s':number('m^3/Pa/s',0,1e-12),'release_rate_s':number('1/s',.1,10),'frame_stiffness_N_m':number('N/m',1e7,1e10),'compaction_rate_s':number('1/s',.001,10),'gauge_tau_s':number('s',.01,10),'screw_speed_m_s':number('m/s',.001,.05),'screw_pitch_m_rev':number('m',.0005,.01),'guard_speed_m_s':number('m/s',.05,1),'valve_speed_rad_s':number('rad/s',.5,20),'accept_uncalibrated_model':BOOL,'coefficient_evidence':TEXT})

@@ -247,8 +247,15 @@ class SurveyProcedures(unittest.TestCase):
         r.tap('so_return')
         r.load('blank')
         r.tap('sc_zero')
+        self.assertEqual(r.val('dr.status')['reading'], 'running')                    # fix (J3): 300 nm at 900 nm/min (p.7) = 20 s
+        self.assertAlmostEqual(r.val('dr.status')['scan_remaining_s'], 20.0, places=6)
+        self.assertTrue(r.text('sc_info').startswith('Scanning'))
+        r.step(20.0)
+        self.assertEqual(r.val('dr.status')['reading'], 'idle')
         r.load('syn')
         r.tap('sc_read')
+        self.assertIsNone(r.val('dr.scan'))
+        r.step(20.0)
         sc = r.val('dr.scan')
         self.assertEqual(len(sc['wavelength_m']), 61)
         self.assertEqual([round(e['wavelength_m'] * 1e9) for e in sc['extrema']], [520])
@@ -586,8 +593,10 @@ class DataAndSetup(unittest.TestCase):
         r.call(r.A, 'program.options', settings={'start_m': 400e-9, 'stop_m': 600e-9, 'step_m': 5e-9})
         r.load('blank')
         r.call(r.A, 'reading.zero')
+        r.step(14.0)                                                                   # 200 nm at 900 nm/min (fix, J3)
         r.load('syn')
         r.call(r.A, 'reading.read')
+        r.step(14.0)
         r.call(r.A, 'data.store', target='scan', slot=1)
         r.call(r.A, 'data.store', target='scan', slot=2)
         r.call(r.A, 'program.options', settings={'reference': 1})
@@ -1343,8 +1352,10 @@ class RenderEvidence(unittest.TestCase):
         r.tile('Wavelength Scan')
         r.load('blank')
         r.tap('sc_zero')
+        r.step(61.0)                                                                   # the scan time (fix, J3: 900 nm/min, p.7)
         r.load('syn')
         r.tap('sc_read')
+        r.step(61.0)
         r.tap('sc_mode')
         r.tap('sc_right')
         r.h.panel.save_png(TOUCH, OUT / 'scan.png')
@@ -1374,6 +1385,36 @@ class FixRoundB(unittest.TestCase):
         self.assertIn('No cuvette is loaded', why('spectroscopy.measure'))
         r.switch('off')
         self.assertIn('switched off', why('spectroscopy.set_wavelength', wavelength_m=5.2e-7))
+
+
+class FixRoundH(unittest.TestCase):
+    def test_panel_and_direct_wavelength_are_one_state(self):
+        # round H (2026-10-27): the touch screen's Single Wavelength entry and the direct spectroscopy.set_wavelength set the same wavelength.
+        r = Rig()
+        r.tile('Single Wavelength')
+        r.tap('ms_options')
+        r.tile('Wavelength')
+        r.fill('Wavelength', '520')
+        r.ov('OK')
+        r.tap('op_return')
+        self.assertAlmostEqual(r.val('dr.mode_settings')['single']['wavelength_m'], 520e-9, places=15)
+        for sid in ('measurement.wavelength_m', 'scan.start_m', 'scan.stop_m'):
+            self.assertAlmostEqual(r.val(sid), 520e-9, places=15, msg=sid)
+        r.zero_read('blank', 'syn')
+        self.assertIsNotNone(r.val('dr.zero'))
+        r.call(r.A, 'spectroscopy.set_wavelength', wavelength_m=600e-9)              # direct command: the running mode follows
+        self.assertAlmostEqual(r.val('dr.mode_settings')['single']['wavelength_m'], 600e-9, places=15)
+        self.assertAlmostEqual(r.val('dr.mode')['wavelengths_m'][0], 600e-9, places=15)
+        self.assertIsNone(r.val('dr.zero'))                                           # a new wavelength needs a new zero (p.106)
+        self.assertEqual(r.text('ms_wl'), '600.0 nm')
+        r.call(r.A, 'spectroscopy.set_wavelength', wavelength_m=600e-9)              # same wavelength: nothing else changes
+        r.call(r.A, 'program.exit')
+        r.call(r.A, 'spectroscopy.set_wavelength', wavelength_m=450e-9)              # outside the mode: only the retained setting
+        self.assertIsNone(r.val('dr.mode'))
+        self.assertAlmostEqual(r.val('dr.mode_settings')['single']['wavelength_m'], 450e-9, places=15)
+        r.call(r.A, 'program.start', kind='single')
+        self.assertAlmostEqual(r.val('dr.mode')['wavelengths_m'][0], 450e-9, places=15)
+        self.assertAlmostEqual(r.val('measurement.wavelength_m'), 450e-9, places=15)
 
 
 class ContractEntries(unittest.TestCase):

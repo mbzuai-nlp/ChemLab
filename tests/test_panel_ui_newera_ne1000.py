@@ -108,7 +108,7 @@ class Rig:
     def step(self, s):
         self.call(self.E, 'sim.step', dt_s=float(s))
 
-    # gestures (agent session)
+    # gestures
     def press(self, key, hold=0.1, held=()):
         return self.call(self.A, 'panel.press', input_id=key, duration_s=hold, **({'held': list(held)} if held else {}))['accepted']
 
@@ -376,7 +376,7 @@ class SyncAuditFixes(unittest.TestCase):
         self.assertIsNone(g.val('alarm.state'))
 
     def test_another_agent_cannot_stop_or_change_the_program(self):
-        """Lead rule 10-19: a Pumping Program started through a session belongs to that caller; another agent can neither stop, power off nor change it,
+        """rule 10-19: a Pumping Program started through a session belongs to that caller; another agent can neither stop, power off nor change it,
         on the keypad, over RS-232 or directly (state unchanged); the caller, the evaluator and TTL inputs still can (no operation ids: poll/cancel n/a)."""
         g = Rig()
         g.on()
@@ -921,7 +921,7 @@ class Firmware(unittest.TestCase):
         self.assertIn('firmware.state', c['state_slots'])
         self.assertIn('comm_timeout', c['state_slots']['alarm.state']['value_schema']['anyOf'][0]['enum'])
         self.assertEqual(sorted(f['id'] for f in c['extensions']['chemistry_lab.fixes']),
-                         ['baud_rate_gates_rs232', 'low_noise_half_steps', 'nv_memory_errors', 'program_owner_rule', 'safe_mode_protocol', 'sweep_refusal_visible',
+                         ['baud_rate_gates_rs232', 'e2_key_clearance', 'e3_modelled_syringe_hidden', 'low_noise_half_steps', 'nv_memory_errors', 'program_owner_rule', 'safe_mode_protocol', 'sweep_refusal_visible',
                           'water_reference_density'])
         self.assertIsNone(c['artifacts']['panel_engine']['sha256'])
 

@@ -82,4 +82,23 @@ class TestTL2300(unittest.TestCase):
   h=Runtime(initial_powered=True,prior_powered_time_s=3600.);self.assertEqual(h.time_s,0.);self.assertEqual(h.warmup_s,3600.);self.assertTrue(h.read()['warmup.ready']);h.step(1.);self.assertEqual(h.time_s,1.);self.assertEqual(h.warmup_s,3601.);h.invoke('power.set',enabled=False);self.assertEqual(h.warmup_s,0.)
   for kwargs in [{'prior_powered_time_s':1.},{'initial_powered':1},{'initial_powered':True,'prior_powered_time_s':float('nan')},{'initial_powered':True,'prior_powered_time_s':-1.}]:
    with self.assertRaises(ValueError):Runtime(**kwargs)
+class Round5WorldSample(unittest.TestCase):
+    """Material world (2026-10-28, 1.3.1): host_load_world_sample - a sample cell of the host's material model with its true NTU;
+    the reading follows it, sample.configure's preconditions apply, unload keeps the ledger."""
+    def test_world_reading_and_ledger(self):
+        h=Runtime();h.invoke('power.set',enabled=True);h.step(3600);h.invoke('lid.set_angle',angle_rad=1.7)
+        h.host_load_world_sample(20e-6,.02,296.15,206.4,label='cell2',evidence='test');self.assertTrue(h.read()['sample.loaded'])
+        h.invoke('lid.set_angle',angle_rad=0.);h.invoke('method.configure',ratio_enabled=True,average_count=1,mode='single');h.invoke('acquisition.start');h.step(6.8)
+        self.assertAlmostEqual(h.invoke('turbidity.measure')['ntu'],206.4,delta=.1)
+        h.invoke('lid.set_angle',angle_rad=1.7);h.invoke('sample.unload');self.assertAlmostEqual(h.read('evaluator')['sample.removed_kg'],.02,12)
+    def test_world_preconditions_atomic(self):
+        h=Runtime();before=copy.deepcopy(h.__dict__)
+        with self.assertRaises(ActionRejected):h.host_load_world_sample(20e-6,.02,296.15,10.)                       # lid closed
+        self.assertEqual(before,h.__dict__);h.invoke('lid.set_angle',angle_rad=1.7);before=copy.deepcopy(h.__dict__)
+        for bad in [dict(ntu=4001.),dict(volume_m3=19e-6),dict(ntu=float('nan')),dict(mass_kg=True)]:
+            a=dict(volume_m3=20e-6,mass_kg=.02,temperature_k=296.15,ntu=10.);a.update(bad)
+            with self.assertRaises(ActionRejected):h.host_load_world_sample(**a)
+            self.assertEqual(before,h.__dict__)
+        h.invoke('standard.load',material='stablcal',value_ntu=20.)
+        with self.assertRaises(ActionRejected):h.host_load_world_sample(20e-6,.02,296.15,10.)                       # holder taken
 if __name__=='__main__':unittest.main()

@@ -1,0 +1,10 @@
+# As whole_task_isaac.yaml with the default fallback 'refuse': a verb class without a frozen program is refused (NO_PROGRAM).
+name: rua-isaac-refuse__gold__shell
+tasks: robot_harness/acceptance/tasks_l4.txt
+executor: rua
+executor_cfg: {session: isaac, fallback: refuse, perception: truth, frames: placeholder, agent: gold, instrument_classifier: ops,
+               rows_path: rua/results/1205_1525/tasks.jsonl}
+agent: gold
+profile: shell
+inproc: true
+workers: 1

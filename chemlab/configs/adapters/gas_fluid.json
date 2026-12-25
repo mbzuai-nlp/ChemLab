@@ -46,7 +46,19 @@
      "arg": "gas_id",
      "what": "gas",
      "slot": "gas.selected_id",
-     "id_prefix": "gas_"
+     "id_prefix": "gas_",
+     "id_prefixes": [
+      "gas_",
+      "mix_"
+     ],
+     "table": {
+      "cap": "template.list",
+      "list": "templates",
+      "id": "substance_id",
+      "name": "name",
+      "ok": "selectable_without_host_approval",
+      "about": "the gas table of the controller (Alicat gas select): pure gases gas_*, mixtures mix_* (air = mix_air); entries marked selectable_without_host_approval false need the lab's approval"
+     }
     },
     "read": {
      "reads": [
@@ -137,7 +149,7 @@
     "gas.select:PRECONDITION_FAILED": {
      "code": "GAS_NOT_AVAILABLE",
      "message": "{inst} cannot use that gas: it is not in its gas table (or the lab has not approved it).",
-     "fix": "pick a gas from `chemlab call {inst} template.list` (e.g. nitrogen, argon, helium, air)."
+     "fix": "pick a gas of its table: `chemlab run {inst} select NAME` with NAME a pure gas (nitrogen, argon, helium, oxygen, hydrogen, carbon_dioxide, methane, ...) or a mixture (air, which is mix_air; ean_32, heliox_21, ...); the whole table with what needs the lab's approval: `chemlab call {inst} template.list --json`."
     }
    },
    "unsupported": {
@@ -576,7 +588,16 @@
     ],
     "vent": [
      "vent stops the pump and opens the vent valve to atmosphere; vent off closes it"
+    ],
+    "start": [
+     "a red error (faults.list, the red fault indicator) stops the process and blocks a new start until its cause is remedied and the error is acknowledged (fault.acknowledge; manual p.86-87)"
     ]
+   },
+   "runtime_messages": {
+    "Red error pending": {
+     "code": "DEVICE_FAULT",
+     "fix": "read the error (`chemlab read {inst} faults.list`); remedy its cause, then acknowledge it (`chemlab call {inst} fault.acknowledge`) and start again (manual 8.1.1-8.1.2, p.86-87). 'Error at pump' needs the pump sent for service (p.88): use another pump and tell the lab."
+    }
    }
   },
   "peak_precisionhydrogen": {

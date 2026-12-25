@@ -152,6 +152,11 @@ class StepAdapter(ClassAdapter):
             ctx.fail(invalid('OUT_OF_RANGE', '%s %s is outside the range of %s (%s to %s).' % (
                 label, fmt_value(native_value, u), self.instrument_id, fmt_value(lo, u), fmt_value(hi, u)),
                 'give a %s from %s to %s.' % (label, fmt_value(lo, u), fmt_value(hi, u))))
+        en = (self.cap_schema(cap, arg) or {}).get('enum')                   # knob positions (e.g. the Elmasonic timer, manual p.12)
+        if en and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in en):
+            if not any(abs(native_value - x) <= 1e-9 * max(1.0, abs(x)) for x in en):
+                ctx.fail(invalid('NOT_A_SETTING', '%s %s is not a setting of %s: it takes %s.' % (
+                    label, fmt_value(native_value, u), self.instrument_id, ', '.join(fmt_value(x, u) for x in en)), 'give one of them.'))
         ctx.checks.append('%s within %s..%s' % (label, fmt_value(lo, u), fmt_value(hi, u)))
 
     def keep_value(self, ctx, spec):
@@ -159,6 +164,8 @@ class StepAdapter(ClassAdapter):
         v = self.sval(ctx, spec['from_slot'] + ('#' + spec['key'] if spec.get('key') else ''))
         if v is None and spec.get('or_slot'):                         # e.g. the touchscreen set points before any method exists
             v = self.sval(ctx, spec['or_slot'] + ('#' + spec['or_key'] if spec.get('or_key') else ''))
+            if spec.get('or_add') is not None and finite(v):          # a different scale there (5910 Ri set points accel 0-9 = levels 1-10)
+                v = v + spec['or_add']
         if spec.get('is_set'):
             return v is not None
         if v is None:

@@ -16,7 +16,8 @@ the others; ``target`` adds the --zone / --channel / --head argument; ``skip_if`
 ``toggle`` marks a toggle capability (called only when ``state`` differs from the wanted value).  A ``per`` template names the
 slot of the chosen target ({zone} = the label the agent typed, {native} = the native index), so a four-zone station needs one
 mapping.  Member preconditions: ``"requires": {verb: [{"slot", "per", "value" | "not" | "min" | "max" | "truthy" | "falsy",
-"code", "message", "fix"}]}`` (``verb:off`` for the off form).
+"code", "message", "fix", "when"}]}`` (``verb:off`` for the off form; ``when`` = {"slot", "min" | "max" | "gt"} or {"slot"} (truthy): the entry
+applies only then).
 
 Verb families built here: knobs (VALUE | on | off -> "set" / "on" / "off" steps), temperature (set-temp with --zone / --channel /
 --ramp / --jacket / --wait, temp, wait-temp with a job, heat), method with class keys (missing native arguments kept from slots or
@@ -46,9 +47,23 @@ def _types(schema):
     return set(t if isinstance(t, list) else [t] if t else [])
 
 
+class _TempJob(ConditionJob):
+    """wait-temp --job: done when the test says True; the test may also give up ('gave_up', text): a liquid boiling below the set point."""
+
+    def poll(self, ctx):
+        if self.state in ('cancelled', 'succeeded', 'gave_up'):
+            return self.state, self.result or '', {}
+        ok, text = self.test(ctx)
+        if ok == 'gave_up':
+            self.state, self.result = 'gave_up', text
+        elif ok:
+            self.state, self.result = 'succeeded', text
+        return self.state, text, {}
+
+
 class SetpointAdapter(ClassAdapter):
     KEYS = {}                         # method dictionary of the class: key -> (kind or None, help)
-    VIEW = ()                         # class view rows: (role, label, kind) ; kind 'bool', 'text' or a quantity kind
+    VIEW = ()                         # class view rows: (role, label, kind); kind 'bool', 'text' or a quantity kind
     KNOB_KIND = {}                    # verb -> default quantity kind of its VALUE
 
     # ------------------------------------------------------------------ targets (--zone / --channel / --head)
@@ -180,6 +195,12 @@ class SetpointAdapter(ClassAdapter):
         for r in (self.map.get('requires') or {}).get(key, []):
             if only is not None and r.get('code') not in only:
                 continue
+            w = r.get('when')                     # a requirement that applies only while another slot says so (e.g. water if H2 > 0)
+            if w is not None:
+                wv = self.raw(ctx, w, tg)
+                if not (finite(wv) and ('min' not in w or wv >= w['min']) and ('max' not in w or wv <= w['max'])
+                        and ('gt' not in w or wv > w['gt'])) if any(k in w for k in ('min', 'max', 'gt')) else not bool(wv):
+                    continue
             got = self.raw(ctx, r, tg)
             if 'value' in r:
                 ok = got == r['value']
@@ -199,6 +220,10 @@ class SetpointAdapter(ClassAdapter):
             if r.get('kind') and finite(got):
                 shown = units.fmt(self.si(ctx, r, tg), r['kind'])
             zone = ' '.join('%s %s' % (k, lab) for k, (lab, _) in (tg or {}).items())
+            said = None if ok else self.world_requirement_detail(ctx, r['slot']) if isinstance(r.get('slot'), str) else None
+            if said:                              # the lab world knows what is physically missing behind this slot
+                ctx.check(ok, r.get('code', 'NOT_READY'), said[0], said[1], label=r.get('label', r.get('code', 'ready').lower()))
+                continue
             ctx.check(ok, r.get('code', 'NOT_READY'), r['message'].format(inst=self.instrument_id, value=shown, target=zone),
                       r['fix'].format(inst=self.instrument_id, value=shown, target=zone), label=r.get('label', r.get('code', 'ready').lower()))
 
@@ -527,13 +552,14 @@ class SetpointAdapter(ClassAdapter):
             opts = ''.join(' --%s %s' % (kk, lab) for kk, (lab, _) in tg.items() if tgt.get(kk, {}).get('verbs') is None or 'heat' in tgt[kk]['verbs'])
             notes.append('temperature control is off - start it with `chemlab run %s heat on%s`.' % (inst, opts))
         text = 'ok: set point %s%s%s (was %s)%s\n' % (self.c(k), where, (', ramping over %s' % units.fmt_s(ramp)) if ramp else '',
-                                                    self.c(before), ('; now %s' % self.c(self.si(ctx, 'temp', tg))) if self.has_role('temp') else '')
+                                                    self.c(before), ('; now %s' % self.c(self.si(ctx, self.ctl_role(ctx, tg), tg))) if self.has_role('temp') else '')
         js = {'set_point_k': k, 'set_point_c': k - 273.15, 'was_k': before, 'temperature_k': self.si(ctx, 'temp', tg),
               'target': {kk: lab for kk, (lab, _) in tg.items()}}
         if p.get('wait') and not ctx.dry_run:
             r = self.wait_for(ctx, k, self.tol(), p.get('max') or 3600.0, 0.0, tg, dynamic=ramp is not None)
             text += r['text']
             js.update(r['json'])
+            notes += r.get('notes') or []
         return {'text': text, 'json': js, 'notes': notes}
 
     def temp_rows(self, values, tg=None):
@@ -571,17 +597,71 @@ class SetpointAdapter(ClassAdapter):
         b = self.map.get('wait_while')                                     # e.g. a set-point ramp still running
         return bool(b and self.raw(values, b, tg))
 
+    def ctl_role(self, values, tg=None):
+        """The temperature role the set point controls: 'temp', or the role the member's "control_temp" ({"slot", "per", "roles":
+        {mode: role}}) maps the current mode to - a Mya 4 zone in probe mode liquid controls its liquid ('temp2')."""
+        m = self.map.get('control_temp')
+        if m:
+            role = (m.get('roles') or {}).get(self.raw(values, m, tg))
+            if role and self.has_role(role):
+                return role
+        return 'temp'
+
+    def boil_watch(self, tg):
+        """A boiling-liquid detector for waits (members with params.boil_watch, whose 'temp2' is the liquid the 'temp' block heats):
+        feed(ctx) records the readings and returns the liquid temperature (K) once the liquid has stayed within 0.11 K (one display
+        step) for params.boil_window_s (120 s) while the block stays >= 2 K hotter - the heat goes into boiling (reflux), so the liquid
+        does not get hotter; else None.  None when the member has no such pair."""
+        if not self.param('boil_watch') or not self.has_role('temp2'):
+            return None
+        hist = []
+        win = float(self.param('boil_window_s', 120.0))
+
+        def feed(c):
+            t, liq, blk = c.now(), self.si(c, 'temp2', tg), self.si(c, 'temp', tg)
+            if not (finite(liq) and finite(blk)) or blk - liq < 2.0:
+                hist.clear()
+                return None
+            hist.append((t, liq))
+            while len(hist) > 2 and hist[1][0] <= t - win + 1e-9:
+                hist.pop(0)
+            if t - hist[0][0] < win - 1e-6:
+                return None
+            ls = [x[1] for x in hist]
+            return liq if max(ls) - min(ls) <= 0.11 + 1e-9 else None
+        return feed
+
+    def boiling_error(self, ctx, liq, target, tg, waited):
+        where = ''.join(' %s %s' % (k, lab) for k, (lab, _) in (tg or {}).items())
+        return refused('BOILING', '%s%s: the liquid has stayed at %s for %s while the block is at %s - it is boiling (refluxing) at %s, so it does '
+                       'not get hotter; the set point %s is above its boiling point (waited %s).' % (
+                           self.instrument_id, where, self.c(liq), units.fmt_s(float(self.param('boil_window_s', 120.0))),
+                           self.c(self.si(ctx, 'temp', tg)), self.c(liq), self.c(target), units.fmt_s(waited)),
+                       'the liquid cannot get hotter than its boiling point at this pressure: go on at reflux (it stays at %s), or set %s or '
+                       'lower (`chemlab run %s set-temp %.0fC%s`); keep the condenser cooling on.' % (
+                           self.c(liq), self.c(liq), self.instrument_id, math.floor(liq - 273.15), ''.join(' --%s %s' % (k, lab) for k, (lab, _) in (tg or {}).items())),
+                       detail={'boiling_k': liq, 'target_k': target})
+
     def wait_for(self, ctx, target, within, max_s, hold_s, tg, dynamic=False):
         """Advance lab time until |T - target| <= within (held for hold_s).  ``dynamic``: the target is the set point as it is at each
-        poll (a ramping set point reaches its end value when the ramp is over)."""
-        state = {'since': None, 'done': False}
+        poll (a ramping set point reaches its end value when the ramp is over).  T is the temperature the set point controls
+        (ctl_role).  On members with params.boil_watch a liquid that boils below the target ends the wait (refused BOILING) when the
+        liquid is the controlled temperature, else it is a note."""
+        state = {'since': None, 'done': False, 'boiling': None, 'stop': False}
+        role = self.ctl_role(ctx, tg)
+        boil = self.boil_watch(tg)
 
         def tgt():
             return self.si(ctx, 'set', tg) if dynamic else target
 
         def inside(view):
-            tk = self.si(ctx, 'temp', tg)
+            tk = self.si(ctx, role, tg)
             t = tgt()
+            if boil is not None:
+                state['boiling'] = boil(ctx)
+                if state['boiling'] is not None and role == 'temp2' and finite(t) and state['boiling'] < t - within:
+                    state['stop'] = True
+                    return True
             ok = finite(tk) and finite(t) and abs(tk - t) <= within + 1e-9 and not self.busy(ctx, tg)
             if not ok:
                 state['since'] = None
@@ -594,17 +674,25 @@ class SetpointAdapter(ClassAdapter):
         if not inside(ctx.view):
             ctx.advance(max_s, until=inside, step='wait until %s ± %s' % (self.c(target), units.fmt(within, 'temperature_delta')),
                         poll_s=float(self.param('poll_s', 5.0)))
-        tk = self.si(ctx, 'temp', tg)
+        tk = self.si(ctx, role, tg)
         target = tgt() if finite(tgt()) else target
+        if state['stop']:
+            ctx.fail(self.boiling_error(ctx, state['boiling'], target, tg, ctx.now() - t0))
         if not state['done']:
             ctx.fail(refused('NOT_REACHED', '%s is at %s after %s; the target %s ± %s%s was not reached.' % (
                 self.instrument_id, self.c(tk), units.fmt_s(ctx.now() - t0), self.c(target), units.fmt(within, 'temperature_delta'),
                 ' (held for %s)' % units.fmt_s(hold_s) if hold_s else ''),
                 'wait longer (`chemlab run %s wait-temp --max 2h`), or check that temperature control is on (`chemlab run %s status`).'
                 % (self.instrument_id, self.instrument_id), detail={'temperature_k': tk, 'target_k': target}))
-        return {'text': 'reached %s (target %s ± %s) after %s of waiting (t = %.0f s)\n' % (
-            self.c(tk), self.c(target), units.fmt(within, 'temperature_delta'), units.fmt_s(ctx.now() - t0), ctx.now()),
-            'json': {'reached': True, 'temperature_k': tk, 'target_k': target, 'waited_s': ctx.now() - t0}}
+        notes = []
+        if state['boiling'] is not None and role != 'temp2':
+            notes.append('the liquid%s stays at %s while the block is at %s: it is boiling (refluxing) at %s and does not get hotter.' % (
+                ''.join(' (%s %s)' % (k, lab) for k, (lab, _) in (tg or {}).items()), self.c(state['boiling']), self.c(self.si(ctx, 'temp', tg)),
+                self.c(state['boiling'])))
+        return {'text': 'reached %s%s (target %s ± %s) after %s of waiting (t = %.0f s)\n' % (
+            self.c(tk), ' (liquid)' if role == 'temp2' else '', self.c(target), units.fmt(within, 'temperature_delta'), units.fmt_s(ctx.now() - t0), ctx.now()),
+            'json': {'reached': True, 'temperature_k': tk, 'target_k': target, 'waited_s': ctx.now() - t0, 'controlled': role,
+                     'liquid_boiling_k': state['boiling']}, 'notes': notes}
 
     def h_wait_temp(self, ctx, p):
         inst = self.instrument_id
@@ -621,7 +709,7 @@ class SetpointAdapter(ClassAdapter):
             ctx.fail(refused('NO_SET_POINT', '%s has no set point to wait for.' % inst, 'set one (`set-temp`) or give --to T.'))
         within = p.get('within') if p.get('within') is not None else self.tol()
         if self.has_role('heat') and self.supported('heat') and not self.raw(ctx, 'heat', tg):
-            tk = self.si(ctx, 'temp', tg)
+            tk = self.si(ctx, self.ctl_role(ctx, tg), tg)
             if not (finite(tk) and tk >= target - within):                     # cooling down with the heater off is fine
                 ctx.fail(refused('HEATING_OFF', 'temperature control of %s%s is off, so it will not reach %s (now %s).' % (
                     inst, ''.join(' %s %s' % (kk, lab) for kk, (lab, _) in tg.items()), self.c(target), self.c(tk)),
@@ -636,14 +724,20 @@ class SetpointAdapter(ClassAdapter):
             ad = self
 
             dyn = p.get('to') is None
+            boil = self.boil_watch(tg)
 
             def test(c):
-                tk = ad.si(c, 'temp', tg)
+                role = ad.ctl_role(c, tg)
+                tk = ad.si(c, role, tg)
                 t = ad.si(c, 'set', tg) if dyn else target
+                liq = boil(c) if boil is not None else None
+                if liq is not None and role == 'temp2' and finite(t) and liq < t - within:
+                    e = ad.boiling_error(c, liq, t, tg, c.now() - job.started_s)
+                    return 'gave_up', '%s %s' % (e.message, e.fix)
                 ok = finite(tk) and finite(t) and abs(tk - t) <= within + 1e-9 and not ad.busy(c, tg)
                 return ok, '%s now, target %s ± %s' % (ad.c(tk), ad.c(t), units.fmt(within, 'temperature_delta'))
-            job = ConditionJob(ctx.core, self, ctx.req, 'reach %s on %s' % (self.c(target), inst), test, max_s=max_s,
-                               poll_s=float(self.param('poll_s', 5.0)))
+            job = _TempJob(ctx.core, self, ctx.req, 'reach %s on %s' % (self.c(target), inst), test, max_s=max_s,
+                           poll_s=float(self.param('poll_s', 5.0)))
             return {'text': 'started %s: wait until %s ± %s\nfollow it: chemlab status %s | chemlab wait %s | chemlab cancel %s\n' % (
                 job.handle, self.c(target), units.fmt(within, 'temperature_delta'), job.handle, job.handle, job.handle),
                 'json': {'job': job.handle, 'target_k': target}}

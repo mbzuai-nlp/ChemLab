@@ -216,4 +216,31 @@ class ToclTests(unittest.TestCase):
  def test_event_budget_rejects_large_method_before_consumption(self):
   h=ready(plant={'detector_period_s':.001},method={'maximum_peak_s':3600.});load(h,'blank');self.reject(h,'EVENT_RESOURCE_LIMIT','measurement.start')
 
+class Round5T1Quant(unittest.TestCase):
+ """material world (2026-10-28): host-registered waters and certified carbon references (trusted host methods, not capabilities)."""
+ def test_host_water_measured_against_a_registered_reference(self):
+  h=blank(ready());h.invoke('method.configure',**dict(r.METHOD_EXAMPLE,mode='NPOC'))
+  h.register_template_sample(template_id='w_blank',carbon_concentrations_kg_m3={},evidence='test: carbon-free water');replace(h,'blank',template_id='w_blank',template_channel='TC',assumed_ic_kg_m3=None,assumed_npoc_kg_m3=None,assumed_poc_kg_m3=None);run(h)
+  h.register_reference(template_id='toc_1000',carbon_concentrations_kg_m3={'NPOC':1.0},evidence='test certificate (gravimetric KHP)',name='TOC 1000 mg/L')
+  obs=[]
+  for i,d in enumerate([50.,20.,10.]):               # made 2 % weak: the curve follows the stated dilution
+   h.register_template_sample(template_id='w_std%d'%i,carbon_concentrations_kg_m3={'NPOC':1.0/d*.98},evidence='test')
+   replace(h,'standard',template_id='w_std%d'%i,template_channel='TC',assumed_ic_kg_m3=None,assumed_npoc_kg_m3=None,assumed_poc_kg_m3=None);q=run(h)['assays'][0]
+   obs.append(dict(reference_id='toc_1000',reference_channel='NPOC',injection_volume_m3=h.method['injection_volume_m3'],dilution_factor=d,peak_area_s=q['peak_area_s']))
+  h.invoke('calibration.fit',curve_id='npoc',channel='NPOC',observations=obs,accept_source_channel_transfer=False,accept_same_response_conditions=True);h.invoke('calibration.select',channel='NPOC',curve_id='npoc')
+  h.register_template_sample(template_id='w_s',carbon_concentrations_kg_m3={'IC':.004,'NPOC':.045,'POC':.002},evidence='test')
+  replace(h,'sample',template_id='w_s',template_channel='TC',assumed_ic_kg_m3=None,assumed_npoc_kg_m3=None,assumed_poc_kg_m3=None);res=run(h)
+  self.assertAlmostEqual(res['concentrations_kg_m3']['NPOC']/(.045/.98),1.,places=2)        # IC and POC are sparged off
+  with self.assertRaisesRegex(r.ActionRejected,'UNKNOWN_REFERENCE'):h.invoke('template.read',substance_id='w_s')
+  self.assertIn('toc_1000',h.invoke('template.read',substance_id='toc_1000')['template_json'])
+  with self.assertRaisesRegex(r.ActionRejected,'REAL_REFERENCE_REQUIRED'):h.invoke('calibration.fit',curve_id='x',channel='NPOC',observations=[dict(o,reference_id='w_std0') for o in obs],accept_source_channel_transfer=False,accept_same_response_conditions=True)
+  with self.assertRaisesRegex(r.ActionRejected,'INVALID_ARGUMENT'):h.register_template_sample(template_id='w9',carbon_concentrations_kg_m3={'TC':1.},evidence='x')
+  with self.assertRaisesRegex(r.ActionRejected,'REQUEST_CONFLICT'):h.register_reference(template_id='crm_altus_khp_10mg',carbon_concentrations_kg_m3={'NPOC':.01},evidence='x',name='y')
+ def test_host_partition_with_float_rounding_loads(self):
+  h=blank(ready())
+  for ic,npoc in [(.004,.045),(.0028281,.0494507),(1e-3/3,2e-3/3)]:
+   tid='w_r%g'%ic;h.register_template_sample(template_id=tid,carbon_concentrations_kg_m3={'IC':ic,'NPOC':npoc},evidence='test')
+   replace(h,'sample',template_id=tid,template_channel='TC',assumed_ic_kg_m3=None,assumed_npoc_kg_m3=None,assumed_poc_kg_m3=None)
+   self.assertGreaterEqual(h.sample['concentrations'][2],0.)
+
 if __name__=='__main__':unittest.main()

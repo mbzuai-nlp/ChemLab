@@ -1,0 +1,81 @@
+{
+ "_doc": [
+  "As the G1-D's (rua/bodies/unitree_g1d_dex3/start_reach.json): the step (verb | station | from | into) -> where the robot stands when it begins (u along the station's line, v from it, m).",
+  "Only where to look first: joints, body and room are asked again every time. A step from the walk's own end has no row. none: the whole line looked over, no one place serves the whole step.",
+  "OFFLINE ONLY so far: the recorded rooms of the five trained labs, this body's joints, collision shapes and balance; no row has been seen at work in a simulator. Made by records of the projectus6/reach/mkreach.py"
+ ],
+ "places": {
+  "lab1|pipette|pads_bench|dodecane_100ml|bottle_100ml_1": {
+   "none": true,
+   "from": "gc_monitored_ester k 72, OFFLINE (recorded room)"
+  },
+  "lab1|pipette|ws_gc|hexane_250ml_gc|bottle_100ml_1": {
+   "none": true,
+   "from": "gc_monitored_ester k 94, OFFLINE (recorded room)"
+  },
+  "lab2|pipette|pads_analysis|acid_2pct|qtube15_2": {
+   "u_m": 0.05,
+   "v_m": 0.17,
+   "rank": 0,
+   "from": "icp_calibration k 103, OFFLINE (recorded room)"
+  },
+  "lab2|pipette|pads_analysis|acid_2pct|qtube15_4": {
+   "u_m": 0.05,
+   "v_m": 0.17,
+   "rank": 0,
+   "from": "icp_calibration k 107, OFFLINE (recorded room)"
+  },
+  "lab2|pour|ws_icpe|qtube15_2|waste_aq_icpe": {
+   "u_m": 0.15,
+   "v_m": 0.24,
+   "rank": 0,
+   "from": "icp_calibration k 238, OFFLINE (recorded room)"
+  },
+  "lab2|pour|ws_icpe|qtube15_5|waste_aq_icpe": {
+   "u_m": 0.15,
+   "v_m": 0.24,
+   "rank": 0,
+   "from": "icp_calibration k 253, OFFLINE (recorded room)"
+  },
+  "lab3|pour|pads_bench|crucible_1|waste_solid_powder": {
+   "u_m": -0.25,
+   "v_m": 0.24,
+   "rank": 0,
+   "from": "calcination k 340, OFFLINE (recorded room)"
+  },
+  "lab3|pour|pads_bench|crucible_2|waste_solid_powder": {
+   "u_m": -0.25,
+   "v_m": 0.24,
+   "rank": 0,
+   "from": "calcination k 343, OFFLINE (recorded room)"
+  },
+  "lab3|pour|pads_bench|xrd_holder_1|waste_solid_powder": {
+   "u_m": -0.2,
+   "v_m": 0.17,
+   "rank": 0,
+   "from": "calcination k 354, OFFLINE (recorded room)"
+  },
+  "lab4|pipette|pads_storage|methanol_uvasol_2_5l|bottle_100ml_1": {
+   "u_m": 0.2,
+   "v_m": 0.24,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 7, OFFLINE (recorded room)"
+  },
+  "lab4|pipette|pads_analysis|bottle_100ml_1|tube_15ml_1": {
+   "none": true,
+   "from": "sensitiser_qc_photoox k 38, OFFLINE (recorded room)"
+  },
+  "lab4|pipette|pads_analysis|bottle_100ml_1|cuvette_qs_1": {
+   "u_m": 0.15,
+   "v_m": 0.17,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 53, OFFLINE (recorded room)"
+  },
+  "lab4|pipette|pads_analysis|tube_15ml_2|cuvette_qs_3": {
+   "u_m": 0.3,
+   "v_m": 0.24,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 55, OFFLINE (recorded room)"
+  }
+ }
+}

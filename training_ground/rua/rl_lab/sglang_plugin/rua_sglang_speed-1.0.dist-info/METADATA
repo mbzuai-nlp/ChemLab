@@ -1,0 +1,4 @@
+Metadata-Version: 2.1
+Name: rua-sglang-speed
+Version: 1.0
+Summary: SGLang plugin of rua/rl_lab (see rua_sglang_speed.py)

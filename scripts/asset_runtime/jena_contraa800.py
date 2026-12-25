@@ -4,7 +4,7 @@ import copy, importlib.util, json, math
 from pathlib import Path
 import numpy as np
 ROOT=Path(__file__).resolve().parents[2]
-SLUG='jena_contraa800'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-081'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.1.1'
+SLUG='jena_contraa800'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-081'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.1.2'
 TEMPLATE_REL='assets/expansion_batch03/t3_analytical/jena_contraa800/output_templates/library.json'
 BOOL={'type':'boolean'}; TEXT={'type':'string'}
 class ActionRejected(ValueError): pass
@@ -134,7 +134,7 @@ class JenaContraa800Runtime:
   for k in ['registered','pipette','tube','waste','evaporated','removed']:setattr(self,'_'+k+'_v',0.)
   self._gases={k:dict(initial=0.,remaining=0.,consumed=0.) for k in ['fuel','oxidant','argon']}
   self.phase='idle';self.stage='idle';self.elapsed_s=0.;self.warning='';self.operation_id='';self._op_count=0;self._record_id=None;self._records={};self._curves={};self._selected='';self._blanks={};self._run_method=None;self._run_key=None;self._run_curve=None;self._run_kind='';self._run_blank=0.;self._plan=[];self._plan_index=0;self._stage_elapsed=0.;self._active=None;self.assays=[];self._concentration=None;self._sd=None;self._cv=None;self._qc=[];self._last_point=None;self._spectrum=dict(wavelength_m=[],normalized_transmission=[],apparent_absorbance=[],sample_window_s=None,evidence='not_sampled');self._pending_area=0.;self._pending_dt=0.;self._sample_start=0.;self._next_detector=None;self._baseline_points=[];self._result_mode='';self._result_element='';self._result_line=''
-  self._rng=np.random.default_rng(0);self._principals={'__public_agent__':'agent'};self._requests={};self._owners={};self._operation_records={}
+  self._rng=np.random.default_rng(0);self._principals={'__public_agent__':'agent'};self._requests={};self._owners={};self._operation_records={};self._host_templates={};self._element_archive={}
  def register_principal(self,principal_id,visibility='agent'):
   if visibility not in ('agent','debug','evaluator') or not isinstance(principal_id,str) or not principal_id:raise ActionRejected('INVALID_ARGUMENT')
   if principal_id in self._principals:raise ActionRejected('REQUEST_CONFLICT')
@@ -148,7 +148,50 @@ class JenaContraa800Runtime:
   frozen=['library','templates','lines','_records','_curves','_operation_records','_requests','_rng'];s=copy.deepcopy({k:v for k,v in self.__dict__.items() if k not in frozen})
   for k in frozen:s[k]=dict(getattr(self,k)) if k in ['_records','_curves','_operation_records','_requests'] else getattr(self,k)
   return {k:s[k] for k in self.__dict__},copy.deepcopy(self._rng.bit_generator.state)
+ def register_template_sample(self,*,template_id,element_concentrations_kg_m3,evidence,name='host-registered sample'):
+  """1.1.2 trusted host method (not a capability; material world): book the element mass concentrations (kg/m3) of a solution
+  the lab prepared under template_id for sample.load; the instrument measures the element of its method (absent = 0).  Host samples are
+  the lab's truth: template.read and calibration.fit do not know them (UNKNOWN_REFERENCE)."""
+  return self._host_register(template_id,element_concentrations_kg_m3,evidence,name,False)
+ def register_reference(self,*,template_id,element_concentrations_kg_m3,evidence,name):
+  """1.1.2 trusted host method: a certified stock standard of the lab (certificate element mass concentrations, kg/m3): public
+  (template.read) and a calibration reference (calibration.fit reference_id) for the method's element when the certificate has it."""
+  return self._host_register(template_id,element_concentrations_kg_m3,evidence,name,True)
+ def supply_gas(self,*,fuel_mol=0.,oxidant_mol=0.,argon_mol=0.,evidence):
+  """1.1.2 trusted host method: gas the lab's supply lines deliver into the instrument's fuel / oxidant / argon inventories (mol; the
+  world takes it from the piped cylinders).  The ledger keeps balance: initial and remaining both grow by the amount."""
+  if not self.plant:raise ActionRejected('PLANT_REQUIRED')
+  if not isinstance(evidence,str) or not evidence.strip():raise ActionRejected('INVALID_ARGUMENT')
+  for v in (fuel_mol,oxidant_mol,argon_mol):validate(number('mol',0,1e6),v)
+  for k,v in (('fuel',fuel_mol),('oxidant',oxidant_mol),('argon',argon_mol)):self._gases[k]['initial']+=float(v);self._gases[k]['remaining']+=float(v)
+  return {k+'_remaining_mol':g['remaining'] for k,g in self._gases.items()}
+ def _host_register(self,tid,conc,evidence,name,reference):
+  if not isinstance(tid,str) or not tid or not isinstance(evidence,str) or not evidence.strip() or not isinstance(name,str):raise ActionRejected('INVALID_ARGUMENT')
+  if not isinstance(conc,dict) or (reference and not conc):raise ActionRejected('LIQUID_CONCENTRATION_REQUIRED')
+  clean={}
+  for e,v in conc.items():
+   if not isinstance(e,str) or not any(x.get('element')==e for x in self.lines.values()):raise ActionRejected('UNKNOWN_ELEMENT')
+   validate(number('kg/m^3',0,1000),v);clean[e]=float(v)
+  old=self._host_templates.get(tid)
+  if tid in self.templates or tid in self.lines or (old is not None and old['host_reference']!=bool(reference)):raise ActionRejected('REQUEST_CONFLICT')
+  self._host_templates[tid]=dict(substance_id=tid,name=name,element_concentrations_kg_m3=clean,host_registered=True,host_reference=bool(reference),evidence=('host_certified_reference: ' if reference else 'host_registered: ')+evidence.strip())
+  return {'registered':True,'template_id':tid}
+ def _host_view(self,h):
+  """A host solution as the single-element record the measurement uses: the element of the method (else the tracked one)."""
+  e=(self.method or {}).get('element') or self._tracked_element;conc=h['element_concentrations_kg_m3']
+  if h['host_reference'] and e not in conc:e=next(iter(conc))         # a certificate without the method's element: ELEMENT_LINE_MISMATCH later
+  return dict(h,element=e,concentration_kg_m3=float(conc.get(e,0.)) if e else 0.)
+ def _switch_element(self,element):
+  """1.1.2: a new element when nothing of the old one is loaded or in transit (sample unloaded; pipette, tube, beam and deposit
+  empty): the old element's mass ledger is archived and the warehouses start at zero for the new one.  False when not clean."""
+  if self.sample is not None or max(abs(self._pipette),abs(self._tube),abs(self._beam),abs(self._deposit))>1e-18 or self._pipette_v>1e-15 or self._tube_v>1e-12:return False
+  self._element_archive.setdefault(self._tracked_element,[]).append({k:getattr(self,'_'+k) for k in WAREHOUSES if k not in ['sample','residual']})
+  for k in WAREHOUSES:
+   if k not in ['sample','residual']:setattr(self,'_'+k,0.)
+  self._tracked_element=element;return True
  def _reference(self,key,physical=True):
+  h=self._host_templates.get(key)
+  if h is not None:return self._host_view(h)
   r=self.templates.get(key,self.lines.get(key))
   if r is None:raise ActionRejected('UNKNOWN_REFERENCE')
   if physical:
@@ -201,11 +244,11 @@ class JenaContraa800Runtime:
    if not self.plant:raise ActionRejected('PLANT_REQUIRED')
    if self.sample is not None:raise ActionRejected('UNLOAD_REQUIRED')
    if not a['accept_unknown_conditions'] or not a['accept_assumed_matrix']:raise ActionRejected('EVIDENCE_ACK_REQUIRED')
-   if a['kind']=='blank':
+   if a['kind']=='blank' and a['template_id'] not in self._host_templates:
     if a['template_id'] or a['background_absorbance'] or a['background_slope']:raise ActionRejected('BLANK_COMPOSITION')
     element=None;c=0.
    else:r=self._reference(a['template_id']);element=r['element'];c=r['concentration_kg_m3']/a['dilution_factor']
-   if element and self._tracked_element and element!=self._tracked_element:raise ActionRejected('INSTANCE_ELEMENT_FIXED')
+   if element and self._tracked_element and element!=self._tracked_element and not self._switch_element(element):raise ActionRejected('INSTANCE_ELEMENT_FIXED')
    if element:self._tracked_element=element
    self.sample=dict(template_id=a['template_id'],id=a['sample_id'],kind=a['kind'],volume=a['volume_m3'],concentration=c,element=element,vial_index=a['vial_index'],background=a['background_absorbance'],slope=a['background_slope'],dilution=a['dilution_factor']);self._registered+=c*a['volume_m3'];self._registered_v+=a['volume_m3'];return {'loaded':True}
   if k=='sample.unload':
@@ -234,7 +277,7 @@ class JenaContraa800Runtime:
    if a['line_id'] not in self.lines:raise ActionRejected('UNKNOWN_LINE')
    line=self.lines[a['line_id']]
    if line['element']!=a['element']:raise ActionRejected('ELEMENT_LINE_MISMATCH')
-   if self._tracked_element and a['element']!=self._tracked_element:raise ActionRejected('INSTANCE_ELEMENT_FIXED')
+   if self._tracked_element and a['element']!=self._tracked_element and not self._switch_element(a['element']):raise ActionRejected('INSTANCE_ELEMENT_FIXED')
    if not 185e-9<=line['wavelength_m']<=900e-9:raise ActionRejected('LINE_OUT_OF_RANGE')
    if abs(a['wavelength_m']-line['wavelength_m'])>10*self.plant['line_sigma_m']:raise ActionRejected('LINE_WINDOW_MISMATCH')
    if [p['stage'] for p in a['furnace_program']]!=['dry','pyrolysis','atomize','clean']:raise ActionRejected('FURNACE_PROGRAM_ORDER')
@@ -290,6 +333,7 @@ class JenaContraa800Runtime:
   if k=='records.remove':
    if a['record_id'] not in self._records:raise ActionRejected('UNKNOWN_RECORD')
    del self._records[a['record_id']];return {'removed':True}
+  if k=='template.read' and a['substance_id'] in self._host_templates and not self._host_templates[a['substance_id']]['host_reference']:raise ActionRejected('UNKNOWN_REFERENCE')
   if k=='template.read':return dict(substance_id=a['substance_id'],template_json=json.dumps(self._reference(a['substance_id'],False),ensure_ascii=False,allow_nan=False))
   if k=='product.read':return self._ledger()
   raise ActionRejected('UNKNOWN_CAPABILITY')
@@ -301,6 +345,7 @@ class JenaContraa800Runtime:
   if len(self._curves)>=CURVE_CAPACITY:raise ActionRejected('CURVE_STORE_FULL')
   x=[];y=[];sources=[]
   for r in a['observations']:
+   if r['reference_id'] in self._host_templates and not self._host_templates[r['reference_id']]['host_reference']:raise ActionRejected('UNKNOWN_REFERENCE')
    source=self._reference(r['reference_id'])
    if source['element']!=self.method['element']:raise ActionRejected('ELEMENT_LINE_MISMATCH')
    if r['injection_volume_m3']!=self.method['injection_volume_m3']:raise ActionRejected('CALIBRATION_VOLUME_MISMATCH')

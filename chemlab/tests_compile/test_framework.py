@@ -141,7 +141,7 @@ class Framework(unittest.TestCase):
         r = run(self.lab, 'run mt_xpr204e frobnicate')
         self.assertEqual(r.exit_code, 2)
         self.assertIn('UNKNOWN_VERB', r.err)
-        code, js = run_json(self.lab, 'run mt_xpr204e door open --side top')
+        code, js = run_json(self.lab, 'run mt_xpr204e door open --side bottom')
         self.assertEqual(code, 2)
         self.assertEqual(set(js['error']) >= {'class', 'sila_class', 'code', 'message', 'fix', 'instrument_changed', 'done'}, True)
         r = run(self.lab, 'run vaisala_dmt152 tare')

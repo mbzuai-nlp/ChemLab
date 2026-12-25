@@ -95,4 +95,48 @@ class FixRoundB(unittest.TestCase):
  def test_vent_after_a_stopped_extraction_still_ends_the_cycle(self):
   h=configured();h.invoke('acquisition.start');until(h,'static');h.invoke('acquisition.stop');h.invoke('pressure.vent');h.step(300)
   self.assertEqual((h.phase,h.stage),('succeeded','depressurized'))
+class FixRound5World(unittest.TestCase):
+ """1.1.4 (2026-10-28): host_unload_sample - the trusted host takes the sample out of the opened, vented vessel after a
+ run, gets what is left in it, and a new sample and a second run can follow (sample.configure was once per runtime, a finished cycle
+ refused every further start)."""
+ def test_unload_after_a_run_allows_a_new_sample_and_run(self):
+  h=finish(configured());self.assertEqual(h.phase,'succeeded')
+  with self.assertRaises(ActionRejected):h.host_unload_sample()                    # vessel still closed
+  h.invoke('door.set_angle',angle_rad=1.2);h.invoke('cap.set_lift',lift_m=.07)
+  first=h.collected;out=h.host_unload_sample()
+  self.assertAlmostEqual(out['collected_kg'],first,places=15);self.assertGreater(out['residue_kg'],0.)
+  self.assertAlmostEqual(out['residue_kg']+out['collected_kg']+out['deposit_kg'],SAMPLE_EXAMPLE['solute_mass_kg'],places=12)   # solute conserved
+  self.assertEqual((h.phase,h.stage,h.sample,h.collected,h.residue),('idle','standby',None,0.,0.))
+  h.invoke('sample.configure',**dict(SAMPLE_EXAMPLE,sample_id='second'));h.invoke('cap.set_lift',lift_m=0.);h.invoke('door.set_angle',angle_rad=0.)
+  self.assertEqual(finish(h).phase,'succeeded');self.assertGreater(h.collected,0.)
+ def test_unload_refused_while_running_and_without_plant(self):
+  with self.assertRaises(ActionRejected):SftSft110Runtime().host_unload_sample(check_handling=False)
+  h=configured();h.invoke('acquisition.start');until(h,'static')
+  with self.assertRaises(ActionRejected):h.host_unload_sample(check_handling=False)
+  self.assertEqual(ASSET_VERSION,'1.1.4')
+ def test_an_empty_vessel_can_be_vented(self):
+  # the warm-up of the closed, empty vessel builds a small overpressure that keeps it shut (handling margin); the vent used to need a sample
+  h=SftSft110Runtime();h.invoke('plant.configure',**EXAMPLE);h.invoke('method.configure',**METHOD_EXAMPLE);h.invoke('power.set',enabled=True)
+  h.step(600)                                                                          # the oven at its set point
+  self.assertGreater(h.pressure-h._ambient(),h.plant['opening_pressure_margin_pa'])
+  with self.assertRaises(ActionRejected):h.invoke('acquisition.start')                 # no sample: no extraction
+  h.invoke('pressure.vent');h.step(120)
+  self.assertEqual((h.phase,h.stage),('idle','standby'));self.assertLessEqual(h.pressure,h._ambient()+1)
+  h.invoke('door.set_angle',angle_rad=1.2);h.invoke('cap.set_lift',lift_m=.07);h.invoke('sample.configure',**SAMPLE_EXAMPLE)   # now it opens
+class FixD105SameSampleAgain(unittest.TestCase):
+ """new-242 (2026-11-14, user decision D105-A): the sample stays in the closed vessel between two extractions - a finished cycle
+ (succeeded / depressurized) on the still-loaded sample can be started again (a further cycle on the same bed); a failed one cannot."""
+ def test_a_finished_cycle_on_the_loaded_sample_runs_again(self):
+  h=finish(configured());self.assertEqual((h.phase,h.stage),('succeeded','depressurized'))
+  first,res=h.collected,h.residue;self.assertGreater(res,0.)
+  h.invoke('acquisition.start');self.assertEqual((h.phase,h.stage,h.elapsed_s),('running','conditioning',0.))
+  for _ in range(3000):
+   h.step(.5)
+   if h.phase!='running':break
+  self.assertEqual((h.phase,h.stage),('succeeded','depressurized'));self.assertGreater(h.collected,first);self.assertLess(h.residue,res)
+  v=h.read('evaluator');self.assertAlmostEqual(v['truth.initial_solute_kg'],sum(v['truth.'+x+'_solute_kg'] for x in ['residue','dissolved','collected','deposit']),places=12)
+  self.assertAlmostEqual(v['truth.initial_co2_kg'],sum(v['truth.'+x+'_co2_kg'] for x in ['tank','chamber','exhaust']),places=10)
+ def test_a_failed_cycle_is_still_refused(self):
+  h=configured();h.invoke('acquisition.start');until(h,'static');h._fail('TIMEOUT')
+  with self.assertRaises(ActionRejected):h.invoke('acquisition.start')
 if __name__=='__main__':unittest.main()

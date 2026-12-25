@@ -110,4 +110,41 @@ class TestPsa1190(unittest.TestCase):
  def test33_recovery_mass_requires_evaluator(self):
   h=build('dry');h.invoke('power.set',enabled=False);h.invoke('dry_hood.set',lift_m=.2);agent=h.session();evaluator=h.session('evaluator');self.assertNotIn('sample.recover',agent.describe(instance_id=h.instance_id)['capabilities']);before=pickle.dumps(h.__dict__)
   denied=agent.invoke(instance_id=h.instance_id,capability_id='sample.recover',arguments={},request_id='deny_truth');self.assertEqual(denied['error']['code'],'ACCESS_DENIED');self.assertEqual(before,pickle.dumps(h.__dict__));recovered=evaluator.invoke(instance_id=h.instance_id,capability_id='sample.recover',arguments={},request_id='recover');self.assertEqual(recovered['status'],'succeeded');self.assertAlmostEqual(recovered['result']['returned_mass_kg'],.03);self.assertLess(abs(h._ledger()['solid_error_kg']),1e-12)
+class FixRound5WorldSample(unittest.TestCase):
+ """Material world (2026-10-28, asset 1.0.1): trusted host load_world_sample - a material-world powder with its true PSD and
+ true refractive index; the inversion uses the operator's entered optical model."""
+ E=np.geomspace(.01e-6,5000e-6,200)
+ def psd(self,d50,sg):
+  F=np.array([.5*(1+math.erf(math.log(e/d50)/math.log(sg)/math.sqrt(2))) for e in self.E]);return list(np.diff(F))
+ def clean(self):
+  h=build();h.invoke('liquid.drain');h.step(23.);h.invoke('tank_lid.set',slide_m=.17);h.invoke('liquid.fill',volume_m3=.00045);h.invoke('tank_lid.set',slide_m=0.);h.invoke('background.start');h.step(60.);h.invoke('tank_lid.set',slide_m=.17);return h
+ def test_world_sample_true_optics_entered_optics(self):
+  caco3=dict(n635=1.59,k635=.01,n830=1.59,k830=.01);steel=dict(n635=2.9,k635=3.4,n830=2.9,k830=3.1);out={}
+  for name,entered in [('right',caco3),('steel',steel)]:
+   h=self.clean();h.load_world_sample(diameter_edges_m=list(self.E),mass_fractions=self.psd(4e-6,2.),mass_kg=1e-4,true_density_kg_m3=2710.,optics=caco3,label='jar')
+   h.invoke('tank_lid.set',slide_m=0.);h.invoke('method.configure',**dict(h.method,**entered));h.invoke('acquisition.start');h.step(16.);self.assertEqual(h.phase,'succeeded',h.error);out[name]=h.psd['d50_m']
+   self.assertIn('world sample',h.invoke('acquisition.result')['evidence'])
+  self.assertLess(abs(out['right']/4e-6-1),.02);self.assertGreater(abs(out['steel']/4e-6-1),.05)
+ def test_world_sample_refusals_are_atomic(self):
+  h=build();before=pickle.dumps(h.__dict__);a=dict(diameter_edges_m=list(self.E),mass_fractions=self.psd(4e-6,2.),mass_kg=1e-4,true_density_kg_m3=2710.,optics=dict(n635=1.59,k635=.01,n830=1.59,k830=.01))
+  with self.assertRaisesRegex(r.ActionRejected,'SAMPLE_ACCESS'):h.load_world_sample(**a)
+  h.invoke('tank_lid.set',slide_m=.17);before=pickle.dumps(h.__dict__)
+  with self.assertRaisesRegex(r.ActionRejected,'SAMPLE_PRESENT'):h.load_world_sample(**a)
+  with self.assertRaisesRegex(r.ActionRejected,'INVALID_ARGUMENT'):h.load_world_sample(**dict(a,mass_fractions=[1.,-1.]+[0.]*197))
+  self.assertEqual(before,pickle.dumps(h.__dict__))
+  g=self.clean();g.load_world_sample(**a);g.load_world_sample(**dict(a,add=True));self.assertAlmostEqual(g.read()['truth.solid_kg'],2e-4,places=12)
+  with self.assertRaisesRegex(r.ActionRejected,'SAMPLE_PRESENT'):g.load_world_sample(**dict(a,add=True,optics=dict(n635=1.46,k635=0.,n830=1.46,k830=0.)))
+ def test_describe_reports_runtime_version(self):
+  h=build();self.assertEqual(h.session('agent').describe(instance_id=h.instance_id)['asset_version'],r.ASSET_VERSION)
+class FixRoundR5DefaultRegularization(unittest.TestCase):
+ """1.0.2 (fixR5): the default (example) regularization 0.03 instead of 1e-4 - a broad fine powder no longer inverts with a ghost fine mode."""
+ def test_broad_fine_powder_without_ghost_mode(self):
+  import math
+  self.assertEqual(r.METHOD_EXAMPLE['regularization'],.03);self.assertEqual(r.AntonpaarPsa1190Runtime().method['regularization'],.03)
+  F=0.5*(1+np.vectorize(math.erf)((np.log(r.EDGES)-math.log(4e-6))/(math.log(2.3)*math.sqrt(2))));q=np.diff(F);q=q/q.sum();tq=r.quantiles(q)
+  K,_=r.optical_kernel(1.66,.001,1.66,.001,1.33,'mie_hybrid');sig=K@q;m=dict(r.METHOD_EXAMPLE,n635=1.66,k635=.001,n830=1.66,k830=.001)
+  def ghost(o):return float(np.sum(np.array(o['volume_fraction'])[:np.searchsorted(r.DIAM,tq[0]/4)]))
+  old=r.invert(sig,dict(m,regularization=1e-4));new=r.invert(sig,m)
+  self.assertGreater(ghost(old),.05);self.assertGreater(abs(old['d50_m']/tq[1]-1),.1)          # the 1.0.1 default: ghost fine mode, d50 15 % low
+  self.assertLess(ghost(new),.01);self.assertLess(abs(new['d50_m']/tq[1]-1),.02);self.assertLess(abs(new['d10_m']/tq[0]-1),.05)
 if __name__=='__main__':unittest.main()

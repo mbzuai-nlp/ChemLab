@@ -2406,6 +2406,7 @@
     "temp": "bath.indicated_k",
     "set": "bath.target_k",
     "control": "thermal.enabled",
+    "settled": "thermal.equilibrated",
     "phase": "acquisition.phase",
     "points": "acquisition.points",
     "sample": "sample.present",

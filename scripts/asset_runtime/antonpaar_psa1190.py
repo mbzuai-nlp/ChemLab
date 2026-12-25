@@ -1,7 +1,7 @@
 """CHEM-118 finite wet/dry laser diffraction with explicit optical transfer."""
 from pathlib import Path
 import copy,math,json,importlib.util
-PROTOCOL_VERSION='1.0.0';SLUG='antonpaar_psa1190';CATALOG_ID='CHEM-118';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.4';SLUG='antonpaar_psa1190';CATALOG_ID='CHEM-118';ASSET_TYPE_ID='instrument.'+SLUG  # 1.0.3 (2026-11-02): cover patches / dry-feed funnel collide as their visual shapes (collision only); 1.0.4 (2026-11-02): wet_tank collides as its 2 mm wall (open tank), tank_liquid a hidden slot occupant in the Matterix scene, the stirrer motor body moved out of the tank (geometry only)
 ROOT=Path(__file__).resolve().parents[2];ASSET=ROOT/'assets/expansion_batch03/t4_measure'/SLUG
 class ActionRejected(ValueError):pass
 def number(unit='1',lo=None,hi=None):
@@ -93,7 +93,11 @@ def template(k,accept_cross_method,accept_truncation,mode):
 PLANT=obj({'ambient_k':number('K',288.15,303.15),'liquid_density_kg_m3':number('kg/m^3',500,2000),'liquid_cp_j_kg_k':number('J/(kg*K)',500,5000),'liquid_viscosity_pa_s':number('Pa*s',1e-5,1.),'medium_n':number('1',1.,2.),'n635':number('1',1.,5.),'k635':number('1',0.,5.),'n830':number('1',1.,5.),'k830':number('1',0.,5.),'pump_full_m3_s':number('m^3/s',1e-7,1e-4),'drain_m3_s':number('m^3/s',1e-7,1e-4),'air_full_std_m3_s':number('m^3/s',1e-6,.01),'vacuum_m3_s':number('m^3/s',.015,.05),'dry_feed_kg_s':number('kg/s',1e-5,.02),'wet_path_m':number('m',.0001,.01),'dry_path_m':number('m',.0001,.01),'ultrasound_absorbed_fraction':number('1',0,1),'deagglomeration_kg_j':number('kg/J',0,.1),'settling_factor':number('1',0,1),'heat_loss_w_k':number('W/K',0,10),'detector_gain':number('1',.5,1.5),'detector_background':number('1',0,.01),'noise_sd':number('1',0,.01),'accept_engineering_model':BOOL})
 PLANT_EXAMPLE=dict(ambient_k=293.15,liquid_density_kg_m3=998.20715,liquid_cp_j_kg_k=4184.0509,liquid_viscosity_pa_s=.0010015961,medium_n=1.33,n635=2.9,k635=3.4,n830=2.9,k830=3.1,pump_full_m3_s=2e-5,drain_m3_s=2e-5,air_full_std_m3_s=.001,vacuum_m3_s=.015,dry_feed_kg_s=.001,wet_path_m=.001,dry_path_m=.002,ultrasound_absorbed_fraction=.6,deagglomeration_kg_j=.0001,settling_factor=0.,heat_loss_w_k=.3,detector_gain=1.,detector_background=.000001,noise_sd=0.,accept_engineering_model=True)
 METHOD=obj({'mode':enum(['wet','dry']),'model':enum(['mie_hybrid','fraunhofer']),'n635':number('1',1.,5.),'k635':number('1',0.,5.),'n830':number('1',1.,5.),'k830':number('1',0.,5.),'medium_n':number('1',1.,2.),'pump_level':INT(0,4),'stirrer_level':INT(0,4),'ultrasound_enabled':BOOL,'air_pressure_pa':number('Pa',0,4e5),'feed_fraction':number('1',0,1),'dispersion_s':number('s',0,600),'acquisition_s':number('s',.1,59.9),'regularization':number('1',0,.1),'timeout_s':number('s',1,7200)})
-METHOD_EXAMPLE=dict(mode='wet',model='mie_hybrid',n635=2.9,k635=3.4,n830=2.9,k830=3.1,medium_n=1.33,pump_level=4,stirrer_level=4,ultrasound_enabled=True,air_pressure_pa=2e5,feed_fraction=.4,dispersion_s=10.,acquisition_s=5.,regularization=.0001,timeout_s=300.)
+METHOD_EXAMPLE=dict(mode='wet',model='mie_hybrid',n635=2.9,k635=3.4,n830=2.9,k830=3.1,medium_n=1.33,pump_level=4,stirrer_level=4,ultrasound_enabled=True,air_pressure_pa=2e5,feed_fraction=.4,dispersion_s=10.,acquisition_s=5.,regularization=.03,timeout_s=300.)
+# 1.0.2 (2026-10-28, fixR5): default (= example) regularization 1e-4 -> 0.03.  Kalliope's inversion setting is not documented (brochure
+# E27IP001EN-G: automatic input parameters, ISO 13320); with exact optics and noise-free signals 1e-4 left a ghost fine mode (> 1 % of the
+# volume below d10/4) in about a third of fine powders (d50 0.5-6 um; d50 errors up to 96 %), 0.03 put every probed fine, medium, coarse and
+# narrow case within 3 % in d50 (2 x 160 lognormal cases, 6 materials)
 SAMPLE=obj({'substance_id':TEXT,'mass_kg':number('kg',1e-8,.3),'true_density_kg_m3':number('kg/m^3',100,25000),'agglomerated_fraction':number('1',0,1),'accept_cross_method':BOOL,'accept_range_truncation':BOOL,'accept_quantile_reconstruction':BOOL})
 SAMPLE_EXAMPLE=dict(substance_id=SID,mass_kg=.008,true_density_kg_m3=7837.3,agglomerated_fraction=0.,accept_cross_method=False,accept_range_truncation=False,accept_quantile_reconstruction=True)
 LEDGER=obj({k:number(u) for k,u in [('solid_loaded_kg','kg'),('solid_instrument_kg','kg'),('solid_waste_kg','kg'),('solid_returned_kg','kg'),('solid_error_kg','kg'),('liquid_loaded_kg','kg'),('liquid_present_kg','kg'),('liquid_waste_kg','kg'),('liquid_error_kg','kg'),('air_loaded_mol','mol'),('air_stock_mol','mol'),('air_used_mol','mol'),('air_error_mol','mol'),('heat_input_j','J'),('heat_out_j','J'),('heat_storage_j','J'),('heat_error_j','J')]})
@@ -144,7 +148,7 @@ STEP_EFFECTS={
 
 class AntonpaarPsa1190Runtime:
  def __init__(self,instance_id='psa1190_01'):
-  self.instance_id=instance_id;self.plant=None;self.method=copy.deepcopy(METHOD_EXAMPLE);self.power=False;self.time_s=0.;self.revision=0;self._ticks=0;self._remainder=0.;self.warm=0.;self.cover=0.;self.tanklid=0.;self.dryhood=0.;self.ring=0.;self.uspower=20.;self.pumpangle=0.;self.drainangle=0.;self.stirangle=0.;self.liquid=0.;self.liquid_loaded=0.;self.liquid_waste=0.;self.temperature=293.15;self.air=0.;self.air_loaded=0.;self.air_used=0.;self.mass_loaded=0.;self.mass_waste=0.;self.mass_returned=0.;self.wet=np.zeros(len(DIAM));self.settled=self.wet.copy();self.hopper=self.wet.copy();self.rho=1000.;self.agg=0.;self.heat_in=0.;self.heat_out=0.;self.phase='idle';self.stage='idle';self.elapsed=0.;self.stage_elapsed=0.;self.obsc=0.;self.bg_ready=False;self.bg=np.zeros(71);self.signal=np.zeros(71);self.signal_integral=np.zeros(71);self.signal_time=0.;self.psd=None;self.source=None;self.evidence=None;self.outside=0.;self.result_source=None;self.result_evidence=None;self.result_outside=0.;self.error=None;self.factor=1.;self.operation_id=None;self.records={};self._counter=0;self._requests={};self._owners={};self._principals={'agent':'agent','evaluator':'evaluator'};self.rng=np.random.default_rng(118)
+  self.instance_id=instance_id;self.plant=None;self.method=copy.deepcopy(METHOD_EXAMPLE);self.power=False;self.time_s=0.;self.revision=0;self._ticks=0;self._remainder=0.;self.warm=0.;self.cover=0.;self.tanklid=0.;self.dryhood=0.;self.ring=0.;self.uspower=20.;self.pumpangle=0.;self.drainangle=0.;self.stirangle=0.;self.liquid=0.;self.liquid_loaded=0.;self.liquid_waste=0.;self.temperature=293.15;self.air=0.;self.air_loaded=0.;self.air_used=0.;self.mass_loaded=0.;self.mass_waste=0.;self.mass_returned=0.;self.wet=np.zeros(len(DIAM));self.settled=self.wet.copy();self.hopper=self.wet.copy();self.rho=1000.;self.agg=0.;self.heat_in=0.;self.heat_out=0.;self.phase='idle';self.stage='idle';self.elapsed=0.;self.stage_elapsed=0.;self.obsc=0.;self.bg_ready=False;self.bg=np.zeros(71);self.signal=np.zeros(71);self.signal_integral=np.zeros(71);self.signal_time=0.;self.psd=None;self.source=None;self.evidence=None;self.outside=0.;self.result_source=None;self.result_evidence=None;self.result_outside=0.;self.error=None;self.factor=1.;self.operation_id=None;self.records={};self._counter=0;self._requests={};self._owners={};self._principals={'agent':'agent','evaluator':'evaluator'};self.rng=np.random.default_rng(118);self.optics=None
  def register_principal(self,principal_id,visibility='agent'):
   if not isinstance(principal_id,str) or not principal_id or visibility not in ['agent','debug','evaluator'] or principal_id in self._principals:raise ActionRejected('REQUEST_CONFLICT')
   self._principals[principal_id]=visibility
@@ -214,7 +218,7 @@ class AntonpaarPsa1190Runtime:
    if r['diameter_m'] is None and not a['accept_quantile_reconstruction']:raise ActionRejected('RECONSTRUCTION_NOT_ACCEPTED')
    if self.method['mode']=='dry' and a['mass_kg']<.001:raise ActionRejected('DRY_SAMPLE_QUANTITY')
    if a['agglomerated_fraction']>0 and p[DIAM>DIAM[-1]/2].sum()>1e-8:raise ActionRejected('SIZE_RANGE')
-   self.rho=a['true_density_kg_m3'];self.agg=a['agglomerated_fraction'];self.source=source;self.evidence=evidence;self.outside=lost;self.mass_loaded+=a['mass_kg']
+   self.optics=None;self.rho=a['true_density_kg_m3'];self.agg=a['agglomerated_fraction'];self.source=source;self.evidence=evidence;self.outside=lost;self.mass_loaded+=a['mass_kg']
    if self.method['mode']=='wet':self.wet=p*a['mass_kg']
    else:self.hopper=p*a['mass_kg']
    return dict(accepted_mass_kg=a['mass_kg'])
@@ -238,6 +242,42 @@ class AntonpaarPsa1190Runtime:
    self.result_source,self.result_evidence,self.result_outside=(self.source,self.evidence,self.outside) if k=='acquisition.start' else (None,None,0.)
    self._counter+=1;self.operation_id=f'{self.instance_id}:{self._counter}';self.phase='running';self.stage={'background.start':'background','acquisition.start':'dispersing','liquid.drain':'draining'}[k];self.elapsed=0.;self.stage_elapsed=0.;self.signal_integral[:]=0.;self.signal_time=0.;self.signal[:]=0.;self.psd=None;self.error=None;return dict(operation_id=self.operation_id)
   raise ActionRejected('UNSUPPORTED')
+ def load_world_sample(self,*,diameter_edges_m,mass_fractions,mass_kg,true_density_kg_m3,optics,label='',source='',agglomerated_fraction=0.,add=False):
+  """Trusted host entry (2026-10-28, asset 1.0.1): put a powder made in the material world into the wet tank (wet mode) or the
+  dry hopper (dry mode) - the host's alternative to sample.load, which takes the library's reference powders only.
+  diameter_edges_m (ascending, n+1 values) and mass_fractions (n values; mass = volume basis of one solid) give the sample's TRUE size
+  distribution on any logarithmic grid; it is moved onto the runtime grid EDGES by its cumulative curve (log-linear inside a bin) and,
+  as in sample.load, the whole mass is spread over the measurable bins while the share outside 0.04-2500 um (dry mode: below 0.1 um)
+  is recorded as outside the range.  optics = the sample material's TRUE complex refractive index {'n635','k635','n830','k830'}: it
+  drives the forward scattering model only; the n/k entered with method.configure stay the operator's, so a wrong entry gives a
+  wrong inversion, as on the real instrument.  Same access rules as sample.load (wet: tank lid open and the tank filled; dry: hood
+  open, at least 1 g in the hopper).  add=True puts more of the SAME material (same optics and density) into the tank or hopper;
+  otherwise any solid present is refused (SAMPLE_PRESENT: drain or recover it first).  Refused calls leave the state unchanged."""
+  if self.plant is None:raise ActionRejected('NOT_CONFIGURED')
+  self._idle()
+  try:e=np.asarray(diameter_edges_m,float);f=np.asarray(mass_fractions,float)
+  except (TypeError,ValueError):raise ActionRejected('INVALID_ARGUMENT')
+  if e.ndim!=1 or f.ndim!=1 or len(f)<1 or len(e)!=len(f)+1 or not np.all(np.isfinite(e)) or not np.all(np.isfinite(f)) or np.any(e<=0) or np.any(np.diff(e)<=0) or np.any(f<0) or f.sum()<=0:raise ActionRejected('INVALID_ARGUMENT')
+  validate(number('kg',1e-9,.3),mass_kg);validate(number('kg/m^3',100,25000),true_density_kg_m3);validate(number('1',0,1),agglomerated_fraction);validate(TEXT,label);validate(TEXT,source);validate(BOOL,add)
+  keys=('n635','k635','n830','k830')
+  if not isinstance(optics,dict) or set(optics)!=set(keys):raise ActionRejected('INVALID_ARGUMENT')
+  for k in keys:validate(number('1',1. if k[0]=='n' else 0.,5.),optics[k])
+  mode=self.method['mode']
+  if (mode=='wet' and (self.tanklid<.12 or self.liquid<.00044)) or (mode=='dry' and self.dryhood<.15):raise ActionRejected('SAMPLE_ACCESS')
+  held=self.read()['truth.solid_kg'];same=self.optics is not None and all(abs(self.optics[k]-float(optics[k]))<1e-12 for k in keys) and abs(self.rho-true_density_kg_m3)<1e-9
+  if held>1e-12 and not (add and same):raise ActionRejected('SAMPLE_PRESENT')
+  if mode=='dry' and float(self.hopper.sum())+mass_kg<.001:raise ActionRejected('DRY_SAMPLE_QUANTITY')
+  c=np.r_[0.,np.cumsum(f/f.sum())];F=np.interp(np.log(EDGES),np.log(e),c);p=np.diff(F);outside=max(0.,1.-float(p.sum()))
+  if mode=='dry':outside+=float(p[DIAM<.1e-6].sum());p[DIAM<.1e-6]=0
+  if p.sum()<=0:raise ActionRejected('SIZE_RANGE')
+  if agglomerated_fraction>0 and p[DIAM>DIAM[-1]/2].sum()>1e-8:raise ActionRejected('SIZE_RANGE')
+  q=p/p.sum();agg=(self.agg*held+agglomerated_fraction*mass_kg)/(held+mass_kg) if held>1e-12 else agglomerated_fraction
+  self.optics={k:float(optics[k]) for k in keys};self.rho=float(true_density_kg_m3);self.agg=agg;self.outside=outside
+  self.source=source or 'material world sample'+(' '+label if label else '');self.evidence='world sample (trusted host load_world_sample): true size distribution and complex refractive index from the material world; modeled Mie/Fraunhofer scattering; independent inverse with the entered optical model'
+  self.mass_loaded+=mass_kg
+  if mode=='wet':self.wet=self.wet+q*mass_kg
+  else:self.hopper=self.hopper+q*mass_kg
+  self.revision+=1;return dict(accepted_mass_kg=float(mass_kg),outside_range_fraction=outside,mode=mode)
  def _finish(self,phase,error):
   self.phase=phase;self.error=error
   if self.signal_time>0:self.signal=self.signal_integral/self.signal_time
@@ -246,7 +286,7 @@ class AntonpaarPsa1190Runtime:
   # Two-diameter agglomerate proxy conserves particle material volume; no new mass created.
   ii=np.clip(np.searchsorted(DIAM,DIAM*2),0,len(DIAM)-1);p=(1-self.agg)*m;np.add.at(p,ii,self.agg*m);return p
  def _signal(self,mass,denominator):
-  p=self.plant;m=self.method;medium=p['medium_n'] if m['mode']=='wet' else 1.;K,ext=optical_kernel(p['n635'],p['k635'],p['n830'],p['k830'],medium,'mie_hybrid');concentration=self._effective(mass)/(self.rho*denominator);path=p['wet_path_m'] if m['mode']=='wet' else p['dry_path_m'];tau=float(ext@concentration*path);self.obsc=-math.expm1(-tau);raw=K@concentration*path*math.exp(-tau/2)*p['detector_gain'];raw=raw+ p['detector_background'];raw+=self.rng.normal(0,p['noise_sd']*max(float(raw.max()),1e-12),71);return raw-self.bg
+  p=self.plant;m=self.method;medium=p['medium_n'] if m['mode']=='wet' else 1.;o=self.optics or p;K,ext=optical_kernel(o['n635'],o['k635'],o['n830'],o['k830'],medium,'mie_hybrid');concentration=self._effective(mass)/(self.rho*denominator);path=p['wet_path_m'] if m['mode']=='wet' else p['dry_path_m'];tau=float(ext@concentration*path);self.obsc=-math.expm1(-tau);raw=K@concentration*path*math.exp(-tau/2)*p['detector_gain'];raw=raw+ p['detector_background'];raw+=self.rng.normal(0,p['noise_sd']*max(float(raw.max()),1e-12),71);return raw-self.bg
  def step(self,dt_s):
   validate(number('s',0,7200),dt_s);total=self._remainder+dt_s;n=int(math.floor((total+1e-10)/DT));self._remainder=total-n*DT
   for _ in range(n):
@@ -304,7 +344,7 @@ class AntonpaarPsa1190Session:
   if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
   if instance_id is not None:self._target(instance_id)
   if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-  m=export_antonpaar_psa1190_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+  m=export_antonpaar_psa1190_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
  def read(self,*,instance_id,state_ids=None):
   self._target(instance_id);h=self._host;v=h.read(self._role);ids=list(v) if state_ids is None else state_ids
   if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')

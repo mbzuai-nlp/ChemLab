@@ -55,6 +55,9 @@ SRC = {
                   "locator": "geometry_manifest.json components.sample_pan / sample_pan_rim", "note": "Reused pan dimensions (photo estimate in that asset; TA does not publish them).", "licence": "project"},
     "elementar_capsule": {"kind": "manufacturer", "reference": "Elementar tin capsules 11 x 8 mm, V 0.5 mL, 100 pcs, SKU 200006458 (former S05 003 400) (https://portal.elementar.com/us/tin-capsules-11-x-8-mm-v-0-5-ml-100-pcs-package.html)",
                           "locator": "11 mm high x 8 mm diameter, 0.5 mL, for solids", "note": "Tin capsule for CHNS combustion (vario EL cube carousel). " + ACCESS + ".", "licence": "facts"},
+    "chn_capsule_fold": {"kind": "publication", "reference": "Arizona State University core facilities, CHN protocol 2023 (https://cores.research.asu.edu/sites/default/files/2024-02/CHN_protocol_2023.pdf)",
+                         "locator": "sample preparation: 'Tare the weight of your capsule on the microbalance. Add appropriate amount of sample / standard to capsule. When capsule contains correct amount of sample/std, fold as shown ... Re-weigh.' (PerkinElmer 2400 tin capsules; the same fold-after-weighing practice for the vario EL cube tin capsules is assumed)",
+                         "note": "Tin capsules are folded shut after the sample is weighed in. accessed 2026-10-27 (search result excerpt; the PDF was not reachable for a full read).", "licence": "facts"},
     "varioel_asset": {"kind": "code", "reference": "Matterix slots_index instrument.elementar_varioel sample_mount (port r 4 mm)", "locator": "slot radius 0.004 m",
                       "note": "Carousel position size the capsule must fit.", "licence": "project"},
     "hellma_100_10_40": {"kind": "manufacturer", "reference": "Hellma macro cell 100-QS, 10 mm, 3500 uL, PTFE lid, cat. 100-10-40 (https://analytics-shop.com/us/hl100-10-40)",
@@ -194,7 +197,7 @@ def sciex_vial() -> LabwareAsset:
 
 # ------------------------------------------------------------------------------------------------ open revolved items
 def _open_revolved(slug, name_zh, name_en, family, cls, outer, inner, material, rgba, nominal_m3, nominal_ev, fits, maker, model, cat, sources, dims_src,
-                   limitations, notes, n_ring=12, min_t=0.0008, upright=True, lid=None, fit=None):
+                   limitations, notes, n_ring=12, min_t=0.0008, upright=True, lid=None, fit=None, grasp_z=None):
     a = LabwareAsset(slug, f"labware.{slug}", name_zh, name_en, "consumables", f"labware.consumable.{family}", "passive", description_zh=notes, sources=_src(*sources))
     body_mesh = revolve(outer + inner, sections=48)
     H = outer[-1][1]
@@ -215,6 +218,8 @@ def _open_revolved(slug, name_zh, name_en, family, cls, outer, inner, material, 
         lid(a, H)
         top = a.bounds()[1][2]
     z_g = max(min(top - HAND_ABOVE_TCP_M + 0.004, top * 0.6), min(0.004, top / 2))
+    if grasp_z is not None:  # (11-13, D73-A) a tall narrow item: 0.6 x top would put the hand body under its rim (hand_clears_top); the caller gives the height
+        z_g = float(grasp_z)
     fr = top_down_frames(z_g, top, 2 * R, yaw_free=True, contact_z=(max(0.0, z_g - 0.009), z_g + 0.009),
                          note_zh="俯抓外壁；小件贴近台面时指尖会触台（捏取）")
     extra = {"nominal_capacity_m3": nominal_m3, "nominal_capacity_evidence": nominal_ev, "brim_capacity_m3": round(brim, 10),
@@ -248,7 +253,7 @@ def elementar_capsule() -> LabwareAsset:
     R, H, t = 0.004, 0.011, 0.00012
     outer = [(0.0, 0.0), (R, 0.0), (R, H)]
     inner = [(R - t, H), (R - t, t), (0.0, t)]
-    return _open_revolved("elementar_tin_capsule_11x8", "Elementar 锡囊 11 × 8 mm（0.5 mL，200006458）", "Elementar tin capsule 11 x 8 mm, 0.5 mL",
+    a = _open_revolved("elementar_tin_capsule_11x8", "Elementar 锡囊 11 × 8 mm（0.5 mL，200006458）", "Elementar tin capsule 11 x 8 mm, 0.5 mL",
                           "capsule", "tin_capsule", outer, inner, "tin", TIN, 5e-7, "documented (Elementar: V 0.5 mL)",
                           ("tin_capsule", "varioel_carousel"), "Elementar", "Tin capsules 11 x 8 mm, V 0.5 mL, 100 pcs", "200006458 (former S05 003 400)",
                           ("elementar_capsule", "varioel_asset", "consumable_assumption", "pp_hdpe_density", "robot_access"), "elementar_capsule",
@@ -256,6 +261,15 @@ def elementar_capsule() -> LabwareAsset:
                            "实际使用时称样后把锡囊捏扁折叠成小块再放入自动进样盘；折叠由宿主记账（不模拟变形）。"],
                           "vario EL cube CHNS 分析用锡囊：Elementar 200006458（11×8 mm，0.5 mL，100 个/包）；进样盘位 r 4 mm。",
                           fit={"instrument.elementar_varioel": {"slot": "sample_mount", "slot_radius_m": 0.004, "item_radius_m": R}})
+    # material world (2026-10-27): the capsule is folded shut after the sample is weighed in (the chemlab world's recap verb folds it;
+    # a folded capsule is not opened again).  Practice: tare the capsule, add the sample, fold the capsule, re-weigh (ASU CHN protocol
+    # 2023, steps for the tin capsules of a combustion CHN analyzer; the same tin-capsule practice as the vario EL cube) - no new part.
+    a.labware["closure"] = {"type": "folded", "irreversible": True, "starts": "open",
+                            "rule_zh": "称样后用镊子把锡囊口捏扁、折叠成小方块（宿主 recap = 折叠）；折叠后不可再打开（不 uncap）、不再加样；"
+                                       "进样盘只收折好的锡囊。",
+                            "source_ids": ["chn_capsule_fold"]}
+    a.sources["chn_capsule_fold"] = _GLOBAL_SOURCES["chn_capsule_fold"]
+    return a
 
 
 def tzero_pan() -> LabwareAsset:

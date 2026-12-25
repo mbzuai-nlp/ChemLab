@@ -6,6 +6,11 @@ import math
 
 from . import particle_surface_world as W
 from .common import run_suite
+from .strict_checks import calls, last_args, near
+
+import itertools as _itertools
+_CHECK_SEQ = _itertools.count(1)     # a fresh request id per checker call (a repeated id
+                                     # with other arguments would replay the first reply)
 
 K0 = 273.15
 
@@ -16,7 +21,7 @@ def world(fn, **kw):
 
 def ev_result(c, iid, cap, args=None):
     """The instrument's result record, read on the evaluator side (no state change)."""
-    r = c.lab.backend.evaluator_invoke(iid, cap, dict(args or {}), 'check-%s-%s' % (iid, cap))
+    r = c.lab.backend.evaluator_invoke(iid, cap, dict(args or {}), 'check-%s-%s-%d' % (iid, cap, next(_CHECK_SEQ)))
     return r.get('result') if isinstance(r.get('result'), dict) else {}
 
 
@@ -51,6 +56,15 @@ def c_autosorb(c):
     bet = e.get('station0.bet_m2_kg')
     c.add('a BET area exists', isinstance(bet, (int, float)), bet)
     c.near('bet.txt = BET in m²/g (±1 %)', c.number_file('bet.txt'), (bet or 0) / 1000.0, abs(bet or 0) / 1000.0 * 0.01 + 1e-9)
+    pc = last_args(c, W.ASORB, 'pressure.calibrate', before='acquisition.start') or {}
+    c.add('station 1 pressure calibration: 0 and 1000 mbar read as 0 and 1000 mbar', pc.get('station') == 0
+          and [round(x) for x in pc.get('reference_pa') or []] == [0, 100000] and [round(x) for x in pc.get('measured_pa') or []] == [0, 100000], pc)
+    vc = last_args(c, W.ASORB, 'volume.calibrate', before='acquisition.start') or {}
+    want = {'warm_temperature_k': 308.15, 'warm_dosed_mol': 0.00039030457583950266, 'warm_pressure_pa': 50000.0,
+            'cold_dosed_mol': 0.0009761416063934054, 'cold_pressure_pa': 50000.0}
+    c.add('station 1 free-space calibration as given', vc.get('station') == 0 and all(near(vc.get(k), v, 1e-6 * abs(v)) for k, v in want.items()), vc)
+    m = last_args(c, W.ASORB, 'method.configure', before='acquisition.start') or {}
+    c.near('sample mass 100 mg entered', m.get('entered_mass_kg'), 1e-4, 1e-10)
 
 
 def c_ultrapyc(c):
@@ -60,6 +74,9 @@ def c_ultrapyc(c):
     rho = ev_result(c, W.UPYC, 'process.measure').get('mean_density_kg_m3')
     c.add('a density result exists', rho is not None, rho)
     c.near('density.txt = mean density in g/cm³ (±0.001)', c.number_file('density.txt'), (rho or 0) / 1000.0, 1e-3)
+    vc = last_args(c, W.UPYC, 'volume.calibrate', before='acquisition.start') or {}
+    c.add('cell volume calibration as given (1 / 0.8 / 1e-5 m³)', near(vc.get('blank_ratio'), 1.0, 1e-9) and near(vc.get('sphere_ratio'), 0.8, 1e-9)
+          and near(vc.get('sphere_volume_m3'), 1e-5, 1e-12), vc)
 
 
 def c_sigma(c):
@@ -81,6 +98,8 @@ def c_dvs(c):
     c.add('two RH steps measured (10 %, 40 %)', [round(p.get('target_relative_humidity', -1), 3) for p in pts] == [0.1, 0.4],
           [p.get('target_relative_humidity') for p in pts])
     c.near('mass.txt = mass at the last step in mg (±0.001)', c.number_file('mass.txt'), (pts[-1]['mass_kg'] * 1e6) if pts else -1, 1e-3)
+    m = last_args(c, W.DVS, 'method.configure', before='acquisition.start') or {}
+    c.add('at most 10 s per step', isinstance(m.get('maximum_dwell_s'), (int, float)) and m['maximum_dwell_s'] <= 10.0 + 1e-9, m.get('maximum_dwell_s'))
 
 
 def c_oxtran(c):
@@ -89,6 +108,12 @@ def c_oxtran(c):
     res = ev_result(c, W.OXTR, 'test.result', {'cell': 'A'})
     c.equal('3 exams', res.get('exam_count'), 3)
     c.near('otr.txt = OTR in cm³/(m²·day) (±0.05)', c.number_file('otr.txt'), res.get('final_otr_cc_m2_day') if res.get('final_otr_cc_m2_day') is not None else -1, 0.05)
+    e = c.ev(W.OXTR)
+    c.add('23 °C and 0 % RH', near(e.get('thermal.target_k'), K0 + 23, 1e-6) and near(e.get('humidity.target_fraction'), 0.0, 1e-9),
+          (e.get('thermal.target_k'), e.get('humidity.target_fraction')))
+    m = last_args(c, W.OXTR, 'test.configure', before='test.start') or {}
+    c.add('standard mode, 30 min exams, no conditioning', m.get('test_mode') == 'standard' and near(m.get('exam_minutes'), 30.0, 1e-9)
+          and near(m.get('conditioning_hours'), 0.0, 1e-9), (m.get('test_mode'), m.get('exam_minutes'), m.get('conditioning_hours')))
 
 
 def c_porolux(c):
@@ -108,6 +133,10 @@ def c_theta(c):
     a = rows[-1]['mean_rad'] * 180 / math.pi if rows else None
     c.add('a contact angle was measured', a is not None, a)
     c.near('angle.txt = mean contact angle in degrees (±0.1)', c.number_file('angle.txt'), a if a is not None else -1, 0.1)
+    cal = last_args(c, W.THETA, 'camera.calibrate', before='acquisition.start') or {}
+    c.add('camera scale 1 mm = 566.86 px', near(cal.get('known_length_m'), 0.001, 1e-9) and near(cal.get('observed_pixels'), 566.86, 1e-6), cal)
+    tr = last_args(c, W.THETA, 'liquid.transfer', before='acquisition.start') or {}
+    c.near('a 0.2 µL drop', tr.get('volume_m3'), 2e-10, 1e-14)
 
 
 def c_mediuml(c):
@@ -121,6 +150,11 @@ def c_mediuml(c):
            rows[-1]['surface_pressure_n_m'] * 1e3 if rows else -1, 0.05)
     iso = c.work_file('iso.json') or ''
     c.add('iso.json holds the isotherm evaluation', '"model": "isotherm"' in iso or '"isotherm"' in iso, iso[:80])
+    sp, ta = calls(c, W.MEDL, 'film.spread'), calls(c, W.MEDL, 'balance.tare')
+    c.add('tared on the clean subphase, then 50 µL spread', bool(sp) and near(sp[-1][3].get('volume_m3'), 5e-8, 1e-13) and any(x[0] < sp[0][0] for x in ta),
+          ([x[3] for x in sp], len(ta)))
+    m = last_args(c, W.MEDL, 'method.configure', before='acquisition.start') or {}
+    c.near('compressed in 60 s', m.get('duration_s'), 60.0, 1e-6)
 
 
 # ------------------------------------------------------------------ gold solutions

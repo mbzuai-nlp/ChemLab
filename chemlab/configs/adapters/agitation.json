@@ -29,6 +29,15 @@
      "cap": "centrifuge.set_method",
      "arg": "speed_rad_s",
      "rcf": true,
+     "speed_mode": {
+      "cap": "centrifuge.set_point",
+      "slot": "centrifuge.set_points",
+      "key": "speed_mode",
+      "arg": "settings",
+      "mode_key": "speed_mode",
+      "rcf_arg": "rcf",
+      "note": "round H: --rcf leaves the main screen in rcf mode, a speed in rpm in rpm mode (manual p.49)"
+     },
      "time_arg": "duration_s",
      "keep": {
       "temperature_k": {
@@ -44,12 +53,14 @@
       "acceleration_level": {
        "from_slot": "method.acceleration_level",
        "or_slot": "centrifuge.set_points",
-       "or_key": "accel"
+       "or_key": "accel",
+       "or_add": 1
       },
       "braking_level": {
        "from_slot": "method.braking_level",
        "or_slot": "centrifuge.set_points",
-       "or_key": "brake"
+       "or_key": "brake",
+       "or_add": 1
       }
      }
     },
@@ -70,12 +81,14 @@
       "acceleration_level": {
        "from_slot": "method.acceleration_level",
        "or_slot": "centrifuge.set_points",
-       "or_key": "accel"
+       "or_key": "accel",
+       "or_add": 1
       },
       "braking_level": {
        "from_slot": "method.braking_level",
        "or_slot": "centrifuge.set_points",
-       "or_key": "brake"
+       "or_key": "brake",
+       "or_add": 1
       }
      }
     },
@@ -96,12 +109,14 @@
       "acceleration_level": {
        "from_slot": "method.acceleration_level",
        "or_slot": "centrifuge.set_points",
-       "or_key": "accel"
+       "or_key": "accel",
+       "or_add": 1
       },
       "braking_level": {
        "from_slot": "method.braking_level",
        "or_slot": "centrifuge.set_points",
-       "or_key": "brake"
+       "or_key": "brake",
+       "or_add": 1
       }
      }
     },

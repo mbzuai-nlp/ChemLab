@@ -141,10 +141,19 @@ def load_template_sample(host, instance_id: str, analyte: dict[str, Any]) -> dic
                 "titratable_equivalents_mol": template["titratable_equivalents_mol"]}
 
 
+def _titrant_in_cylinder(inst: dict[str, Any]) -> float:
+    """mol/m3 the cylinder really doses: the trusted host's truth (MetrohmOmnisRuntime.host_set_titrant, 1.1.1) when set, else the
+    concentration the operator declared (titration.configure_titrant); 0 when neither is known."""
+    truth = inst.get("titrant_truth")
+    if truth and number(truth.get("concentration_mol_m3")):
+        return float(truth["concentration_mol_m3"])
+    return inst["concentration"] if number(inst["concentration"]) else 0.0
+
+
 def potential(inst: dict[str, Any]) -> tuple[float, float]:
     template, truth = inst["template"], inst["truth"]
     dosed = inst["steps"] * inst["quantum"] if inst["quantum"] else 0.0
-    concentration = inst["concentration"] if number(inst["concentration"]) else 0.0
+    concentration = _titrant_in_cylinder(inst)
     ph, e, _ = ph_and_potential(template, truth["volume_m3"], dosed, concentration, truth["temperature_k"])
     if not number(ph) or not number(e):
         raise ValueError("template response outside numeric domain")
@@ -172,7 +181,9 @@ def report(inst: dict[str, Any], *, evaluator: bool) -> dict[str, Any]:
     if evaluator and backed:
         result["truth"] = {"analyte": copy.deepcopy(template["spec"]), "titratable_equivalents_mol": template["titratable_equivalents_mol"],
                            "component_amounts_mol": {c["named_id"]: c["amount_mol"] for c in template["components"]},
-                           "expected_equivalence_volumes_m3": expected_equivalence_volumes(template, inst["concentration"]),
+                           "expected_equivalence_volumes_m3": expected_equivalence_volumes(template, _titrant_in_cylinder(inst) or None),
+                           "titrant_in_cylinder_mol_m3": _titrant_in_cylinder(inst) or None,
+                           "declared_titrant_mol_m3": inst["concentration"],
                            "record_sources": {k: v["template_record_source"] for k, v in template["provenances"].items()}}
     return result
 

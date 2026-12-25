@@ -1126,3 +1126,24 @@ class ZDeclaredEffects(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FixRoundG(unittest.TestCase):
+    """chemlab fix (2026-10-27, G4): aspirin form I (COD 4506597: a 11.268, b 6.5498, c 11.2646 Å, beta 95.933 deg, P 1 21/c 1) has a
+    pseudo-orthorhombic metric (a ~ c): indexing (metric only) gives orthorhombic, the strategy's Laue test of the pre-experiment intensities
+    gives 2/m (monoclinic) and names it (1.0.1), the reduction gives 2/m and P 1 21/c 1."""
+
+    def test_aspirin_index_metric_strategy_monoclinic(self):
+        h = xray(mounted(seed=11))
+        pre = wait_op(h, h.invoke('experiment.pre_experiment', exposure_s=0.2, frame_width_rad=0.5 * DEG, distance_m=0.045)['operation_id'])
+        idx = h.records[pre['record_id']]['data']['auto_index']['record_id']
+        ir = h.records[idx]['data']['result']
+        self.assertEqual(ir['crystal_system'], 'orthorhombic')                 # the lattice metric (a ~ c)
+        lam = rt.line_data(h.plant['target'])['lam1']
+        st = h.invoke('strategy.calculate', record_id=idx, resolution_m=max(0.84e-10, lam / 1.7), completeness=0.95, redundancy=2.0, exposure_low_s=0.1,
+                      exposure_high_s=0.4, frame_width_rad=0.5 * DEG, distance_m=0.045)
+        self.assertEqual((st['laue_class'], st['crystal_system']), ('2/m', 'monoclinic'))
+        self.assertEqual(h.records[st['record_id']]['data']['result']['laue_class'], '2/m')
+        lib = rt.crystal_lib()['aspirin']
+        self.assertEqual((lib['cod_id'], lib['space_group_number']), ('4506597', 14))
+        self.assertLess(abs(lib['cell_angstrom_deg'][0] - lib['cell_angstrom_deg'][2]) / lib['cell_angstrom_deg'][0], 0.001)

@@ -18,7 +18,7 @@ from __future__ import annotations
 import copy,hashlib,importlib.util,json,math,os,tempfile
 from pathlib import Path
 import numpy as np
-ROOT=Path(__file__).resolve().parents[2];SLUG='jasco_p4200';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-070';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.1.2'
+ROOT=Path(__file__).resolve().parents[2];SLUG='jasco_p4200';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-070';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.1.4'   # 1.1.4 (2026-10-27, fix, J2): cell volume up to the 10 x 100 mm standard cell; sample / blank runs on any solution cell
 ASSET_DIR=ROOT/'assets/expansion_batch03/t3_analytical/jasco_p4200'
 TEMPLATE_REL='assets/reactions/jasco_p4200_rotation_library/templates.json'
 BOOL={'type':'boolean'};TEXT={'type':'string'}
@@ -58,7 +58,12 @@ def validate(s,v):
 PHASE=dict(type='string',enum=['idle','running','succeeded','cancelled','failed'])
 def nullable(s):return {'anyOf':[s,{'type':'null'}]}
 PLANT=obj({'ambient_k':number('K',288.15,313.15),'heat_capacity_j_k':number('J/K',1,1e5),'thermal_ua_w_k':number('W/K',.001,100),'control_gain_w_k':number('W/K',.01,1000),'peltier_limit_w':number('W',.1,1000),'instrument_gain':number('1',.5,1.5),'zero_offset_rad':number('rad',-.05,.05),'detector_dark':number('1',0,1),'noise_density_sqrt_s':number('s^0.5',0,.01),'seed':integer(0,2147483647),'accept_uncalibrated_model':BOOL})
-SAMPLE=obj({'sample_id':TEXT,'kind':dict(type='string',enum=['blank','sample','quartz']),'template_id':TEXT,'solvent':TEXT,'volume_m3':number('m^3',0,2e-6),'concentration_kg_m3':number('kg/m^3',0,1000),'path_m':{'type':'number','enum':[.1],'x-unit':'m'},'reference_temperature_k':number('K',288.15,313.15),'transmittance':number('1',.01,1),'quartz_angle_rad':nullable(number('rad',-1.3962634016,1.3962634016)),'accept_missing_source_concentration':BOOL,'accept_ideal_quartz':BOOL})
+# fix (J2, 2026-10-27): the registered cell volume is bounded by the largest 100 mm cell, the standard cylindrical glass cell 1103-4206,
+# 10 mm inner diameter x 100 mm (P-2000 hardware/function manual parts list, PDF p.39; P-2000 iRM manual Table 10.2 'Cell Types', PDF p.95:
+# 'The cylindrical glass cell 10mm 100mm is supplied for the standard cell'):
+# pi (5 mm)^2 x 100 mm = 7.854 mL (was 2 mL)
+CELL_MAX_VOLUME_M3=math.pi*.005**2*.1
+SAMPLE=obj({'sample_id':TEXT,'kind':dict(type='string',enum=['blank','sample','quartz']),'template_id':TEXT,'solvent':TEXT,'volume_m3':number('m^3',0,CELL_MAX_VOLUME_M3),'concentration_kg_m3':number('kg/m^3',0,1000),'path_m':{'type':'number','enum':[.1],'x-unit':'m'},'reference_temperature_k':number('K',288.15,313.15),'transmittance':number('1',.01,1),'quartz_angle_rad':nullable(number('rad',-1.3962634016,1.3962634016)),'accept_missing_source_concentration':BOOL,'accept_ideal_quartz':BOOL})
 METHOD=obj({'lamp':{'type':'string','enum':['Na']},'wavelength_m':{'type':'number','enum':[589e-9],'x-unit':'m'},'integration_s':number('s',1,100),'repeats':integer(1,100),'declared_concentration_kg_m3':number('kg/m^3',.001,1000),'declared_path_m':number('m',.001,.1)})
 PLANT_EXAMPLE=dict(ambient_k=293.15,heat_capacity_j_k=40.,thermal_ua_w_k=.5,control_gain_w_k=20.,peltier_limit_w=12.,instrument_gain=1.02,zero_offset_rad=.001,detector_dark=.01,noise_density_sqrt_s=0.,seed=70,accept_uncalibrated_model=True)
 SAMPLE_EXAMPLE=dict(sample_id='sample_01',kind='sample',template_id='pubchem_5988',solvent='water',volume_m3=1e-6,concentration_kg_m3=100.,path_m=.1,reference_temperature_k=293.15,transmittance=.8,quartz_angle_rad=None,accept_missing_source_concentration=True,accept_ideal_quartz=False)
@@ -256,6 +261,7 @@ class JascoP4200Runtime:
  def invoke(self,capability_id,**arguments):
   if capability_id not in ALL_CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
   validate(ALL_CAPS[capability_id][0],arguments)
+  if capability_id in ('thermal.set_temperature',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (contract precondition power.enabled)
   if capability_id in UNSUPPORTED:raise ActionRejected('UNSUPPORTED')
   if capability_id in PANEL_CAPS:return self._panel_command(capability_id,arguments)
   if ALL_CAPS[capability_id][4] in ['query','analysis']:return copy.deepcopy(self._invoke(capability_id,copy.deepcopy(arguments)))
@@ -343,7 +349,10 @@ class JascoP4200Runtime:
    if self.phase=='running':raise ActionRejected('BUSY')
    if not self.method or not self.active:raise ActionRejected('SAMPLE_METHOD_REQUIRED')
    s=self._sample()
-   if s['kind']!=a['kind']:raise ActionRejected('SAMPLE_KIND_MISMATCH')
+   # fix (J2): the instrument measures whatever cell is in the light path (P-2000 iRM manual 4.4 / 4.5, PDF p.30: 'Insert a solvent
+   # (blank) into the sample compartment' / 'Insert a sample in the sample compartment' - the user's choice, the instrument cannot tell) - a solution cell without an optically active solute measured as a sample reads ~0,
+   # a blank taken on a sample cell zeroes on its rotation; only the quartz plate keeps its own run kind (calibration)
+   if s['kind']!=a['kind'] and not {s['kind'],a['kind']}<={'sample','blank'}:raise ActionRejected('SAMPLE_KIND_MISMATCH')
    if abs(self.temperature_k-s['reference_temperature_k'])>.2 or abs(self.setpoint_k-s['reference_temperature_k'])>1e-8:raise ActionRejected('REFERENCE_TEMPERATURE_MISMATCH')
    if a['kind'] in ['quartz','sample'] and not self._blank_ok():raise ActionRejected('BLANK_REQUIRED')
    if a['kind']=='sample' and not self._cal_ok():raise ActionRejected('QUARTZ_CALIBRATION_REQUIRED')

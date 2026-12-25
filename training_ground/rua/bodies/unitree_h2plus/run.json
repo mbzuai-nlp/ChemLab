@@ -1,0 +1,12 @@
+{
+ "_doc": "Settings of rua/rl_lab/host_up.sh that a simulator with this body needs whatever a run's plan says (rua/rl_lab/bodybook.py host_env; used only when a plan names bodies).",
+ "host_env": {"HOST2_WALK_ROOM": "1", "HOST2_ARRANGE_NEARER": "1"},
+ "why": "WALK_ROOM: an empty hand's arm goes where there is room on a placed walk; ARRANGE_NEARER: a place the inventory names that is out of this body's reach comes nearer. Both whole answers of 12-23 (ester 1.0, sensitiser 1.0) ran with the two at 1.",
+ "not_asked": {
+  "as": "unitree_g1d_dex3",
+  "rule": "A step that the first body cannot do, or could not do at any time since this rule stands (its rows marked impossible in rua/rl_lab/doable/unitree_g1d_dex3.json, and the list _kept in rua/rl_lab/doable/unitree_h2plus.json, which remembers them), is not asked of this body either, the helper does it, unless this body's own hand has shown it (a row marked shown in rua/rl_lab/doable/unitree_h2plus.json: that row wins; where the first body's row names a place or a task, this body's row has to name it too). Its own impossible rows count as well.",
+  "why": "Most of those rows are the lab's reasons and not a hand's: a cap that does not fit its tube, a place between glasses, a syringe without a needle, two places 16 m apart. The others no hand has done yet. Without the rule the five labs of the training of 12-23 would have asked this body 72 steps that nobody has shown it can do; with it 58 are the helper's and 14 are asked (opening the 2 ml vials, by hand 5 of 5).",
+  "undone_by": "Only a row shown in this body's table, with its evidence, brings a step back. That the first body's hand has done the step is no proof for this one. After a change of the first body's table: python -m rua.host2.labtask.doable unitree_h2plus",
+  "decided": "hand trials of the project"
+ }
+}

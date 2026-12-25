@@ -81,7 +81,7 @@ class Loc:
 
 
 class Deck:
-    """Name -> location lookups on a registry (agent side; no volumes)."""
+    """Name -> location lookups on a registry (no volumes)."""
     KINDS = {'liquid': 'a well of a reservoir, plate or tube rack (e.g. plate:A1)', 'tip': 'a tip-rack well (e.g. tiprack1000:A1)',
              'trash': 'trash', 'home': 'home'}
 

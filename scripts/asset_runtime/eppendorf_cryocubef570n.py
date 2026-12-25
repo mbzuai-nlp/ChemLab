@@ -42,7 +42,7 @@ from pathlib import Path
 PROTOCOL_VERSION = "1.0.0"
 ASSET_TYPE_ID = "instrument.eppendorf_cryocubef570n"
 CATALOG_ID = "CHEM-197"
-ASSET_VERSION = '1.1.0'
+ASSET_VERSION = '1.1.3'   # 1.1.1 (2026-11-01): door hinges without joint friction (it held the doors shut in PhysX), hinge damping (joint data only)
 ROOT = Path(__file__).resolve().parents[2]
 ASSET_DIR = ROOT / 'assets/expansion_batch04/t2_vacuum/eppendorf_cryocubef570n'
 LIBS = {'instrument': 'instrument_model.json'}

@@ -4,7 +4,7 @@ import copy, importlib.util, json, math
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-SLUG='ossila_dipcoater'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-054'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.3.2'
+SLUG='ossila_dipcoater'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-054'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.3.3'
 ASSET_DIR=ROOT/'assets/expansion_batch04/t5_automation/ossila_dipcoater'
 TEMPLATE_REL='assets/reactions/ossila_dipcoater_film_library/templates.json'
 BOOL={'type':'boolean'}; TEXT={'type':'string'}
@@ -327,7 +327,7 @@ class OssilaDipcoaterRuntime:
             if a['width_m']*a['thickness_m']>=.5*self.bath_cfg['cross_section_m2'] or a['clamp_zero_z_m']+.175-a['length_m']<=self._surface():raise ActionRejected('INVALID_GEOMETRY')
             self.sample=copy.deepcopy(a);self.sample_present=True;out={'configured':True}
         elif capability in ('power.set','power.toggle'):
-            # lead rule 10-19: the rear power switch (power.set / power.toggle model it) is a hard switch - physical, never refused (a power loss)
+            # rule 10-19: the rear power switch (power.set / power.toggle model it) is a hard switch - physical, never refused (a power loss)
             was=self.powered;self.powered=a['enabled'] if capability=='power.set' else not self.powered
             if not self.powered:self._stop();self.homed=False
             if was and not self.powered and self.settings['drying_gap_m']!=.005:   # manual 8.4.2: the drying gap resets to 5 mm when switched off

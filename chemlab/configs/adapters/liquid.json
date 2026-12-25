@@ -1,7 +1,7 @@
 {
  "class": "liquid",
  "adapter": "chemlab.compile.classes.liquid:LiquidAdapter",
- "about": "Liquid handling (the Flex pilot gate moved into the compile framework). The deck (labware, tips, trash) is lab-config data in the instrument's entry: \"deck\": {...} (chemlab/compile/deck.py), and the trusted host side is the entry's \"scene\": \"chemlab.compile.scenes.flex:FlexScene\". Without a deck only power, home, lights, status, protocols and the admin verbs work.",
+ "about": "Liquid handling (the Flex gate moved into the compile framework). The deck (labware, tips, trash) is lab-config data in the instrument's entry: \"deck\": {...} (chemlab/compile/deck.py), and the trusted host side is the entry's \"scene\": \"chemlab.compile.scenes.flex:FlexScene\". Without a deck only power, home, lights, status, protocols and the admin verbs work.",
  "membership": {
   "decided": "2026-10-22",
   "members": [
@@ -213,6 +213,15 @@
       "stable",
       "beta"
      ]
+    },
+    "timing": {
+     "gantry_m_s": 0.325,
+     "flow_m3_s_by_tip_m3": {
+      "5e-08": 4.78e-07,
+      "2e-07": 7.16e-07,
+      "1e-06": 7.16e-07
+     },
+     "source": "Opentrons Python API reference (references/manuals/opentrons_flex_single_5_1000ul/communication_manual__python_api_reference_instruments.html, InstrumentContext.default_speed: \"The default speed for Flex varies between 300 and 350 mm/s\" -> 325 mm/s, midpoint, assumption); Pipette Characteristics (communication_manual__python_api_pipettes_characteristics.html, \"Flex pipette flow rates\": 1-channel 1000 uL default 478 uL/s with 50 uL tips, 716 uL/s with 200 and 1000 uL tips). Straight-line gantry path and no time for tip pick-up / drop beyond the move are assumptions (no published durations)."
     }
    },
    "notes": {

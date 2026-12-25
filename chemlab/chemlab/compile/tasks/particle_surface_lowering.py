@@ -41,7 +41,7 @@ EX_DLS = {'mode': 'dls', 'angle_deg': 90, 'temperature_k': 293.15, 'entered_visc
           'temperature_tolerance_k': 0.2, 'equilibration_s': 1.0, 'timeout_s': 300.0, 'regularization': 0.002}
 EX_PSA = {'mode': 'wet', 'model': 'mie_hybrid', 'n635': 2.9, 'k635': 3.4, 'n830': 2.9, 'k830': 3.1, 'medium_n': 1.33, 'pump_level': 4,
           'stirrer_level': 4, 'ultrasound_enabled': True, 'air_pressure_pa': 200000.0, 'feed_fraction': 0.4, 'dispersion_s': 10.0,
-          'acquisition_s': 5.0, 'regularization': 0.0001, 'timeout_s': 300.0}
+          'acquisition_s': 5.0, 'regularization': 0.03, 'timeout_s': 300.0}             # 1.0.2: default regularization 0.03
 EX_DIA = {'mode': 'liquid', 'magnification': 1.0, 'pixel_size_m': 3e-06, 'fps': 220.0, 'exposure_s': 1e-06, 'threshold': 0.5,
           'pump_speed_rad_s': 125.66370614359172, 'ultrasound_w': 0.0, 'feed_particles_s': 8.0, 'target_images': 32, 'duration_s': 6.0,
           'accept_shape_reconstruction': False, 'accept_inferred_source_scale': True}

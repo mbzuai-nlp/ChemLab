@@ -303,9 +303,14 @@ class CrmTemplateTests(unittest.TestCase):
   for rid in ['crm_nist_srm_1643f__cu','aj_wastewater_inlet_cu']:
    with self.subTest(rid=rid):r,expected=crm_measure(h,rid,1.);self.assertAlmostEqual(r['concentration_kg_m3']/expected,1.,delta=.01)
  def test_crm_instance_element_fixed_and_line_mismatch(self):
+  # 1.1.2: the element may change once nothing of the old one is loaded or in transit (its ledger is archived);
+  # with element mass still in the pipette / tube / beam / deposit the instance keeps its element
   h=make_element('Fe','nist_fe_248p32707');h.invoke('sample.load',**dict(rt.SAMPLE_EXAMPLE,template_id='crm_nist_srm_1643f__fe'));h.invoke('sample.unload',recipient_id='host')
+  h._pipette=1e-12
   with self.assertRaises(rt.ActionRejected) as cm:h.invoke('sample.load',**dict(rt.SAMPLE_EXAMPLE,template_id='crm_nist_srm_1643f__cu'))
   self.assertEqual(str(cm.exception),'INSTANCE_ELEMENT_FIXED')
+  h._pipette=0.;h.invoke('sample.load',**dict(rt.SAMPLE_EXAMPLE,template_id='crm_nist_srm_1643f__cu'));self.assertEqual(h._tracked_element,'Cu')
+  self.assertIn('Fe',h._element_archive);self.assertGreater(h._element_archive['Fe'][-1]['registered'],0.);self.assertEqual(h.invoke('product.read')['element_mass_kg']['removed'],0.)
  def test_crm_sample_load_does_not_mutate_library(self):
   h=make_element('Hg','nist_hg_253p6521');before=copy.deepcopy(h.templates['crm_nist_srm_1633c__hg'])
   h.invoke('sample.load',**dict(rt.SAMPLE_EXAMPLE,template_id='crm_nist_srm_1633c__hg',dilution_factor=2.));self.assertAlmostEqual(h.sample['concentration'],before['concentration_kg_m3']/2,places=18);self.assertEqual(h.templates['crm_nist_srm_1633c__hg'],before)
@@ -316,7 +321,41 @@ class FixRoundB(unittest.TestCase):
   """records.list gave only curve_count; it now also lists curve_ids (as the other analytical members)."""
   h=make();self.assertEqual(h.invoke('records.list')['curve_ids'],[]);blank(h);calibrate(h)
   r=h.invoke('records.list');self.assertEqual(r['curve_ids'],['observed_cu']);self.assertEqual(r['curve_count'],1);rt.validate(rt.CAPS['records.list'][1],r)
-  self.assertEqual(json.loads(h.invoke('calibration.read',curve_id=r['curve_ids'][0])['curve_json'])['key'],h._curves['observed_cu']['key']);self.assertEqual(rt.ASSET_VERSION,'1.1.1')
+  self.assertEqual(json.loads(h.invoke('calibration.read',curve_id=r['curve_ids'][0])['curve_json'])['key'],h._curves['observed_cu']['key']);self.assertEqual(rt.ASSET_VERSION,'1.1.2')   # 1.1.1 fix; 1.1.2 round 5
 
+
+class Round5T1Quant(unittest.TestCase):
+ """material world (2026-10-28): host-registered multi-element solutions, certified references, gas supply, element change."""
+ def load(self,h,kind,tid):
+  if h.sample:h.invoke('sample.unload',recipient_id='host')
+  h.invoke('sample.load',**dict(rt.SAMPLE_EXAMPLE,sample_id=kind+tid,template_id=tid,kind=kind,dilution_factor=1.,background_absorbance=0.,background_slope=0.))
+ def run_(self,h):
+  h.invoke('measurement.start');return finish(h)
+ def test_host_solution_measured_against_a_registered_reference(self):
+  h=make()
+  h.register_template_sample(template_id='w_blank',element_concentrations_kg_m3={},evidence='test: dilute HNO3');self.load(h,'blank','w_blank');self.run_(h)
+  h.register_reference(template_id='cu_ws',element_concentrations_kg_m3={'Cu':.1,'Zn':.1},evidence='test certificate',name='Cu, Zn 100 mg/L')
+  obs=[]
+  for i,d in enumerate([100.,50.,25.]):                        # made 2 % too strong: the curve follows the stated dilution
+   h.register_template_sample(template_id='w_std%d'%i,element_concentrations_kg_m3={'Cu':.1/d*1.02,'Zn':.1/d},evidence='test')
+   self.load(h,'standard','w_std%d'%i);r=self.run_(h)
+   obs.append(dict(reference_id='cu_ws',dilution_factor=d,injection_volume_m3=h.method['injection_volume_m3'],integrated_absorbance_s=r['assays'][0]['integrated_absorbance_s']))
+  h.invoke('calibration.fit',curve_id='w',observations=obs,accept_same_response_conditions=True);h.invoke('calibration.select',curve_id='w')
+  h.register_template_sample(template_id='w_s',element_concentrations_kg_m3={'Cu':2e-3,'Fe':1e-3},evidence='test');self.load(h,'sample','w_s')
+  self.assertAlmostEqual(self.run_(h)['concentration_kg_m3']/(2e-3/1.02),1.,places=2)
+  with self.assertRaises(rt.ActionRejected) as cm:h.invoke('template.read',substance_id='w_s')
+  self.assertEqual(str(cm.exception),'UNKNOWN_REFERENCE')
+  with self.assertRaises(rt.ActionRejected) as cm:h.invoke('calibration.fit',curve_id='x',observations=[dict(o,reference_id='w_std0') for o in obs],accept_same_response_conditions=True)
+  self.assertEqual(str(cm.exception),'UNKNOWN_REFERENCE')
+  self.assertIn('cu_ws',h.invoke('template.read',substance_id='cu_ws')['template_json'])
+  with self.assertRaises(rt.ActionRejected):h.register_template_sample(template_id='w9',element_concentrations_kg_m3={'Xx':1.},evidence='x')
+ def test_supply_gas_keeps_the_flame(self):
+  h=make();h.step(200.);self.assertFalse(h.flame)                 # the engineering inventory (0.1 mol acetylene) lasts 100 s
+  h2=make()
+  for _ in range(40):
+   f0=h2._gases['fuel']['consumed'];o0=h2._gases['oxidant']['consumed'];h2.step(5.)
+   h2.supply_gas(fuel_mol=h2._gases['fuel']['consumed']-f0,oxidant_mol=h2._gases['oxidant']['consumed']-o0,evidence='test cylinders')
+  self.assertTrue(h2.flame);l=h2.invoke('product.read')
+  for g in ['fuel_mol','oxidant_mol']:self.assertAlmostEqual(l[g]['residual'],0.,delta=1e-12)
 
 if __name__=='__main__':unittest.main()

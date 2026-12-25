@@ -272,6 +272,23 @@ class Contract(unittest.TestCase):
 
 
 class Airflow(unittest.TestCase):
+    def test_ready_height_is_the_working_opening_190_mm(self):
+        """READY = the manual's working opening 190 mm; the rated inflow (0.48 m/s = 369 m3/h over W x the tested opening 175 mm) holds there."""
+        self.assertAlmostEqual(rt.H_SAFE, 0.190, places=9)
+        self.assertAlmostEqual(rt.H_TEST, 0.175, places=9)
+        self.assertAlmostEqual(rt.Q_IN_NOM / (rt.W_INT * rt.H_TEST), rt.V_IN_NOM, delta=0.002)
+        g = Rig()
+        g.working()
+        r = g.read()
+        self.assertEqual(r['sash.status'], 'safe')
+        self.assertAlmostEqual(r['sash.opening_m'], 0.190, places=6)
+        self.assertAlmostEqual(r['display.inflow_m_s'], 0.48, delta=0.011)
+        self.assertAlmostEqual(r['truth.airflow']['inflow_velocity_m_s'], 0.48, delta=0.005)
+        g.sash('up')
+        self.assertEqual(g.read('sash.status'), 'full_open')
+        g.sash('down')
+        self.assertAlmostEqual(g.read('sash.opening_m'), 0.190, places=6)
+
     def test_nominal_airflow_display_and_power(self):
         g = Rig()
         g.working()

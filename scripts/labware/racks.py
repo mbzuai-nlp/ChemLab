@@ -47,6 +47,18 @@ SRC = {
                                 "(26.42 x 28.33 mm); deck top 22 mm (3 mm thick) 4 mm below the rim top (26 mm), 2 mm floor, six 3 x 4 mm stacking pins "
                                 "on the rim (30 mm overall) after the product photo; mass = modelled PP volume x 905 kg/m3.",
                         "licence": "n/a"},
+    "belart_nowire_30mm": {"kind": "manufacturer",
+                           "reference": "SP Bel-Art (SP Scienceware) No-Wire autoclavable test tube rack for 25-30 mm tubes, Fisher Scientific cat. 22288145 "
+                                        "(https://www.fishersci.com/shop/products/sp-scienceware-no-wire-autoclavable-test-tube-racks-8/22288145); "
+                                        "Bel-Art 18746-0004 (red) / 18745-0004 (white) / 18747-0004 (blue) listings (PartsSource 187460004, Genesee 93-149, GovETS)",
+                           "locator": "21 places, 3 x 7, for 25-30 mm tubes, polypropylene, autoclavable; 9.68 x 4.09 x 2.51 in (245.9 x 103.9 x 63.8 mm); "
+                                      "PartsSource: height 2-1/2 in, length 9-3/4 in, width 4-1/8 in",
+                           "note": "Real model of the bench rack for 50 mL conical tubes (Falcon 352070, 30 mm) and the Anton Paar G30 vial (28 mm).",
+                           "licence": "facts"},
+    "belart_nowire_assumption": {"kind": "assumption", "reference": "No-Wire rack details not in the listings", "locator": "engineering value",
+                                 "note": "Hole pitch, tier heights and wall thickness not published: 7 x 3 holes of 30.5 mm laid out evenly inside a 3 mm rim "
+                                         "(34.27 x 32.63 mm); top tier 61-64 mm, middle tier 29-32 mm, solid 3 mm floor, 3 mm end walls; mass = modelled PP "
+                                         "volume x 905 kg/m3.", "licence": "n/a"},
     "robot_access": _GLOBAL_SOURCES["robot_access"],
 }
 for _k, _v in SRC.items():
@@ -201,6 +213,88 @@ def build_vial_rack_23mm() -> LabwareAsset:
     return a
 
 
+
+# ---- layout-3 (11-07, 11-07 item 8 / D 'Falcon 50 rack, G30 vial rack'): SP Bel-Art No-Wire rack for 25-30 mm tubes -------------
+NW_L, NW_W, NW_H = 0.2459, 0.1039, 0.0638
+NW_HOLE_D, NW_RIM, NW_T = 0.0305, 0.003, 0.003
+NW_TOP, NW_MID = 0.0638, 0.032          # tier top faces (assumption)
+NW_ROBOT_COLS = (0, 2, 4, 6)            # holes 1, 3, 5, 7 of each row: the long fingers (9.25 mm, closing along X) fit between tubes 68.5 mm apart
+NW_PAD_M, NW_PAD_CLEAR_M = 0.0509, 0.003
+
+
+def _nowire_tier(z_top, xs, ys, px, py):
+    """A tier plate with square openings of the hole size (collision strips between the holes, as build_vial_rack_23mm's deck)."""
+    out, zc = [], z_top - NW_T / 2
+    gx, gy = px - NW_HOLE_D, py - NW_HOLE_D
+    for i in range(len(xs) + 1):
+        x = (xs[0] - px / 2) + i * px
+        wx = gx / 2 if i in (0, len(xs)) else gx
+        cx = x + (wx / 2 if i == 0 else -wx / 2 if i == len(xs) else 0.0)
+        out.append(Prim("box", [wx, NW_W - 2 * NW_RIM, NW_T], [cx, 0.0, zc]))
+    for j in range(len(ys) + 1):
+        y = (ys[0] - py / 2) + j * py
+        wy = gy / 2 if j in (0, len(ys)) else gy
+        cy = y + (wy / 2 if j == 0 else -wy / 2 if j == len(ys) else 0.0)
+        out.append(Prim("box", [NW_L - 2 * NW_RIM, wy, NW_T], [0.0, cy, zc]))
+    return out
+
+
+def build_belart_nowire_rack_30mm() -> LabwareAsset:
+    px, py, xs, ys = _cell_grid(NW_L, NW_W, NW_RIM, nx=7, ny=3)
+    rows = ["A", "B", "C"]
+    a = LabwareAsset("belart_nowire_rack_30mm", "labware.belart_nowire_rack_30mm",
+                     "SP Bel-Art No-Wire 试管架（25-30 mm 管，21 位，PP）", "SP Bel-Art No-Wire test tube rack for 25-30 mm tubes, 21 places",
+                     "racks", "labware.rack.tube", "passive",
+                     description_zh="SP Bel-Art No-Wire 可高压灭菌试管架：21 位（3 行 × 7 列），放 25-30 mm 管，外形 245.9×103.9×63.8 mm，聚丙烯（Fisher "
+                                    "22288145；Bel-Art 18746-0004 红 / 18745-0004 白）。放 50 mL 锥底离心管（Falcon，30 mm）与 Anton Paar G30 微波反应瓶（28 mm）："
+                                    "管底落在底板上，上、中两层孔板扶住管身。孔距、层高厂家未公布（假设，见来源）。机器人（长手指俯抓、手指沿 X 合拢）"
+                                    "只用每行第 1、3、5、7 孔（12 位）。",
+                     sources={k: _GLOBAL_SOURCES[k] for k in ("belart_nowire_30mm", "belart_nowire_assumption", "robot_access")})
+    walls = [Prim("box", [NW_RIM, NW_W, NW_H], [sx * (NW_L - NW_RIM) / 2, 0.0, NW_H / 2]) for sx in (-1, 1)]
+    floor = Prim("box", [NW_L - 2 * NW_RIM, NW_W, NW_T], [0.0, 0.0, NW_T / 2])
+    tiers = _nowire_tier(NW_TOP, xs, ys, px, py) + _nowire_tier(NW_MID, xs, ys, px, py)
+    col = walls + [floor] + tiers
+    PP_WHITE = (0.93, 0.93, 0.91, 1.0)
+    vis = [(trimesh.util.concatenate([p.mesh() for p in col]), PP_WHITE, {"name": "frame"})]
+    vol = sum(p.mesh().volume for p in col)
+    a.add(Link("body", "试管架（端板、上中两层孔板、底板）", "竖直承放 21 支 25-30 mm 管", "注塑聚丙烯：两端板连上、中两层 3 × 7 孔板和底板",
+               visual=vis, collision=col, mass_kg=vol * PP_RHO, mass_evidence="assumption",
+               mass_note_zh=f"建模 PP 体积 {vol * 1e6:.0f} cm3 × 905 kg/m3（厂家未公布质量）", material="pp", geometry_evidence="documented",
+               geometry_note_zh="外形 245.9×103.9×63.8 mm、21 位、25-30 mm 管按 Fisher 22288145；孔距、层高、板厚为假设"))
+    fr = {}
+    for r in rows:
+        y = ys[rows.index(r)]
+        for i in NW_ROBOT_COLS:
+            name = f"{r}{i + 1}"
+            seat = [xs[i], y, NW_T]
+            a.ports.append({"name": name, "place_id": "tube_rack_30mm", "part": "body", "kind": "storage", "position_m": [round(v, 5) for v in seat],
+                            "insert_axis": [0.0, 0.0, -1.0], "capture_m": 0.01, "radius_m": round(NW_HOLE_D / 2, 5), "moves_with": "body",
+                            "headroom_m": None, "fits": ["tube_30mm", "conical_50ml", "microwave_vial", "monowave_g30"], "access": ["franka_top_down"],
+                            "finger_axis": [1.0, 0.0, 0.0], "min_tcp_z_m": round(NW_TOP + NW_PAD_CLEAR_M + NW_PAD_M / 2, 5),
+                            "note_zh": "管底中心（底板面）；俯抓时手指沿 X 合拢，长手指垫底端高于上层孔板 3 mm"})
+            fr[f"slot_{name}"] = frame(seat, "base_link", rot=[0.0, 0.0, 0.0, 1.0], note_zh=f"{name} 位：管底中心")
+    a.labware = {"type_id": a.asset_type_id, "family": "rack", "labware_class": "tube_rack", "fits": ["bench"],
+                 "maker": "SP Bel-Art (SP Scienceware)", "model": "No-Wire autoclavable test tube rack, 25-30 mm tubes, 21 places (3 x 7), polypropylene",
+                 "catalogue_no": "18746-0004", "also_sold_as": ["Bel-Art 18745-0004 (white)", "Bel-Art 18747-0004 (blue)", "Fisher 22288145"],
+                 "holds": ["labware.falcon_tube_50ml", "labware.antonpaar_monowave_vial_g30"], "positions_total": 21,
+                 "grid": {"rows": rows, "columns": 7, "pitch_x_m": round(px, 5), "pitch_y_m": round(py, 5), "hole_diameter_m": NW_HOLE_D,
+                          "pitch_evidence": "assumption (not published)"},
+                 "frames": fr, "seat_z_m": NW_T, "deck_top_m": NW_TOP, "franka_grasp_ok": False,
+                 "franka_blocked_reason": "104 mm wide (> 80 mm stroke): the rack stays on the bench; the robot moves the tubes",
+                 "storage_note_zh": "每行第 1、3、5、7 孔给机器人（12 位）；第 2、4、6 孔留空（手指沿 X 合拢会碰到相邻管）",
+                 "robot_access": {"gripper": "Franka Hand, long fingers (round E1b)", "approach": "top-down", "finger_axis": [1.0, 0.0, 0.0],
+                                  "min_tcp_z_m": round(NW_TOP + NW_PAD_CLEAR_M + NW_PAD_M / 2, 5), "source_ids": ["robot_access"]}}
+    a.prop("body", "size_m", [NW_L, NW_W, NW_H], "m", "外形 L×W×H（Fisher 22288145：9.68×4.09×2.51 in）", "documented", ["belart_nowire_30mm"])
+    a.prop("body", "positions", 21, "1", "孔位数（3 行 × 7 列）", "documented", ["belart_nowire_30mm"])
+    a.prop("body", "tube_diameter_m", [0.025, 0.030], "m", "适用管径 25-30 mm", "documented", ["belart_nowire_30mm"])
+    a.prop("body", "pitch_m", [round(px, 5), round(py, 5)], "m", "孔距：厂家未公布，按外形在 3 mm 边框内均分", "assumption", ["belart_nowire_assumption"])
+    a.prop("body", "tiers_m", [NW_MID, NW_TOP], "m", "中、上层孔板顶面高（假设）", "assumption", ["belart_nowire_assumption"])
+    a.prop("body", "material", "polypropylene", "1", "材料", "documented", ["belart_nowire_30mm"])
+    a.limitations_zh = ["孔距、层高、板厚、质量厂家未公布：按外形均分与照片类比估计（假设）。",
+                        "机器人只用每行第 1、3、5、7 孔（12 位）；其余孔留空。架子 104 mm 宽，不由机器人搬运。"]
+    return a
+
 BUILDERS = {
     "mn_702503_vial_rack_23mm": build_vial_rack_23mm,
+    "belart_nowire_rack_30mm": build_belart_nowire_rack_30mm,
 }

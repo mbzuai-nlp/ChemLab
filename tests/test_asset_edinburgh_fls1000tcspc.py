@@ -210,5 +210,35 @@ class TcspcTests(unittest.TestCase):
   h.invoke('acquisition.start');started=h.read('evaluator');immediate={e['state_id'] for e in caps['acquisition.start']['state_effects'] if e['timing']=='immediate'};later={e['state_id'] for e in caps['acquisition.start']['state_effects'] if e['timing']=='on_step'}
   self.assertLessEqual({key for key in configured if configured[key]!=started[key]},immediate);self.assertNotIn('mono.wavelength_m',immediate);h.step(.04);advanced=h.read('evaluator');self.assertLessEqual({key for key in started if started[key]!=advanced[key]},later);self.assertFalse(advanced['source.emitting']);self.assertGreater(advanced['slit.width_m'],started['slit.width_m'])
   self.assertEqual(caps['lifetime.fit']['observes'],[]);self.assertEqual(caps['das.fit']['observes'],[]);self.assertEqual(m['state_slots']['scan.total_counts']['sampling']['mode'],'integral')
+class WorldLifetimesR5(unittest.TestCase):
+ """material world (2026-10-28): sample exchange with the power on (user guide p.24) and trusted-host add_world_lifetimes."""
+ LIB=json.load(open(Path(__file__).resolve().parents[1]/'assets/reactions/spectral_library/fluorescence.json'))['substances']
+ def recs(self):
+  out=[]
+  for sid,r in self.LIB.items():
+   for L in r['lifetimes']:
+    out.append(dict(substance_id='world_%s_%s'%(sid,L['solvent']),name=r['name'],lifetime_s=L['lifetime_s'],emission_peak_m=r['emission_peak_m'],source=L['source'],conditions={'solvent':L['solvent']},evidence=L['evidence']))
+  return out
+ def test_exchange_with_power_on_and_cover_open(self):
+  h=ready();h.invoke('sample.cover',opened=True);self.assertFalse(h.armed);self.assertTrue(h.powered)
+  self.assertEqual(h.invoke('sample.load',**dict(SAMPLE_EXAMPLE,sample_id='next'))['loaded'],True)
+  h.invoke('sample.cover',opened=False)
+  with self.assertRaisesRegex(ActionRejected,'EXTERNAL_LOAD_REQUIRED'):h.invoke('sample.load',**dict(SAMPLE_EXAMPLE,sample_id='closed'))
+ def test_world_lifetime_fit(self):
+  h=EdinburghFls1000tcspcRuntime();h.invoke('plant.configure',**dict(PLANT_EXAMPLE,source_model='EPLED-250'));self.assertEqual(len(h.add_world_lifetimes(self.recs())['added']),9)
+  self.assertEqual(h.add_world_lifetimes(self.recs())['added'],[]);self.assertNotIn('world_popop_cyclohexane',EdinburghFls1000tcspcRuntime().templates)
+  m=dict(METHOD_EXAMPLE,excitation_wavelength_m=250e-9,emission_wavelength_m=250e-9,repetition_hz=10e6,time_window_s=100e-9,bins=2048,target_count=10000,max_acquisition_s=2.)
+  h.invoke('sample.load',**IRF_EXAMPLE);h.invoke('method.configure',**m);h.invoke('sample.cover',opened=False);h.invoke('power.set',enabled=True);h.invoke('source.arm',enabled=True)
+  h.invoke('irf.start');h.step(20);irf=h.invoke('result.read')['histograms'][-1];h.invoke('sample.cover',opened=True)
+  h.invoke('sample.load',sample_id='popop',kind='fluorescent',components=[dict(template_id='world_popop_cyclohexane',photon_weight=1.)],volume_m3=3e-6,mean_photons_per_pulse_at_peak=.01,emission_sigma_m=20e-9,accept_assumed_response=True)
+  h.invoke('sample.cover',opened=False);h.invoke('source.arm',enabled=True);h.invoke('method.configure',**dict(m,emission_wavelength_m=407e-9));h.invoke('acquisition.start');h.step(20)
+  fit=h.invoke('lifetime.fit',histogram=h.invoke('result.read')['histograms'][-1],irf_histogram=irf,initial_lifetimes_s=[3e-9])
+  self.assertAlmostEqual(fit['lifetimes_s'][0],1.12e-9,delta=.12e-9)
+ def test_epl375_installable(self):
+  h=EdinburghFls1000tcspcRuntime();h.invoke('plant.configure',**dict(PLANT_EXAMPLE,source_model='EPL-375'))
+  self.assertEqual(h.invoke('method.configure',**dict(METHOD_EXAMPLE,excitation_wavelength_m=375e-9))['configured'],True)
+  self.assertAlmostEqual(h.irf_fwhm,math.sqrt(75e-12**2+600e-12**2+PLANT_EXAMPLE['electronics_fwhm_s']**2+PLANT_EXAMPLE['mono_dispersion_fwhm_s']**2),delta=1e-15)
+ def test_version(self):
+  self.assertEqual(EdinburghFls1000tcspcRuntime().describe()['asset_version'],'1.0.2')
 if __name__=='__main__':unittest.main()
 

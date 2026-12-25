@@ -4,17 +4,32 @@ import copy,json,math
 from asset_runtime import _annotations as _ann
 from asset_runtime.mt_hx204 import ActionRejected,number,obj,BOOL,TEXT,PHASE
 from asset_runtime.antonpaar_abbematadvanced import validate
+ASSET_VERSION='1.0.3'   # fix (2026-10-26): the version as a constant (describe used a literal); 1.0.2 (2026-10-27, geometry): mass scope stated (contract only)
 ASSET_TYPE_ID='instrument.elma_elmasonics60h';CATALOG_ID='CHEM-013';PROTOCOL_VERSION='1.0.0'
 TIMES=[60.,120.,180.,240.,300.,600.,900.,1200.,1500.,1800.]
 TEMP=number('K',278.15,373.15);TARGET=number('K',303.15,353.15);ANGLE=number('rad',0,math.pi/2)
+DETENTS_K=[round(303.15+5*i,2) for i in range(11)]   # 1.0.3: knob C 30-80 C in 5 C steps (Elmasonic S manual p.12)
+TARGET_IN=dict(TARGET,enum=list(DETENTS_K));TIMER_IN=dict(number('s',60,1800),enum=list(TIMES))   # 1.0.3: the knobs' positions as schema enums
+DETENT_TEXT='the temperature knob (C) turns in 5 C steps from 30 to 80 C (Elmasonic S manual p.12): give one of '+', '.join('%.2f'%k for k in DETENTS_K)+' K (30, 35, ..., 80 C)'
+TIMER_TEXT='the cleaning-period knob (A) has the positions 1, 2, 3, 4, 5, 10, 15, 20, 25 and 30 min or permanent (continuous=true) (Elmasonic S manual p.12): give duration_s one of '+', '.join('%g'%t for t in TIMES)
+def _rejected(code,detail):
+    e=ActionRejected(code);e.detail=detail;return e   # 1.0.3: a refusal whose message names the cause
+def _validate_input(capability,a):
+    """Schema check; a value between the knob positions gets the detent rule as its message (1.0.3) instead of a bare INVALID_ARGUMENT."""
+    try:validate(CAPS[capability][0],a)
+    except ActionRejected as exc:
+        num=lambda v:isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v)   # noqa: E731
+        if str(exc)=='INVALID_ARGUMENT' and capability=='thermal.set_temperature' and num(a.get('temperature_k')) and 303.15-1e-9<=a['temperature_k']<=353.15+1e-9:raise _rejected('INVALID_ARGUMENT',DETENT_TEXT) from None
+        if str(exc)=='INVALID_ARGUMENT' and capability=='timer.configure' and num(a.get('duration_s')) and 60-1e-9<=a['duration_s']<=1800+1e-9 and set(a)<={'continuous','duration_s'}:raise _rejected('INVALID_ARGUMENT',TIMER_TEXT) from None
+        raise
 MODE={'type':'string','enum':['normal','sweep','degas']};NULL_TIME={'anyOf':[number('s',0),{'type':'null'}]}
 RESULT=obj({'temperature_k':TEMP,'remaining_s':NULL_TIME,'elapsed_s':number('s',0),'phase':PHASE,'mode':MODE,'waiting_for_temperature':BOOL,'ultrasound_active':BOOL,'cleaning_efficiency':{'type':'null'},'degassing_fraction':{'type':'null'},'evidence':TEXT})
 CAPS={
  'power.set':(obj({'enabled':BOOL}),obj({'enabled':BOOL}),['button_power','power_inlet'],'供电；断电取消超声并停热，不回滚显热','device_command','agent',{'enabled':True},['power.enabled','heater.enabled','cycle.phase']),
- 'thermal.set_temperature':(obj({'temperature_k':TARGET}),obj({'temperature_k':TARGET}),['heater','knob_temperature'],'30–80C，5C离散档；设定本身不推进温度','device_command','agent',{'temperature_k':313.15},['thermal.target_k']),
+ 'thermal.set_temperature':(obj({'temperature_k':TARGET_IN}),obj({'temperature_k':TARGET}),['heater','knob_temperature'],'30–80C，5C离散档；设定本身不推进温度','device_command','agent',{'temperature_k':313.15},['thermal.target_k']),
  'thermal.select_stage':(obj({'stage':{'type':'integer','minimum':0,'maximum':10,'x-unit':'1'}}),obj({'temperature_k':TARGET}),['knob_temperature','heater'],'物理旋钮离散档0–10映射30–80C；整数避免float32 K边界误差，不含关闭位','device_command','agent',{'stage':2},['thermal.target_k']),
  'thermal.set_enabled':(obj({'enabled':BOOL}),obj({'enabled':BOOL}),['heater','knob_temperature'],'温度旋钮非零位的逻辑使能，禁止空槽加热','device_command','agent',{'enabled':True},['heater.enabled']),
- 'timer.configure':(obj({'continuous':BOOL,'duration_s':number('s',60,1800)}),obj({'configured':BOOL}),['knob_timer'],'1/2/3/4/5/10/15/20/25/30min或连续；运行时锁定','configuration','agent',{'continuous':False,'duration_s':60.},['timer.continuous','timer.duration_s']),
+ 'timer.configure':(obj({'continuous':BOOL,'duration_s':TIMER_IN}),obj({'configured':BOOL}),['knob_timer'],'1/2/3/4/5/10/15/20/25/30min或连续；运行时锁定','configuration','agent',{'continuous':False,'duration_s':60.},['timer.continuous','timer.duration_s']),
  'ultrasound.set_mode':(obj({'mode':MODE}),obj({'mode':MODE}),['button_sweep','button_degas','transducers'],'normal/sweep/degas单一枚举，扫频与脱气互斥','device_command','agent',{'mode':'sweep'},['ultrasound.mode']),
  'cover.set_lift':(obj({'lift_m':number('m',0,.30)}),obj({'lift_m':number('m',0,.30)}),['cover'],'可移除盖的宿主竖直搬离代理，不是实物铰链或电动升降','device_command','agent',{'lift_m':.30},['cover.lift_m']),
  'bath.configure':(obj({'volume_m3':number('m^3',.0001,.00575),'density_kg_m3':number('kg/m^3',500,2000),'cp_j_kg_k':number('J/(kg*K)',100,10000),'initial_temperature_k':number('K',283.15,333.15),'compatible_aqueous':BOOL}),obj({'configured':BOOL}),['tank','bath_port'],'受信任宿主注入已审查水性浴液，质量密度热容显式输入','configuration','evaluator',{'volume_m3':.0038,'density_kg_m3':1000.,'cp_j_kg_k':4180.,'initial_temperature_k':298.15,'compatible_aqueous':True},['bath.volume_m3','mass.input_kg','thermal.temperature_k']),
@@ -86,7 +101,8 @@ class ElmaElmasonics60hRuntime:
     def _access(self):return not self.powered and self.cover>=.20 and self.phase!='running'
     def invoke(self,capability,**a):
         if capability not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
-        validate(CAPS[capability][0],a)
+        _validate_input(capability,a)
+        if capability in ('thermal.set_temperature',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (switched off its controller takes no input)
         if capability=='status.measure':return self._measure()
         if capability=='power.set':
             self.powered=a['enabled']
@@ -95,8 +111,9 @@ class ElmaElmasonics60hRuntime:
                 if self.phase=='running':self.phase='cancelled'
             r={'enabled':self.powered}
         elif capability=='thermal.set_temperature':
-            if abs((a['temperature_k']-303.15)/5-round((a['temperature_k']-303.15)/5))>1e-8:raise ActionRejected('INVALID_ARGUMENT')
-            self.target=a['temperature_k'];r={'temperature_k':self.target}
+            k=next((d for d in DETENTS_K if abs(a['temperature_k']-d)<=1e-8),None)
+            if k is None:raise _rejected('INVALID_ARGUMENT',DETENT_TEXT)
+            self.target=k;r={'temperature_k':self.target}
         elif capability=='thermal.select_stage':
             if type(a['stage']) is not int or not 0<=a['stage']<=10:raise ActionRejected('INVALID_ARGUMENT')
             self.target=303.15+5*a['stage'];r={'temperature_k':self.target}
@@ -105,7 +122,7 @@ class ElmaElmasonics60hRuntime:
             self.heater=a['enabled'];r={'enabled':self.heater}
         elif capability=='timer.configure':
             if self.phase=='running':raise ActionRejected('BUSY')
-            if a['duration_s'] not in TIMES:raise ActionRejected('INVALID_ARGUMENT')
+            if a['duration_s'] not in TIMES:raise _rejected('INVALID_ARGUMENT',TIMER_TEXT)
             self.continuous=a['continuous'];self.duration=a['duration_s'];r={'configured':True}
         elif capability=='ultrasound.set_mode':
             if self.auto_degas and self.phase=='running':raise ActionRejected('BUSY')
@@ -179,7 +196,7 @@ class ElmaElmasonics60hSession:
         if instance_id is not None: self._target(instance_id)
         if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID: raise ActionRejected('UNKNOWN_INSTANCE')
         meta=export_elma_elmasonics60h_contract_metadata()
-        return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',
+        return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,
           capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},
           state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
 
@@ -196,14 +213,14 @@ class ElmaElmasonics60hSession:
         except ActionRejected as exc:
             return dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=None,
                 status='rejected',state_revision=self._host.revision,clock={'domain':'simulation','time_s':self._host.time_s},
-                result={},observations={},error=dict(code=str(exc),message=str(exc),retryable=False,side_effects='none'))
+                result={},observations={},error=dict(code=str(exc),message=getattr(exc,'detail',None) or str(exc),retryable=False,side_effects='none'))
 
     def _invoke(self,*,instance_id,capability_id,arguments,request_id):
         self._target(instance_id); h=self._host
         if not isinstance(capability_id,str) or capability_id not in CAPS: raise ActionRejected('UNKNOWN_CAPABILITY')
         if self._role=='agent' and CAPS[capability_id][5]!='agent': raise ActionRejected('ACCESS_DENIED')
         if not isinstance(request_id,str) or not request_id: raise ActionRejected('INVALID_ARGUMENT')
-        validate(CAPS[capability_id][0],arguments)
+        _validate_input(capability_id,arguments)
         key=(self._principal,instance_id,request_id); digest=json.dumps([capability_id,arguments],sort_keys=True,allow_nan=False)
         if key in h._requests:
             old,result=h._requests[key]
@@ -231,6 +248,7 @@ class ElmaElmasonics60hSession:
         response=self.invoke(instance_id=self._host.instance_id,capability_id='ultrasound.stop',arguments={},request_id=request_id)
         return dict(operation_id=operation_id,status=self._host.phase,result=response['result'])
 
+F6_POWER={'thermal.set_temperature': '供电：温度旋钮C的设定值显示在LED显示D上，开机后才可选择（Elmasonic S说明书p.12操作元件C/D/H；p.22先按on/off键开机再选择温度）'}   # fix (2026-10-26): set points that need the instrument switched on (manual locators)
 def export_elma_elmasonics60h_contract_metadata():
     caps={}; slots={}
     for key,(schema,unit,origin,visibility,components,write) in SLOTS.items():
@@ -254,6 +272,7 @@ def export_elma_elmasonics60h_contract_metadata():
         if key in conditions:
             description,states,check=conditions[key]
             pre=[dict(description_zh=description,state_ids=states,enforced_by='runtime',check=check)]
+        if key in F6_POWER:pre=pre+[dict(description_zh=F6_POWER[key],state_ids=['power.enabled'],enforced_by='runtime',check='powered')]   # fix
         caps[key]=dict(function_zh=meaning,kind=kind,visibility=vis,component_ids=components,availability='implemented',
           input_schema=copy.deepcopy(inp),output_schema=copy.deepcopy(out),
           implementation=dict(process='implemented',scene='absent',robot='absent',hardware='absent',host='implemented'),

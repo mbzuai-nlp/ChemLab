@@ -1,0 +1,1580 @@
+{
+ "dt": 0.008333333333333333,
+ "device": "cpu",
+ "self_collision": false,
+ "sections": "a,b,c,d,e",
+ "errors": [],
+ "n_joints": 42,
+ "n_bodies": 52,
+ "joint_names": [
+  "Left_Wheel_Joint",
+  "Right_Wheel_Joint",
+  "Caster_FL_Joint",
+  "Caster_FR_Joint",
+  "Caster_RL_Joint",
+  "Caster_RR_Joint",
+  "Caster_FL_Wheel_Joint",
+  "Caster_FR_Wheel_Joint",
+  "Caster_RL_Wheel_Joint",
+  "Caster_RR_Wheel_Joint",
+  "LZ_mt_Joint",
+  "LZ_it_Joint",
+  "Yaw_Joint",
+  "torso_Joint",
+  "left_shoulder_pitch_joint",
+  "right_shoulder_pitch_joint",
+  "left_shoulder_roll_joint",
+  "right_shoulder_roll_joint",
+  "left_shoulder_yaw_joint",
+  "right_shoulder_yaw_joint",
+  "left_elbow_joint",
+  "right_elbow_joint",
+  "left_wrist_roll_joint",
+  "right_wrist_roll_joint",
+  "left_wrist_pitch_joint",
+  "right_wrist_pitch_joint",
+  "left_wrist_yaw_joint",
+  "right_wrist_yaw_joint",
+  "left_hand_thumb_0_joint",
+  "left_hand_middle_0_joint",
+  "left_hand_index_0_joint",
+  "right_hand_thumb_0_joint",
+  "right_hand_middle_0_joint",
+  "right_hand_index_0_joint",
+  "left_hand_thumb_1_joint",
+  "left_hand_middle_1_joint",
+  "left_hand_index_1_joint",
+  "right_hand_thumb_1_joint",
+  "right_hand_middle_1_joint",
+  "right_hand_index_1_joint",
+  "left_hand_thumb_2_joint",
+  "right_hand_thumb_2_joint"
+ ],
+ "limits": {
+  "LZ_mt_Joint": [
+   0.0,
+   0.21
+  ],
+  "LZ_it_Joint": [
+   0.0,
+   0.21
+  ],
+  "Yaw_Joint": [
+   -0.04363,
+   2.3562
+  ],
+  "torso_Joint": [
+   -2.7053,
+   2.7053
+  ],
+  "left_shoulder_pitch_joint": [
+   -3.0892,
+   2.6704
+  ],
+  "right_shoulder_pitch_joint": [
+   -3.0892,
+   2.6704
+  ],
+  "left_shoulder_roll_joint": [
+   -1.5882,
+   2.2515
+  ],
+  "right_shoulder_roll_joint": [
+   -2.2515,
+   1.5882
+  ],
+  "left_shoulder_yaw_joint": [
+   -2.618,
+   2.618
+  ],
+  "right_shoulder_yaw_joint": [
+   -2.618,
+   2.618
+  ],
+  "left_elbow_joint": [
+   -1.0472,
+   2.0944
+  ],
+  "right_elbow_joint": [
+   -1.0472,
+   2.0944
+  ],
+  "left_wrist_roll_joint": [
+   -1.97222,
+   1.97222
+  ],
+  "right_wrist_roll_joint": [
+   -1.97222,
+   1.97222
+  ],
+  "left_wrist_pitch_joint": [
+   -1.61443,
+   1.61443
+  ],
+  "right_wrist_pitch_joint": [
+   -1.61443,
+   1.61443
+  ],
+  "left_wrist_yaw_joint": [
+   -1.61443,
+   1.61443
+  ],
+  "right_wrist_yaw_joint": [
+   -1.61443,
+   1.61443
+  ],
+  "left_hand_thumb_0_joint": [
+   -1.0472,
+   1.0472
+  ],
+  "left_hand_middle_0_joint": [
+   -1.5708,
+   0.0
+  ],
+  "left_hand_index_0_joint": [
+   -1.5708,
+   0.0
+  ],
+  "right_hand_thumb_0_joint": [
+   -1.0472,
+   1.0472
+  ],
+  "right_hand_middle_0_joint": [
+   0.0,
+   1.5708
+  ],
+  "right_hand_index_0_joint": [
+   0.0,
+   1.5708
+  ],
+  "left_hand_thumb_1_joint": [
+   -0.61087,
+   1.0472
+  ],
+  "left_hand_middle_1_joint": [
+   -1.74533,
+   0.0
+  ],
+  "left_hand_index_1_joint": [
+   -1.74533,
+   0.0
+  ],
+  "right_hand_thumb_1_joint": [
+   -1.0472,
+   0.61087
+  ],
+  "right_hand_middle_1_joint": [
+   0.0,
+   1.74533
+  ],
+  "right_hand_index_1_joint": [
+   0.0,
+   1.74533
+  ],
+  "left_hand_thumb_2_joint": [
+   0.0,
+   1.74533
+  ],
+  "right_hand_thumb_2_joint": [
+   -1.74533,
+   0.0
+  ]
+ },
+ "f_mass": {
+  "loaded_kg": 71.5966,
+  "urdf_kg": 71.597,
+  "per_body_min_kg": 0.001
+ },
+ "a_rest": {
+  "seconds": 5.0,
+  "start": {
+   "x": 0.0002,
+   "y": 0.0,
+   "z": 0.1114,
+   "tilt_deg": 0.0435,
+   "pitch_down_deg": -0.0435,
+   "roll_deg": 0.0007,
+   "yaw_deg": -0.0066,
+   "com_chassis": [
+    0.0276,
+    -0.0001,
+    0.3197
+   ],
+   "wheel_bottom_clearance_mm": {
+    "Left_Wheel_Link": -0.02,
+    "RIght_Wheel_Link": -0.02,
+    "Caster_FL_Wheel_Link": -0.01,
+    "Caster_FR_Wheel_Link": -0.02,
+    "Caster_RL_Wheel_Link": -5.3,
+    "Caster_RR_Wheel_Link": -5.31
+   },
+   "support_front_x": 0.1417,
+   "support_rear_x": -0.1923,
+   "head_top_m": 1.3217
+  },
+  "end": {
+   "x": -0.0004,
+   "y": 0.0,
+   "z": 0.1114,
+   "tilt_deg": 0.0364,
+   "pitch_down_deg": -0.0364,
+   "roll_deg": 0.0003,
+   "yaw_deg": -0.0365,
+   "com_chassis": [
+    0.0202,
+    -0.0001,
+    0.3113
+   ],
+   "wheel_bottom_clearance_mm": {
+    "Left_Wheel_Link": -0.03,
+    "RIght_Wheel_Link": -0.03,
+    "Caster_FL_Wheel_Link": -0.04,
+    "Caster_FR_Wheel_Link": -0.04,
+    "Caster_RL_Wheel_Link": -5.28,
+    "Caster_RR_Wheel_Link": -5.29
+   },
+   "support_front_x": 0.1417,
+   "support_rear_x": -0.1923,
+   "head_top_m": 1.3214
+  },
+  "z_min": 0.11137,
+  "z_max": 0.11139,
+  "z_last_second_range_mm": 0.025,
+  "tilt_max_deg": 0.0702,
+  "tilt_end_deg": 0.0357,
+  "drift_xy_mm": 0.529,
+  "drift_xy_mm_after_first_second": 0.311,
+  "yaw_drift_deg": -0.0299,
+  "end_speed": [
+   0.00107,
+   0.00064,
+   0.00059,
+   -0.00339,
+   -0.00645,
+   -0.00183
+  ],
+  "max_joint_error_rad": 0.02305,
+  "worst_joint": "right_elbow_joint",
+  "expected_z_if_drive_wheels_on_floor": 0.1114
+ },
+ "b_column": {
+  "up": {
+   "commanded_each": 0.21,
+   "achieved_mt": 0.20954,
+   "achieved_it": 0.20978,
+   "seconds_to_within_1mm": 4.2,
+   "tilt_max_deg": 0.0429,
+   "tilt_end_deg": 0.0356,
+   "drive_force_max_N": 500.0,
+   "hold_force_mt_N": 403.2,
+   "hold_force_it_N": 196.9,
+   "head_top_m": 1.7408,
+   "root_z": 0.11137,
+   "com_chassis": [
+    0.0202,
+    -0.0001,
+    0.4623
+   ]
+  },
+  "down": {
+   "commanded_each": 0.0,
+   "achieved_mt": -6e-05,
+   "achieved_it": -0.0,
+   "seconds_to_within_1mm": 4.2,
+   "tilt_max_deg": 0.0398,
+   "tilt_end_deg": 0.035,
+   "drive_force_max_N": 429.2,
+   "hold_force_mt_N": 28.5,
+   "hold_force_it_N": -0.1,
+   "head_top_m": 1.3215,
+   "root_z": 0.11138,
+   "com_chassis": [
+    0.0202,
+    -0.0001,
+    0.3113
+   ]
+  },
+  "stroke_total_m": 0.4193
+ },
+ "c_waist": {
+  "pitch_45": {
+   "commanded_deg": {
+    "Yaw_Joint": 45.0
+   },
+   "achieved_deg": {
+    "Yaw_Joint": 45.41
+   },
+   "drive_torque_Nm": {
+    "Yaw_Joint": -30.7,
+    "torso_Joint": 1.4
+   },
+   "tilt_max_deg": 0.145,
+   "tilt_end_deg": 0.032,
+   "pitch_down_end_deg": -0.032,
+   "roll_end_deg": -0.0,
+   "tipped_over": false,
+   "com_chassis": [
+    0.0601,
+    -0.0001,
+    0.3664
+   ],
+   "support_front_x": 0.1417,
+   "support_rear_x": -0.1923,
+   "com_margin_to_front_support_m": 0.0816,
+   "wheel_bottom_clearance_mm": {
+    "Left_Wheel_Link": -0.03,
+    "RIght_Wheel_Link": -0.03,
+    "Caster_FL_Wheel_Link": -0.05,
+    "Caster_FR_Wheel_Link": -0.05,
+    "Caster_RL_Wheel_Link": -5.27,
+    "Caster_RR_Wheel_Link": -5.27
+   },
+   "root_drift_mm": 2.2
+  },
+  "pitch_90": {
+   "commanded_deg": {
+    "Yaw_Joint": 90.0
+   },
+   "achieved_deg": {
+    "Yaw_Joint": 90.51
+   },
+   "drive_torque_Nm": {
+    "Yaw_Joint": -35.8,
+    "torso_Joint": 0.2
+   },
+   "tilt_max_deg": 0.046,
+   "tilt_end_deg": 0.031,
+   "pitch_down_end_deg": -0.031,
+   "roll_end_deg": -0.003,
+   "tipped_over": false,
+   "com_chassis": [
+    0.0722,
+    -0.0001,
+    0.3238
+   ],
+   "support_front_x": 0.1417,
+   "support_rear_x": -0.1923,
+   "com_margin_to_front_support_m": 0.0695,
+   "wheel_bottom_clearance_mm": {
+    "Left_Wheel_Link": -0.03,
+    "RIght_Wheel_Link": -0.01,
+    "Caster_FL_Wheel_Link": -0.05,
+    "Caster_FR_Wheel_Link": -0.03,
+    "Caster_RL_Wheel_Link": -5.26,
+    "Caster_RR_Wheel_Link": -5.25
+   },
+   "root_drift_mm": 13.1
+  },
+  "pitch_0": {
+   "commanded_deg": {
+    "Yaw_Joint": 0.0
+   },
+   "achieved_deg": {
+    "Yaw_Joint": 0.04
+   },
+   "drive_torque_Nm": {
+    "Yaw_Joint": -2.7,
+    "torso_Joint": 0.4
+   },
+   "tilt_max_deg": 0.137,
+   "tilt_end_deg": 0.046,
+   "pitch_down_end_deg": -0.046,
+   "roll_end_deg": 0.0,
+   "tipped_over": false,
+   "com_chassis": [
+    0.0202,
+    -0.0001,
+    0.3867
+   ],
+   "support_front_x": 0.1422,
+   "support_rear_x": -0.1919,
+   "com_margin_to_front_support_m": 0.122,
+   "wheel_bottom_clearance_mm": {
+    "Left_Wheel_Link": -0.03,
+    "RIght_Wheel_Link": -0.03,
+    "Caster_FL_Wheel_Link": -0.01,
+    "Caster_FR_Wheel_Link": -0.01,
+    "Caster_RL_Wheel_Link": -5.31,
+    "Caster_RR_Wheel_Link": -5.32
+   },
+   "root_drift_mm": 65.2
+  },
+  "yaw_+90": {
+   "commanded_deg": {
+    "torso_Joint": 90.0
+   },
+   "achieved_deg": {
+    "torso_Joint": 90.0
+   },
+   "drive_torque_Nm": {
+    "Yaw_Joint": 0.1,
+    "torso_Joint": 0.4
+   },
+   "tilt_max_deg": 0.06,
+   "tilt_end_deg": 0.059,
+   "pitch_down_end_deg": -0.059,
+   "roll_end_deg": 0.0,
+   "tipped_over": false,
+   "com_chassis": [
+    0.0158,
+    0.0043,
+    0.3867
+   ],
+   "support_front_x": 0.1427,
+   "support_rear_x": -0.1914,
+   "com_margin_to_front_support_m": 0.1269,
+   "wheel_bottom_clearance_mm": {
+    "Left_Wheel_Link": -0.03,
+    "RIght_Wheel_Link": -0.03,
+    "Caster_FL_Wheel_Link": 0.03,
+    "Caster_FR_Wheel_Link": 0.03,
+    "Caster_RL_Wheel_Link": -5.34,
+    "Caster_RR_Wheel_Link": -5.35
+   },
+   "root_drift_mm": 77.4
+  },
+  "yaw_-90": {
+   "commanded_deg": {
+    "torso_Joint": -90.0
+   },
+   "achieved_deg": {
+    "torso_Joint": -90.0
+   },
+   "drive_torque_Nm": {
+    "Yaw_Joint": -0.9,
+    "torso_Joint": 0.6
+   },
+   "tilt_max_deg": 0.067,
+   "tilt_end_deg": 0.064,
+   "pitch_down_end_deg": -0.064,
+   "roll_end_deg": 0.002,
+   "tipped_over": false,
+   "com_chassis": [
+    0.0158,
+    -0.0044,
+    0.3867
+   ],
+   "support_front_x": 0.1432,
+   "support_rear_x": -0.1907,
+   "com_margin_to_front_support_m": 0.1274,
+   "wheel_bottom_clearance_mm": {
+    "Left_Wheel_Link": -0.02,
+    "RIght_Wheel_Link": -0.04,
+    "Caster_FL_Wheel_Link": 0.06,
+    "Caster_FR_Wheel_Link": 0.06,
+    "Caster_RL_Wheel_Link": -5.33,
+    "Caster_RR_Wheel_Link": -5.36
+   },
+   "root_drift_mm": 84.6
+  },
+  "yaw_0": {
+   "commanded_deg": {
+    "torso_Joint": 0.0
+   },
+   "achieved_deg": {
+    "torso_Joint": 0.0
+   },
+   "drive_torque_Nm": {
+    "Yaw_Joint": -3.3,
+    "torso_Joint": -0.1
+   },
+   "tilt_max_deg": 0.078,
+   "tilt_end_deg": 0.066,
+   "pitch_down_end_deg": -0.066,
+   "roll_end_deg": -0.0,
+   "tipped_over": false,
+   "com_chassis": [
+    0.0202,
+    -0.0,
+    0.3867
+   ],
+   "support_front_x": 0.1433,
+   "support_rear_x": -0.1906,
+   "com_margin_to_front_support_m": 0.1231,
+   "wheel_bottom_clearance_mm": {
+    "Left_Wheel_Link": -0.04,
+    "RIght_Wheel_Link": -0.03,
+    "Caster_FL_Wheel_Link": 0.05,
+    "Caster_FR_Wheel_Link": 0.06,
+    "Caster_RL_Wheel_Link": -5.34,
+    "Caster_RR_Wheel_Link": -5.36
+   },
+   "root_drift_mm": 85.8
+  },
+  "pitch_90_yaw_90": {
+   "commanded_deg": {
+    "Yaw_Joint": 90.0,
+    "torso_Joint": 90.0
+   },
+   "achieved_deg": {
+    "Yaw_Joint": 90.51,
+    "torso_Joint": 89.81
+   },
+   "drive_torque_Nm": {
+    "Yaw_Joint": -34.6,
+    "torso_Joint": 5.6
+   },
+   "tilt_max_deg": 0.121,
+   "tilt_end_deg": 0.062,
+   "pitch_down_end_deg": -0.062,
+   "roll_end_deg": -0.001,
+   "tipped_over": false,
+   "com_chassis": [
+    0.0715,
+    0.0049,
+    0.3297
+   ],
+   "support_front_x": 0.1435,
+   "support_rear_x": -0.1905,
+   "com_margin_to_front_support_m": 0.072,
+   "wheel_bottom_clearance_mm": {
+    "Left_Wheel_Link": -0.03,
+    "RIght_Wheel_Link": -0.02,
+    "Caster_FL_Wheel_Link": 0.05,
+    "Caster_FR_Wheel_Link": 0.07,
+    "Caster_RL_Wheel_Link": -5.32,
+    "Caster_RR_Wheel_Link": -5.34
+   },
+   "root_drift_mm": 87.8
+  },
+  "back_to_0": {
+   "commanded_deg": {
+    "Yaw_Joint": 0.0,
+    "torso_Joint": 0.0
+   },
+   "achieved_deg": {
+    "Yaw_Joint": 0.05,
+    "torso_Joint": 0.0
+   },
+   "drive_torque_Nm": {
+    "Yaw_Joint": -3.9,
+    "torso_Joint": 0.5
+   },
+   "tilt_max_deg": 0.114,
+   "tilt_end_deg": 0.071,
+   "pitch_down_end_deg": -0.071,
+   "roll_end_deg": 0.0,
+   "tipped_over": false,
+   "com_chassis": [
+    0.0202,
+    -0.0,
+    0.3867
+   ],
+   "support_front_x": 0.1437,
+   "support_rear_x": -0.1903,
+   "com_margin_to_front_support_m": 0.1235,
+   "wheel_bottom_clearance_mm": {
+    "Left_Wheel_Link": -0.03,
+    "RIght_Wheel_Link": -0.03,
+    "Caster_FL_Wheel_Link": 0.07,
+    "Caster_FR_Wheel_Link": 0.08,
+    "Caster_RL_Wheel_Link": -5.35,
+    "Caster_RR_Wheel_Link": -5.38
+   },
+   "root_drift_mm": 89.7
+  },
+  "worst_lean_column_up_pitch_90_arms_ahead": {
+   "commanded_deg": {
+    "Yaw_Joint": 90.0
+   },
+   "achieved_deg": {
+    "Yaw_Joint": 91.15
+   },
+   "drive_torque_Nm": {
+    "Yaw_Joint": -78.7,
+    "torso_Joint": 1.6
+   },
+   "tilt_max_deg": 0.108,
+   "tilt_end_deg": 0.063,
+   "pitch_down_end_deg": -0.063,
+   "roll_end_deg": -0.002,
+   "tipped_over": false,
+   "com_chassis": [
+    0.1197,
+    -0.0,
+    0.3986
+   ],
+   "support_front_x": 0.1442,
+   "support_rear_x": -0.1898,
+   "com_margin_to_front_support_m": 0.0245,
+   "wheel_bottom_clearance_mm": {
+    "Left_Wheel_Link": -0.03,
+    "RIght_Wheel_Link": -0.02,
+    "Caster_FL_Wheel_Link": 0.07,
+    "Caster_FR_Wheel_Link": 0.09,
+    "Caster_RL_Wheel_Link": -5.3,
+    "Caster_RR_Wheel_Link": -5.32
+   },
+   "root_drift_mm": 94.6
+  }
+ },
+ "d_arms_default_gains": {
+  "gains": "G129_CFG_WITH_DEX3_BASE_FIX (100/100/40/40/20, 15/15/8/8/4)",
+  "summary": {
+   "n_joints": 14,
+   "n_targets": 42,
+   "max_abs_error_rad": 0.0913,
+   "worst_joint": "right_shoulder_pitch_joint",
+   "worst_row": {
+    "commanded": -1.6493,
+    "achieved": -1.558,
+    "error": 0.0913,
+    "drive_torque": -7.971
+   },
+   "mean_abs_error_rad": 0.032
+  },
+  "rows": {
+   "left_elbow_joint": [
+    {
+     "commanded": -0.2618,
+     "achieved": -0.1763,
+     "error": 0.0855,
+     "drive_torque": -3.196
+    },
+    {
+     "commanded": 0.5236,
+     "achieved": 0.5891,
+     "error": 0.0655,
+     "drive_torque": -2.284
+    },
+    {
+     "commanded": 1.309,
+     "achieved": 1.3238,
+     "error": 0.0148,
+     "drive_torque": -0.539
+    }
+   ],
+   "right_elbow_joint": [
+    {
+     "commanded": -0.2618,
+     "achieved": -0.1753,
+     "error": 0.0865,
+     "drive_torque": -3.126
+    },
+    {
+     "commanded": 0.5236,
+     "achieved": 0.5897,
+     "error": 0.0661,
+     "drive_torque": -2.383
+    },
+    {
+     "commanded": 1.309,
+     "achieved": 1.3239,
+     "error": 0.0149,
+     "drive_torque": -0.533
+    }
+   ],
+   "left_shoulder_pitch_joint": [
+    {
+     "commanded": -1.6493,
+     "achieved": -1.5597,
+     "error": 0.0896,
+     "drive_torque": -7.929
+    },
+    {
+     "commanded": -0.2094,
+     "achieved": -0.1792,
+     "error": 0.0302,
+     "drive_torque": -2.771
+    },
+    {
+     "commanded": 1.2305,
+     "achieved": 1.1567,
+     "error": -0.0738,
+     "drive_torque": 6.749
+    }
+   ],
+   "right_shoulder_pitch_joint": [
+    {
+     "commanded": -1.6493,
+     "achieved": -1.558,
+     "error": 0.0913,
+     "drive_torque": -7.971
+    },
+    {
+     "commanded": -0.2094,
+     "achieved": -0.1796,
+     "error": 0.0298,
+     "drive_torque": -2.547
+    },
+    {
+     "commanded": 1.2305,
+     "achieved": 1.1562,
+     "error": -0.0743,
+     "drive_torque": 6.866
+    }
+   ],
+   "left_shoulder_roll_joint": [
+    {
+     "commanded": -0.6283,
+     "achieved": -0.5834,
+     "error": 0.0449,
+     "drive_torque": -4.276
+    },
+    {
+     "commanded": 0.3317,
+     "achieved": 0.3042,
+     "error": -0.0275,
+     "drive_torque": 2.653
+    },
+    {
+     "commanded": 1.2916,
+     "achieved": 1.2112,
+     "error": -0.0804,
+     "drive_torque": 7.289
+    }
+   ],
+   "right_shoulder_roll_joint": [
+    {
+     "commanded": -1.2916,
+     "achieved": -1.211,
+     "error": 0.0806,
+     "drive_torque": -7.18
+    },
+    {
+     "commanded": -0.3317,
+     "achieved": -0.3043,
+     "error": 0.0274,
+     "drive_torque": -2.409
+    },
+    {
+     "commanded": 0.6283,
+     "achieved": 0.5831,
+     "error": -0.0452,
+     "drive_torque": 3.822
+    }
+   ],
+   "left_shoulder_yaw_joint": [
+    {
+     "commanded": -1.309,
+     "achieved": -1.31,
+     "error": -0.001,
+     "drive_torque": 0.033
+    },
+    {
+     "commanded": 0.0,
+     "achieved": -0.0047,
+     "error": -0.0047,
+     "drive_torque": 0.209
+    },
+    {
+     "commanded": 1.309,
+     "achieved": 1.3077,
+     "error": -0.0013,
+     "drive_torque": 0.053
+    }
+   ],
+   "right_shoulder_yaw_joint": [
+    {
+     "commanded": -1.309,
+     "achieved": -1.3077,
+     "error": 0.0013,
+     "drive_torque": -0.069
+    },
+    {
+     "commanded": 0.0,
+     "achieved": 0.0044,
+     "error": 0.0044,
+     "drive_torque": -0.182
+    },
+    {
+     "commanded": 1.309,
+     "achieved": 1.31,
+     "error": 0.001,
+     "drive_torque": -0.034
+    }
+   ],
+   "left_wrist_pitch_joint": [
+    {
+     "commanded": -0.8072,
+     "achieved": -0.7547,
+     "error": 0.0525,
+     "drive_torque": -0.928
+    },
+    {
+     "commanded": 0.0,
+     "achieved": 0.0183,
+     "error": 0.0183,
+     "drive_torque": -0.353
+    },
+    {
+     "commanded": 0.8072,
+     "achieved": 0.7824,
+     "error": -0.0248,
+     "drive_torque": 0.41
+    }
+   ],
+   "right_wrist_pitch_joint": [
+    {
+     "commanded": -0.8072,
+     "achieved": -0.7545,
+     "error": 0.0527,
+     "drive_torque": -0.978
+    },
+    {
+     "commanded": 0.0,
+     "achieved": 0.0184,
+     "error": 0.0184,
+     "drive_torque": -0.364
+    },
+    {
+     "commanded": 0.8072,
+     "achieved": 0.7824,
+     "error": -0.0248,
+     "drive_torque": 0.412
+    }
+   ],
+   "left_wrist_roll_joint": [
+    {
+     "commanded": -0.9861,
+     "achieved": -0.9853,
+     "error": 0.0009,
+     "drive_torque": -0.011
+    },
+    {
+     "commanded": 0.0,
+     "achieved": 0.0003,
+     "error": 0.0003,
+     "drive_torque": -0.006
+    },
+    {
+     "commanded": 0.9861,
+     "achieved": 0.9859,
+     "error": -0.0002,
+     "drive_torque": 0.003
+    }
+   ],
+   "right_wrist_roll_joint": [
+    {
+     "commanded": -0.9861,
+     "achieved": -0.9859,
+     "error": 0.0002,
+     "drive_torque": -0.0
+    },
+    {
+     "commanded": 0.0,
+     "achieved": -0.0006,
+     "error": -0.0006,
+     "drive_torque": 0.008
+    },
+    {
+     "commanded": 0.9861,
+     "achieved": 0.9852,
+     "error": -0.0009,
+     "drive_torque": 0.014
+    }
+   ],
+   "left_wrist_yaw_joint": [
+    {
+     "commanded": -0.8072,
+     "achieved": -0.7845,
+     "error": 0.0227,
+     "drive_torque": -0.362
+    },
+    {
+     "commanded": 0.0,
+     "achieved": -0.0035,
+     "error": -0.0035,
+     "drive_torque": 0.086
+    },
+    {
+     "commanded": 0.8072,
+     "achieved": 0.7797,
+     "error": -0.0275,
+     "drive_torque": 0.479
+    }
+   ],
+   "right_wrist_yaw_joint": [
+    {
+     "commanded": -0.8072,
+     "achieved": -0.7796,
+     "error": 0.0277,
+     "drive_torque": -0.495
+    },
+    {
+     "commanded": 0.0,
+     "achieved": 0.0034,
+     "error": 0.0034,
+     "drive_torque": -0.079
+    },
+    {
+     "commanded": 0.8072,
+     "achieved": 0.7845,
+     "error": -0.0227,
+     "drive_torque": 0.365
+    }
+   ]
+  }
+ },
+ "d_hands": {
+  "gains": "G129_CFG_WITH_DEX3_BASE_FIX (8 / 1.5)",
+  "summary": {
+   "n_joints": 14,
+   "n_targets": 42,
+   "max_abs_error_rad": 0.0048,
+   "worst_joint": "right_hand_thumb_1_joint",
+   "worst_row": {
+    "commanded": 0.1963,
+    "achieved": 0.1916,
+    "error": -0.0048,
+    "drive_torque": 0.03
+   },
+   "mean_abs_error_rad": 0.00162
+  },
+  "rows": {
+   "left_hand_index_0_joint": [
+    {
+     "commanded": -1.1781,
+     "achieved": -1.1738,
+     "error": 0.0043,
+     "drive_torque": -0.025
+    },
+    {
+     "commanded": -0.7854,
+     "achieved": -0.7836,
+     "error": 0.0018,
+     "drive_torque": -0.019
+    },
+    {
+     "commanded": -0.3927,
+     "achieved": -0.3923,
+     "error": 0.0004,
+     "drive_torque": -0.007
+    }
+   ],
+   "right_hand_index_0_joint": [
+    {
+     "commanded": 0.3927,
+     "achieved": 0.3915,
+     "error": -0.0012,
+     "drive_torque": 0.006
+    },
+    {
+     "commanded": 0.7854,
+     "achieved": 0.7824,
+     "error": -0.003,
+     "drive_torque": 0.017
+    },
+    {
+     "commanded": 1.1781,
+     "achieved": 1.174,
+     "error": -0.0041,
+     "drive_torque": 0.025
+    }
+   ],
+   "left_hand_index_1_joint": [
+    {
+     "commanded": -1.309,
+     "achieved": -1.3076,
+     "error": 0.0014,
+     "drive_torque": -0.003
+    },
+    {
+     "commanded": -0.8727,
+     "achieved": -0.8729,
+     "error": -0.0002,
+     "drive_torque": -0.004
+    },
+    {
+     "commanded": -0.4363,
+     "achieved": -0.4368,
+     "error": -0.0005,
+     "drive_torque": -0.002
+    }
+   ],
+   "right_hand_index_1_joint": [
+    {
+     "commanded": 0.4363,
+     "achieved": 0.4359,
+     "error": -0.0004,
+     "drive_torque": 0.001
+    },
+    {
+     "commanded": 0.8727,
+     "achieved": 0.8716,
+     "error": -0.001,
+     "drive_torque": 0.002
+    },
+    {
+     "commanded": 1.309,
+     "achieved": 1.3078,
+     "error": -0.0012,
+     "drive_torque": 0.003
+    }
+   ],
+   "left_hand_middle_0_joint": [
+    {
+     "commanded": -1.1781,
+     "achieved": -1.1738,
+     "error": 0.0043,
+     "drive_torque": -0.025
+    },
+    {
+     "commanded": -0.7854,
+     "achieved": -0.7836,
+     "error": 0.0018,
+     "drive_torque": -0.018
+    },
+    {
+     "commanded": -0.3927,
+     "achieved": -0.3923,
+     "error": 0.0004,
+     "drive_torque": -0.007
+    }
+   ],
+   "right_hand_middle_0_joint": [
+    {
+     "commanded": 0.3927,
+     "achieved": 0.3915,
+     "error": -0.0012,
+     "drive_torque": 0.006
+    },
+    {
+     "commanded": 0.7854,
+     "achieved": 0.7824,
+     "error": -0.003,
+     "drive_torque": 0.017
+    },
+    {
+     "commanded": 1.1781,
+     "achieved": 1.174,
+     "error": -0.0041,
+     "drive_torque": 0.025
+    }
+   ],
+   "left_hand_middle_1_joint": [
+    {
+     "commanded": -1.309,
+     "achieved": -1.3076,
+     "error": 0.0014,
+     "drive_torque": -0.003
+    },
+    {
+     "commanded": -0.8727,
+     "achieved": -0.8729,
+     "error": -0.0002,
+     "drive_torque": -0.004
+    },
+    {
+     "commanded": -0.4363,
+     "achieved": -0.4368,
+     "error": -0.0005,
+     "drive_torque": -0.002
+    }
+   ],
+   "right_hand_middle_1_joint": [
+    {
+     "commanded": 0.4363,
+     "achieved": 0.4359,
+     "error": -0.0004,
+     "drive_torque": 0.001
+    },
+    {
+     "commanded": 0.8727,
+     "achieved": 0.8716,
+     "error": -0.001,
+     "drive_torque": 0.002
+    },
+    {
+     "commanded": 1.309,
+     "achieved": 1.3078,
+     "error": -0.0012,
+     "drive_torque": 0.003
+    }
+   ],
+   "left_hand_thumb_0_joint": [
+    {
+     "commanded": -0.5236,
+     "achieved": -0.5232,
+     "error": 0.0004,
+     "drive_torque": 0.003
+    },
+    {
+     "commanded": 0.0,
+     "achieved": -0.0008,
+     "error": -0.0008,
+     "drive_torque": -0.0
+    },
+    {
+     "commanded": 0.5236,
+     "achieved": 0.5231,
+     "error": -0.0005,
+     "drive_torque": -0.002
+    }
+   ],
+   "right_hand_thumb_0_joint": [
+    {
+     "commanded": -0.5236,
+     "achieved": -0.5232,
+     "error": 0.0004,
+     "drive_torque": 0.003
+    },
+    {
+     "commanded": 0.0,
+     "achieved": -0.0008,
+     "error": -0.0008,
+     "drive_torque": -0.0
+    },
+    {
+     "commanded": 0.5236,
+     "achieved": 0.5231,
+     "error": -0.0005,
+     "drive_torque": -0.002
+    }
+   ],
+   "left_hand_thumb_1_joint": [
+    {
+     "commanded": -0.1963,
+     "achieved": -0.192,
+     "error": 0.0044,
+     "drive_torque": -0.03
+    },
+    {
+     "commanded": 0.2182,
+     "achieved": 0.2215,
+     "error": 0.0033,
+     "drive_torque": -0.03
+    },
+    {
+     "commanded": 0.6327,
+     "achieved": 0.6351,
+     "error": 0.0024,
+     "drive_torque": -0.023
+    }
+   ],
+   "right_hand_thumb_1_joint": [
+    {
+     "commanded": -0.6327,
+     "achieved": -0.635,
+     "error": -0.0023,
+     "drive_torque": 0.023
+    },
+    {
+     "commanded": -0.2182,
+     "achieved": -0.2227,
+     "error": -0.0045,
+     "drive_torque": 0.028
+    },
+    {
+     "commanded": 0.1963,
+     "achieved": 0.1916,
+     "error": -0.0048,
+     "drive_torque": 0.03
+    }
+   ],
+   "left_hand_thumb_2_joint": [
+    {
+     "commanded": 0.4363,
+     "achieved": 0.4366,
+     "error": 0.0003,
+     "drive_torque": -0.004
+    },
+    {
+     "commanded": 0.8727,
+     "achieved": 0.8724,
+     "error": -0.0003,
+     "drive_torque": -0.003
+    },
+    {
+     "commanded": 1.309,
+     "achieved": 1.3085,
+     "error": -0.0005,
+     "drive_torque": -0.002
+    }
+   ],
+   "right_hand_thumb_2_joint": [
+    {
+     "commanded": -1.309,
+     "achieved": -1.3083,
+     "error": 0.0007,
+     "drive_torque": 0.002
+    },
+    {
+     "commanded": -0.8727,
+     "achieved": -0.8737,
+     "error": -0.001,
+     "drive_torque": 0.002
+    },
+    {
+     "commanded": -0.4363,
+     "achieved": -0.4375,
+     "error": -0.0012,
+     "drive_torque": 0.003
+    }
+   ]
+  }
+ },
+ "d_arm_outstretched": {
+  "shoulder_pitch_commanded": -1.5708,
+  "achieved": -1.4823,
+  "elbow_achieved": 1.6508,
+  "shoulder_pitch_hold_torque_Nm": 7.76,
+  "elbow_hold_torque_Nm": 3.31,
+  "wrist_pitch_hold_torque_Nm": 1.172,
+  "grasp_point_lever_from_shoulder_m": 0.492,
+  "grasp_point_height_m": 0.994,
+  "payload_left_by_25Nm_shoulder_limit_kg": 3.57,
+  "note": "derived from the measured hold torque, not a lift test; the 5 N m wrist limit is the tighter one for loads held away from the wrist"
+ },
+ "d_arms_stiff_gains": {
+  "gains": "G1_INSPIRE_FTP_CFG (3000 / 100, armature 0.001), URDF effort limits",
+  "summary": {
+   "n_joints": 14,
+   "n_targets": 42,
+   "max_abs_error_rad": 0.0074,
+   "worst_joint": "right_shoulder_pitch_joint",
+   "worst_row": {
+    "commanded": -1.6493,
+    "achieved": -1.6419,
+    "error": 0.0074,
+    "drive_torque": 1.46
+   },
+   "mean_abs_error_rad": 0.002
+  },
+  "rows": {
+   "left_elbow_joint": [
+    {
+     "commanded": -0.2618,
+     "achieved": -0.2567,
+     "error": 0.0051,
+     "drive_torque": 0.458
+    },
+    {
+     "commanded": 0.5236,
+     "achieved": 0.5288,
+     "error": 0.0052,
+     "drive_torque": 0.634
+    },
+    {
+     "commanded": 1.309,
+     "achieved": 1.3109,
+     "error": 0.0019,
+     "drive_torque": 0.079
+    }
+   ],
+   "right_elbow_joint": [
+    {
+     "commanded": -0.2618,
+     "achieved": -0.2562,
+     "error": 0.0056,
+     "drive_torque": 0.677
+    },
+    {
+     "commanded": 0.5236,
+     "achieved": 0.5293,
+     "error": 0.0057,
+     "drive_torque": 0.937
+    },
+    {
+     "commanded": 1.309,
+     "achieved": 1.311,
+     "error": 0.002,
+     "drive_torque": 0.118
+    }
+   ],
+   "left_shoulder_pitch_joint": [
+    {
+     "commanded": -1.6493,
+     "achieved": -1.6426,
+     "error": 0.0067,
+     "drive_torque": 0.842
+    },
+    {
+     "commanded": -0.2094,
+     "achieved": -0.2049,
+     "error": 0.0045,
+     "drive_torque": -0.207
+    },
+    {
+     "commanded": 1.2305,
+     "achieved": 1.2245,
+     "error": -0.006,
+     "drive_torque": -0.507
+    }
+   ],
+   "right_shoulder_pitch_joint": [
+    {
+     "commanded": -1.6493,
+     "achieved": -1.6419,
+     "error": 0.0074,
+     "drive_torque": 1.46
+    },
+    {
+     "commanded": -0.2094,
+     "achieved": -0.2053,
+     "error": 0.0041,
+     "drive_torque": -0.072
+    },
+    {
+     "commanded": 1.2305,
+     "achieved": 1.2242,
+     "error": -0.0063,
+     "drive_torque": -0.803
+    }
+   ],
+   "left_shoulder_roll_joint": [
+    {
+     "commanded": -0.6283,
+     "achieved": -0.6254,
+     "error": 0.0029,
+     "drive_torque": 0.372
+    },
+    {
+     "commanded": 0.3317,
+     "achieved": 0.3299,
+     "error": -0.0018,
+     "drive_torque": -0.102
+    },
+    {
+     "commanded": 1.2916,
+     "achieved": 1.2867,
+     "error": -0.0048,
+     "drive_torque": -0.568
+    }
+   ],
+   "right_shoulder_roll_joint": [
+    {
+     "commanded": -1.2916,
+     "achieved": -1.2867,
+     "error": 0.0049,
+     "drive_torque": 0.484
+    },
+    {
+     "commanded": -0.3317,
+     "achieved": -0.3299,
+     "error": 0.0017,
+     "drive_torque": 0.277
+    },
+    {
+     "commanded": 0.6283,
+     "achieved": 0.6253,
+     "error": -0.003,
+     "drive_torque": -0.284
+    }
+   ],
+   "left_shoulder_yaw_joint": [
+    {
+     "commanded": -1.309,
+     "achieved": -1.3089,
+     "error": 0.0001,
+     "drive_torque": 0.016
+    },
+    {
+     "commanded": 0.0,
+     "achieved": -0.0001,
+     "error": -0.0001,
+     "drive_torque": 0.045
+    },
+    {
+     "commanded": 1.309,
+     "achieved": 1.3091,
+     "error": 0.0001,
+     "drive_torque": -0.011
+    }
+   ],
+   "right_shoulder_yaw_joint": [
+    {
+     "commanded": -1.309,
+     "achieved": -1.3091,
+     "error": -0.0001,
+     "drive_torque": -0.011
+    },
+    {
+     "commanded": 0.0,
+     "achieved": 0.0002,
+     "error": 0.0002,
+     "drive_torque": -0.297
+    },
+    {
+     "commanded": 1.309,
+     "achieved": 1.309,
+     "error": -0.0,
+     "drive_torque": 0.003
+    }
+   ],
+   "left_wrist_pitch_joint": [
+    {
+     "commanded": -0.8072,
+     "achieved": -0.8069,
+     "error": 0.0003,
+     "drive_torque": 0.206
+    },
+    {
+     "commanded": 0.0,
+     "achieved": 0.0002,
+     "error": 0.0002,
+     "drive_torque": -0.083
+    },
+    {
+     "commanded": 0.8072,
+     "achieved": 0.8072,
+     "error": -0.0001,
+     "drive_torque": -0.43
+    }
+   ],
+   "right_wrist_pitch_joint": [
+    {
+     "commanded": -0.8072,
+     "achieved": -0.8069,
+     "error": 0.0004,
+     "drive_torque": 0.235
+    },
+    {
+     "commanded": 0.0,
+     "achieved": 0.0001,
+     "error": 0.0001,
+     "drive_torque": -0.111
+    },
+    {
+     "commanded": 0.8072,
+     "achieved": 0.8071,
+     "error": -0.0002,
+     "drive_torque": -0.551
+    }
+   ],
+   "left_wrist_roll_joint": [
+    {
+     "commanded": -0.9861,
+     "achieved": -0.9867,
+     "error": -0.0006,
+     "drive_torque": 0.096
+    },
+    {
+     "commanded": 0.0,
+     "achieved": -0.0003,
+     "error": -0.0003,
+     "drive_torque": 0.129
+    },
+    {
+     "commanded": 0.9861,
+     "achieved": 0.986,
+     "error": -0.0001,
+     "drive_torque": 0.119
+    }
+   ],
+   "right_wrist_roll_joint": [
+    {
+     "commanded": -0.9861,
+     "achieved": -0.986,
+     "error": 0.0001,
+     "drive_torque": 0.003
+    },
+    {
+     "commanded": 0.0,
+     "achieved": 0.0003,
+     "error": 0.0003,
+     "drive_torque": 0.011
+    },
+    {
+     "commanded": 0.9861,
+     "achieved": 0.9866,
+     "error": 0.0005,
+     "drive_torque": 0.007
+    }
+   ],
+   "left_wrist_yaw_joint": [
+    {
+     "commanded": -0.8072,
+     "achieved": -0.8071,
+     "error": 0.0001,
+     "drive_torque": 0.371
+    },
+    {
+     "commanded": 0.0,
+     "achieved": -0.0,
+     "error": -0.0,
+     "drive_torque": 0.142
+    },
+    {
+     "commanded": 0.8072,
+     "achieved": 0.8071,
+     "error": -0.0001,
+     "drive_torque": -0.141
+    }
+   ],
+   "right_wrist_yaw_joint": [
+    {
+     "commanded": -0.8072,
+     "achieved": -0.807,
+     "error": 0.0002,
+     "drive_torque": 0.328
+    },
+    {
+     "commanded": 0.0,
+     "achieved": 0.0,
+     "error": 0.0,
+     "drive_torque": -0.008
+    },
+    {
+     "commanded": 0.8072,
+     "achieved": 0.8071,
+     "error": -0.0002,
+     "drive_torque": -0.319
+    }
+   ]
+  }
+ },
+ "e_drive_forward": {
+  "commanded_m": 1.0,
+  "commanded_wheel_angle_rad": 11.7786,
+  "wheel_angle_achieved_rad": [
+   -11.3762,
+   11.2253
+  ],
+  "seconds": 3.93,
+  "achieved_dx_m": 0.9613,
+  "achieved_dy_m": -0.0166,
+  "yaw_change_deg": -1.984,
+  "tilt_end_deg": 0.052,
+  "root_z_end": 0.11137,
+  "wheel_bottom_clearance_mm": {
+   "Left_Wheel_Link": -0.03,
+   "RIght_Wheel_Link": -0.03,
+   "Caster_FL_Wheel_Link": -0.0,
+   "Caster_FR_Wheel_Link": -0.0,
+   "Caster_RL_Wheel_Link": -5.34,
+   "Caster_RR_Wheel_Link": -5.34
+  }
+ },
+ "e_turn_90": {
+  "commanded_deg": 90.0,
+  "commanded_wheel_angle_rad": 3.7577,
+  "wheel_angle_achieved_rad": [
+   1.9093,
+   2.8233
+  ],
+  "commanded_rim_travel_m": 0.319,
+  "seconds": 2.62,
+  "achieved_yaw_deg": 55.275,
+  "position_shift_mm": 44.8,
+  "tilt_end_deg": 0.061
+ },
+ "e_drive_forward_odometry_loop": {
+  "commanded_m": 1.0,
+  "achieved_dx_m": 0.9957,
+  "achieved_dy_m": -0.0408,
+  "yaw_change_deg": -2.175,
+  "tilt_end_deg": 0.053,
+  "seconds": 20.0,
+  "rim_travel_m": {
+   "Left_Wheel_Joint": 1.0055,
+   "Right_Wheel_Joint": 0.9955
+  },
+  "timed_out": true
+ },
+ "e_turn_90_odometry_loop": {
+  "commanded_deg": 90.0,
+  "achieved_yaw_deg": 89.401,
+  "position_shift_mm": 40.5,
+  "tilt_end_deg": 0.069,
+  "seconds": 20.0,
+  "rim_travel_m": {
+   "Left_Wheel_Joint": -0.3127,
+   "Right_Wheel_Joint": 0.3205
+  },
+  "timed_out": true
+ },
+ "e_stand_after_drive_5s_drift_mm": 0.01,
+ "wall_seconds": 78.6,
+ "done": true
+}

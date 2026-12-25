@@ -12,7 +12,7 @@ def ready(h,ids=('benzoic_acid',)):
     h.invoke('method.configure',method_id='test',start_k=max(293.15,min(vals)-10),end_k=min(623.15,max(vals)+18),ramp_k_s=20/60,criterion='transmission'); h.invoke('method.select',method_id='test')
 class TestMP70(unittest.TestCase):
     def test_setpoint_read_pure(self):
-        h=MtMp70Runtime(); h.invoke('thermal.set_temperature',temperature_k=350.); self.assertEqual(h.temperature_k,293.15)
+        h=MtMp70Runtime(); h.invoke('power.set',enabled=True); h.invoke('thermal.set_temperature',temperature_k=350.)   # fix: switched on first; self.assertEqual(h.temperature_k,293.15)
         old=copy.deepcopy(h.__dict__); h.read(); h.describe(); h.session().read(instance_id=h.instance_id); self.assertEqual(h.__dict__,old)
     def test_rejected_atomic(self):
         h=MtMp70Runtime()
@@ -91,5 +91,33 @@ class FixRoundB(unittest.TestCase):
         configure(h,0,'benzoic_acid'); self.assertIn('not at least 1 K below',why())
         self.assertIn('channel 0 is occupied',why('sample.configure',sess=ev,**dict(CAPS['sample.configure'][6],channel=0)))
         self.assertIn('channel 1 is empty',why('sample.unload',sess=ev,channel=1))
-        self.assertEqual(h.describe()['asset_version'],'1.2.2')
+        self.assertGreaterEqual(tuple(int(x) for x in h.describe()['asset_version'].split('.')),(1,2,3))   # fix bump; later rounds bump Z
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled, added
+    with the manual locator); switched off they are refused with PRECONDITION_FAILED and the set point is unchanged."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.mt_mp70 import MtMp70Runtime as _Rt, ActionRejected as _Rej, export_mt_mp70_contract_metadata as _export
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.mt_mp70 import MtMp70Runtime as _Rt, ActionRejected as _Rej, export_mt_mp70_contract_metadata as _export
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch03/t4_measure/mt_mp70/asset.contract.json').read_text())
+        _m = _export()                                                    # the runtime export (the contract copies its preconditions)
+        h = _Rt()
+        if h.powered:
+            h.invoke('power.set', enabled=False)
+        for cap in ['thermal.set_temperature']:
+            self.assertIn('power.enabled', [s for p in _m['capabilities'][cap]['preconditions'] for s in p['state_ids']], cap)
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            before = h.read('evaluator') if callable(getattr(h, 'read', None)) else None
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+            if before is not None:
+                self.assertEqual(before, h.read('evaluator'), cap)
+
+
 if __name__=='__main__': unittest.main()

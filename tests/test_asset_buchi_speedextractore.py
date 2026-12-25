@@ -179,4 +179,62 @@ class DeviceFunctions(unittest.TestCase):
    b=h.read('evaluator');self.assertRaises(ActionRejected,h.invoke,cap,**a);self.assertEqual(b,h.read('evaluator'))
   m=export_buchi_speedextractore_contract_metadata();self.assertTrue(set(DEVICE_CAPS)<=set(m['capabilities']))
   for k in ('settings.configure','solvents.load_default','fan.set','sensor.configure_error','seal.configure_leak','service.reset_current_max','thermal.set_eco_mode'):validate(CAPS[k][1],h.invoke(k,**CAPS[k][6]))
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled, added
+    with the manual locator); switched off they are refused with PRECONDITION_FAILED and the set point is unchanged."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.buchi_speedextractore import BuchiSpeedextractoreRuntime as _Rt, ActionRejected as _Rej, export_buchi_speedextractore_contract_metadata as _export
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.buchi_speedextractore import BuchiSpeedextractoreRuntime as _Rt, ActionRejected as _Rej, export_buchi_speedextractore_contract_metadata as _export
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch03/t2_vacuum/buchi_speedextractore/asset.contract.json').read_text())
+        _m = _export()                                                    # the runtime export (the contract copies its preconditions)
+        h = _Rt()
+        if h.powered:
+            h.invoke('power.set', enabled=False)
+        for cap in ['service.reset_current_max']:
+            self.assertIn('power.enabled', [s for p in _m['capabilities'][cap]['preconditions'] for s in p['state_ids']], cap)
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            before = h.read('evaluator') if callable(getattr(h, 'read', None)) else None
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+            if before is not None:
+                self.assertEqual(before, h.read('evaluator'), cap)
+
+
+
+class FixRound5World(unittest.TestCase):
+ """1.2.2 (2026-10-28): host_new_batch - after an extraction with every sample cell unloaded the instrument takes a new
+ method and new cells (method.configure and sample.configure were refused for good once a run had started)."""
+ def test_second_batch_after_unloading_the_cells(self):
+  h=finish(setup(n=2));self.assertEqual((h.phase,h.stage),('succeeded','complete'))
+  with self.assertRaises(ActionRejected):h.host_new_batch()                     # cells still in the heating block
+  h.invoke('shield.set_lift',lift_m=.18);h.invoke('drawer.set_extension',extension_m=.16)
+  for i in range(2):h.invoke('sample.unload',position=i,sample_id='soil_'+str(i),gripper_confirmed=True)
+  out=h.host_new_batch()
+  self.assertEqual(sorted(out['cells']),['0','1']);self.assertGreater(out['cells']['0']['extract_target_kg'],0.)
+  self.assertEqual((h.phase,h.stage,h.cells,h._operation_count),('idle','standby',{},0))
+  h.invoke('drawer.set_extension',extension_m=0.);h.invoke('shield.set_lift',lift_m=0.)
+  h.invoke('method.configure',**dict(METHOD_EXAMPLE,cycles=1))
+  h.invoke('thermal.preheat');h.step(100.)
+  h.invoke('shield.set_lift',lift_m=.18);h.invoke('drawer.set_extension',extension_m=.16)
+  h.invoke('sample.configure',**dict(SAMPLE_EXAMPLE,position=0,sample_id='second'))
+  h.invoke('drawer.set_extension',extension_m=0.);h.invoke('shield.set_lift',lift_m=0.)
+  self.assertEqual(finish(h).phase,'succeeded');self.assertGreater(h.cells[0]['extract'],0.)
+  self.assertEqual(ASSET_VERSION,'1.2.2')
+ def test_refused_while_running(self):
+  h=setup(n=1);h.invoke('acquisition.start');h.step(5.)
+  with self.assertRaises(ActionRejected):h.host_new_batch()
+  with self.assertRaises(ActionRejected):h.host_new_batch(discard_unstarted=True)
+ def test_the_host_can_clear_cells_of_a_batch_that_never_started(self):
+  h=setup(n=2)
+  with self.assertRaises(ActionRejected):h.host_new_batch()
+  out=h.host_new_batch(discard_unstarted=True);self.assertEqual(sorted(out['cells']),['0','1']);self.assertEqual(h.cells,{})
+
+
 if __name__=='__main__':unittest.main()

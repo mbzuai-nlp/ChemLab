@@ -1,0 +1,324 @@
+{
+ "about": "Point-of-use regulators of lab1v2 (l6/tools/pou_regulators.py; read by chemlab/world/gas.py when this inventory is switched on): each drop regulator sets the outlet pressure its instruments see (at most the header's); header_regulators: the first-stage panel that sets a header cylinder's outlet.",
+ "lab": "l6_lab1v2",
+ "layout": "l6/lab1v2/layout.json",
+ "inventory": "l6/lab1v2/inventory_lab1v2.json",
+ "generated": "2026-11-25",
+ "generator": "l6/tools/pou_regulators.py",
+ "regulators": {
+  "reg_gc_he_01": {
+   "alias": [],
+   "site": "reg_gc_he_01",
+   "stage_prim": "/World/L6/Fixtures/reg_gc_he_01",
+   "slug": "regulator_w40b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 40 B point-of-use regulator on a wall console (Wandentnahmestelle)",
+    "art_no": "3251",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w40b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "he",
+   "header": "line from cyl_he_1",
+   "header_cylinders": [
+    "cyl_he_1"
+   ],
+   "serves": [
+    {
+     "unit": "agilent_gc8890b_01",
+     "instrument": "agilent_gc8890b",
+     "zone": "analysis",
+     "port": "carrier_port (port frame geometry_manifest)",
+     "line": {
+      "name": "gas_he_to_gc",
+      "product": "316 SS tube 1/8 in OD (Swagelok) regulator outlet -> GC bulkhead"
+     }
+    }
+   ],
+   "evidence": "layout.json connections: agilent_gc8890b_01 helium 5.0 (carrier) source 'gas_cylinder_50l_200bar_04 (helium 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> wall trunk -> GC gas panel regulator' via gas_he_to_gc -> GC gas panel regulator of line gas_he_to_gc"
+  },
+  "reg_gc_h2_01": {
+   "alias": [],
+   "site": "reg_gc_h2_01",
+   "stage_prim": "/World/L6/Fixtures/reg_gc_h2_01",
+   "slug": "regulator_w40b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 40 B point-of-use regulator on a wall console (Wandentnahmestelle)",
+    "art_no": "3251",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w40b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "h2",
+   "header": "line from cyl_h2_1",
+   "header_cylinders": [
+    "cyl_h2_1"
+   ],
+   "serves": [
+    {
+     "unit": "agilent_gc8890b_01",
+     "instrument": "agilent_gc8890b",
+     "zone": "analysis",
+     "port": "hydrogen_port (port frame geometry_manifest)",
+     "line": {
+      "name": "gas_h2_to_gc",
+      "product": "316 SS tube 1/8 in OD (Swagelok) regulator outlet -> GC bulkhead"
+     }
+    }
+   ],
+   "evidence": "layout.json connections: agilent_gc8890b_01 hydrogen 5.0 (FID fuel) source 'gas_cylinder_10l_200bar_02 (hydrogen 5.0, 10 L in the asecos G90, Linde REDLINE C 200/2 regulator inside the cabinet) -> wall trunk -> GC gas panel regulator' via gas_h2_to_gc -> GC gas panel regulator of line gas_h2_to_gc"
+  },
+  "reg_gc_air_01": {
+   "alias": [],
+   "site": "reg_gc_air_01",
+   "stage_prim": "/World/L6/Fixtures/reg_gc_air_01",
+   "slug": "regulator_w40b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 40 B point-of-use regulator on a wall console (Wandentnahmestelle)",
+    "art_no": "3251",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w40b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "air",
+   "header": "line from cyl_air_1",
+   "header_cylinders": [
+    "cyl_air_1"
+   ],
+   "serves": [
+    {
+     "unit": "agilent_gc8890b_01",
+     "instrument": "agilent_gc8890b",
+     "zone": "analysis",
+     "port": "air_port (port frame geometry_manifest)",
+     "line": {
+      "name": "gas_air_to_gc",
+      "product": "316 SS tube 1/8 in OD (Swagelok) regulator outlet -> GC bulkhead"
+     }
+    }
+   ],
+   "evidence": "layout.json connections: agilent_gc8890b_01 synthetic air (20.5 % O2 in N2) (FID oxidant) source 'gas_cylinder_50l_200bar_03 (synthetic air (20.5 % O2 in N2) (in use), two-stage regulator Linde REDLINE C 200/2) -> wall trunk -> GC gas panel regulator' via gas_air_to_gc -> GC gas panel regulator of line gas_air_to_gc"
+  },
+  "reg_gc_n2a_01": {
+   "alias": [],
+   "site": "reg_gc_n2a_01",
+   "stage_prim": "/World/L6/Fixtures/reg_gc_n2a_01",
+   "slug": "regulator_w40b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 40 B point-of-use regulator on a wall console (Wandentnahmestelle)",
+    "art_no": "3251",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w40b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "n2",
+   "header": "line from cyl_n2_1",
+   "header_cylinders": [
+    "cyl_n2_1"
+   ],
+   "serves": [
+    {
+     "unit": "agilent_gc8890b_01",
+     "instrument": "agilent_gc8890b",
+     "zone": "analysis",
+     "port": "makeup_port (port frame geometry_manifest)",
+     "line": {
+      "name": "gas_n2a_to_gc",
+      "product": "316 SS tube 1/8 in OD (Swagelok) regulator outlet -> GC bulkhead"
+     }
+    },
+    {
+     "unit": "jasco_ftir4700_01",
+     "instrument": "jasco_ftir4700",
+     "zone": "analysis",
+     "port": "purge (rear panel (no port frame in the asset))",
+     "line": {
+      "name": "gas_n2a_to_ftir",
+      "product": "Festo PUN-6 polyurethane hose 6 mm, N2 purge of the optics (tee after the N2 panel regulator)"
+     }
+    }
+   ],
+   "evidence": "layout.json connections: agilent_gc8890b_01 nitrogen 5.0 (make-up) source 'gas_cylinder_50l_200bar_02 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> wall trunk -> GC gas panel regulator' via gas_n2a_to_gc -> GC gas panel regulator of line gas_n2a_to_gc; layout.json connections: jasco_ftir4700_01 nitrogen 5.0 (optics purge, optional per manual) source 'gas_cylinder_50l_200bar_02 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> GC gas panel N2 regulator (tee)' via gas_n2a_to_ftir -> GC gas panel regulator of line gas_n2a_to_ftir"
+  },
+  "reg_ps_01": {
+   "alias": [],
+   "site": "reg_ps_01",
+   "stage_prim": "/World/L6/Fixtures/reg_ps_01",
+   "slug": "regulator_w40b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 40 B point-of-use regulator on a wall console (Wandentnahmestelle)",
+    "art_no": "3251",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w40b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "ar",
+   "header": "line from cyl_ar_1",
+   "header_cylinders": [
+    "cyl_ar_1"
+   ],
+   "serves": [
+    {
+     "unit": "inert_puresolvmd_01",
+     "instrument": "inert_puresolvmd",
+     "zone": "fume_hood",
+     "port": "gas_inlet (rear panel (no port frame in the asset))",
+     "line": {
+      "name": "gas_ar_to_puresolv",
+      "product": "316 SS tube 1/4 in OD, Ar at 15 psig to the solvent-system gas inlet"
+     }
+    }
+   ],
+   "evidence": "layout.json connections: inert_puresolvmd_01 argon 5.0 (inert blanket, 15 psig) source 'gas_cylinder_50l_200bar_05 (argon 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> east-wall trunk -> regulator' via gas_ar_to_puresolv -> the W 40 B / W 50 B item nearest to inert_puresolvmd_01 (2.09 m)"
+  },
+  "reg_A_01": {
+   "alias": [],
+   "site": "reg_A_01",
+   "stage_prim": "/World/L6/Fixtures/reg_A_01",
+   "slug": "regulator_w50b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 50 B point-of-use regulator with shut-off valve on a wall bracket (Wandentnahmestelle)",
+    "art_no": "7201",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w50b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "n2",
+   "header": "line from cyl_n2_2",
+   "header_cylinders": [
+    "cyl_n2_2"
+   ],
+   "serves": [
+    {
+     "unit": "syrris_asiadiscovery_01",
+     "instrument": "syrris_asiadiscovery",
+     "zone": "fume_hood",
+     "port": "gas_inlet (port frame geometry_manifest)",
+     "line": {
+      "name": "gas_n2b_to_syrris_asiadiscovery_01",
+      "product": "Festo PUN-4 polyurethane hose 4 mm OD (push-fit), N2 4-10 bar (up through grommet_syrris_asiadiscovery_01)"
+     }
+    },
+    {
+     "unit": "syrris_asiafllex_01",
+     "instrument": "syrris_asiafllex",
+     "zone": "fume_hood",
+     "port": "gas_inlet (port frame geometry_manifest; south face, in the gap to the Asia)",
+     "line": {
+      "name": "gas_n2b_to_syrris_asiafllex_01",
+      "product": "Festo PUN-4 polyurethane hose 4 mm OD (push-fit), N2 4-10 bar (up through grommet_syrris_asiafllex_01)"
+     }
+    },
+    {
+     "unit": "antonpaar_monowave400_01",
+     "instrument": "antonpaar_monowave400",
+     "zone": "fume_hood",
+     "port": "cooling_gas_inlet (port frame geometry_manifest)",
+     "line": {
+      "name": "gas_n2b_to_monowave",
+      "product": "Festo PUN-6 polyurethane hose 6 mm, cooling gas (site SOP: N2 ~4.5 bar instead of compressed air) (up through grommet_antonpaar_monowave400_01)"
+     }
+    },
+    {
+     "unit": "radleys_mya4_02",
+     "instrument": null,
+     "zone": null,
+     "port": "inert_gas (left face; asset has no port frame)",
+     "line": {
+      "name": "gas_n2b_to_mya4_A1",
+      "product": "PU hose 3/8 in ID (12.7 mm OD) on the Mya 4 inert-gas barb (up through grommet_radleys_mya4_02)"
+     }
+    }
+   ],
+   "evidence": "layout.json connections: syrris_asiadiscovery_01 nitrogen 5.0 (pressure controller / input store 2-25 bar) source 'gas_cylinder_50l_200bar_06 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> header -> island A service drop regulator' via gas_n2b_to_syrris_asiadiscovery_01 -> the regulator on drop_strut_A (island A service drop); layout.json connections: syrris_asiafllex_01 nitrogen 5.0 (FLLEX gas input 4-10 bar) source 'gas_cylinder_50l_200bar_06 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> header -> island A service drop regulator' via gas_n2b_to_syrris_asiafllex_01 -> the regulator on drop_strut_A (island A service drop); layout.json connections: antonpaar_monowave400_01 nitrogen 5.0 (vessel cooling gas) source 'gas_cylinder_50l_200bar_06 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> island A service drop regulator' via gas_n2b_to_monowave -> the regulator on drop_strut_A (island A service drop); layout.json connections: radleys_mya4_02 nitrogen 5.0 (inert purge) source 'gas_cylinder_50l_200bar_06 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> island A service drop regulator' via gas_n2b_to_mya4_A1 -> the regulator on drop_strut_A (island A service drop)"
+  },
+  "reg_C_01": {
+   "alias": [],
+   "site": "reg_C_01",
+   "stage_prim": "/World/L6/Fixtures/reg_C_01",
+   "slug": "regulator_w50b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 50 B point-of-use regulator with shut-off valve on a wall bracket (Wandentnahmestelle)",
+    "art_no": "7201",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w50b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "n2",
+   "header": "line from cyl_n2_2",
+   "header_cylinders": [
+    "cyl_n2_2"
+   ],
+   "serves": [
+    {
+     "unit": "binder_vd56_01",
+     "instrument": "binder_vd56",
+     "zone": "workup",
+     "port": "inert_gas_backfill (port frame geometry_manifest)",
+     "line": {
+      "name": "gas_n2b_to_vd56",
+      "product": "Festo PUN-6 polyurethane hose 6 mm, N2 backfill (regulator set <= 1 bar, flow limiter in the oven) (up through grommet_binder_vd56_01)"
+     }
+    }
+   ],
+   "evidence": "layout.json connections: binder_vd56_01 nitrogen 5.0 (inert-gas backfill, max 1 bar) source 'gas_cylinder_50l_200bar_06 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> south-wall header -> island C service drop regulator' via gas_n2b_to_vd56 -> the regulator on drop_strut_C (island C service drop)"
+  }
+ },
+ "header_regulators": {}
+}

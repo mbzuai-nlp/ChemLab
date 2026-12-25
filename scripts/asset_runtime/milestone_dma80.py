@@ -3,7 +3,7 @@ from __future__ import annotations
 import ast,copy,csv,hashlib,importlib.util,io,json,math
 from pathlib import Path
 import numpy as np
-ROOT=Path(__file__).resolve().parents[2];SLUG='milestone_dma80';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-086';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.3.0'  # 1.3.0: EasyCONTROL terminal and main-switch rocker 3D parts (2026-10-20)
+ROOT=Path(__file__).resolve().parents[2];SLUG='milestone_dma80';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-086';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.3.1'  # 1.3.0: EasyCONTROL terminal and main-switch rocker 3D parts (2026-10-20)
 TEMPLATE_REL='assets/expansion_batch04/t3_analytical/milestone_dma80/output_templates/library.json'
 R_GAS=8.31446261815324;M_O2=.031998;WAVELENGTH_M=253.65e-9;MAX_RESULTS=512;MAX_CURVES=32;MAX_WINDOWS=10000;SLOT_COUNT=40
 class ActionRejected(ValueError):pass
@@ -54,7 +54,7 @@ cap('plant.configure',PLANT,obj({'configured':BOOL}),['body'],'宿主显式初�
 cap('power.set',obj({'enabled':BOOL}),obj({'enabled':BOOL}),['decomposition_furnace','catalyst','amalgamator'],'电源目标；断电取消并保留实际消耗',example={'enabled':True})
 cap('gas.set',obj({'enabled':BOOL}),obj({'enabled':BOOL}),['carrier_gas_inlet'],'载氧开关；中断不恢复已消耗样品',example={'enabled':True})
 cap('cover.set',obj({'opened':BOOL}),obj({'opened':BOOL}),['main_cover'],'可信宿主移动主维护罩；冷态断电且样盘罩归位','device_command','evaluator',{'opened':False})
-cap('dust_cover.set',obj({'opened':BOOL}),obj({'opened':BOOL}),['dust_cover'],'例行装样独立透明罩；空闲且输舟归位的宿主动作','device_command','evaluator',{'opened':False})
+cap('dust_cover.set',obj({'opened':BOOL}),obj({'opened':BOOL}),['dust_cover'],'例行装样独立透明罩；空闲且输舟归位的宿主动作','device_command','agent',{'opened':False})
 cap('sample.load',SAMPLE,obj({'loaded_slot':integer(0,39)}),['carousel'],'四十舟位独立装载，受限组成只由宿主提供','device_command','evaluator',SAMPLE_EXAMPLE)
 cap('sample.unload',obj({'slot_index':integer(0,39),'recipient_id':TEXT}),obj({'unburned_mass_kg':number('kg',0),'residue_mass_kg':number('kg',0)}),['carousel'],'移出剩余样品/残渣，不假还原燃烧物','device_command','evaluator',{'slot_index':0,'recipient_id':'host'})
 cap('sample.inventory',obj({}),obj({'slots':arr(obj({'slot_index':integer(0,39),'occupied':BOOL,'processed':BOOL}),40,40)}),['carousel'],'仅公开舟位占用与已处理标志，不泄漏Hg真值','query')
@@ -270,7 +270,7 @@ class MilestoneDma80Runtime:
   if k=='table.clear_entry':
    if self._foreign_run() and a['slot_index'] in self.queue[self.queue_index:]:raise ActionRejected('ACCESS_DENIED')   # a row of another agent's running sequence
    return {'cleared':self.table.pop(a['slot_index'],None) is not None}
-  if k=='power.set':                                                     # the main switch is a hard switch: physical, never refused (lead rule 10-19)
+  if k=='power.set':                                                     # the main switch is a hard switch: physical, never refused (rule 10-19)
    if a['enabled'] and self.cover!=0:raise ActionRejected('COVER_OPEN')
    if not a['enabled'] and self.phase=='running':self._stop('cancelled','power removed')
    if a['enabled'] and not self.powered:self.power_epoch+=1

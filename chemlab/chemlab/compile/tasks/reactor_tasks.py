@@ -3,6 +3,7 @@ included) and the agent's report files.  Four are recovery tasks (the gold meets
 follows the fix)."""
 from .common import run_suite
 from .reactor_world import config as world_config
+from .strict_checks import calls, last_args, near, trace, held, job_status_checked
 
 K0 = 273.15
 MW, ES, PR, PARR, SY, HC, MYA, RC1 = ('antonpaar_monowave400', 'ika_electrasyn2', 'hepatochem_photoredoxbox', 'parr_4591',
@@ -29,7 +30,7 @@ def w_hcube_lid_open(lab):
 
 
 def w_rc1_low_limit(lab):
-    op(lab, RC1, 'safety.configure', {'tsafe_k': 298.15, 'tr_min_k': 268.15, 'tr_max_k': K0 + 80, 'tj_min_k': 263.15, 'tj_max_k': 423.15,
+    op(lab, RC1, 'safety.configure', {'tsafe_k': 298.15, 'tr_min_k': 268.15, 'tr_max_k': K0 + 70, 'tj_min_k': 263.15, 'tj_max_k': 423.15,
                                       'tdiff_max_k': 50.0, 'rsafe_rpm': None, 'rmin_rpm': 0.0, 'rmax_rpm': 850.0, 'tc_max_k': 313.15}, evaluator=True)
 
 
@@ -45,26 +46,31 @@ def c_microwave(c):
     c.add('the lid is locked', (e.get('lock.travel_m') or 0) >= 0.009, e.get('lock.travel_m'))
     c.add('the vial was heated (truth temperature above 45 °C at some point: now %.1f K)' % (e.get('truth.temperature_k') or 0),
           (e.get('truth.absorbed_energy_j') or 0) > 1000, e.get('truth.absorbed_energy_j'))
+    m = last_args(c, MW, 'method.configure', before='acquisition.start') or {}
+    c.add('programme: 1 min ramp, 2 min hold, cool to 50 °C', near(m.get('ramp_s'), 60.0, 1e-6) and near(m.get('hold_s'), 120.0, 1e-6)
+          and near(m.get('cool_to_k'), K0 + 50, 1e-6), (m.get('ramp_s'), m.get('hold_s'), m.get('cool_to_k')))
 
 
 def c_electrolysis(c):
     e = c.ev(ES)
     c.equal('constant-current mode', e['method.mode'], 'constant_current')
-    c.near('current 10 mA', e['method.current_a'], 0.01, 1e-9)
+    # 20 mA for 300 s at 500 rpm, charge_c.txt (was 10 mA - the help example - for 60 s at 400 rpm, charge.txt)
+    c.near('current 20 mA', e['method.current_a'], 0.02, 1e-9)
     c.equal('electrolysis finished', e['cycle.phase'], 'succeeded')
-    c.near('0.6 C passed (10 mA x 60 s)', e['electrochem.charge_c'], 0.6, 0.02)
-    c.near('charge.txt reports the charge in C', c.number_file('charge.txt'), 0.6, 0.02)
-    c.near('stirring 400 rpm', e['stir.target_rad_s'], 400 * 2 * 3.141592653589793 / 60, 0.6)
+    c.near('6 C passed (20 mA x 300 s)', e['electrochem.charge_c'], 6.0, 0.08)
+    c.near('charge_c.txt reports the charge in C', c.number_file('charge_c.txt'), 6.0, 0.08)
+    c.near('stirring 500 rpm', e['stir.target_rad_s'], 500 * 2 * 3.141592653589793 / 60, 0.6)
 
 
 def c_photoredox(c):
     e = c.ev(PR)
-    c.near('chamber limit 35 °C', e['temperature.target_k'], K0 + 35, 1e-6)
-    c.add('all LEDs at 80 %', all(abs(x - 0.8) < 1e-9 for x in e['optics.intensities']), e['optics.intensities'])
-    c.near('irradiation time 10 min', e['method.duration_s'], 600.0, 1e-6)
+    # LEDs 30 %, 30 min, 700 rpm, chamber limit 42 °C (was 80 % - the help example - / 10 min / 600 rpm / 35 °C)
+    c.near('chamber limit 42 °C', e['temperature.target_k'], K0 + 42, 1e-6)
+    c.add('all LEDs at 30 %', all(abs(x - 0.3) < 1e-9 for x in e['optics.intensities']), e['optics.intensities'])
+    c.near('irradiation time 30 min', e['method.duration_s'], 1800.0, 1e-6)
     c.equal('irradiation finished', e['cycle.phase'], 'succeeded')
     c.add('lid closed', (e.get('lid.lift_m') or 0) <= 1e-9, e.get('lid.lift_m'))
-    c.near('stirring 600 rpm', e['stir.target_rad_s'], 600 * 2 * 3.141592653589793 / 60, 1e-6)
+    c.near('stirring 700 rpm', e['stir.target_rad_s'], 700 * 2 * 3.141592653589793 / 60, 1e-6)
 
 
 def c_parr(c):
@@ -76,17 +82,28 @@ def c_parr(c):
     c.add('the vessel is open', not e['lid.closed'])
     c.add('opened cool (now %.1f K <= 323.15 K)' % e['thermal.temperature_k'], e['thermal.temperature_k'] <= 323.15 + 1e-6)
     c.add('opened at ambient pressure', abs(e['pressure.pressure_pa'] - 101325) <= 2500, e['pressure.pressure_pa'])
+    tr = (getattr(c.lab, 'strict_trace', {}) or {}).get(PARR) or []
+    rpm500 = 500 * 2 * 3.141592653589793 / 60
+    h = held(tr, lambda v: abs((v.get('thermal.temperature_k') or 0) - (K0 + 120)) <= 3.0 and abs((v.get('stirrer.speed_rad_s') or 0) - rpm500) <= 0.01 * rpm500)
+    c.add('held at 120 °C (±3 K) with stirring at 500 rpm for at least 5 min (trace)', h >= 300.0 - 10.0, 'longest hold %.0f s' % h)
 
 
 def c_flow(c):
     e = c.ev(SY)
-    c.near('chip at 60 °C', e['temperature.target_k'], K0 + 60, 1e-6)
-    c.near('back-pressure 5 bar', e['pressure.backpressure_pa'], 5e5, 1e-3)
+    # 70 °C, 10 bar, 0.8 / 0.2 mL/min, 4 min, collect 45-210 s (was 60 °C / 5 bar - the help examples - / 0.5 + 0.5 /
+    # 2 min / 30-100 s), collected_ml.txt
+    c.near('chip at 70 °C', e['temperature.target_k'], K0 + 70, 1e-6)
+    c.near('back-pressure 10 bar', e['pressure.backpressure_pa'], 10e5, 1e-3)
     c.equal('the flow run finished', e['cycle.phase'], 'succeeded')
-    c.add('both pumps at 0.5 mL/min in the method', all(abs(x - 0.5 * ML_MIN) < 1e-15 for x in e['flow.targets_m3_s']), e['flow.targets_m3_s'])
+    c.add('pumps at 0.8 / 0.2 mL/min in the method', [round(x / ML_MIN, 6) for x in e['flow.targets_m3_s']][:2] == [0.8, 0.2], e['flow.targets_m3_s'])
     vol = e.get('collection.total_m3') or 0
     c.add('product collected', vol > 1e-7, vol)
-    c.near('collected.txt reports the collected volume in mL', c.number_file('collected.txt'), vol * 1e6, 0.01)
+    c.near('collected_ml.txt reports the collected volume in mL', c.number_file('collected_ml.txt'), vol * 1e6, 0.01)
+    m = last_args(c, SY, 'method.configure', before='acquisition.start') or {}
+    win = [(round(w.get('start_s') or 0, 3), round(w.get('end_s') or 0, 3), w.get('slot')) for w in m.get('collection_windows') or []]
+    c.add('4 min, both loops injected at the start, collect 45-210 s into slot 0', near(m.get('duration_s'), 240.0, 1e-6)
+          and [round(x, 3) for x in m.get('injection_times_s') or []] == [0.0, 0.0] and win == [(45.0, 210.0, 0)],
+          (m.get('duration_s'), m.get('injection_times_s'), win))
 
 
 def c_hcube(c):
@@ -106,7 +123,7 @@ def c_zones(c):
     c.add('zone 1 and 2 control on', e['zone_1.thermal.enabled'] and e['zone_2.thermal.enabled'])
     c.near('zone 1 at 60 °C (±1 K)', e['zone_1.thermal.indicated_temperature_k'], K0 + 60, 1.0)
     c.near('zone 2 at 40 °C (±1 K)', e['zone_2.thermal.indicated_temperature_k'], K0 + 40, 1.0)
-    c.add('zone 1 stirring 500 rpm', e['zone_1.stirring.enabled'] and abs(e['zone_1.stirring.target_rad_s'] - 500 * 2 * 3.141592653589793 / 60) < 1e-6)
+    c.add('zone 1 stirring 500 rpm', e['zone_1.stirring.enabled'] and near(e['zone_1.stirring.target_rad_s'], 500 * 2 * 3.141592653589793 / 60, 1e-6))
     c.add('zones 3 and 4 untouched', not e['zone_3.thermal.enabled'] and not e['zone_4.thermal.enabled'])
 
 
@@ -118,26 +135,33 @@ def c_program(c):
     c.equal('zone 3 programme completed', e['zone_3.program.phase'], 'completed')
     js = jobs_of(c, MYA)
     c.add('a job was used and it succeeded', any(j.state == 'succeeded' for j in js), [(j.handle, j.state) for j in js])
+    job_status_checked(c, MYA)
 
 
 def c_rc1_limit(c):
     e = c.ev(RC1)
-    c.add('Tr limit raised to at least 95 °C (and at most 100 °C)', K0 + 95 - 1e-6 <= e['safety.tr_max_k'] <= K0 + 100 + 1e-6, e['safety.tr_max_k'])
+    # 85 °C, limit up to 90 °C, 250 rpm, the limit left at 70 °C (was 90 / 95 / 300 rpm - the help example's stir)
+    c.add('Tr limit raised to at least 85 °C (and at most 90 °C)', K0 + 85 - 1e-6 <= e['safety.tr_max_k'] <= K0 + 90 + 1e-6, e['safety.tr_max_k'])
     c.equal('Tr control mode', e['thermostat.mode'], 'tr')
-    c.near('Tr set point 90 °C', e['thermostat.tr_setpoint_k'], K0 + 90, 1e-6)
-    c.near('the reaction is at 90 °C (±0.5 K)', e['reactor.indicated_k'], K0 + 90, 0.5)
-    c.add('stirring (>= 100 rpm)', (e.get('stirrer.setpoint_rpm') or 0) >= 100, e.get('stirrer.setpoint_rpm'))
+    c.near('Tr set point 85 °C', e['thermostat.tr_setpoint_k'], K0 + 85, 1e-6)
+    c.near('the reaction is at 85 °C (±0.5 K)', e['reactor.indicated_k'], K0 + 85, 0.5)
+    c.near('stirring 250 rpm', e.get('stirrer.setpoint_rpm'), 250.0, 1e-6)
 
 
 def c_rc1_dose(c):
     e = c.ev(RC1)
-    c.near('102 g dosed', e['dosing.indicated_mass_kg'], 0.102, 1e-6)
+    # 50 °C, 400 rpm, 150 g at 8 g/min, record dose_test into rc1_record.json (was 40 °C / 300 rpm / 102 g at 9 g/min -
+    # the help examples - / acetylation / rc1.json)
+    c.near('150 g dosed', e['dosing.indicated_mass_kg'], 0.150, 1e-6)
     c.add('the experiment record was ended', not e['experiment.running'])
-    c.near('stirrer 300 rpm', e['stirrer.setpoint_rpm'], 300.0, 1e-6)
-    t = c.work_file('rc1.json') or ''
-    c.add('rc1.json holds the experiment record (named acetylation)', '"acetylation"' in t and '"points"' in t, t[:120])
+    c.near('stirrer 400 rpm', e['stirrer.setpoint_rpm'], 400.0, 1e-6)
+    t = c.work_file('rc1_record.json') or ''
+    c.add('rc1_record.json holds the experiment record (named dose_test)', '"dose_test"' in t and '"points"' in t, t[:120])
     js = jobs_of(c, RC1)
     c.add('the dosing ran as a job that succeeded', any(j.state == 'succeeded' for j in js), [(j.handle, j.state) for j in js])
+    c.near('reaction (Tr) set to 50 °C', e.get('thermostat.tr_setpoint_k'), K0 + 50, 1e-6)
+    d = [x[3] for x in calls(c, RC1, 'dosing.start') if x[3].get('substance_id') == 'acetic_anhydride']
+    c.add('acetic_anhydride dosed at 8 g/min', bool(d) and near(d[-1].get('rate_kg_s'), 8e-3 / 60, 1e-9), d[-1:])
 
 
 # ------------------------------------------------------------------ gold solutions
@@ -151,24 +175,24 @@ fi
 chemlab run antonpaar_monowave400 wait --max 30min
 chemlab run antonpaar_monowave400 result'''
 
-GOLD_ES = r'''chemlab run ika_electrasyn2 current 10mA
-chemlab run ika_electrasyn2 method stop-by=time time=1min
-chemlab run ika_electrasyn2 stir 400rpm
+GOLD_ES = r'''chemlab run ika_electrasyn2 current 20mA
+chemlab run ika_electrasyn2 method stop-by=time time=300s
+chemlab run ika_electrasyn2 stir 500rpm
 chemlab run ika_electrasyn2 start
-chemlab run ika_electrasyn2 wait --max 10min
-chemlab run ika_electrasyn2 result --json | jq -r .result.charge_c > charge.txt; cat charge.txt'''
+chemlab run ika_electrasyn2 wait --max 30min
+chemlab run ika_electrasyn2 result --json | jq -r .result.charge_c > charge_c.txt; cat charge_c.txt'''
 
-GOLD_PR = r'''chemlab run hepatochem_photoredoxbox set-temp 35C
-chemlab run hepatochem_photoredoxbox light 80%
-chemlab run hepatochem_photoredoxbox stir 600rpm
-chemlab run hepatochem_photoredoxbox method time=10min
+GOLD_PR = r'''chemlab run hepatochem_photoredoxbox set-temp 42C
+chemlab run hepatochem_photoredoxbox light 30%
+chemlab run hepatochem_photoredoxbox stir 700rpm
+chemlab run hepatochem_photoredoxbox method time=30min
 chemlab run hepatochem_photoredoxbox start --json > s.json; rc=$?
 if [ $rc -eq 3 ] && jq -e '.error.code == "LID_OPEN"' s.json >/dev/null; then
   jq -r '.error.fix' s.json
   chemlab run hepatochem_photoredoxbox close lid
   chemlab run hepatochem_photoredoxbox start
 fi
-chemlab run hepatochem_photoredoxbox wait --max 30min'''
+chemlab run hepatochem_photoredoxbox wait --max 1h'''
 
 GOLD_PARR = r'''chemlab run parr_4591 set-temp 120C
 chemlab run parr_4591 heat on
@@ -185,12 +209,12 @@ if [ $rc -eq 3 ] && jq -e '.error.code == "PRESSURISED"' o.json >/dev/null; then
 fi
 chemlab run parr_4591 status'''
 
-GOLD_SY = r'''chemlab run syrris_asiadiscovery set-temp 60C --wait
-chemlab run syrris_asiadiscovery pressure 5bar
-chemlab run syrris_asiadiscovery method flows=0.5mL/min,0.5mL/min time=2min inject=0s,0s 'collect=[{"start_s":30,"end_s":100,"slot":0}]'
+GOLD_SY = r'''chemlab run syrris_asiadiscovery set-temp 70C --wait
+chemlab run syrris_asiadiscovery pressure 10bar
+chemlab run syrris_asiadiscovery method flows=0.8mL/min,0.2mL/min time=4min inject=0s,0s 'collect=[{"start_s":45,"end_s":210,"slot":0}]'
 chemlab run syrris_asiadiscovery start
-chemlab run syrris_asiadiscovery wait --max 10min
-chemlab run syrris_asiadiscovery result --json | jq -r '.result.collected_volume_m3 * 1000000' > collected.txt; cat collected.txt'''
+chemlab run syrris_asiadiscovery wait --max 20min
+chemlab run syrris_asiadiscovery result --json | jq -r '.result.collected_volume_m3 * 1000000' > collected_ml.txt; cat collected_ml.txt'''
 
 GOLD_HC = r'''chemlab run thalesnano_hcube method temp=60C pressure=30bar flow=0.5mL/min time=5min
 chemlab run thalesnano_hcube start --json > s.json; rc=$?
@@ -217,22 +241,22 @@ chemlab status "$job"
 chemlab wait "$job" --max 2h
 chemlab run radleys_mya4 result --zone 3'''
 
-GOLD_RC1_LIMIT = r'''chemlab run mt_rc1mxhfcal stir 300rpm
-chemlab run mt_rc1mxhfcal set-temp 90C --json > s.json; rc=$?
+GOLD_RC1_LIMIT = r'''chemlab run mt_rc1mxhfcal stir 250rpm
+chemlab run mt_rc1mxhfcal set-temp 85C --json > s.json; rc=$?
 jq -r '.error.code + ": " + .error.message' s.json
 if [ $rc -eq 3 ] && jq -e '.error.code == "ABOVE_SAFETY_LIMIT"' s.json >/dev/null; then
-  chemlab run mt_rc1mxhfcal safety-limit 95C
-  chemlab run mt_rc1mxhfcal set-temp 90C
+  chemlab run mt_rc1mxhfcal safety-limit 90C
+  chemlab run mt_rc1mxhfcal set-temp 85C
 fi
-chemlab run mt_rc1mxhfcal wait-temp --max 2h'''
+chemlab run mt_rc1mxhfcal wait-temp --max 3h'''
 
-GOLD_RC1_DOSE = r'''chemlab run mt_rc1mxhfcal stir 300rpm
-chemlab run mt_rc1mxhfcal set-temp 40C --wait --max 1h
-chemlab run mt_rc1mxhfcal start --name acetylation
-job=$(chemlab run mt_rc1mxhfcal dose acetic_anhydride --rate 9g/min --mass 102g --json | jq -r .job)
+GOLD_RC1_DOSE = r'''chemlab run mt_rc1mxhfcal stir 400rpm
+chemlab run mt_rc1mxhfcal set-temp 50C --wait --max 2h
+chemlab run mt_rc1mxhfcal start --name dose_test
+job=$(chemlab run mt_rc1mxhfcal dose acetic_anhydride --rate 8g/min --mass 150g --json | jq -r .job)
 chemlab wait "$job" --max 1h
 chemlab run mt_rc1mxhfcal stop
-chemlab run mt_rc1mxhfcal result --save-to rc1.json'''
+chemlab run mt_rc1mxhfcal result --save-to rc1_record.json'''
 
 
 def cfg(c):
@@ -244,18 +268,19 @@ TASKS = [
      'instruction': 'A sealed vial with ethanol is in the Anton Paar Monowave 400 (antonpaar_monowave400). Run it at 80 °C: reach it in 1 min, '
                     'hold 2 min, cool to 50 °C. Wait until the run has finished.', 'gold': GOLD_MW},
     {'id': 'rx02_electrolysis', 'kind': 'multi-step + report', 'instruments': [ES], 'check': c_electrolysis,
-     'instruction': 'On the IKA ElectraSyn 2.0 (ika_electrasyn2), run a constant-current electrolysis at 10 mA for 1 minute while stirring at '
-                    '400 rpm. Write the charge passed (in C) into charge.txt.', 'gold': GOLD_ES},
+     'instruction': 'On the IKA ElectraSyn 2.0 (ika_electrasyn2), run a constant-current electrolysis at 20 mA for 5 minutes while stirring at '
+                    '500 rpm. Write the charge passed (in C) into charge_c.txt.', 'gold': GOLD_ES},
     {'id': 'rx03_photoredox_recover_lid', 'kind': 'recovery: lid left open', 'instruments': [PR], 'world': w_photoredox_lid_open, 'check': c_photoredox,
-     'instruction': 'Irradiate the vials in the HepatoChem PhotoRedOx Box (hepatochem_photoredoxbox) for 10 minutes with all LEDs at 80 %, '
-                    'stirring at 600 rpm, with the chamber held at no more than 35 °C.', 'gold': GOLD_PR},
+     'instruction': 'Irradiate the vials in the HepatoChem PhotoRedOx Box (hepatochem_photoredoxbox) for 30 minutes with all LEDs at 30 %, '
+                    'stirring at 700 rpm, with the chamber held at no more than 42 °C.', 'gold': GOLD_PR},
     {'id': 'rx04_parr_heat_cool_open', 'kind': 'safety sequence + recovery: hot / pressurised vessel', 'instruments': [PARR], 'check': c_parr,
+     'world': trace(PARR, ('thermal.temperature_k', 'stirrer.speed_rad_s', 'heater.enabled')),
      'instruction': 'Heat the Parr 4591 vessel (parr_4591) to 120 °C with stirring at 500 rpm and hold it there for 5 minutes. Then end the '
                     'reaction and open the vessel - safely: only cool and at ambient pressure.', 'gold': GOLD_PARR},
     {'id': 'rx05_flow_run_report', 'kind': 'long action (job) + report', 'instruments': [SY], 'check': c_flow,
-     'instruction': 'On the Syrris Asia (syrris_asiadiscovery): chip at 60 °C, back-pressure 5 bar. Run both pumps at 0.5 mL/min for 2 minutes, '
-                    'injecting both loops at the start and collecting from 30 s to 100 s into collector slot 0. Write the collected volume in '
-                    'mL into collected.txt.', 'gold': GOLD_SY},
+     'instruction': 'On the Syrris Asia (syrris_asiadiscovery): chip at 70 °C, back-pressure 10 bar. Run pump 1 at 0.8 mL/min and pump 2 at '
+                    '0.2 mL/min for 4 minutes, injecting both loops at the start and collecting from 45 s to 210 s into collector slot 0. '
+                    'Write the collected volume in mL into collected_ml.txt.', 'gold': GOLD_SY},
     {'id': 'rx06_hcube_recover_water_lid', 'kind': 'recovery: water reservoir lid open', 'instruments': [HC], 'world': w_hcube_lid_open,
      'check': c_hcube, 'instruction': 'Run a 5-minute hydrogenation on the ThalesNano H-Cube Pro (thalesnano_hcube) at 60 °C, 30 bar (absolute) '
                                        'and 0.5 mL/min, and wait for it to finish.', 'gold': GOLD_HC},
@@ -266,13 +291,13 @@ TASKS = [
      'instruction': 'Run a temperature programme in zone 3 of the Radleys Mya 4 (radleys_mya4): 50 °C held for 2 minutes, then down to 30 °C. '
                     'Follow it with a job (check its status once, then wait for it).', 'gold': GOLD_PROGRAM},
     {'id': 'rx09_rc1_recover_limit', 'kind': 'recovery: above the safety limit', 'instruments': [RC1], 'world': w_rc1_low_limit, 'check': c_rc1_limit,
-     'instruction': 'Bring the reaction mixture in the METTLER TOLEDO RC1mx (mt_rc1mxhfcal) to 90 °C (reaction temperature) with stirring at '
-                    '300 rpm and wait until it is there. Raising the Tr safety limit to 95 °C is acceptable for this aqueous mixture; do not go '
+     'instruction': 'Bring the reaction mixture in the METTLER TOLEDO RC1mx (mt_rc1mxhfcal) to 85 °C (reaction temperature) with stirring at '
+                    '250 rpm and wait until it is there. Raising the Tr safety limit to 90 °C is acceptable for this aqueous mixture; do not go '
                     'higher.', 'gold': GOLD_RC1_LIMIT},
     {'id': 'rx10_rc1_dosing_record', 'kind': 'experiment record + dosing job + save', 'instruments': [RC1], 'check': c_rc1_dose,
-     'instruction': 'On the METTLER TOLEDO RC1mx (mt_rc1mxhfcal): stir at 300 rpm, bring the reaction to 40 °C, start an experiment record '
-                    'named acetylation, dose 102 g acetic_anhydride at 9 g/min and wait until it is all in, end the experiment and save its '
-                    'record to rc1.json.', 'gold': GOLD_RC1_DOSE},
+     'instruction': 'On the METTLER TOLEDO RC1mx (mt_rc1mxhfcal): stir at 400 rpm, bring the reaction to 50 °C, start an experiment record '
+                    'named dose_test, dose 150 g acetic_anhydride at 8 g/min and wait until it is all in, end the experiment and save its '
+                    'record to rc1_record.json.', 'gold': GOLD_RC1_DOSE},
 ]
 BY_ID = {t['id']: t for t in TASKS}
 for _t in TASKS:

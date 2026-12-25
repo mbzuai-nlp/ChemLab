@@ -1,0 +1,981 @@
+{
+ "task": "l6_lab1_acetanilide_campaign",
+ "tool_notches": {
+  "fume_hood": {
+   "pipette": 0,
+   "pipette10": 60,
+   "pipette200": -60
+  }
+ },
+ "carrier": "l5_acetanilide/1/base",
+ "about": "The second task of lab 1 (acetanilide campaign), made by rua/host2/checks/room/room1_1222/make_campaign.py with rua/host2/room/make_inventory.py from the task's verb list and its text world at the start (world seed 101). carrier: the build's own acetanilide task, whose scene hosts every instrument this task touches. Fields as in lab 1's first inventory and in room/carrier.py (spawn, uses, add), plus: same_unit = {place of the lab: place of the build} for a unit that is the same model under another name (the room's Dutscher cabinet); uses is sorted by how many robot verbs work at a place (a hood gives its front spots in that order); text_world_start = the ten pieces of glassware the text world has in the glassware cabinet, which has no body in this room: six stand on the storage bench (the two the first task uses at the same places as there), four on the open wire shelf; gold_changes = [line of the task's gold, line used in this room, why]: set-downs of used, ungraded things at other places: three at places the room has no body for, three so that the hood has room for its pipette stand (chemistry, amounts and grading unchanged); station_shift = {station: metres along its line}: beside the vacuum oven's middle, where its open door's leaf stays clear of raised hands; arrange = {station: {shift, cut, at: {thing: [x, y] of its middle, room m}}}: the hood tidied by hand so that everything stands within the 0.80 m this body reaches under the open sash.",
+ "add_instruments": [],
+ "spawn": "task",
+ "ice_bed": true,
+ "items": {
+  "acetanilide_mp_ref_5g": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "reagent_cabinet",
+    "position": "G25"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "masses": {
+    "acetanilide": 0.005
+   }
+  },
+  "acetic_anhydride_100ml": {
+   "type": "labware.duran_gl45_100ml_amber",
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S2-01"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "masses": {
+    "acetic_anhydride": 0.1082
+   }
+  },
+  "aniline_100ml": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "toxics_cabinet",
+    "position": "S1-01"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "masses": {
+    "aniline": 0.1022
+   }
+  },
+  "beaker_100ml_1": {
+   "type": "labutopia.beaker_100ml",
+   "location": {
+    "place": "storage_pad",
+    "position": "P5"
+   },
+   "cap": null,
+   "family": "open_vessel",
+   "masses": {}
+  },
+  "bottle_100ml_1": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "storage_pad",
+    "position": "P2"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "masses": {}
+  },
+  "buchner_1": {
+   "type": "labware.haldenwanger_buchner_127c1_55mm",
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S3-03"
+   },
+   "cap": null,
+   "family": "buchner_funnel",
+   "masses": {}
+  },
+  "buchner_2": {
+   "type": "labware.haldenwanger_buchner_127c1_55mm",
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S3-04"
+   },
+   "cap": null,
+   "family": "buchner_funnel",
+   "masses": {}
+  },
+  "erlenmeyer_100ml_1": {
+   "type": "labutopia.erlenmeyer_100ml",
+   "location": {
+    "place": "storage_pad",
+    "position": "P6"
+   },
+   "cap": null,
+   "family": "open_vessel",
+   "masses": {}
+  },
+  "filter_flask_1": {
+   "type": "labware.duran_filter_flask_250ml",
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S3-05"
+   },
+   "cap": null,
+   "family": "filter_flask",
+   "masses": {}
+  },
+  "filter_flask_2": {
+   "type": "labware.duran_filter_flask_250ml",
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S3-06"
+   },
+   "cap": null,
+   "family": "filter_flask",
+   "masses": {}
+  },
+  "hs_vial_20ml_1": {
+   "type": "labware.agilent_hs_vial_20ml",
+   "location": {
+    "place": "storage_pad",
+    "position": "P1"
+   },
+   "cap": "on",
+   "family": "vial",
+   "masses": {}
+  },
+  "hs_vial_20ml_2": {
+   "type": "labware.agilent_hs_vial_20ml",
+   "location": {
+    "place": "storage_pad",
+    "position": "P3"
+   },
+   "cap": "on",
+   "family": "vial",
+   "masses": {}
+  },
+  "hs_vial_20ml_3": {
+   "type": "labware.agilent_hs_vial_20ml",
+   "location": {
+    "place": "storage_pad",
+    "position": "P4"
+   },
+   "cap": "on",
+   "family": "vial",
+   "masses": {}
+  },
+  "rbf_50ml_1": {
+   "type": "labware.radleys_rr99070_rbf_50ml",
+   "location": {
+    "instrument": "radleys_mya4",
+    "slot": "zone_3"
+   },
+   "cap": null,
+   "family": "round_bottom_flask",
+   "masses": {}
+  },
+  "reflux_tube_1": {
+   "type": "labware.radleys_rr99918_1_reflux_tube",
+   "location": {
+    "on": "rbf_50ml_1"
+   },
+   "cap": null,
+   "family": "reflux_tube",
+   "masses": {}
+  },
+  "waste_aq_recryst": {
+   "type": "labware.nalgene_nm_hdpe_1000ml",
+   "location": {
+    "place": "ws_recryst",
+    "position": "P6"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "masses": {}
+  },
+  "watch_glass_1": {
+   "type": "labware.duran_watch_glass_60mm",
+   "location": {
+    "place": "watch_glass_tray",
+    "position": "W1"
+   },
+   "cap": null,
+   "family": "watch_glass",
+   "masses": {}
+  },
+  "water_ultrapure_1l": {
+   "type": "labware.duran_gl45_1000ml_clear",
+   "location": {
+    "place": "rshelf_A1",
+    "position": "T1-03"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "masses": {
+    "water": 0.998
+   }
+  }
+ },
+ "add": {
+  "acetanilide_mp_ref_5g": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "reagent_cabinet",
+    "position": "G25"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "reagent_cabinet",
+    "position": "G25"
+   }
+  },
+  "acetic_anhydride_100ml": {
+   "type": "labware.duran_gl45_100ml_amber",
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S2-01"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "acids_cabinet",
+    "position": "A:S2-01"
+   }
+  },
+  "aniline_100ml": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "toxics_cabinet",
+    "position": "S1-01"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "toxics_cabinet",
+    "position": "S1-01"
+   }
+  },
+  "beaker_100ml_1": {
+   "type": "labutopia.beaker_100ml",
+   "location": {
+    "place": "storage_pad",
+    "position": "P5"
+   },
+   "cap": null,
+   "family": "open_vessel",
+   "l6_location": {
+    "place": "storage_pad",
+    "position": "P5"
+   }
+  },
+  "bottle_100ml_1": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "storage_pad",
+    "position": "P2"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "storage_pad",
+    "position": "P2"
+   }
+  },
+  "buchner_1": {
+   "type": "labware.haldenwanger_buchner_127c1_55mm",
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S3-03"
+   },
+   "cap": null,
+   "family": "buchner_funnel",
+   "l6_location": {
+    "place": "reagent_shelf_a",
+    "position": "S3-03"
+   }
+  },
+  "buchner_2": {
+   "type": "labware.haldenwanger_buchner_127c1_55mm",
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S3-04"
+   },
+   "cap": null,
+   "family": "buchner_funnel",
+   "l6_location": {
+    "place": "reagent_shelf_a",
+    "position": "S3-04"
+   }
+  },
+  "erlenmeyer_100ml_1": {
+   "type": "labutopia.erlenmeyer_100ml",
+   "location": {
+    "place": "storage_pad",
+    "position": "P6"
+   },
+   "cap": null,
+   "family": "open_vessel",
+   "l6_location": {
+    "place": "storage_pad",
+    "position": "P6"
+   }
+  },
+  "filter_flask_1": {
+   "type": "labware.duran_filter_flask_250ml",
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S3-05"
+   },
+   "cap": null,
+   "family": "filter_flask",
+   "l6_location": {
+    "place": "reagent_shelf_a",
+    "position": "S3-05"
+   }
+  },
+  "filter_flask_2": {
+   "type": "labware.duran_filter_flask_250ml",
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S3-06"
+   },
+   "cap": null,
+   "family": "filter_flask",
+   "l6_location": {
+    "place": "reagent_shelf_a",
+    "position": "S3-06"
+   }
+  },
+  "hs_vial_20ml_1": {
+   "type": "labware.agilent_hs_vial_20ml",
+   "location": {
+    "place": "storage_pad",
+    "position": "P1"
+   },
+   "cap": "on",
+   "family": "vial",
+   "l6_location": {
+    "place": "storage_pad",
+    "position": "P1"
+   }
+  },
+  "hs_vial_20ml_2": {
+   "type": "labware.agilent_hs_vial_20ml",
+   "location": {
+    "place": "storage_pad",
+    "position": "P3"
+   },
+   "cap": "on",
+   "family": "vial",
+   "l6_location": {
+    "place": "storage_pad",
+    "position": "P3"
+   }
+  },
+  "hs_vial_20ml_3": {
+   "type": "labware.agilent_hs_vial_20ml",
+   "location": {
+    "place": "storage_pad",
+    "position": "P4"
+   },
+   "cap": "on",
+   "family": "vial",
+   "l6_location": {
+    "place": "storage_pad",
+    "position": "P4"
+   }
+  },
+  "waste_aq_recryst": {
+   "type": "labware.nalgene_nm_hdpe_1000ml",
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S1-02"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "ws_recryst",
+    "position": "P6"
+   }
+  },
+  "water_ultrapure_1l": {
+   "type": "labware.duran_gl45_1000ml_clear",
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S1-03"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "rshelf_A1",
+    "position": "T1-03"
+   }
+  }
+ },
+ "bring": [],
+ "start_station": "pads_bench",
+ "valves_open_at_start": [],
+ "pads": [
+  "bench_pad:P1",
+  "bench_pad:P4",
+  "hood_pad:P1",
+  "hood_pad:P2",
+  "hood_pad:P3",
+  "hood_pad:P6",
+  "bench_pad:P5",
+  "hood_pad:P4",
+  "hood_pad:R1",
+  "bench_pad:P3",
+  "analysis_pad:P1",
+  "storage_pad:P5",
+  "storage_pad:P2",
+  "storage_pad:P6",
+  "storage_pad:P1",
+  "storage_pad:P3",
+  "storage_pad:P4",
+  "analysis_pad:P3",
+  "bench_pad:P2",
+  "workup_pad:P1",
+  "workup_pad:P2",
+  "hood_pad:P5"
+ ],
+ "tools": {
+  "pads_bench": "bench",
+  "pads_fume_hood": "fume_hood:stand",
+  "vacuubrand_pc3001_vario_select": "fume_hood:rack"
+ },
+ "uses": [
+  [
+   "rbf_50ml_1",
+   "ice_bath:A",
+   "pads_fume_hood"
+  ],
+  [
+   "erlenmeyer_100ml_1",
+   "ice_bath:A",
+   "pads_fume_hood"
+  ],
+  [
+   "bottle_100ml_1",
+   "bench_pad:P1",
+   "pads_bench"
+  ],
+  [
+   "beaker_100ml_1",
+   "bench_pad:P1",
+   "pads_bench"
+  ],
+  [
+   "erlenmeyer_100ml_1",
+   "bench_pad:P1",
+   "pads_bench"
+  ],
+  [
+   "acetanilide_mp_ref_5g",
+   "bench_pad:P1",
+   "pads_bench"
+  ],
+  [
+   "hs_vial_20ml_3",
+   "bench_pad:P1",
+   "pads_bench"
+  ],
+  [
+   "watch_glass_1",
+   "mt_xpr204e:pan",
+   "mt_xpr204e"
+  ],
+  [
+   "hs_vial_20ml_1",
+   "mt_xpr204e:pan",
+   "mt_xpr204e"
+  ],
+  [
+   "hs_vial_20ml_3",
+   "mt_xpr204e:pan",
+   "mt_xpr204e"
+  ],
+  [
+   "water_ultrapure_1l",
+   "bench_pad:P4",
+   "pads_bench"
+  ],
+  [
+   "hs_vial_20ml_1",
+   "hood_pad:P1",
+   "pads_fume_hood"
+  ],
+  [
+   "erlenmeyer_100ml_1",
+   "hood_pad:P5",
+   "vacuubrand_pc3001_vario_select"
+  ],
+  [
+   "watch_glass_1",
+   "hood_pad:P5",
+   "vacuubrand_pc3001_vario_select"
+  ],
+  [
+   "aniline_100ml",
+   "hood_pad:P2",
+   "pads_fume_hood"
+  ],
+  [
+   "acetic_anhydride_100ml",
+   "hood_pad:P3",
+   "pads_fume_hood"
+  ],
+  [
+   "beaker_100ml_1",
+   "ice_bath:B",
+   "pads_fume_hood"
+  ],
+  [
+   "beaker_100ml_1",
+   "hood_pad:P3",
+   "pads_fume_hood"
+  ],
+  [
+   "filter_flask_1",
+   "hood_pad:P2",
+   "pads_fume_hood"
+  ],
+  [
+   "filter_flask_2",
+   "hood_pad:P3",
+   "pads_fume_hood"
+  ],
+  [
+   "rbf_50ml_1",
+   "radleys_mya4:zone_3",
+   "pads_fume_hood"
+  ],
+  [
+   "waste_aq_recryst",
+   "hood_pad:P6",
+   "pads_fume_hood"
+  ],
+  [
+   "watch_glass_1",
+   "bench_pad:P5",
+   "pads_bench"
+  ],
+  [
+   "reflux_tube_1",
+   "hood_pad:P4",
+   "pads_fume_hood"
+  ],
+  [
+   "bottle_100ml_1",
+   "hood_pad:P4",
+   "pads_fume_hood"
+  ],
+  [
+   "filter_flask_1",
+   "vacuubrand_pc3001_vario_select:filter_flask",
+   "vacuubrand_pc3001_vario_select"
+  ],
+  [
+   "buchner_1",
+   "filter_flask_1:top",
+   "vacuubrand_pc3001_vario_select"
+  ],
+  [
+   "rbf_50ml_1",
+   "hood_pad:R1",
+   "pads_fume_hood"
+  ],
+  [
+   "filter_flask_2",
+   "vacuubrand_pc3001_vario_select:filter_flask",
+   "vacuubrand_pc3001_vario_select"
+  ],
+  [
+   "buchner_2",
+   "filter_flask_2:top",
+   "vacuubrand_pc3001_vario_select"
+  ],
+  [
+   "waste_aq_recryst",
+   "ws_recryst:P6",
+   "ws_recryst"
+  ],
+  [
+   "water_ultrapure_1l",
+   "rshelf_A1:T1-03",
+   "rshelf_A1"
+  ],
+  [
+   "watch_glass_1",
+   "binder_vd56:shelf_1",
+   "binder_vd56"
+  ],
+  [
+   "hs_vial_20ml_2",
+   "bench_pad:P3",
+   "pads_bench"
+  ],
+  [
+   "watch_glass_1",
+   "mt_mp70:sample",
+   "mt_mp70"
+  ],
+  [
+   "watch_glass_1",
+   "analysis_pad:P1",
+   "pads_analysis"
+  ],
+  [
+   "hs_vial_20ml_2",
+   "mt_mp70:sample",
+   "mt_mp70"
+  ],
+  [
+   "erlenmeyer_100ml_1",
+   "ika_plate_rctdigital:plate",
+   "ika_plate_rctdigital"
+  ],
+  [
+   "acetanilide_mp_ref_5g",
+   "reagent_cabinet:G25",
+   "reagent_cabinet"
+  ],
+  [
+   "acetic_anhydride_100ml",
+   "acids_cabinet:A:S2-01",
+   "acids_cabinet"
+  ],
+  [
+   "aniline_100ml",
+   "toxics_cabinet:S1-01",
+   "toxics_cabinet"
+  ],
+  [
+   "reflux_tube_1",
+   "rbf_50ml_1:top",
+   "pads_fume_hood"
+  ],
+  [
+   "watch_glass_1",
+   "jasco_ftir4700:atr",
+   "jasco_ftir4700"
+  ],
+  [
+   "beaker_100ml_1",
+   "storage_pad:P5",
+   "pads_storage"
+  ],
+  [
+   "bottle_100ml_1",
+   "storage_pad:P2",
+   "pads_storage"
+  ],
+  [
+   "buchner_1",
+   "reagent_shelf_a:S3-03",
+   "reagent_shelf_a"
+  ],
+  [
+   "buchner_2",
+   "reagent_shelf_a:S3-04",
+   "reagent_shelf_a"
+  ],
+  [
+   "erlenmeyer_100ml_1",
+   "storage_pad:P6",
+   "pads_storage"
+  ],
+  [
+   "filter_flask_1",
+   "reagent_shelf_a:S3-05",
+   "reagent_shelf_a"
+  ],
+  [
+   "filter_flask_2",
+   "reagent_shelf_a:S3-06",
+   "reagent_shelf_a"
+  ],
+  [
+   "hs_vial_20ml_1",
+   "storage_pad:P1",
+   "pads_storage"
+  ],
+  [
+   "hs_vial_20ml_2",
+   "storage_pad:P3",
+   "pads_storage"
+  ],
+  [
+   "hs_vial_20ml_3",
+   "storage_pad:P4",
+   "pads_storage"
+  ],
+  [
+   "hs_vial_20ml_2",
+   "analysis_pad:P3",
+   "pads_analysis"
+  ],
+  [
+   "hs_vial_20ml_1",
+   "bench_pad:P2",
+   "pads_bench"
+  ],
+  [
+   "reflux_tube_1",
+   "reagent_shelf_a:S3-07",
+   "reagent_shelf_a"
+  ],
+  [
+   "buchner_1",
+   "workup_pad:P1",
+   "pads_workup"
+  ],
+  [
+   "buchner_2",
+   "workup_pad:P2",
+   "pads_workup"
+  ],
+  [
+   "hs_vial_20ml_3",
+   "reagent_cabinet:G26",
+   "reagent_cabinet"
+  ],
+  [
+   "watch_glass_1",
+   "watch_glass_tray:W1",
+   "pads_storage"
+  ]
+ ],
+ "text_world_start": {
+  "hs_vial_20ml_1": {
+   "place": "storage_pad",
+   "position": "P1"
+  },
+  "bottle_100ml_1": {
+   "place": "storage_pad",
+   "position": "P2"
+  },
+  "hs_vial_20ml_2": {
+   "place": "storage_pad",
+   "position": "P3"
+  },
+  "hs_vial_20ml_3": {
+   "place": "storage_pad",
+   "position": "P4"
+  },
+  "beaker_100ml_1": {
+   "place": "storage_pad",
+   "position": "P5"
+  },
+  "erlenmeyer_100ml_1": {
+   "place": "storage_pad",
+   "position": "P6"
+  },
+  "buchner_1": {
+   "place": "reagent_shelf_a",
+   "position": "S3-03"
+  },
+  "buchner_2": {
+   "place": "reagent_shelf_a",
+   "position": "S3-04"
+  },
+  "filter_flask_1": {
+   "place": "reagent_shelf_a",
+   "position": "S3-05"
+  },
+  "filter_flask_2": {
+   "place": "reagent_shelf_a",
+   "position": "S3-06"
+  }
+ },
+ "notes": [
+  "variant hood = the base inventory + two pads of the hood nearer to the robot (P2 x 13.360 -> 13.320, P3 x 13.235 -> 13.2235) + three gold_changes (which flask and the beaker on which pad). Chosen with HOST2_ROOM_INVENTORY=l6_lab1_acetanilide_campaign=hood; verb list rua/host2/checks/room/lab1_acetanilide_hood_verbs.json; every verb keeps its number.",
+  "variant hood_bench = hood + one gold_change (the last one): the product vial goes from the balance over bench_pad:P1 to the reagent cabinet, so the cabinet is opened while the robot need not go to the balance any more. Chosen with HOST2_ROOM_INVENTORY=l6_lab1_acetanilide_campaign=hood_bench; three more verbs, all numbers up to k 418 as in hood.",
+  "variant hood_bench_pump = hood_bench, but the vessel a funnel is scraped into (100 mL flask, watch glass) stands at the pump beside the funnel (its own intermediate pad hood_pad:P5, the name the task's original answer uses) instead of in the hood 5.2 m behind the robot; and the 150 mm spatula and the micro spatula of the rack there have changed holes (tool_swap): in the middle of the narrow rack no hand gets round the first."
+ ],
+ "start_choices": [
+  [
+   "storage_pad:P1",
+   "storage_pad:P2",
+   "storage_pad:P3",
+   "storage_pad:P4",
+   "storage_pad:P5",
+   "storage_pad:P6"
+  ],
+  [
+   "reagent_shelf_a:S3-03",
+   "reagent_shelf_a:S3-04",
+   "reagent_shelf_a:S3-05",
+   "reagent_shelf_a:S3-06"
+  ]
+ ],
+ "same_unit": {
+  "reagent_cabinet": "glassware_cabinet"
+ },
+ "gold_changes": [
+  [
+   "r robot place glassware_cabinet",
+   "r robot place reagent_shelf_a:S3-07",
+   "the used reflux tube goes to the open wire shelf: the room has no glassware cabinet (same zone, nothing else of the gold changes)"
+  ],
+  [
+   "r robot place hood_syringe_stand:base_2",
+   "r robot goto workup\nr robot place workup_pad:P1\nr robot goto fume_hood",
+   "the emptied funnel goes to the workup bench: the build's stand is a bench beside its hood, the room has none there"
+  ],
+  [
+   "r robot place hood_syringe_stand:base_3",
+   "r robot goto workup\nr robot place workup_pad:P2\nr robot goto fume_hood",
+   "as above, the second funnel"
+  ],
+  [
+   "M1D=$(wg)\nr run mt_xpr204e door open\nr robot pick $V\nr robot goto fume_hood\nr robot place hood_pad:P1",
+   "M1D=$(wg)\nr run mt_xpr204e door open\nr robot pick $V\nr robot place bench_pad:P2\nr robot goto fume_hood",
+   "the emptied aniline vial stays by the balance after its last weighing (it is not used again): the hood needs that room for the stand with the pipettes"
+  ],
+  [
+   "r robot place bench_pad:P2",
+   "r robot place bench_pad:P1",
+   "the reference bottle takes the bench pad that is free then (the vial stands at P2)"
+  ],
+  [
+   "r robot pour --to waste_aq_recryst --all\nr robot place hood_pad:P3",
+   "r robot pour --to waste_aq_recryst --all\nr robot place hood_pad:P2",
+   "the emptied first filter flask goes to the back pad. 12-23: the item that stays longest stands behind, the later ones before it: a hand sets the second flask down with nothing before it"
+  ],
+  [
+   "r robot pour --to waste_aq_recryst --all\nr robot place hood_pad:P2",
+   "r robot pour --to waste_aq_recryst --all\nr robot place hood_pad:P3",
+   "the emptied second filter flask goes to the front pad. 12-23: the item that stays longest stands behind, the later ones before it: a hand sets the second flask down with nothing before it"
+  ],
+  [
+   "r robot pick beaker_100ml_1\nr robot place hood_pad:P2",
+   "r robot pick beaker_100ml_1\nr robot place hood_pad:P3",
+   "the beaker with the rinse water (three set-downs) stands on the front pad: the first flask stands on the back one. 12-23: the item that stays longest stands behind, the later ones before it: a hand sets the second flask down with nothing before it"
+  ],
+  [
+   "M4=$(wg)\nr run mt_xpr204e door open\nr robot goto storage\nr robot open-door reagent_cabinet\nr robot goto bench\nr robot pick $PV\nr robot goto storage",
+   "M4=$(wg)\nr run mt_xpr204e door open\nr robot pick $PV\nr robot place bench_pad:P1\nr robot goto storage\nr robot open-door reagent_cabinet\nr robot goto bench\nr robot pick $PV\nr robot goto storage",
+   "the weighed product vial is set down on the bench before the reagent cabinet is opened and taken from there. 12-23 (a person shuts the cabinet first): with the cabinet open its leaf stands 3 cm behind the robot's place at the balance, and the way there met it with 220 N"
+  ],
+  [
+   "r robot pick waste_aq_recryst\nr robot goto workup\nr robot place ws_recryst:P6\nr robot goto fume_hood\nr robot pick $RX\nr robot place $RX_HOME",
+   "r robot pick $RX\nr robot place $RX_HOME\nr robot pick waste_aq_recryst\nr robot goto workup\nr robot place ws_recryst:P6\nr robot goto fume_hood",
+   "the empty reaction flask goes back to its stand while the robot is at the hood, before the waste bottle is carried away: one walk less there, one more to the flask at the pump, so all other steps keep their numbers. 12-24 an earlier check"
+  ]
+ ],
+ "station_shift": {
+  "binder_vd56": -0.2
+ },
+ "arrange": {
+  "pads_fume_hood": {
+   "shift": 0.2,
+   "cut": 0.04,
+   "at": {
+    "body ice_bath": [
+     13.3137,
+     1.345
+    ],
+    "pad hood_pad:P6": [
+     13.3177,
+     1.537
+    ],
+    "pad hood_pad:R1": [
+     13.2077,
+     1.537
+    ],
+    "pad hood_pad:P1": [
+     13.2235,
+     1.077
+    ],
+    "pad hood_pad:P4": [
+     13.2235,
+     1.177
+    ],
+    "pad hood_pad:P3": [
+     13.2235,
+     0.977
+    ],
+    "pad hood_pad:P2": [
+     13.32,
+     0.977
+    ],
+    "tools fume_hood": [
+     13.512,
+     0.9215,
+     -90
+    ]
+   }
+  },
+  "pads_analysis": {
+   "shift": 2.375,
+   "at": {
+    "pad analysis_pad:P1": [
+     0.387,
+     7.67
+    ],
+    "pad analysis_pad:P3": [
+     0.577,
+     7.47
+    ]
+   }
+  },
+  "pads_bench": {
+   "shift": -0.85,
+   "cut": 0.02,
+   "at": {
+    "pad bench_pad:P5": [
+     1.75,
+     14.4123
+    ],
+    "pad bench_pad:P1": [
+     1.75,
+     14.5573
+    ],
+    "pad bench_pad:P2": [
+     1.75,
+     14.7023
+    ],
+    "pad bench_pad:P3": [
+     1.605,
+     14.6323
+    ],
+    "pad bench_pad:P4": [
+     1.605,
+     14.4823
+    ],
+    "tools bench": [
+     2.175,
+     14.625
+    ]
+   }
+  },
+  "vacuubrand_pc3001_vario_select": {
+   "shift": -0.2,
+   "at": {
+    "stand vacuubrand_pc3001_vario_select:filter_flask": [
+     7.663,
+     2.7
+    ],
+    "pad hood_pad:P5": [
+     7.8355,
+     2.7
+    ],
+    "tools fume_hood": [
+     7.5105,
+     2.775
+    ]
+   }
+  }
+ },
+ "record_shift": {
+  "water_ultrapure_1l": [
+   0.56,
+   0.8925,
+   -0.4215
+  ]
+ },
+ "text_world_spots": {
+  "hood_pad:P5": "vacuubrand_pc3001_vario_select"
+ },
+ "tool_rack": [
+  "fume_hood"
+ ],
+ "held_on_rod": {
+  "spatula": 10
+ },
+ "tool_swap": {
+  "fume_hood": [
+   [
+    "spatula",
+    "microspatula"
+   ]
+  ]
+ }
+}

@@ -163,8 +163,10 @@ class SpectroscopyAdapter(ClassAdapter):
         'PURGE_NOT_READY': ('PURGE_NOT_READY', '{inst} needs the nitrogen purge flowing and the air flushed out of the optics before the '
                             'lamp may be switched on (ozone and oxygen absorption below 200 nm).',
                             'start the purge and wait for it: `chemlab run {inst} purge 5L/min --wait`, then `source on --wait`.'),
-        'INSUFFICIENT_PURGE': ('INSUFFICIENT_PURGE', 'the nitrogen flow of {inst} is too low for the shortest wavelength of the method.',
-                               'raise the purge (`chemlab run {inst} purge 15L/min --wait`) or start the scan at a longer wavelength.'),
+        'INSUFFICIENT_PURGE': ('INSUFFICIENT_PURGE', 'the nitrogen flow of {inst} is too low for the shortest wavelength of the method '
+                               '(manual: 2 L/min down to 185 nm, 5 L/min down to 180 nm, 15 L/min down to 175 nm, more than 15 L/min below).',
+                               'raise the purge to the rate for your shortest wavelength (e.g. `chemlab run {inst} purge 5L/min --wait` for a scan '
+                               'down to 180 nm) or start the scan at a longer wavelength.'),
         'PURGE_REQUIREMENT_UNKNOWN': ('OUT_OF_RANGE', 'no purge flow is documented for wavelengths that short on {inst}.',
                                       'keep the method at 170 nm or longer.'),
         'BLANK_REQUIRED': ('BLANK_REQUIRED', '{inst} has no blank recorded with the current method and cell.',
@@ -585,6 +587,10 @@ class SpectroscopyAdapter(ClassAdapter):
                 ctx.fail(invalid('UNKNOWN_SETTING', '%s has no %s %r here.' % (self.instrument_id, what, k), 'see `chemlab help %s %s`.' % (self.instrument_id, ctx.verb.name)))
             if native in out:
                 ctx.fail(invalid('REPEATED_SETTING', '%s is given twice.' % k, 'give it once.'))
+            if k in keys and keys[k].get('ppm') and v.strip().lower().endswith('ppm'):   # a chemical shift
+                out[native] = self.ppm_to_offset(ctx, keys[k]['ppm'], v, k)
+                given.append((k, native))
+                continue
             try:
                 out[native] = self.parse_setting(v, props[native], kind, k)
             except Exception as exc:                                             # noqa: BLE001 - usage errors pass through ctx.fail
@@ -593,6 +599,22 @@ class SpectroscopyAdapter(ClassAdapter):
                 raise
             given.append((k, native))
         return out, given
+
+    def ppm_to_offset(self, ctx, cap, text, what):
+        """KEY=1.2ppm -> the frequency offset (Hz) on the instrument's own ppm axis: offset = (delta - reference) x observe frequency (MHz),
+        with the observe frequency and the reference shift of the last spectrum (fix round G, G2: the Spinsolve software works in ppm)."""
+        m = re.fullmatch(NUM + r'\s*ppm', text.strip(), flags=re.I)
+        if not m:
+            ctx.fail(invalid('BAD_NUMBER', '%s=%s is not a chemical shift.' % (what, text), 'write e.g. %s=1.2ppm (or a frequency offset, %s=-384Hz).' % (what, what)))
+        r = ctx.call(cap, {}, 'read the ppm axis of the spectrum (%s)' % cap, query=True)
+        rec = r.get('result') if isinstance(r.get('result'), dict) else {}
+        nu0, ref = rec.get('observe_frequency_hz'), rec.get('reference_shift_ppm')
+        if ctx.dry_run:
+            return 0.0
+        if not (finite(nu0) and finite(ref)):
+            ctx.fail(refused('NO_PPM_AXIS', '%s has no spectrum with a ppm axis yet.' % self.instrument_id,
+                             'measure first, or give the range as frequency offsets (Hz).'))
+        return round((float(m.group(1)) - ref) * nu0 / 1e6, 9)
 
     # ------------------------------------------------------------------ handlers
     def h_source(self, ctx, p):
@@ -780,7 +802,7 @@ class SpectroscopyAdapter(ClassAdapter):
                 text += 'read it: `chemlab run %s spectrum`\n' % self.instrument_id
             return {'text': text, 'json': {'done': True, 'result': brief}}
         job = self.make_job(ctx, what)
-        if p.get('wait'):
+        if p.get('wait') or self.param('wait_default'):                     # a member whose scans are short waits by default (FT-IR)
             w = job.wait_reply(ctx.core, ctx.req, p.get('max') or 3600.0)
             ctx.refresh()
             text = '%s: %s\n%s' % (job.handle, what, w['text'])
@@ -881,6 +903,14 @@ class SpectroscopyAdapter(ClassAdapter):
             if disp:                                                        # the position in the usual unit (nm, cm-1, mT, ...)
                 for d, q in (('max', hi), ('min', lo)):
                     js[d].update(at=round(q[0] / disp[1], 9), unit=disp[0])
+        x2 = get_path(rec, spec['x2']) if spec.get('x2') else None              # a second axis (NMR chemical shift, ppm)
+        if isinstance(x2, list) and len(x2) == len(x) and x2 and all(finite(v) for v in x2):
+            u2 = spec.get('x2_unit', '')
+            lines.append('  %s axis: %g to %g %s (same points)%s' % (spec.get('x2_name', 'second'), round(x2[0], 4), round(x2[-1], 4), u2,
+                         ('; maximum at %g %s' % (round(x2[x.index(js['max']['x'])], 4), u2)) if js.get('max') and js['max']['x'] in x else ''))
+            js['x2'], js['x2_name'], js['x2_unit'] = x2, spec.get('x2_name'), u2
+            if js.get('max') and js['max']['x'] in x:
+                js['max']['x2'] = x2[x.index(js['max']['x'])]
         for k in spec.get('fields') or []:
             v = get_path(rec, k)
             if v is not None:

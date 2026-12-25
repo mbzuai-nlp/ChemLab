@@ -45,7 +45,7 @@ import gc_runtime as legacy  # noqa: E402
 
 PROTOCOL_VERSION = '1.0.0'
 ASSET_TYPE_ID = 'instrument.agilent_7890b_ssl_fid'
-ASSET_VERSION = '1.1.2'
+ASSET_VERSION = '1.1.4'                                                   # 1.1.4 (2026-11-01): oven door hinge without joint friction, damping 1.2 (joint data only); 1.1.3 (2026-10-28): trusted-host world vial (host_load_vial)
 ASSET_DIR = ROOT / 'assets/GC7890B'
 C0 = 273.15
 ML_MIN = 1e-6 / 60.0                                                     # 1 mL/min in m3/s
@@ -576,6 +576,85 @@ class GC7890BRuntime:
             raise ActionRejected('ACCESS_DENIED')
         return GC7890BSession(self, name)
 
+    # ---- trusted host: the sample vial the syringe draws from (1.1.3, world bridge)
+    def host_load_vial(self, composition_kg, column='nonpolar', truth=None):
+        """Trusted host (not an agent capability): the vial at the syringe holds composition_kg (spectral-library compound ids -> kg).
+        Each compound becomes a process species with the GC 8890B template fingerprint of the model column (NIST retention index ->
+        k_ref / delta_h / FID response, scripts/basic40_templates/agilent_gc8890b.py; the same 30 m x 0.25 mm x 0.25 um column as
+        this configuration's default); the vial's previous contents leave the instrument (returned in the result).  Species already
+        in the process keep their entry, so bands of an earlier injection still elute.  Refused while the syringe holds sample or is
+        in the inlet (the operator changes the vial with an empty syringe at the vial).  An empty composition ({}) empties the vial."""
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from scripts.basic40_templates import agilent_gc8890b as tpl
+        if self.gc.syringe_inserted or any(v > 0 for v in self.gc.syringe.values()):
+            raise ActionRejected('SYRINGE_NOT_EMPTY')
+        if composition_kg == {}:                                           # the vial taken away: nothing to draw from
+            template = dict(composition_kg={}, fingerprints={})
+        else:
+            template = tpl.validate_sample(composition_kg, column=column, injection_fraction=1.0)    # ValueError for unknown ids / masses
+        returned = {k: v for k, v in self.gc.vial.items() if v > 0}
+        species = self._template_species(template)
+        self.gc.vial = {name: float(template['composition_kg'].get(name, 0.0)) for name in species}
+        self.vial_truth = dict(truth or {})
+        self.revision += 1
+        return dict(loaded={k: v for k, v in self.gc.vial.items() if v > 0}, returned_kg=returned, column=column)
+
+    def _template_species(self, template):
+        """Process species for a validated template (GC 8890B fingerprints); species already present keep their entry."""
+        species = dict(self.gc.species)
+        for sid, fp in template['fingerprints'].items():
+            species[sid] = legacy.Species(sid, float(fp['k_ref']), float(fp['delta_h_J_mol']), float(fp['response_C_kg']),
+                                          float(fp['reference_temperature_K']))
+        self.gc.species = species
+        for name in species:
+            self.gc.vial.setdefault(name, 0.0)
+            self.gc.syringe.setdefault(name, 0.0)
+            self.gc.liner.setdefault(name, 0.0)
+            self.gc.ledger.setdefault(name, dict(injected_kg=0.0, split_vent_kg=0.0, septum_purge_kg=0.0, column_loaded_kg=0.0,
+                                                 eluted_kg=0.0, flame_off_eluted_kg=0.0))
+        return species
+
+    # ---- trusted host: an inlet front end (pyrolyzer, thermal desorber, headspace transfer line) on the S/SL inlet (1.1.3)
+    def host_ready_for_injection(self):
+        """Trusted host: the GC's ready signal to a front end - powered, no run going, no not-ready reason (the status the front end's
+        GC-ready input reads on the remote cable)."""
+        return bool(self.gc.powered and self.run['state'] == 'idle' and not self.gc.running and not self.gc.not_ready_reasons())
+
+    def host_inlet_injection(self, composition_kg, column='nonpolar', start_run=True, source='front_end'):
+        """Trusted host: a front end mounted on the split/splitless inlet delivers composition_kg (spectral-library compound ids -> kg)
+        into the liner now, as the syringe plunger does (split / splitless transfer, septum-purge loss and the mass ledger as for a
+        syringe injection); with start_run the GC run starts first as a remote START would (the checks of run.start: power, sleep,
+        readiness; BUSY while a run goes).  Species get the GC 8890B template fingerprints of the model column (as host_load_vial)."""
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from scripts.basic40_templates import agilent_gc8890b as tpl
+        template = tpl.validate_sample(composition_kg, column=column, injection_fraction=1.0)    # ValueError for unknown ids / masses
+        if start_run:
+            if self.run['state'] in ('run', 'condition', 'blank') or self.gc.running:
+                raise ActionRejected('BUSY')
+            self._need_on()
+            if self.sleeping:
+                raise ActionRejected('NOT_READY')
+        self._template_species(template)
+        if start_run:
+            self._start()                                                   # NOT_READY when the GC is not ready (state unchanged)
+            self.run_owner = None                                           # a remote start belongs to no agent
+        g = self.gc
+        injected = {}
+        for name, kg in template['composition_kg'].items():
+            loss = kg * g.method.septum_sample_loss_fraction
+            g.liner[name] += kg - loss
+            g.ledger[name]['injected_kg'] += kg
+            g.ledger[name]['septum_purge_kg'] += loss
+            injected[name] = kg
+        if g.injection_time_s is None:
+            g.injection_time_s = g.time_s
+        g.events.append({'time_s': g.time_s, 'action': 'inlet_injection', 'component_id': 'septum', 'arguments': {'source': str(source)}})
+        self._event('Injection from %s' % source)
+        self.revision += 1
+        return dict(run=self.run['state'], injected_kg=injected, source=str(source))
+
     # ---- state helpers
     def _on(self):
         return self.gc.powered
@@ -986,14 +1065,14 @@ class GC7890BRuntime:
         self.run_owner = self._starter()
         self._event('Condition run started')
 
-    # ---- run ownership (lead rule 2026-10-19; the real GC has no caller concept)
+    # ---- run ownership (rule 2026-10-19; the real GC has no caller concept)
     def _starter(self):
         """The agent whose command (or panel key) starts a run owns it; runs started by the clock table / schedule inside sim.step have no owner."""
         return self._caller if self._principals.get(self._caller) == 'agent' else None
 
     def _foreign_run(self, capability_id, args):
         """True when the calling agent would stop or change a run (run, post run, blank or condition run) another agent started.  Physical
-        actions (the main power switch and the mains plug, lead clarification 10-19; oven door, gases, syringe) and the evaluator are not
+        actions (the main power switch and the mains plug, clarification 10-19; oven door, gases, syringe) and the evaluator are not
         restricted; the GC reacts through its own rules (power off ends the run)."""
         caller = self._caller
         if self.run_owner is None or caller is None or caller == self.run_owner or self._principals.get(caller) != 'agent':
@@ -2258,6 +2337,7 @@ LIMITATIONS = [
     '运行归属（负责人规则2026-10-19，仿真规则，真实GC没有调用者概念）：由某agent（Start键、run.start、column_comp.run、schedule.wake_now）启动的运行（含Post Run、空白运行与CONDITION运行）属于该agent；运行期间另一agent停止或修改该运行（Stop、Prep Run、Start、方法载入、柱箱/进样口/柱/检测器/模拟输出设定、配置、校准、序列控制、休眠/唤醒、清除关断、重启）在面板与直接调用两条路径上都被拒（ACCESS_DENIED，状态不变），面板最后一行显示“Run belongs to another user”最多5 s（措辞为假设）；主电源开关与插拔电源线（硬开关，负责人澄清10-19）、柱箱门、气体与针筒等物理动作不受限制：关掉电源时运行按断电结束；评测者不受限制；时钟表/日程在sim.step中启动的运行不属于任何agent。',
     '面板层（panel.*）：按panel_ui.json（手册页码证据）实现4×32字符显示、12个状态灯、63个按键与电源开关；Advanced Operation Manual中的参数行名称与顺序为假设（spec中标注）；手势不推进仿真时钟。',
     '场景：URDF/GLB有本体、柱箱门、检测器护罩、启动/停止键、参数键组（整体一个网格）、显示屏与电源开关；单个按键与状态灯没有独立网格（几何缺失，见各组件说明）；屏幕纹理与按键关节触发属于后续Matterix步骤。',
+    '物料世界（1.1.3）：受信宿主可用host_load_vial(composition_kg)把针筒所取样品瓶换成真实组成（光谱库化合物id→kg）：每个化合物按GC 8890B模板的模型柱指纹（NIST保留指数→k_ref/ΔH/FID响应，假设的柱校准）成为过程物种，原合成物种保留（在柱中的色带照常流出）；仅在针筒为空且不在进样口时允许（SYRINGE_NOT_EMPTY）。入口前端（裂解器、热脱附、顶空传输线）可用host_inlet_injection把组成直接送入衬管（同针筒进样的分流/不分流与账本，可先按远程START启动运行），host_ready_for_injection给前端GC-ready信号。没有数据系统：结果仍只有实时FID信号。',
 ]
 
 

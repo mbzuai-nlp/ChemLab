@@ -549,6 +549,45 @@ class RenderAndEvidence(unittest.TestCase):
         (OUT / 'renders.json').write_text(json.dumps({k: f'outputs/panel_ui/ohaus_spx2201/{k}.png' for k in ('home', 'menu', 'error')}, indent=1) + '\n')
 
 
+
+class FixRoundI(unittest.TestCase):
+    """Fix (2026-10-27, pilotH): in a digit entry only the highlighted digit flashes (manual rev F p.9 'the stored value then displays
+    with the first digit highlighted ... Press Yes to accept and highlight the next digit'), not the whole value; the key help names the rule."""
+
+    def _blank_positions(self, g):
+        seen = set()
+        for _ in range(4):                                                         # both blink phases (period 1 s)
+            f = g.frame()['displays']['lcd']['fields']['main']
+            seen |= {i for i, (a, b) in enumerate(zip(f['text'], f['shown'])) if a != b}
+            g.step(0.25)
+        return seen
+
+    def test_only_the_highlighted_digit_flashes(self):
+        g = Rig()
+        for _ in range(2):
+            g.hold(BACK)
+            if g.screen() != 'home':
+                g.keys(EXIT)
+        g.hold(BACK)
+        g.keys(YES, YES)                                                           # [Set. Lo] -> the stored value, first digit highlighted
+        self.assertEqual(g.frame()['displays']['lcd']['fields']['main']['text'], '00000.0')
+        self.assertEqual(self._blank_positions(g), {0})
+        g.keys(YES, YES)                                                           # third digit highlighted
+        self.assertEqual(self._blank_positions(g), {2})
+        g.keys(NO)                                                                 # +1 on the highlighted digit
+        self.assertEqual(g.frame()['displays']['lcd']['fields']['main']['text'], '00100.0')
+        self.assertEqual(self._blank_positions(g), {2})
+        g.main()                                                                   # frame and pixels agree in this phase
+
+    def test_key_help_names_the_digit_rule(self):
+        names = {k: SPEC['inputs'][k].get('name', '') for k in (YES, NO, BACK, EXIT)}
+        self.assertIn('accepts the flashing digit', names[YES])
+        self.assertIn('+1 per press', names[NO])
+        self.assertIn('Mode (hold', names[BACK])
+        for n in names.values():
+            self.assertIn('manual p.6', n)
+
+
 class SurveyCoverage(unittest.TestCase):
     def test_zz_all_survey_procedures_done(self):
         if not DONE_TASKS:

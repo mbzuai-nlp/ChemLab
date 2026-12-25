@@ -1,0 +1,7740 @@
+{
+ "task": "l6_lab3_calcination",
+ "made": "2026-12-23 23:55:23",
+ "how": "the task's gold command list run through the chemlab terminal (robot_harness Session + gold agent) with rua.host2.labtask.executor.LabTaskExecutor and the record runner: every robot verb answered success, the text world goes on as in text mode; verbs from the executor tables (robot_harness/executors/rua.py VERB_CLASS_OF, index_gesture, instruction_for) and the frozen lab's offline gesture planner (rua.isaac.index._ops); base moves made explicit from the room's station table (chemlab world/lab_stations.plan)",
+ "gold_run": {
+  "passed": true,
+  "score": 1.0,
+  "ended": "submit",
+  "commands": 277,
+  "lab_time_s": 33865.446,
+  "world_seed": 101
+ },
+ "start_station": "pads_bench",
+ "totals": {
+  "commands": 277,
+  "commands_needing_robot": 143,
+  "commands_text_only": 134,
+  "robot_verbs": 376,
+  "verbs_by_class": {
+   "press": 125,
+   "base": 93,
+   "pick": 62,
+   "place": 62,
+   "door": 12,
+   "scrape": 7,
+   "uncap": 5,
+   "recap": 5,
+   "pour": 5
+  },
+  "base_moves": 93,
+  "verbs_spanning_two_stations": 0,
+  "stations_visited": [
+   "nabertherm_l9",
+   "ws_furnace",
+   "desiccator_a2",
+   "mt_xpr204e",
+   "pads_bench",
+   "standards_cabinet",
+   "pads_characterization",
+   "antonpaar_autosorb6100",
+   "reagent_shelf_a",
+   "pads_analysis",
+   "rigaku_miniflex600_external_cooling",
+   "glassware_cabinet",
+   "ws_powder"
+  ],
+  "n_stations": 13,
+  "items": [
+   "autosorb_tube_1",
+   "autosorb_tube_2",
+   "bet_ref_alumina",
+   "bottle_100ml_1",
+   "caco3_1kg",
+   "crucible_1",
+   "crucible_2",
+   "waste_solid_powder",
+   "xrd_holder_1"
+  ],
+  "n_items": 9,
+  "instruments_gestured": [
+   "mt_xpr204e",
+   "nabertherm_l9"
+  ],
+  "instruments_with_items_placed_in": [
+   "antonpaar_autosorb6100",
+   "mt_xpr204e",
+   "nabertherm_l9",
+   "rigaku_miniflex600_external_cooling"
+  ],
+  "instruments_touched": [
+   "antonpaar_autosorb6100",
+   "mt_xpr204e",
+   "nabertherm_l9",
+   "rigaku_miniflex600_external_cooling"
+  ],
+  "storage_units_with_doors": [
+   "glassware_cabinet",
+   "standards_cabinet"
+  ],
+  "places_put_down_at": [
+   "analysis_pad:P3",
+   "analysis_pad:P4",
+   "antonpaar_autosorb6100:tube_1",
+   "antonpaar_autosorb6100:tube_2",
+   "bench_pad:P1",
+   "bench_pad:P2",
+   "bench_pad:P3",
+   "bench_pad:P4",
+   "bench_pad:P5",
+   "characterization_pad:P1",
+   "characterization_pad:P2",
+   "characterization_pad:P3",
+   "characterization_pad:P4",
+   "desiccator_a2:P1-01",
+   "desiccator_a2:P1-02",
+   "desiccator_a2:P1-03",
+   "mt_xpr204e:pan",
+   "nabertherm_l9:hearth_1",
+   "nabertherm_l9:hearth_3",
+   "reagent_shelf_a:S1-01",
+   "rigaku_miniflex600_external_cooling:sample",
+   "solid_tray:S7",
+   "standards_cabinet:S1-02",
+   "ws_furnace:P1",
+   "ws_furnace:P2",
+   "ws_powder:P8"
+  ],
+  "instrument_verbs_by_source": {
+   "asset gesture": 8,
+   "gesture planner": 125
+  },
+  "asset_gesture_verbs": {
+   "nabertherm_l9 door.open -> door": 4,
+   "nabertherm_l9 door.close -> door": 4
+  },
+  "text_side_ops": 24,
+  "text_world_walks": 83,
+  "text_world_travel_m": 721.19
+ },
+ "symbolic_instrument_ops": [
+  {
+   "instrument": "nabertherm_l9",
+   "capability": "thermal.set_temperature",
+   "count": 6,
+   "why": "thermal.set_temperature: class P, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "antonpaar_autosorb6100",
+   "capability": "guard.set",
+   "count": 4,
+   "why": "guard.set: class M, no gesture model yet (symbolic); guard.set: text-side: stays the lab's until a hand has done it (an earlier check: as built the screen swings into the instrument's own dewar, neither way done; as repaired (cover_repairs.py) opened 3 of 3, shut 5 of 5 by hand)",
+   "text_side_because": "stays the lab's until a hand has done it (an earlier check: as built the screen swings into the instrument's own dewar, neither way done; as repaired (cover_repairs.py) opened 3 of 3, shut 5 of 5 by hand)"
+  },
+  {
+   "instrument": "antonpaar_autosorb6100",
+   "capability": "dewar.set",
+   "count": 4,
+   "why": "dewar.set: class M, no gesture model yet (symbolic); dewar.set: text-side: autosorb 6100: the analysis Dewar stands on the instrument's own elevator, raised and lowered by the instrument ('the Dewar goes down during the helium removal step', quick_guide__dku_autosorb6100_sop_zh, section 2.9)",
+   "text_side_because": "autosorb 6100: the analysis Dewar stands on the instrument's own elevator, raised and lowered by the instrument ('the Dewar goes down during the helium removal step', quick_guide__dku_autosorb6100_sop_zh, section 2.9)"
+  },
+  {
+   "instrument": "rigaku_miniflex600_external_cooling",
+   "capability": "access.set_door_angle",
+   "count": 4,
+   "why": "access.set_door_angle: class M, no gesture model yet (symbolic); access.set_door_angle: text-side: stays the lab's until a hand has done it (an earlier check: as built 19 mm behind the door's bar, not opened in 3 tries; with 32 mm (HOST2_XRD_DOOR, rua/host2/xrd_door.py) opened 3 of 3, shut 3 of 3 by hand)",
+   "text_side_because": "stays the lab's until a hand has done it (an earlier check: as built 19 mm behind the door's bar, not opened in 3 tries; with 32 mm (HOST2_XRD_DOOR, rua/host2/xrd_door.py) opened 3 of 3, shut 3 of 3 by hand)"
+  },
+  {
+   "instrument": "antonpaar_autosorb6100",
+   "capability": "sample0.set",
+   "count": 3,
+   "why": "sample0.set: class M, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "antonpaar_autosorb6100",
+   "capability": "sample1.set",
+   "count": 3,
+   "why": "sample1.set: class M, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  }
+ ],
+ "not_expanded_by_the_executor_tables": {
+  "robot_verbs": [],
+  "storage_door_verbs": "open-door / close-door: not in the executor's VERB_CLASS_OF; mapped here to the 'door' pack (the unit's hinged doors to the text world's angle) - source 'labtask door map'",
+  "instrument_ops_without_gesture": [
+   "antonpaar_autosorb6100 dewar.set",
+   "antonpaar_autosorb6100 guard.set",
+   "antonpaar_autosorb6100 sample0.set",
+   "antonpaar_autosorb6100 sample1.set",
+   "nabertherm_l9 thermal.set_temperature",
+   "rigaku_miniflex600_external_cooling access.set_door_angle"
+  ],
+  "why": {}
+ },
+ "commands": [
+  {
+   "i": 1,
+   "command": "r() { echo \"+ chemlab $*\"; chemlab \"$@\"; }",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 2,
+   "command": "rq() { echo \"+ chemlab $*\" >&2; chemlab \"$@\" >&2; }",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 3,
+   "command": "# the held container onto the XPR204E (robot at the bench): prints its gross mass in g, holds it again afterwards\nweigh() {\n  rq run mt_xpr204e door open\n  rq robot place mt_xpr204e:pan\n  rq run mt_xpr204e door close\n  chemlab run mt_xpr204e weigh --stable --json > w.json\n  jq '.gross_kg * 1000' w.json\n  rq run mt_xpr204e door open\n  rq robot pick \"$1\"\n  rq run mt_xpr204e door close\n}",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 4,
+   "command": "job() { chemlab \"$@\" --json | jq -r .job; }",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 5,
+   "command": "# phases of a pattern: a library phase is present when at least 80 % of its reflections stronger than 30 % (10-60 deg 2theta)\n# have measured intensity above 3 % of the pattern's maximum within 0.1 deg\nphase_score() {\n  chemlab call rigaku_miniflex600_external_cooling template.read --phase_id $2 --json --full > ref_$2.json\n  jq -n --slurpfile p $1 --slurpfile r ref_$2.json '\n    ($p[0].result.samp",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 6,
+   "command": "r run mt_xpr204e power on",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 7,
+   "command": "# 1. crucibles to constant mass: fired empty at 950 C, cooled in the desiccator, weighed; twice\nr robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 8,
+   "command": "r run nabertherm_l9 door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 1,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "nabertherm_l9",
+     "station": "nabertherm_l9",
+     "instruction": "Move the robot to nabertherm_l9.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 2,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door",
+     "instrument": "nabertherm_l9",
+     "target": 1.5708,
+     "station": "nabertherm_l9",
+     "instruction": "Open the door of nabertherm_l9 to 1.571 rad.",
+     "source": "asset gesture",
+     "capability": "door.open",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": "door_joint",
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "command": "r robot pick crucible_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 3,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_furnace",
+     "station": "ws_furnace",
+     "instruction": "Move the robot to ws_furnace.",
+     "source": "room walk",
+     "from_station": "nabertherm_l9"
+    },
+    {
+     "k": 4,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "ws_furnace",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "ws_furnace:P1"
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "command": "r robot place nabertherm_l9:hearth_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 5,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "nabertherm_l9",
+     "station": "nabertherm_l9",
+     "instruction": "Move the robot to nabertherm_l9.",
+     "source": "room walk",
+     "from_station": "ws_furnace"
+    },
+    {
+     "k": 6,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "nabertherm_l9:hearth_1",
+     "station": "nabertherm_l9",
+     "instruction": "Place crucible_1 at nabertherm_l9:hearth_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "command": "r robot pick crucible_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 7,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_furnace",
+     "station": "ws_furnace",
+     "instruction": "Move the robot to ws_furnace.",
+     "source": "room walk",
+     "from_station": "nabertherm_l9"
+    },
+    {
+     "k": 8,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "ws_furnace",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "ws_furnace:P2"
+    }
+   ]
+  },
+  {
+   "i": 12,
+   "command": "r robot place nabertherm_l9:hearth_3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 9,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "nabertherm_l9",
+     "station": "nabertherm_l9",
+     "instruction": "Move the robot to nabertherm_l9.",
+     "source": "room walk",
+     "from_station": "ws_furnace"
+    },
+    {
+     "k": 10,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "nabertherm_l9:hearth_3",
+     "station": "nabertherm_l9",
+     "instruction": "Place crucible_2 at nabertherm_l9:hearth_3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 13,
+   "command": "r run nabertherm_l9 door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 11,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door",
+     "instrument": "nabertherm_l9",
+     "target": 0.0,
+     "station": "nabertherm_l9",
+     "instruction": "Close the door of nabertherm_l9 to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "door.close",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": "door_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 14,
+   "command": "r run nabertherm_l9 set-temp 950C",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "nabertherm_l9",
+     "capability": "thermal.set_temperature",
+     "op": "set-temp",
+     "why": "thermal.set_temperature: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 15,
+   "command": "r run nabertherm_l9 wait-temp --max 3h",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 16,
+   "command": "r wait 30min",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 17,
+   "command": "r run nabertherm_l9 set-temp 25C",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "nabertherm_l9",
+     "capability": "thermal.set_temperature",
+     "op": "set-temp",
+     "why": "thermal.set_temperature: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 18,
+   "command": "r run nabertherm_l9 door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 12,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door",
+     "instrument": "nabertherm_l9",
+     "target": 1.5708,
+     "station": "nabertherm_l9",
+     "instruction": "Open the door of nabertherm_l9 to 1.571 rad.",
+     "source": "asset gesture",
+     "capability": "door.open",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": "door_joint",
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 19,
+   "command": "r run nabertherm_l9 wait-temp --to 150C --max 6h",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 20,
+   "command": "r robot pick crucible_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 13,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "nabertherm_l9",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "nabertherm_l9:hearth_1"
+    }
+   ]
+  },
+  {
+   "i": 21,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 22,
+   "command": "r robot place desiccator_a2:P1-01",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 14,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "desiccator_a2",
+     "station": "desiccator_a2",
+     "instruction": "Move the robot to desiccator_a2.",
+     "source": "room walk",
+     "from_station": "nabertherm_l9"
+    },
+    {
+     "k": 15,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "desiccator_a2:P1-01",
+     "station": "desiccator_a2",
+     "instruction": "Place crucible_1 at desiccator_a2:P1-01.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 23,
+   "command": "r robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 24,
+   "command": "r robot pick crucible_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 16,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "nabertherm_l9",
+     "station": "nabertherm_l9",
+     "instruction": "Move the robot to nabertherm_l9.",
+     "source": "room walk",
+     "from_station": "desiccator_a2"
+    },
+    {
+     "k": 17,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "nabertherm_l9",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "nabertherm_l9:hearth_3"
+    }
+   ]
+  },
+  {
+   "i": 25,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 26,
+   "command": "r robot place desiccator_a2:P1-02",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 18,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "desiccator_a2",
+     "station": "desiccator_a2",
+     "instruction": "Move the robot to desiccator_a2.",
+     "source": "room walk",
+     "from_station": "nabertherm_l9"
+    },
+    {
+     "k": 19,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "desiccator_a2:P1-02",
+     "station": "desiccator_a2",
+     "instruction": "Place crucible_2 at desiccator_a2:P1-02.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 27,
+   "command": "r wait 30min",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 28,
+   "command": "r robot pick crucible_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 20,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "desiccator_a2",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "desiccator_a2:P1-01"
+    }
+   ]
+  },
+  {
+   "i": 29,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 30,
+   "command": "A1=$(weigh crucible_1)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 21,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "desiccator_a2"
+    },
+    {
+     "k": 22,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_standby",
+     "instrument": "mt_xpr204e",
+     "target": "key_standby",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_standby key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "standby.set",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_standby",
+      "target": "key_standby"
+     }
+    },
+    {
+     "k": 23,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 24,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 25,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place crucible_1 at mt_xpr204e:pan.",
+     "source": "executor table"
+    },
+    {
+     "k": 26,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 27,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 28,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 29,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 30,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    },
+    {
+     "k": 31,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 32,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 31,
+   "command": "r robot place bench_pad:P3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 33,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 34,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "bench_pad:P3",
+     "station": "pads_bench",
+     "instruction": "Place crucible_1 at bench_pad:P3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 32,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 33,
+   "command": "r robot pick crucible_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 35,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "desiccator_a2",
+     "station": "desiccator_a2",
+     "instruction": "Move the robot to desiccator_a2.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 36,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "desiccator_a2",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "desiccator_a2:P1-02"
+    }
+   ]
+  },
+  {
+   "i": 34,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 35,
+   "command": "B1=$(weigh crucible_2)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 37,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "desiccator_a2"
+    },
+    {
+     "k": 38,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 39,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 40,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place crucible_2 at mt_xpr204e:pan.",
+     "source": "executor table"
+    },
+    {
+     "k": 41,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 42,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 43,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 44,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 45,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    },
+    {
+     "k": 46,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 47,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 36,
+   "command": "r robot place bench_pad:P4",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 48,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 49,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "bench_pad:P4",
+     "station": "pads_bench",
+     "instruction": "Place crucible_2 at bench_pad:P4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 37,
+   "command": "echo \"crucibles after firing 1: $A1 $B1\"",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 38,
+   "command": "# 2. second firing of the empty crucibles; meanwhile the BET reference check on the Autosorb (station 1)\nr robot pick crucible_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 50,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "bench_pad:P3"
+    }
+   ]
+  },
+  {
+   "i": 39,
+   "command": "r robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 40,
+   "command": "r robot place nabertherm_l9:hearth_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 51,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "nabertherm_l9",
+     "station": "nabertherm_l9",
+     "instruction": "Move the robot to nabertherm_l9.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 52,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "nabertherm_l9:hearth_1",
+     "station": "nabertherm_l9",
+     "instruction": "Place crucible_1 at nabertherm_l9:hearth_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 41,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 42,
+   "command": "r robot pick crucible_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 53,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "nabertherm_l9"
+    },
+    {
+     "k": 54,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "bench_pad:P4"
+    }
+   ]
+  },
+  {
+   "i": 43,
+   "command": "r robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 44,
+   "command": "r robot place nabertherm_l9:hearth_3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 55,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "nabertherm_l9",
+     "station": "nabertherm_l9",
+     "instruction": "Move the robot to nabertherm_l9.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 56,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "nabertherm_l9:hearth_3",
+     "station": "nabertherm_l9",
+     "instruction": "Place crucible_2 at nabertherm_l9:hearth_3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 45,
+   "command": "r run nabertherm_l9 door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 57,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door",
+     "instrument": "nabertherm_l9",
+     "target": 0.0,
+     "station": "nabertherm_l9",
+     "instruction": "Close the door of nabertherm_l9 to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "door.close",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": "door_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 46,
+   "command": "r run nabertherm_l9 set-temp 950C",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "nabertherm_l9",
+     "capability": "thermal.set_temperature",
+     "op": "set-temp",
+     "why": "thermal.set_temperature: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 47,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 48,
+   "command": "r robot open-door standards_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 58,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "standards_cabinet",
+     "station": "standards_cabinet",
+     "instruction": "Move the robot to standards_cabinet.",
+     "source": "room walk",
+     "from_station": "nabertherm_l9"
+    },
+    {
+     "k": 59,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "standards_cabinet:door",
+     "instrument": "standards_cabinet",
+     "target": "open",
+     "station": "standards_cabinet",
+     "instruction": "Open the door of standards_cabinet to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 49,
+   "command": "r robot pick bet_ref_alumina",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 60,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "bet_ref_alumina",
+     "instrument": null,
+     "target": null,
+     "station": "standards_cabinet",
+     "instruction": "Pick up bet_ref_alumina.",
+     "source": "executor table",
+     "from_place": "standards_cabinet:S1-02"
+    }
+   ]
+  },
+  {
+   "i": 50,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 51,
+   "command": "R1=$(weigh bet_ref_alumina)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 61,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "standards_cabinet"
+    },
+    {
+     "k": 62,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 63,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 64,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "bet_ref_alumina",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place bet_ref_alumina at mt_xpr204e:pan.",
+     "source": "executor table"
+    },
+    {
+     "k": 65,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 66,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 67,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 68,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 69,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "bet_ref_alumina",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up bet_ref_alumina.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    },
+    {
+     "k": 70,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 71,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 52,
+   "command": "r robot goto characterization",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 53,
+   "command": "r robot place characterization_pad:P1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 72,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 73,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "bet_ref_alumina",
+     "instrument": null,
+     "target": "characterization_pad:P1",
+     "station": "pads_characterization",
+     "instruction": "Place bet_ref_alumina at characterization_pad:P1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 54,
+   "command": "r run antonpaar_autosorb6100 unload --cell 1",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 55,
+   "command": "r robot pick autosorb_tube_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 74,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "antonpaar_autosorb6100",
+     "station": "antonpaar_autosorb6100",
+     "instruction": "Move the robot to antonpaar_autosorb6100.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 75,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "autosorb_tube_1",
+     "instrument": null,
+     "target": null,
+     "station": "antonpaar_autosorb6100",
+     "instruction": "Pick up autosorb_tube_1.",
+     "source": "executor table",
+     "from_place": "antonpaar_autosorb6100:tube_1"
+    }
+   ]
+  },
+  {
+   "i": 56,
+   "command": "r robot place characterization_pad:P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 76,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "antonpaar_autosorb6100"
+    },
+    {
+     "k": 77,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "autosorb_tube_1",
+     "instrument": null,
+     "target": "characterization_pad:P2",
+     "station": "pads_characterization",
+     "instruction": "Place autosorb_tube_1 at characterization_pad:P2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 57,
+   "command": "r robot uncap bet_ref_alumina",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 78,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "bet_ref_alumina",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Uncap bet_ref_alumina.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 58,
+   "command": "r robot scrape --from bet_ref_alumina --to autosorb_tube_1 --mass 0.1g",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 79,
+     "verb_class": "scrape",
+     "verb": "scrape",
+     "item": "bet_ref_alumina",
+     "instrument": null,
+     "target": "autosorb_tube_1",
+     "station": "pads_characterization",
+     "instruction": "Scrape 100 mg of the solid from bet_ref_alumina into autosorb_tube_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 59,
+   "command": "r robot recap bet_ref_alumina",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 80,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "bet_ref_alumina",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Recap bet_ref_alumina.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 60,
+   "command": "r robot pick autosorb_tube_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 81,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "autosorb_tube_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up autosorb_tube_1.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P2"
+    }
+   ]
+  },
+  {
+   "i": 61,
+   "command": "r robot place antonpaar_autosorb6100:tube_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 82,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "antonpaar_autosorb6100",
+     "station": "antonpaar_autosorb6100",
+     "instruction": "Move the robot to antonpaar_autosorb6100.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 83,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "autosorb_tube_1",
+     "instrument": null,
+     "target": "antonpaar_autosorb6100:tube_1",
+     "station": "antonpaar_autosorb6100",
+     "instruction": "Place autosorb_tube_1 at antonpaar_autosorb6100:tube_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 62,
+   "command": "r robot pick bet_ref_alumina",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 84,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "antonpaar_autosorb6100"
+    },
+    {
+     "k": 85,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "bet_ref_alumina",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up bet_ref_alumina.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P1"
+    }
+   ]
+  },
+  {
+   "i": 63,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 64,
+   "command": "R2=$(weigh bet_ref_alumina)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 86,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 87,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 88,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 89,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "bet_ref_alumina",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place bet_ref_alumina at mt_xpr204e:pan.",
+     "source": "executor table"
+    },
+    {
+     "k": 90,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 91,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 92,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 93,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 94,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "bet_ref_alumina",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up bet_ref_alumina.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    },
+    {
+     "k": 95,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 96,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 65,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 66,
+   "command": "r robot place standards_cabinet:S1-02",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 97,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "standards_cabinet",
+     "station": "standards_cabinet",
+     "instruction": "Move the robot to standards_cabinet.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 98,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "bet_ref_alumina",
+     "instrument": null,
+     "target": "standards_cabinet:S1-02",
+     "station": "standards_cabinet",
+     "instruction": "Place bet_ref_alumina at standards_cabinet:S1-02.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 67,
+   "command": "r robot close-door standards_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 99,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "standards_cabinet:door",
+     "instrument": "standards_cabinet",
+     "target": "shut",
+     "station": "standards_cabinet",
+     "instruction": "Close the door of standards_cabinet to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 68,
+   "command": "RG=$(jq -n --argjson a \"$R1\" --argjson b \"$R2\" '(($a - $b) * 10000 | round) / 10000')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 69,
+   "command": "r robot goto characterization",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 70,
+   "command": "r run antonpaar_autosorb6100 load",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "antonpaar_autosorb6100",
+     "capability": "sample0.set",
+     "op": "load",
+     "why": "sample0.set: class M, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "antonpaar_autosorb6100",
+     "capability": "guard.set",
+     "op": "load",
+     "why": "guard.set: class M, no gesture model yet (symbolic); guard.set: text-side: stays the lab's until a hand has done it (an earlier check: as built the screen swings into the instrument's own dewar, neither way done; as repaired (cover_repairs.py) opened 3 of 3, shut 5 of 5 by hand)"
+    },
+    {
+     "instrument": "antonpaar_autosorb6100",
+     "capability": "dewar.set",
+     "op": "load",
+     "why": "dewar.set: class M, no gesture model yet (symbolic); dewar.set: text-side: autosorb 6100: the analysis Dewar stands on the instrument's own elevator, raised and lowered by the instrument ('the Dewar goes down during the helium removal step', quick_guide__dku_autosorb6100_sop_zh, section 2.9)"
+    }
+   ]
+  },
+  {
+   "i": 71,
+   "command": "r run antonpaar_autosorb6100 method --cell 1 mass=${RG}g",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 72,
+   "command": "JREF=$(job run antonpaar_autosorb6100 start --cell 1)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 73,
+   "command": "r run nabertherm_l9 wait-temp --max 3h",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 74,
+   "command": "r wait 30min",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 75,
+   "command": "r run nabertherm_l9 set-temp 25C",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "nabertherm_l9",
+     "capability": "thermal.set_temperature",
+     "op": "set-temp",
+     "why": "thermal.set_temperature: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 76,
+   "command": "r run nabertherm_l9 door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 100,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "nabertherm_l9",
+     "station": "nabertherm_l9",
+     "instruction": "Move the robot to nabertherm_l9.",
+     "source": "room walk",
+     "from_station": "standards_cabinet"
+    },
+    {
+     "k": 101,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door",
+     "instrument": "nabertherm_l9",
+     "target": 1.5708,
+     "station": "nabertherm_l9",
+     "instruction": "Open the door of nabertherm_l9 to 1.571 rad.",
+     "source": "asset gesture",
+     "capability": "door.open",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": "door_joint",
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 77,
+   "command": "r wait $JREF --max 3h",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 78,
+   "command": "chemlab call antonpaar_autosorb6100 process.measure --json > ref.json",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 79,
+   "command": "REF=$(jq '[.result.stations[] | select(.station == 0)][0].bet.area_m2_kg / 1000' ref.json)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 80,
+   "command": "echo \"BET reference: $REF m2/g (certificate 155 +- 4)\"",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 81,
+   "command": "r run nabertherm_l9 wait-temp --to 150C --max 6h",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 82,
+   "command": "r robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 83,
+   "command": "r robot pick crucible_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 102,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "nabertherm_l9",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "nabertherm_l9:hearth_1"
+    }
+   ]
+  },
+  {
+   "i": 84,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 85,
+   "command": "r robot place desiccator_a2:P1-01",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 103,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "desiccator_a2",
+     "station": "desiccator_a2",
+     "instruction": "Move the robot to desiccator_a2.",
+     "source": "room walk",
+     "from_station": "nabertherm_l9"
+    },
+    {
+     "k": 104,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "desiccator_a2:P1-01",
+     "station": "desiccator_a2",
+     "instruction": "Place crucible_1 at desiccator_a2:P1-01.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 86,
+   "command": "r robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 87,
+   "command": "r robot pick crucible_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 105,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "nabertherm_l9",
+     "station": "nabertherm_l9",
+     "instruction": "Move the robot to nabertherm_l9.",
+     "source": "room walk",
+     "from_station": "desiccator_a2"
+    },
+    {
+     "k": 106,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "nabertherm_l9",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "nabertherm_l9:hearth_3"
+    }
+   ]
+  },
+  {
+   "i": 88,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 89,
+   "command": "r robot place desiccator_a2:P1-02",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 107,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "desiccator_a2",
+     "station": "desiccator_a2",
+     "instruction": "Move the robot to desiccator_a2.",
+     "source": "room walk",
+     "from_station": "nabertherm_l9"
+    },
+    {
+     "k": 108,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "desiccator_a2:P1-02",
+     "station": "desiccator_a2",
+     "instruction": "Place crucible_2 at desiccator_a2:P1-02.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 90,
+   "command": "r wait 30min",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 91,
+   "command": "r robot pick crucible_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 109,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "desiccator_a2",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "desiccator_a2:P1-01"
+    }
+   ]
+  },
+  {
+   "i": 92,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 93,
+   "command": "A2=$(weigh crucible_1)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 110,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "desiccator_a2"
+    },
+    {
+     "k": 111,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_standby",
+     "instrument": "mt_xpr204e",
+     "target": "key_standby",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_standby key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "standby.set",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_standby",
+      "target": "key_standby"
+     }
+    },
+    {
+     "k": 112,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 113,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 114,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place crucible_1 at mt_xpr204e:pan.",
+     "source": "executor table"
+    },
+    {
+     "k": 115,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 116,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 117,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 118,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 119,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    },
+    {
+     "k": 120,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 121,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 94,
+   "command": "r robot place bench_pad:P3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 122,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 123,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "bench_pad:P3",
+     "station": "pads_bench",
+     "instruction": "Place crucible_1 at bench_pad:P3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 95,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 96,
+   "command": "r robot pick crucible_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 124,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "desiccator_a2",
+     "station": "desiccator_a2",
+     "instruction": "Move the robot to desiccator_a2.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 125,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "desiccator_a2",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "desiccator_a2:P1-02"
+    }
+   ]
+  },
+  {
+   "i": 97,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 98,
+   "command": "B2=$(weigh crucible_2)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 126,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "desiccator_a2"
+    },
+    {
+     "k": 127,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 128,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 129,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place crucible_2 at mt_xpr204e:pan.",
+     "source": "executor table"
+    },
+    {
+     "k": 130,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 131,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 132,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 133,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 134,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    },
+    {
+     "k": 135,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 136,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 99,
+   "command": "r robot place bench_pad:P4",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 137,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 138,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "bench_pad:P4",
+     "station": "pads_bench",
+     "instruction": "Place crucible_2 at bench_pad:P4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 100,
+   "command": "jq -n --argjson a \"$A1\" --argjson b \"$A2\" --argjson c \"$B1\" --argjson d \"$B2\" '{A: (($a - $b) * 1000 | fabs), B: (($c - $d) * 1000 | fabs)}'",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 101,
+   "command": "# 3. about 1 g of CaCO3 into each crucible, weighed\nr robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 102,
+   "command": "r robot pick caco3_1kg",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 139,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "reagent_shelf_a",
+     "station": "reagent_shelf_a",
+     "instruction": "Move the robot to reagent_shelf_a.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 140,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "caco3_1kg",
+     "instrument": null,
+     "target": null,
+     "station": "reagent_shelf_a",
+     "instruction": "Pick up caco3_1kg.",
+     "source": "executor table",
+     "from_place": "reagent_shelf_a:S1-01"
+    }
+   ]
+  },
+  {
+   "i": 103,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 104,
+   "command": "r robot place bench_pad:P1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 141,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "reagent_shelf_a"
+    },
+    {
+     "k": 142,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "caco3_1kg",
+     "instrument": null,
+     "target": "bench_pad:P1",
+     "station": "pads_bench",
+     "instruction": "Place caco3_1kg at bench_pad:P1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 105,
+   "command": "r robot uncap caco3_1kg",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 143,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "caco3_1kg",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Uncap caco3_1kg.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 106,
+   "command": "r robot scrape --from caco3_1kg --to crucible_1 --mass 1.0g",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 144,
+     "verb_class": "scrape",
+     "verb": "scrape",
+     "item": "caco3_1kg",
+     "instrument": null,
+     "target": "crucible_1",
+     "station": "pads_bench",
+     "instruction": "Scrape 1 g of the solid from caco3_1kg into crucible_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 107,
+   "command": "r robot pick crucible_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 145,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "bench_pad:P3"
+    }
+   ]
+  },
+  {
+   "i": 108,
+   "command": "A3=$(weigh crucible_1)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 146,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 147,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 148,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 149,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place crucible_1 at mt_xpr204e:pan.",
+     "source": "executor table"
+    },
+    {
+     "k": 150,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 151,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 152,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 153,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 154,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    },
+    {
+     "k": 155,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 156,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 109,
+   "command": "r robot place bench_pad:P3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 157,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 158,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "bench_pad:P3",
+     "station": "pads_bench",
+     "instruction": "Place crucible_1 at bench_pad:P3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 110,
+   "command": "# a spatula portion is only about the mass asked for: top up once when the crucible got less than 0.85 g\nADD=$(jq -n --argjson f \"$A3\" --argjson t \"$A2\" '(1.0 - ($f - $t)) * 1000 | round / 1000')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 111,
+   "command": "if [ \"$(jq -n --argjson a \"$ADD\" '$a > 0.15')\" = true ]; then\n  r robot scrape --from caco3_1kg --to crucible_1 --mass ${ADD}g\n  r robot pick crucible_1\n  A3=$(weigh crucible_1)\n  r robot place bench_pad:P3\nfi",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 112,
+   "command": "r robot scrape --from caco3_1kg --to crucible_2 --mass 1.0g",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 159,
+     "verb_class": "scrape",
+     "verb": "scrape",
+     "item": "caco3_1kg",
+     "instrument": null,
+     "target": "crucible_2",
+     "station": "pads_bench",
+     "instruction": "Scrape 1 g of the solid from caco3_1kg into crucible_2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 113,
+   "command": "r robot pick crucible_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 160,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "bench_pad:P4"
+    }
+   ]
+  },
+  {
+   "i": 114,
+   "command": "B3=$(weigh crucible_2)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 161,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 162,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 163,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 164,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place crucible_2 at mt_xpr204e:pan.",
+     "source": "executor table"
+    },
+    {
+     "k": 165,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 166,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 167,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 168,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 169,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    },
+    {
+     "k": 170,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 171,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 115,
+   "command": "r robot place bench_pad:P4",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 172,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 173,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "bench_pad:P4",
+     "station": "pads_bench",
+     "instruction": "Place crucible_2 at bench_pad:P4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 116,
+   "command": "ADD=$(jq -n --argjson f \"$B3\" --argjson t \"$B2\" '(1.0 - ($f - $t)) * 1000 | round / 1000')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 117,
+   "command": "if [ \"$(jq -n --argjson a \"$ADD\" '$a > 0.15')\" = true ]; then\n  r robot scrape --from caco3_1kg --to crucible_2 --mass ${ADD}g\n  r robot pick crucible_2\n  B3=$(weigh crucible_2)\n  r robot place bench_pad:P4\nfi",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 118,
+   "command": "r robot recap caco3_1kg",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 174,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "caco3_1kg",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Recap caco3_1kg.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 119,
+   "command": "r robot pick caco3_1kg",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 175,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "caco3_1kg",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up caco3_1kg.",
+     "source": "executor table",
+     "from_place": "bench_pad:P1"
+    }
+   ]
+  },
+  {
+   "i": 120,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 121,
+   "command": "r robot place reagent_shelf_a:S1-01",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 176,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "reagent_shelf_a",
+     "station": "reagent_shelf_a",
+     "instruction": "Move the robot to reagent_shelf_a.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 177,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "caco3_1kg",
+     "instrument": null,
+     "target": "reagent_shelf_a:S1-01",
+     "station": "reagent_shelf_a",
+     "instruction": "Place caco3_1kg at reagent_shelf_a:S1-01.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 122,
+   "command": "# 4. calcination: 950 C, 1 h hold; cool to 150 C with the door open, then in the desiccator\nr robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 123,
+   "command": "r robot pick crucible_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 178,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "reagent_shelf_a"
+    },
+    {
+     "k": 179,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "bench_pad:P3"
+    }
+   ]
+  },
+  {
+   "i": 124,
+   "command": "r robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 125,
+   "command": "r robot place nabertherm_l9:hearth_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 180,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "nabertherm_l9",
+     "station": "nabertherm_l9",
+     "instruction": "Move the robot to nabertherm_l9.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 181,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "nabertherm_l9:hearth_1",
+     "station": "nabertherm_l9",
+     "instruction": "Place crucible_1 at nabertherm_l9:hearth_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 126,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 127,
+   "command": "r robot pick crucible_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 182,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "nabertherm_l9"
+    },
+    {
+     "k": 183,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "bench_pad:P4"
+    }
+   ]
+  },
+  {
+   "i": 128,
+   "command": "r robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 129,
+   "command": "r robot place nabertherm_l9:hearth_3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 184,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "nabertherm_l9",
+     "station": "nabertherm_l9",
+     "instruction": "Move the robot to nabertherm_l9.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 185,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "nabertherm_l9:hearth_3",
+     "station": "nabertherm_l9",
+     "instruction": "Place crucible_2 at nabertherm_l9:hearth_3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 130,
+   "command": "r run nabertherm_l9 door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 186,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door",
+     "instrument": "nabertherm_l9",
+     "target": 0.0,
+     "station": "nabertherm_l9",
+     "instruction": "Close the door of nabertherm_l9 to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "door.close",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": "door_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 131,
+   "command": "r run nabertherm_l9 set-temp 950C",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "nabertherm_l9",
+     "capability": "thermal.set_temperature",
+     "op": "set-temp",
+     "why": "thermal.set_temperature: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 132,
+   "command": "r run nabertherm_l9 wait-temp --max 3h",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 133,
+   "command": "r wait 1h",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 134,
+   "command": "r run nabertherm_l9 set-temp 25C",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "nabertherm_l9",
+     "capability": "thermal.set_temperature",
+     "op": "set-temp",
+     "why": "thermal.set_temperature: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 135,
+   "command": "r run nabertherm_l9 door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 187,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door",
+     "instrument": "nabertherm_l9",
+     "target": 1.5708,
+     "station": "nabertherm_l9",
+     "instruction": "Open the door of nabertherm_l9 to 1.571 rad.",
+     "source": "asset gesture",
+     "capability": "door.open",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": "door_joint",
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 136,
+   "command": "r run nabertherm_l9 wait-temp --to 150C --max 6h",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 137,
+   "command": "r robot pick crucible_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 188,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "nabertherm_l9",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "nabertherm_l9:hearth_1"
+    }
+   ]
+  },
+  {
+   "i": 138,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 139,
+   "command": "r robot place desiccator_a2:P1-01",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 189,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "desiccator_a2",
+     "station": "desiccator_a2",
+     "instruction": "Move the robot to desiccator_a2.",
+     "source": "room walk",
+     "from_station": "nabertherm_l9"
+    },
+    {
+     "k": 190,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "desiccator_a2:P1-01",
+     "station": "desiccator_a2",
+     "instruction": "Place crucible_1 at desiccator_a2:P1-01.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 140,
+   "command": "r robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 141,
+   "command": "r robot pick crucible_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 191,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "nabertherm_l9",
+     "station": "nabertherm_l9",
+     "instruction": "Move the robot to nabertherm_l9.",
+     "source": "room walk",
+     "from_station": "desiccator_a2"
+    },
+    {
+     "k": 192,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "nabertherm_l9",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "nabertherm_l9:hearth_3"
+    }
+   ]
+  },
+  {
+   "i": 142,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 143,
+   "command": "r robot place desiccator_a2:P1-02",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 193,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "desiccator_a2",
+     "station": "desiccator_a2",
+     "instruction": "Move the robot to desiccator_a2.",
+     "source": "room walk",
+     "from_station": "nabertherm_l9"
+    },
+    {
+     "k": 194,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "desiccator_a2:P1-02",
+     "station": "desiccator_a2",
+     "instruction": "Place crucible_2 at desiccator_a2:P1-02.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 144,
+   "command": "r wait 30min",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 145,
+   "command": "r robot pick crucible_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 195,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "desiccator_a2",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "desiccator_a2:P1-01"
+    }
+   ]
+  },
+  {
+   "i": 146,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 147,
+   "command": "A4=$(weigh crucible_1)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 196,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "desiccator_a2"
+    },
+    {
+     "k": 197,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_standby",
+     "instrument": "mt_xpr204e",
+     "target": "key_standby",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_standby key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "standby.set",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_standby",
+      "target": "key_standby"
+     }
+    },
+    {
+     "k": 198,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 199,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 200,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place crucible_1 at mt_xpr204e:pan.",
+     "source": "executor table"
+    },
+    {
+     "k": 201,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 202,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 203,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 204,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 205,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    },
+    {
+     "k": 206,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 207,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 148,
+   "command": "r robot place bench_pad:P3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 208,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 209,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "bench_pad:P3",
+     "station": "pads_bench",
+     "instruction": "Place crucible_1 at bench_pad:P3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 149,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 150,
+   "command": "r robot pick crucible_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 210,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "desiccator_a2",
+     "station": "desiccator_a2",
+     "instruction": "Move the robot to desiccator_a2.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 211,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "desiccator_a2",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "desiccator_a2:P1-02"
+    }
+   ]
+  },
+  {
+   "i": 151,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 152,
+   "command": "B4=$(weigh crucible_2)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 212,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "desiccator_a2"
+    },
+    {
+     "k": 213,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 214,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 215,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place crucible_2 at mt_xpr204e:pan.",
+     "source": "executor table"
+    },
+    {
+     "k": 216,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 217,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 218,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 219,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 220,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    },
+    {
+     "k": 221,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 222,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 153,
+   "command": "r robot place bench_pad:P4",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 223,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 224,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "bench_pad:P4",
+     "station": "pads_bench",
+     "instruction": "Place crucible_2 at bench_pad:P4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 154,
+   "command": "jq -n --argjson a \"$A2\" --argjson f \"$A3\" --argjson c \"$A4\" --argjson b \"$B2\" --argjson g \"$B3\" --argjson d \"$B4\" '\n  {crucible_1: {caco3_g: ($f - $a), cao_g: ($c - $a), loss_pct: (($f - $c) / ($f - $a) * 100)},\n   crucible_2: {caco3_g: ($g - $b), cao_g: ($d - $b), loss_pct: (($g - $d) / ($g - $b) * 100)}}' > mass.json",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 155,
+   "command": "cat mass.json",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 156,
+   "command": "# 5. XRD of a portion of crucible 1's product\nr robot pick crucible_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 225,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "bench_pad:P3"
+    }
+   ]
+  },
+  {
+   "i": 157,
+   "command": "r robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 158,
+   "command": "r robot place analysis_pad:P3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 226,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 227,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "analysis_pad:P3",
+     "station": "pads_analysis",
+     "instruction": "Place crucible_1 at analysis_pad:P3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 159,
+   "command": "r robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 160,
+   "command": "r robot pick xrd_holder_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 228,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "xrd_holder_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up xrd_holder_1.",
+     "source": "executor table",
+     "from_place": "solid_tray:S7"
+    }
+   ]
+  },
+  {
+   "i": 161,
+   "command": "r robot place analysis_pad:P4",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 229,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "xrd_holder_1",
+     "instrument": null,
+     "target": "analysis_pad:P4",
+     "station": "pads_analysis",
+     "instruction": "Place xrd_holder_1 at analysis_pad:P4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 162,
+   "command": "r robot scrape --from crucible_1 --to xrd_holder_1 --mass 60mg",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 230,
+     "verb_class": "scrape",
+     "verb": "scrape",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "xrd_holder_1",
+     "station": "pads_analysis",
+     "instruction": "Scrape 60 mg of the solid from crucible_1 into xrd_holder_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 163,
+   "command": "r robot pick xrd_holder_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 231,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "xrd_holder_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up xrd_holder_1.",
+     "source": "executor table",
+     "from_place": "analysis_pad:P4"
+    }
+   ]
+  },
+  {
+   "i": 164,
+   "command": "r call rigaku_miniflex600_external_cooling access.set_door_angle --angle_rad 1.53",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "rigaku_miniflex600_external_cooling",
+     "capability": "access.set_door_angle",
+     "op": null,
+     "why": "access.set_door_angle: class M, no gesture model yet (symbolic); access.set_door_angle: text-side: stays the lab's until a hand has done it (an earlier check: as built 19 mm behind the door's bar, not opened in 3 tries; with 32 mm (HOST2_XRD_DOOR, rua/host2/xrd_door.py) opened 3 of 3, shut 3 of 3 by hand)"
+    }
+   ]
+  },
+  {
+   "i": 165,
+   "command": "r robot place rigaku_miniflex600_external_cooling:sample",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 232,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "rigaku_miniflex600_external_cooling",
+     "station": "rigaku_miniflex600_external_cooling",
+     "instruction": "Move the robot to rigaku_miniflex600_external_cooling.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 233,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "xrd_holder_1",
+     "instrument": null,
+     "target": "rigaku_miniflex600_external_cooling:sample",
+     "station": "rigaku_miniflex600_external_cooling",
+     "instruction": "Place xrd_holder_1 at rigaku_miniflex600_external_cooling:sample.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 166,
+   "command": "r call rigaku_miniflex600_external_cooling access.set_door_angle --angle_rad 0",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "rigaku_miniflex600_external_cooling",
+     "capability": "access.set_door_angle",
+     "op": null,
+     "why": "access.set_door_angle: class M, no gesture model yet (symbolic); access.set_door_angle: text-side: stays the lab's until a hand has done it (an earlier check: as built 19 mm behind the door's bar, not opened in 3 tries; with 32 mm (HOST2_XRD_DOOR, rua/host2/xrd_door.py) opened 3 of 3, shut 3 of 3 by hand)"
+    }
+   ]
+  },
+  {
+   "i": 167,
+   "command": "r run rigaku_miniflex600_external_cooling source on --kv 40kV --ma 15mA --wait",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 168,
+   "command": "r run rigaku_miniflex600_external_cooling scan from=10 to=60 step=0.02 time=0.5s slit=standard --wait",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 169,
+   "command": "chemlab call rigaku_miniflex600_external_cooling xrd.read_template_pattern --json --full > pat.json",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 170,
+   "command": "for ph in lime calcite portlandite; do echo \"$ph $(phase_score pat.json $ph)\"; done > scores.txt",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 171,
+   "command": "cat scores.txt",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 172,
+   "command": "# 6. BET of crucible 2's product (station 2), weighed by difference\nr robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 173,
+   "command": "r robot pick crucible_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 234,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "rigaku_miniflex600_external_cooling"
+    },
+    {
+     "k": 235,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "bench_pad:P4"
+    }
+   ]
+  },
+  {
+   "i": 174,
+   "command": "B5=$(weigh crucible_2)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 236,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 237,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_standby",
+     "instrument": "mt_xpr204e",
+     "target": "key_standby",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_standby key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "standby.set",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_standby",
+      "target": "key_standby"
+     }
+    },
+    {
+     "k": 238,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 239,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 240,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place crucible_2 at mt_xpr204e:pan.",
+     "source": "executor table"
+    },
+    {
+     "k": 241,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 242,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 243,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 244,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 245,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    },
+    {
+     "k": 246,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 247,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 175,
+   "command": "r robot goto characterization",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 176,
+   "command": "r robot place characterization_pad:P3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 248,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 249,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "characterization_pad:P3",
+     "station": "pads_characterization",
+     "instruction": "Place crucible_2 at characterization_pad:P3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 177,
+   "command": "r run antonpaar_autosorb6100 unload --cell 1",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "antonpaar_autosorb6100",
+     "capability": "dewar.set",
+     "op": "unload",
+     "why": "dewar.set: class M, no gesture model yet (symbolic); dewar.set: text-side: autosorb 6100: the analysis Dewar stands on the instrument's own elevator, raised and lowered by the instrument ('the Dewar goes down during the helium removal step', quick_guide__dku_autosorb6100_sop_zh, section 2.9)"
+    },
+    {
+     "instrument": "antonpaar_autosorb6100",
+     "capability": "guard.set",
+     "op": "unload",
+     "why": "guard.set: class M, no gesture model yet (symbolic); guard.set: text-side: stays the lab's until a hand has done it (an earlier check: as built the screen swings into the instrument's own dewar, neither way done; as repaired (cover_repairs.py) opened 3 of 3, shut 5 of 5 by hand)"
+    },
+    {
+     "instrument": "antonpaar_autosorb6100",
+     "capability": "sample0.set",
+     "op": "unload",
+     "why": "sample0.set: class M, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 178,
+   "command": "r run antonpaar_autosorb6100 unload --cell 2",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "antonpaar_autosorb6100",
+     "capability": "sample1.set",
+     "op": "unload",
+     "why": "sample1.set: class M, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 179,
+   "command": "r robot pick autosorb_tube_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 250,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "autosorb_tube_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up autosorb_tube_2.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P4"
+    }
+   ]
+  },
+  {
+   "i": 180,
+   "command": "r robot place characterization_pad:P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 251,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "autosorb_tube_2",
+     "instrument": null,
+     "target": "characterization_pad:P2",
+     "station": "pads_characterization",
+     "instruction": "Place autosorb_tube_2 at characterization_pad:P2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 181,
+   "command": "r robot pick autosorb_tube_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 252,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "antonpaar_autosorb6100",
+     "station": "antonpaar_autosorb6100",
+     "instruction": "Move the robot to antonpaar_autosorb6100.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 253,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "autosorb_tube_1",
+     "instrument": null,
+     "target": null,
+     "station": "antonpaar_autosorb6100",
+     "instruction": "Pick up autosorb_tube_1.",
+     "source": "executor table",
+     "from_place": "antonpaar_autosorb6100:tube_1"
+    }
+   ]
+  },
+  {
+   "i": 182,
+   "command": "r robot place characterization_pad:P4",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 254,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "antonpaar_autosorb6100"
+    },
+    {
+     "k": 255,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "autosorb_tube_1",
+     "instrument": null,
+     "target": "characterization_pad:P4",
+     "station": "pads_characterization",
+     "instruction": "Place autosorb_tube_1 at characterization_pad:P4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 183,
+   "command": "r robot scrape --from crucible_2 --to autosorb_tube_2 --mass 0.4g",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 256,
+     "verb_class": "scrape",
+     "verb": "scrape",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "autosorb_tube_2",
+     "station": "pads_characterization",
+     "instruction": "Scrape 400 mg of the solid from crucible_2 into autosorb_tube_2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 184,
+   "command": "r robot pick autosorb_tube_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 257,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "autosorb_tube_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up autosorb_tube_2.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P2"
+    }
+   ]
+  },
+  {
+   "i": 185,
+   "command": "r robot place antonpaar_autosorb6100:tube_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 258,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "antonpaar_autosorb6100",
+     "station": "antonpaar_autosorb6100",
+     "instruction": "Move the robot to antonpaar_autosorb6100.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 259,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "autosorb_tube_2",
+     "instrument": null,
+     "target": "antonpaar_autosorb6100:tube_2",
+     "station": "antonpaar_autosorb6100",
+     "instruction": "Place autosorb_tube_2 at antonpaar_autosorb6100:tube_2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 186,
+   "command": "r robot pick crucible_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 260,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "antonpaar_autosorb6100"
+    },
+    {
+     "k": 261,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P3"
+    }
+   ]
+  },
+  {
+   "i": 187,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 188,
+   "command": "B6=$(weigh crucible_2)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 262,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 263,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 264,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 265,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place crucible_2 at mt_xpr204e:pan.",
+     "source": "executor table"
+    },
+    {
+     "k": 266,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 267,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 268,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 269,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 270,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    },
+    {
+     "k": 271,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 272,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 189,
+   "command": "r robot place bench_pad:P4",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 273,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 274,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "bench_pad:P4",
+     "station": "pads_bench",
+     "instruction": "Place crucible_2 at bench_pad:P4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 190,
+   "command": "SG=$(jq -n --argjson a \"$B5\" --argjson b \"$B6\" '(($a - $b) * 10000 | round) / 10000')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 191,
+   "command": "r robot goto characterization",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 192,
+   "command": "r run antonpaar_autosorb6100 load",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "antonpaar_autosorb6100",
+     "capability": "sample0.set",
+     "op": "load",
+     "why": "sample0.set: class M, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "antonpaar_autosorb6100",
+     "capability": "sample1.set",
+     "op": "load",
+     "why": "sample1.set: class M, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "antonpaar_autosorb6100",
+     "capability": "guard.set",
+     "op": "load",
+     "why": "guard.set: class M, no gesture model yet (symbolic); guard.set: text-side: stays the lab's until a hand has done it (an earlier check: as built the screen swings into the instrument's own dewar, neither way done; as repaired (cover_repairs.py) opened 3 of 3, shut 5 of 5 by hand)"
+    },
+    {
+     "instrument": "antonpaar_autosorb6100",
+     "capability": "dewar.set",
+     "op": "load",
+     "why": "dewar.set: class M, no gesture model yet (symbolic); dewar.set: text-side: autosorb 6100: the analysis Dewar stands on the instrument's own elevator, raised and lowered by the instrument ('the Dewar goes down during the helium removal step', quick_guide__dku_autosorb6100_sop_zh, section 2.9)"
+    }
+   ]
+  },
+  {
+   "i": 193,
+   "command": "r run antonpaar_autosorb6100 method --cell 2 mass=${SG}g",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 194,
+   "command": "r wait $(job run antonpaar_autosorb6100 start --cell 2) --max 3h",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 195,
+   "command": "chemlab call antonpaar_autosorb6100 process.measure --json > bet.json",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 196,
+   "command": "BET=$(jq '[.result.stations[] | select(.station == 1)][0].bet.area_m2_kg / 1000' bet.json)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 197,
+   "command": "echo \"BET product: $BET m2/g ($SG g)\"",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 198,
+   "command": "# after the run: dewar down, station 2 backfilled to ambient before its tube can come off (SOP)\nr call antonpaar_autosorb6100 dewar.set --lift_m 0",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "antonpaar_autosorb6100",
+     "capability": "dewar.set",
+     "op": null,
+     "why": "dewar.set: class M, no gesture model yet (symbolic); dewar.set: text-side: autosorb 6100: the analysis Dewar stands on the instrument's own elevator, raised and lowered by the instrument ('the Dewar goes down during the helium removal step', quick_guide__dku_autosorb6100_sop_zh, section 2.9)"
+    }
+   ]
+  },
+  {
+   "i": 199,
+   "command": "r call antonpaar_autosorb6100 sample.backfill --station 1",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 200,
+   "command": "r wait 10min",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 201,
+   "command": "# 7. the product (the rest of both crucibles) into a clean 100 mL bottle, capped, into desiccator_a2\nr robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 202,
+   "command": "r robot open-door glassware_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 275,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "glassware_cabinet",
+     "station": "glassware_cabinet",
+     "instruction": "Move the robot to glassware_cabinet.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 276,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "glassware_cabinet:door",
+     "instrument": "glassware_cabinet",
+     "target": "open",
+     "station": "glassware_cabinet",
+     "instruction": "Open the door of glassware_cabinet to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 203,
+   "command": "r robot pick bottle_100ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 277,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "bottle_100ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "glassware_cabinet",
+     "instruction": "Pick up bottle_100ml_1.",
+     "source": "executor table",
+     "from_place": "glassware_cabinet:G59"
+    }
+   ]
+  },
+  {
+   "i": 204,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 205,
+   "command": "r robot place bench_pad:P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 278,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "glassware_cabinet"
+    },
+    {
+     "k": 279,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "bottle_100ml_1",
+     "instrument": null,
+     "target": "bench_pad:P2",
+     "station": "pads_bench",
+     "instruction": "Place bottle_100ml_1 at bench_pad:P2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 206,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 207,
+   "command": "r robot close-door glassware_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 280,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "glassware_cabinet",
+     "station": "glassware_cabinet",
+     "instruction": "Move the robot to glassware_cabinet.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 281,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "glassware_cabinet:door",
+     "instrument": "glassware_cabinet",
+     "target": "shut",
+     "station": "glassware_cabinet",
+     "instruction": "Close the door of glassware_cabinet to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 208,
+   "command": "r robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 209,
+   "command": "r robot pick crucible_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 282,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "glassware_cabinet"
+    },
+    {
+     "k": 283,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "analysis_pad:P3"
+    }
+   ]
+  },
+  {
+   "i": 210,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 211,
+   "command": "r robot place bench_pad:P3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 284,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 285,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "bench_pad:P3",
+     "station": "pads_bench",
+     "instruction": "Place crucible_1 at bench_pad:P3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 212,
+   "command": "r robot uncap bottle_100ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 286,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "bottle_100ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Uncap bottle_100ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 213,
+   "command": "r robot scrape --from crucible_1 --to bottle_100ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 287,
+     "verb_class": "scrape",
+     "verb": "scrape",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "bottle_100ml_1",
+     "station": "pads_bench",
+     "instruction": "Scrape the solid from crucible_1 into bottle_100ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 214,
+   "command": "r robot scrape --from crucible_2 --to bottle_100ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 288,
+     "verb_class": "scrape",
+     "verb": "scrape",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "bottle_100ml_1",
+     "station": "pads_bench",
+     "instruction": "Scrape the solid from crucible_2 into bottle_100ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 215,
+   "command": "r robot recap bottle_100ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 289,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "bottle_100ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Recap bottle_100ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 216,
+   "command": "r robot pick bottle_100ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 290,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "bottle_100ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up bottle_100ml_1.",
+     "source": "executor table",
+     "from_place": "bench_pad:P2"
+    }
+   ]
+  },
+  {
+   "i": 217,
+   "command": "r robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 218,
+   "command": "r robot place desiccator_a2:P1-03",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 291,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "desiccator_a2",
+     "station": "desiccator_a2",
+     "instruction": "Move the robot to desiccator_a2.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 292,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "bottle_100ml_1",
+     "instrument": null,
+     "target": "desiccator_a2:P1-03",
+     "station": "desiccator_a2",
+     "instruction": "Place bottle_100ml_1 at desiccator_a2:P1-03.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 219,
+   "command": "# 8. waste: the residues of the Autosorb tubes, crucibles and XRD holder into the solid powder waste jar, logged by weighing the jar\nr robot goto ws_powder",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 220,
+   "command": "r robot pick waste_solid_powder",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 293,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_powder",
+     "station": "ws_powder",
+     "instruction": "Move the robot to ws_powder.",
+     "source": "room walk",
+     "from_station": "desiccator_a2"
+    },
+    {
+     "k": 294,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "waste_solid_powder",
+     "instrument": null,
+     "target": null,
+     "station": "ws_powder",
+     "instruction": "Pick up waste_solid_powder.",
+     "source": "executor table",
+     "from_place": "ws_powder:P8"
+    }
+   ]
+  },
+  {
+   "i": 221,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 222,
+   "command": "J0=$(weigh waste_solid_powder)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 295,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "ws_powder"
+    },
+    {
+     "k": 296,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_standby",
+     "instrument": "mt_xpr204e",
+     "target": "key_standby",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_standby key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "standby.set",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_standby",
+      "target": "key_standby"
+     }
+    },
+    {
+     "k": 297,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 298,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 299,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "waste_solid_powder",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place waste_solid_powder at mt_xpr204e:pan.",
+     "source": "executor table"
+    },
+    {
+     "k": 300,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 301,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 302,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 303,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 304,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "waste_solid_powder",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up waste_solid_powder.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    },
+    {
+     "k": 305,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 306,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 223,
+   "command": "r robot place bench_pad:P5",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 307,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 308,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "waste_solid_powder",
+     "instrument": null,
+     "target": "bench_pad:P5",
+     "station": "pads_bench",
+     "instruction": "Place waste_solid_powder at bench_pad:P5.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 224,
+   "command": "r robot goto characterization",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 225,
+   "command": "r run antonpaar_autosorb6100 unload --cell 2",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "antonpaar_autosorb6100",
+     "capability": "guard.set",
+     "op": "unload",
+     "why": "guard.set: class M, no gesture model yet (symbolic); guard.set: text-side: stays the lab's until a hand has done it (an earlier check: as built the screen swings into the instrument's own dewar, neither way done; as repaired (cover_repairs.py) opened 3 of 3, shut 5 of 5 by hand)"
+    },
+    {
+     "instrument": "antonpaar_autosorb6100",
+     "capability": "sample1.set",
+     "op": "unload",
+     "why": "sample1.set: class M, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 226,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 227,
+   "command": "r robot uncap waste_solid_powder",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 309,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "waste_solid_powder",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Uncap waste_solid_powder.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 228,
+   "command": "r robot goto characterization",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 229,
+   "command": "r robot pick autosorb_tube_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 310,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 311,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "autosorb_tube_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_characterization",
+     "instruction": "Pick up autosorb_tube_1.",
+     "source": "executor table",
+     "from_place": "characterization_pad:P4"
+    }
+   ]
+  },
+  {
+   "i": 230,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 231,
+   "command": "r robot pour --to waste_solid_powder --all",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 312,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 313,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "autosorb_tube_1",
+     "instrument": null,
+     "target": "waste_solid_powder",
+     "station": "pads_bench",
+     "instruction": "Pour all of the solid from autosorb_tube_1 (in the hand) into waste_solid_powder.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 232,
+   "command": "r robot goto characterization",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 233,
+   "command": "r robot place characterization_pad:P4",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 314,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 315,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "autosorb_tube_1",
+     "instrument": null,
+     "target": "characterization_pad:P4",
+     "station": "pads_characterization",
+     "instruction": "Place autosorb_tube_1 at characterization_pad:P4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 234,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 235,
+   "command": "r robot recap waste_solid_powder",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 316,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 317,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "waste_solid_powder",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Recap waste_solid_powder.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 236,
+   "command": "r robot pick waste_solid_powder",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 318,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "waste_solid_powder",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up waste_solid_powder.",
+     "source": "executor table",
+     "from_place": "bench_pad:P5"
+    }
+   ]
+  },
+  {
+   "i": 237,
+   "command": "J1=$(weigh waste_solid_powder)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 319,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 320,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 321,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 322,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "waste_solid_powder",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place waste_solid_powder at mt_xpr204e:pan.",
+     "source": "executor table"
+    },
+    {
+     "k": 323,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 324,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 325,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 326,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 327,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "waste_solid_powder",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up waste_solid_powder.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    },
+    {
+     "k": 328,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 329,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 238,
+   "command": "r robot place bench_pad:P5",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 330,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 331,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "waste_solid_powder",
+     "instrument": null,
+     "target": "bench_pad:P5",
+     "station": "pads_bench",
+     "instruction": "Place waste_solid_powder at bench_pad:P5.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 239,
+   "command": "r robot uncap waste_solid_powder",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 332,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "waste_solid_powder",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Uncap waste_solid_powder.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 240,
+   "command": "r robot pick crucible_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 333,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "bench_pad:P3"
+    }
+   ]
+  },
+  {
+   "i": 241,
+   "command": "r robot pour --to waste_solid_powder --all",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 334,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "waste_solid_powder",
+     "station": "pads_bench",
+     "instruction": "Pour all of the solid from crucible_1 (in the hand) into waste_solid_powder.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 242,
+   "command": "r robot place bench_pad:P3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 335,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "bench_pad:P3",
+     "station": "pads_bench",
+     "instruction": "Place crucible_1 at bench_pad:P3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 243,
+   "command": "r robot pick crucible_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 336,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "bench_pad:P4"
+    }
+   ]
+  },
+  {
+   "i": 244,
+   "command": "r robot pour --to waste_solid_powder --all",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 337,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "waste_solid_powder",
+     "station": "pads_bench",
+     "instruction": "Pour all of the solid from crucible_2 (in the hand) into waste_solid_powder.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 245,
+   "command": "r robot place bench_pad:P4",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 338,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "bench_pad:P4",
+     "station": "pads_bench",
+     "instruction": "Place crucible_2 at bench_pad:P4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 246,
+   "command": "r robot goto characterization",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 247,
+   "command": "r robot pick autosorb_tube_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 339,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "antonpaar_autosorb6100",
+     "station": "antonpaar_autosorb6100",
+     "instruction": "Move the robot to antonpaar_autosorb6100.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 340,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "autosorb_tube_2",
+     "instrument": null,
+     "target": null,
+     "station": "antonpaar_autosorb6100",
+     "instruction": "Pick up autosorb_tube_2.",
+     "source": "executor table",
+     "from_place": "antonpaar_autosorb6100:tube_2"
+    }
+   ]
+  },
+  {
+   "i": 248,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 249,
+   "command": "r robot pour --to waste_solid_powder --all",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 341,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "antonpaar_autosorb6100"
+    },
+    {
+     "k": 342,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "autosorb_tube_2",
+     "instrument": null,
+     "target": "waste_solid_powder",
+     "station": "pads_bench",
+     "instruction": "Pour all of the solid from autosorb_tube_2 (in the hand) into waste_solid_powder.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 250,
+   "command": "r robot goto characterization",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 251,
+   "command": "r robot place characterization_pad:P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 343,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_characterization",
+     "station": "pads_characterization",
+     "instruction": "Move the robot to pads_characterization.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 344,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "autosorb_tube_2",
+     "instrument": null,
+     "target": "characterization_pad:P2",
+     "station": "pads_characterization",
+     "instruction": "Place autosorb_tube_2 at characterization_pad:P2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 252,
+   "command": "r robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 253,
+   "command": "r call rigaku_miniflex600_external_cooling access.set_door_angle --angle_rad 1.53",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "rigaku_miniflex600_external_cooling",
+     "capability": "access.set_door_angle",
+     "op": null,
+     "why": "access.set_door_angle: class M, no gesture model yet (symbolic); access.set_door_angle: text-side: stays the lab's until a hand has done it (an earlier check: as built 19 mm behind the door's bar, not opened in 3 tries; with 32 mm (HOST2_XRD_DOOR, rua/host2/xrd_door.py) opened 3 of 3, shut 3 of 3 by hand)"
+    }
+   ]
+  },
+  {
+   "i": 254,
+   "command": "r robot pick xrd_holder_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 345,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "rigaku_miniflex600_external_cooling",
+     "station": "rigaku_miniflex600_external_cooling",
+     "instruction": "Move the robot to rigaku_miniflex600_external_cooling.",
+     "source": "room walk",
+     "from_station": "pads_characterization"
+    },
+    {
+     "k": 346,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "xrd_holder_1",
+     "instrument": null,
+     "target": null,
+     "station": "rigaku_miniflex600_external_cooling",
+     "instruction": "Pick up xrd_holder_1.",
+     "source": "executor table",
+     "from_place": "rigaku_miniflex600_external_cooling:sample"
+    }
+   ]
+  },
+  {
+   "i": 255,
+   "command": "r call rigaku_miniflex600_external_cooling access.set_door_angle --angle_rad 0",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "rigaku_miniflex600_external_cooling",
+     "capability": "access.set_door_angle",
+     "op": null,
+     "why": "access.set_door_angle: class M, no gesture model yet (symbolic); access.set_door_angle: text-side: stays the lab's until a hand has done it (an earlier check: as built 19 mm behind the door's bar, not opened in 3 tries; with 32 mm (HOST2_XRD_DOOR, rua/host2/xrd_door.py) opened 3 of 3, shut 3 of 3 by hand)"
+    }
+   ]
+  },
+  {
+   "i": 256,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 257,
+   "command": "r robot pour --to waste_solid_powder --all",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 347,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "rigaku_miniflex600_external_cooling"
+    },
+    {
+     "k": 348,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "xrd_holder_1",
+     "instrument": null,
+     "target": "waste_solid_powder",
+     "station": "pads_bench",
+     "instruction": "Pour all of the solid from xrd_holder_1 (in the hand) into waste_solid_powder.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 258,
+   "command": "r robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 259,
+   "command": "r robot place solid_tray:S7",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 349,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 350,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "xrd_holder_1",
+     "instrument": null,
+     "target": "solid_tray:S7",
+     "station": "pads_analysis",
+     "instruction": "Place xrd_holder_1 at solid_tray:S7.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 260,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 261,
+   "command": "r robot recap waste_solid_powder",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 351,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 352,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "waste_solid_powder",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Recap waste_solid_powder.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 262,
+   "command": "r robot pick waste_solid_powder",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 353,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "waste_solid_powder",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up waste_solid_powder.",
+     "source": "executor table",
+     "from_place": "bench_pad:P5"
+    }
+   ]
+  },
+  {
+   "i": 263,
+   "command": "J2=$(weigh waste_solid_powder)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 354,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 355,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 356,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 357,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "waste_solid_powder",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place waste_solid_powder at mt_xpr204e:pan.",
+     "source": "executor table"
+    },
+    {
+     "k": 358,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 359,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 360,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 361,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 362,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "waste_solid_powder",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up waste_solid_powder.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    },
+    {
+     "k": 363,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 364,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 264,
+   "command": "r robot goto ws_powder",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 265,
+   "command": "r robot place ws_powder:P8",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 365,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_powder",
+     "station": "ws_powder",
+     "instruction": "Move the robot to ws_powder.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 366,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "waste_solid_powder",
+     "instrument": null,
+     "target": "ws_powder:P8",
+     "station": "ws_powder",
+     "instruction": "Place waste_solid_powder at ws_powder:P8.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 266,
+   "command": "# 9. crucibles back on the furnace table; furnace door closed (cooling, set point 25 C), X-ray source off\nr robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 267,
+   "command": "r robot pick crucible_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 367,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "ws_powder"
+    },
+    {
+     "k": 368,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up crucible_1.",
+     "source": "executor table",
+     "from_place": "bench_pad:P3"
+    }
+   ]
+  },
+  {
+   "i": 268,
+   "command": "r robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 269,
+   "command": "r robot place ws_furnace:P1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 369,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_furnace",
+     "station": "ws_furnace",
+     "instruction": "Move the robot to ws_furnace.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 370,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_1",
+     "instrument": null,
+     "target": "ws_furnace:P1",
+     "station": "ws_furnace",
+     "instruction": "Place crucible_1 at ws_furnace:P1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 270,
+   "command": "r robot goto bench",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 271,
+   "command": "r robot pick crucible_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 371,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "ws_furnace"
+    },
+    {
+     "k": 372,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up crucible_2.",
+     "source": "executor table",
+     "from_place": "bench_pad:P4"
+    }
+   ]
+  },
+  {
+   "i": 272,
+   "command": "r robot goto analysis",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 273,
+   "command": "r robot place ws_furnace:P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 373,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_furnace",
+     "station": "ws_furnace",
+     "instruction": "Move the robot to ws_furnace.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 374,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "crucible_2",
+     "instrument": null,
+     "target": "ws_furnace:P2",
+     "station": "ws_furnace",
+     "instruction": "Place crucible_2 at ws_furnace:P2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 274,
+   "command": "r run nabertherm_l9 door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 375,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "nabertherm_l9",
+     "station": "nabertherm_l9",
+     "instruction": "Move the robot to nabertherm_l9.",
+     "source": "room walk",
+     "from_station": "ws_furnace"
+    },
+    {
+     "k": 376,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door",
+     "instrument": "nabertherm_l9",
+     "target": 0.0,
+     "station": "nabertherm_l9",
+     "instruction": "Close the door of nabertherm_l9 to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "door.close",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": "door_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 275,
+   "command": "r run rigaku_miniflex600_external_cooling source off",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 276,
+   "command": "jq -n --slurpfile m mass.json --rawfile s scores.txt --argjson bet \"$BET\" --argjson ref \"$REF\" --argjson j0 \"$J0\" --argjson j1 \"$J1\" --argjson j2 \"$J2\" '\n  ($s | split(\"\\n\") | map(select(length > 0) | split(\" \")) | map(select((.[1] | tonumber) >= 0.8) | .[0])) as $ph\n  | {mass_loss_pct: {crucible_1: $m[0].crucible_1.loss_pct, crucible_2: $m[0].crucible_2.loss_pct},\n     phase: (if ($ph | length) =",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 277,
+   "command": "cat report.json",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  }
+ ],
+ "text_world_start": {
+  "autosorb_tube_2": [
+   {
+    "instrument": "antonpaar_autosorb6100",
+    "slot": "tube_2"
+   },
+   {
+    "place": "characterization_pad",
+    "position": "P4"
+   }
+  ],
+  "autosorb_tube_3": [
+   {
+    "instrument": "antonpaar_autosorb6100",
+    "slot": "tube_3"
+   },
+   {
+    "place": "characterization_pad",
+    "position": "P5"
+   }
+  ]
+ },
+ "gold_changes": [
+  [
+   "r run antonpaar_autosorb6100 unload --cell 2\nr robot pick autosorb_tube_2\nr robot place characterization_pad:P2",
+   "r run antonpaar_autosorb6100 unload --cell 1\nr run antonpaar_autosorb6100 unload --cell 2\nr robot pick autosorb_tube_2\nr robot place characterization_pad:P2\nr robot pick autosorb_tube_1\nr robot place characterization_pad:P4",
+   "both holders are lowered, the reference's first (its line is still under vacuum; as at the end of the task); the product's cell stands in the rack already; the reference's cell comes off its port and takes its hole: a hand has room at a port only while no other cell hangs 24 mm beside it"
+  ],
+  [
+   "r run antonpaar_autosorb6100 unload --cell 1\nr run antonpaar_autosorb6100 unload --cell 2",
+   "r run antonpaar_autosorb6100 unload --cell 2",
+   "the reference's cell is off already"
+  ],
+  [
+   "r robot goto characterization\nr robot place antonpaar_autosorb6100:tube_1",
+   "r robot goto characterization\nr robot place characterization_pad:P4",
+   "the emptied cell goes into the cells' stand"
+  ],
+  [
+   "r robot goto characterization\nr robot place antonpaar_autosorb6100:tube_2",
+   "r robot goto characterization\nr robot place characterization_pad:P2",
+   "as above"
+  ]
+ ],
+ "person_steps": []
+}

@@ -1,0 +1,527 @@
+{
+ "task": "l6_lab3_calcination",
+ "carrier": "l4_solid_ash_content_1/1/base",
+ "about": "12-23: the room as it is, with one sorption cell at the analyser at a time (HOST2_ROOM_INVENTORY='l6_lab3_calcination=cells').\nThe Autosorb 6100's three ports are 24 mm apart, the cells 12 mm (stem) and 20 mm (bulb) across: between two hanging cells 12 mm of air are left, a finger is 16 to 20 mm. Measured in the lab's own collision\nshapes (504 holds of either hand a case; free by 2 mm or more shut, open and drawn back 120 mm): cell 2 between its neighbours 0, with one neighbour 0, alone 8 (12 mm); cell 1 with the other\ntwo 7 (8 mm), alone 39 (11 mm). A person keeps the cells that are not being measured in their stand and takes the finished one off before the next goes on.\n at the start cells 2 and 3 stand in the cells' own stand on the characterization bench (Nalgene Unwire rack, already in the room: characterization_pad:P2 is its hole A5), cell 1 hangs at port 1 as before\n the answer the reference's cell is taken off and stands in the rack while the product is measured; the emptied cells go back into the rack instead of the ports (the task asks only that they are emptied)\nCell 3 is not used by the task; it hung at port 3 all the time. No instrument, furniture or rack moves.",
+ "add_instruments": [
+  "rigaku_miniflex600_external_cooling",
+  "antonpaar_autosorb6100"
+ ],
+ "stations": [
+  "prep",
+  "characterization"
+ ],
+ "spawn": "task",
+ "items": {
+  "autosorb_tube_1": {
+   "type": "instrument_part.autosorb_tube_1",
+   "location": {
+    "instrument": "antonpaar_autosorb6100",
+    "slot": "tube_1"
+   },
+   "cap": null,
+   "family": "instrument_sample_space",
+   "masses": {}
+  },
+  "autosorb_tube_2": {
+   "type": "instrument_part.autosorb_tube_2",
+   "location": {
+    "place": "characterization_pad",
+    "position": "P4"
+   },
+   "cap": null,
+   "family": "instrument_sample_space",
+   "masses": {}
+  },
+  "bet_ref_alumina": {
+   "type": "labware.agilent_hs_vial_20ml",
+   "location": {
+    "place": "standards_cabinet",
+    "position": "S1-02"
+   },
+   "cap": "on",
+   "family": "vial",
+   "masses": {
+    "aluminium_oxide": 0.002
+   }
+  },
+  "bottle_100ml_1": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "glassware_cabinet",
+    "position": "G59"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "masses": {}
+  },
+  "caco3_1kg": {
+   "type": "labware.nalgene_wm_hdpe_1000ml",
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S1-01"
+   },
+   "cap": "on",
+   "family": "powder_jar",
+   "masses": {
+    "calcium_carbonate": 1.0
+   }
+  },
+  "crucible_1": {
+   "type": "labware.haldenwanger_crucible_79mf6",
+   "location": {
+    "place": "ws_furnace",
+    "position": "P1"
+   },
+   "cap": null,
+   "family": "crucible",
+   "masses": {}
+  },
+  "crucible_2": {
+   "type": "labware.haldenwanger_crucible_79mf6",
+   "location": {
+    "place": "ws_furnace",
+    "position": "P2"
+   },
+   "cap": null,
+   "family": "crucible",
+   "masses": {}
+  },
+  "waste_solid_powder": {
+   "type": "labware.nalgene_wm_hdpe_1000ml",
+   "location": {
+    "place": "ws_powder",
+    "position": "P8"
+   },
+   "cap": "on",
+   "family": "powder_jar",
+   "masses": {}
+  },
+  "xrd_holder_1": {
+   "type": "labware.rigaku_glass_holder_0p2mm",
+   "location": {
+    "place": "solid_tray",
+    "position": "S7"
+   },
+   "cap": null,
+   "family": "xrd_holder",
+   "masses": {}
+  },
+  "autosorb_tube_3": {
+   "type": "instrument_part.autosorb_tube_3",
+   "location": {
+    "place": "characterization_pad",
+    "position": "P5"
+   },
+   "cap": null,
+   "family": "instrument_sample_space",
+   "masses": {}
+  }
+ },
+ "add": {
+  "autosorb_tube_1": {
+   "type": "instrument_part.autosorb_tube_1",
+   "location": {
+    "instrument": "antonpaar_autosorb6100",
+    "slot": "tube_1"
+   },
+   "cap": null,
+   "family": "instrument_sample_space",
+   "l6_location": {
+    "instrument": "antonpaar_autosorb6100",
+    "slot": "tube_1"
+   }
+  },
+  "autosorb_tube_2": {
+   "type": "instrument_part.autosorb_tube_2",
+   "location": {
+    "place": "characterization_pad",
+    "position": "P4"
+   },
+   "cap": null,
+   "family": "instrument_sample_space",
+   "l6_location": {
+    "place": "characterization_pad",
+    "position": "P4"
+   }
+  },
+  "bet_ref_alumina": {
+   "type": "labware.agilent_hs_vial_20ml",
+   "location": {
+    "place": "standards_cabinet",
+    "position": "S1-02"
+   },
+   "cap": "on",
+   "family": "vial",
+   "l6_location": {
+    "place": "standards_cabinet",
+    "position": "S1-02"
+   }
+  },
+  "bottle_100ml_1": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "glassware_cabinet",
+    "position": "G59"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "glassware_cabinet",
+    "position": "G59"
+   }
+  },
+  "caco3_1kg": {
+   "type": "labware.nalgene_wm_hdpe_1000ml",
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S1-01"
+   },
+   "cap": "on",
+   "family": "powder_jar",
+   "l6_location": {
+    "place": "reagent_shelf_a",
+    "position": "S1-01"
+   }
+  },
+  "crucible_1": {
+   "type": "labware.haldenwanger_crucible_79mf6",
+   "location": {
+    "place": "standards_cabinet",
+    "position": "S1-01"
+   },
+   "cap": null,
+   "family": "crucible",
+   "l6_location": {
+    "place": "ws_furnace",
+    "position": "P1"
+   }
+  },
+  "crucible_2": {
+   "type": "labware.haldenwanger_crucible_79mf6",
+   "location": {
+    "place": "standards_cabinet",
+    "position": "S1-03"
+   },
+   "cap": null,
+   "family": "crucible",
+   "l6_location": {
+    "place": "ws_furnace",
+    "position": "P2"
+   }
+  },
+  "waste_solid_powder": {
+   "type": "labware.nalgene_wm_hdpe_1000ml",
+   "location": {
+    "place": "standards_cabinet",
+    "position": "S1-04"
+   },
+   "cap": "on",
+   "family": "powder_jar",
+   "l6_location": {
+    "place": "ws_powder",
+    "position": "P8"
+   }
+  },
+  "xrd_holder_1": {
+   "type": "labware.rigaku_glass_holder_0p2mm",
+   "location": {
+    "place": "solid_tray",
+    "position": "S7"
+   },
+   "cap": null,
+   "family": "xrd_holder",
+   "l6_location": {
+    "place": "solid_tray",
+    "position": "S7"
+   }
+  },
+  "autosorb_tube_3": {
+   "type": "instrument_part.autosorb_tube_3",
+   "location": {
+    "place": "characterization_pad",
+    "position": "P5"
+   },
+   "cap": null,
+   "family": "instrument_sample_space",
+   "l6_location": {
+    "place": "characterization_pad",
+    "position": "P5"
+   }
+  }
+ },
+ "bring": [],
+ "start_station": "pads_bench",
+ "valves_open_at_start": [],
+ "pads": [
+  "bench_pad:P3",
+  "bench_pad:P4",
+  "characterization_pad:P1",
+  "characterization_pad:P2",
+  "bench_pad:P1",
+  "analysis_pad:P3",
+  "analysis_pad:P4",
+  "characterization_pad:P3",
+  "bench_pad:P2",
+  "bench_pad:P5"
+ ],
+ "tools": {
+  "pads_characterization": "characterization",
+  "pads_bench": "bench",
+  "pads_analysis": "analysis"
+ },
+ "record_shift": {
+  "bet_ref_alumina": [
+   -0.23,
+   0.0,
+   0.9
+  ],
+  "caco3_1kg": [
+   -0.36,
+   0.0,
+   0.9
+  ],
+  "bottle_100ml_1": [
+   0.0,
+   0.0,
+   1.075
+  ],
+  "waste_solid_powder": [
+   0.035,
+   -0.678
+  ]
+ },
+ "beside_unit": {
+  "nabertherm_l9": [
+   -0.16,
+   0.04
+  ]
+ },
+ "uses": [
+  [
+   "autosorb_tube_1",
+   "antonpaar_autosorb6100:tube_1",
+   "antonpaar_autosorb6100"
+  ],
+  [
+   "autosorb_tube_2",
+   "characterization_pad:P4",
+   "pads_characterization"
+  ],
+  [
+   "bet_ref_alumina",
+   "standards_cabinet:S1-02",
+   "standards_cabinet"
+  ],
+  [
+   "bottle_100ml_1",
+   "glassware_cabinet:G59",
+   "glassware_cabinet"
+  ],
+  [
+   "caco3_1kg",
+   "reagent_shelf_a:S1-01",
+   "reagent_shelf_a"
+  ],
+  [
+   "crucible_1",
+   "ws_furnace:P1",
+   "ws_furnace"
+  ],
+  [
+   "crucible_2",
+   "ws_furnace:P2",
+   "ws_furnace"
+  ],
+  [
+   "waste_solid_powder",
+   "ws_powder:P8",
+   "ws_powder"
+  ],
+  [
+   "xrd_holder_1",
+   "solid_tray:S7",
+   "pads_analysis"
+  ],
+  [
+   "crucible_1",
+   "nabertherm_l9:hearth_1",
+   "nabertherm_l9"
+  ],
+  [
+   "crucible_2",
+   "nabertherm_l9:hearth_3",
+   "nabertherm_l9"
+  ],
+  [
+   "crucible_1",
+   "desiccator_a2:P1-01",
+   "desiccator_a2"
+  ],
+  [
+   "crucible_2",
+   "desiccator_a2:P1-02",
+   "desiccator_a2"
+  ],
+  [
+   "crucible_1",
+   "mt_xpr204e:pan",
+   "mt_xpr204e"
+  ],
+  [
+   "crucible_1",
+   "bench_pad:P3",
+   "pads_bench"
+  ],
+  [
+   "crucible_2",
+   "mt_xpr204e:pan",
+   "mt_xpr204e"
+  ],
+  [
+   "crucible_2",
+   "bench_pad:P4",
+   "pads_bench"
+  ],
+  [
+   "bet_ref_alumina",
+   "mt_xpr204e:pan",
+   "mt_xpr204e"
+  ],
+  [
+   "bet_ref_alumina",
+   "characterization_pad:P1",
+   "pads_characterization"
+  ],
+  [
+   "autosorb_tube_1",
+   "characterization_pad:P2",
+   "pads_characterization"
+  ],
+  [
+   "caco3_1kg",
+   "bench_pad:P1",
+   "pads_bench"
+  ],
+  [
+   "crucible_1",
+   "analysis_pad:P3",
+   "pads_analysis"
+  ],
+  [
+   "xrd_holder_1",
+   "analysis_pad:P4",
+   "pads_analysis"
+  ],
+  [
+   "xrd_holder_1",
+   "rigaku_miniflex600_external_cooling:sample",
+   "rigaku_miniflex600_external_cooling"
+  ],
+  [
+   "crucible_2",
+   "characterization_pad:P3",
+   "pads_characterization"
+  ],
+  [
+   "autosorb_tube_2",
+   "characterization_pad:P2",
+   "pads_characterization"
+  ],
+  [
+   "bottle_100ml_1",
+   "bench_pad:P2",
+   "pads_bench"
+  ],
+  [
+   "bottle_100ml_1",
+   "desiccator_a2:P1-03",
+   "desiccator_a2"
+  ],
+  [
+   "waste_solid_powder",
+   "mt_xpr204e:pan",
+   "mt_xpr204e"
+  ],
+  [
+   "waste_solid_powder",
+   "bench_pad:P5",
+   "pads_bench"
+  ],
+  [
+   "autosorb_tube_3",
+   "characterization_pad:P5",
+   "pads_characterization"
+  ]
+ ],
+ "room_shift": {
+  "Dressing/tissue_box_scan_03": {
+   "env": "HOST2_TISSUE_ASIDE",
+   "by": [
+    0.0,
+    -0.1
+   ]
+  }
+ },
+ "start_swaps": [
+  [
+   "ws_furnace:P1",
+   "ws_furnace:P2"
+  ]
+ ],
+ "text_world_start": {
+  "autosorb_tube_2": {
+   "place": "characterization_pad",
+   "position": "P4"
+  },
+  "autosorb_tube_3": {
+   "place": "characterization_pad",
+   "position": "P5"
+  }
+ },
+ "notes": [
+  "rests (rua/host2/room/rests.py, HOST2_RESTS=1): the XRD glass plate lies on an alumina column 20 x 20 x 20 mm at solid_tray:S7 and analysis_pad:P4: their edges stand free for a hand; places, amounts and grading unchanged"
+ ],
+ "rests": {
+  "solid_tray:S7": {
+   "item": "xrd_holder_1",
+   "kind": "column_20"
+  },
+  "analysis_pad:P4": {
+   "item": "xrd_holder_1",
+   "kind": "column_20"
+  }
+ },
+ "gold_changes": [
+  ["r call rigaku_miniflex600_external_cooling access.set_door_angle --angle_rad 1.2", "r call rigaku_miniflex600_external_cooling access.set_door_angle --angle_rad 1.53", "the X-ray cabinet's door is swung as far as the real one stands open for loading: 87 to 88 deg, measured in the photograph of a laboratory's own instructions (Western Washington University AMSEC, MiniFlex 6G SOP, rev. 11/2019, section 3.2, page 11); at 1.2 rad (69 deg) the leaf stands in the hand's way to the sample"],
+  [
+   "r run antonpaar_autosorb6100 unload --cell 2\nr robot pick autosorb_tube_2\nr robot place characterization_pad:P2",
+   "r run antonpaar_autosorb6100 unload --cell 1\nr run antonpaar_autosorb6100 unload --cell 2\nr robot pick autosorb_tube_2\nr robot place characterization_pad:P2\nr robot pick autosorb_tube_1\nr robot place characterization_pad:P4",
+   "both holders are lowered, the reference's first (its line is still under vacuum; as at the end of the task); the product's cell stands in the rack already; the reference's cell comes off its port and takes its hole: a hand has room at a port only while no other cell hangs 24 mm beside it"
+  ],
+  [
+   "r run antonpaar_autosorb6100 unload --cell 1\nr run antonpaar_autosorb6100 unload --cell 2",
+   "r run antonpaar_autosorb6100 unload --cell 2",
+   "the reference's cell is off already"
+  ],
+  [
+   "r robot goto characterization\nr robot place antonpaar_autosorb6100:tube_1",
+   "r robot goto characterization\nr robot place characterization_pad:P4",
+   "the emptied cell goes into the cells' stand"
+  ],
+  [
+   "r robot goto characterization\nr robot place antonpaar_autosorb6100:tube_2",
+   "r robot goto characterization\nr robot place characterization_pad:P2",
+   "as above"
+  ]
+ ],
+ "rack_seats": {
+  "characterization_pad": {
+   "holder": "char_asorb_cell",
+   "with": "P2",
+   "seats": {
+    "P4": "A9",
+    "P5": "D5"
+   }
+  }
+ }
+}

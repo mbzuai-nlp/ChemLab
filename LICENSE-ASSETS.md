@@ -4,7 +4,7 @@ Copyright (c) 2026 Zirui Song, Jiadong Zhang, Jiahao Zhang, Xiaosong Ma, Xiaojun
 
 The 3D models (GLB, URDF, OBJ/MTL, Blender files, textures), asset contracts
 (`asset.contract.json`), geometry manifests, collision proxies, instrument models,
-output templates, catalogs, renders and previews in ChemLab-Assets are licensed under the
+output templates, catalogs, renders, previews and the labs of the training ground in ChemLab are licensed under the
 **Creative Commons Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0)**.
 
 Summary (the legal code governs): https://creativecommons.org/licenses/by-nc/4.0/

@@ -22,8 +22,11 @@ class RuntimeTests(unittest.TestCase):
    with self.assertRaises(ActionRejected):r.invoke('method.configure',**a)
  def test_03_heat_not_teleport(self):
   r=prepared();t=r.temperature;r.invoke('acquisition.start');self.assertEqual(r.temperature,t);r.step(8);self.assertGreater(r.temperature,t);self.assertLess(r.temperature,373.15)
- def test_04_door_not_teleport(self):
-  r=prepared(close=False);q=r.door_angle;r.invoke('door.set_open',open=False);self.assertEqual(q,r.door_angle);r.step(.1);self.assertLess(r.door_angle,q)
+ def test_04_door_follows_the_hand(self):
+  # 1.2.3 (2026-11-04): a manual door with a closed-door sensor (leaflet PDF p.2, no motor in any source): the angle follows at once; the lever still moves at its rate
+  r=prepared(close=False);self.assertEqual(r.door_angle,1.8);r.invoke('door.set_open',open=False);self.assertEqual((r.door_open,r.door_angle),(False,0.))
+  r.step(.1);self.assertEqual(r.door_angle,0.);r.invoke('door.set_open',open=True);self.assertEqual((r.door_open,r.door_angle),(True,1.8));r.step(.1);self.assertEqual(r.door_angle,1.8)
+  q=r.lever_angle;r.invoke('tube.set_clamped',clamped=not r.clamped);self.assertEqual(q,r.lever_angle);r.step(.1);self.assertNotEqual(q,r.lever_angle)
  def test_05_open_start_atomic(self):
   r=prepared(close=False);before=r.debug_snapshot()
   with self.assertRaises(ActionRejected):r.invoke('acquisition.start')
@@ -32,7 +35,7 @@ class RuntimeTests(unittest.TestCase):
   r=prepared(close=False);r.invoke('tube.set_clamped',clamped=False);r.step(1);r.invoke('door.set_open',open=False);r.step(1)
   with self.assertRaises(ActionRejected):r.invoke('acquisition.start')
  def test_07_door_opened_during_analysis_stops_it(self):
-  # final sync 2026-10-19: the protective door has a sensor, no lock (leaflet p.1); opening it is not refused, the unit stops with an alarm
+  # final sync 2026-10-19: the protective door has a sensor, no lock (leaflet PDF p.2); opening it is not refused, the unit stops with an alarm
   r=prepared();r.invoke('acquisition.start');r.step(80);n=r.receiver_N;r.invoke('door.set_open',open=True)
   self.assertEqual((r.phase,r.fault),('failed','door_opened'));r.step(70);self.assertEqual(r.receiver_N,n);self.assert_balance(r)
   r.step(r.plant['cooldown_s'])
@@ -126,4 +129,55 @@ class SoftwareTests(unittest.TestCase):
   self.assertIsNone(r.invoke('network.configure',ermes_enabled=False)['network']['one_time_code'])
  def test_37_direct_method_clears_the_library_choice(self):
   r=prepared();r.invoke('library.select',index=1);r.invoke('method.configure',**METHOD_EXAMPLE);self.assertEqual(r.read()['method.selected'],dict(index=None,name=None))
+class Round5WorldSample(unittest.TestCase):
+    """Material world (2026-10-28, 1.2.2): host_load_world_sample / host_remove_sample - tube after tube of the host's material model;
+    the result follows the distillable N, the N ledger stays closed over several tubes, the next tube starts from idle."""
+    def balance(self,r):
+        p=r.invoke('product.read');self.assertAlmostEqual(p['initial_N_kg'],sum(p[k] for k in ['sample_N_kg','excluded_N_kg','receiver_N_kg','escaped_N_kg','waste_N_kg','collected_N_kg']),14)
+    def cycle(self,r,n_av,n_tot):
+        r.invoke('door.set_open',open=True);r.step(5.)
+        r.host_load_world_sample(n_tot,n_av,.001,20e-6,0.,label='t',evidence='test')
+        r.invoke('tube.set_clamped',clamped=True);r.step(1.);r.invoke('door.set_open',open=False);r.step(5.);r.invoke('acquisition.start');r.step(400.)
+        self.assertEqual(r.phase,'succeeded',r.fault);res=r.result;self.balance(r)
+        r.step(r.cooldown+1.);r.invoke('door.set_open',open=True);r.step(5.);r.invoke('tube.set_clamped',clamped=False);r.step(1.)
+        out=r.host_remove_sample();self.assertEqual(r.phase,'idle');self.assertIsNone(r.sample);self.balance(r);return res,out
+    def test_two_tubes_in_a_row(self):
+        r=completed();r.step(r.cooldown+1.);r.invoke('door.set_open',open=True);r.step(5.);r.invoke('tube.set_clamped',clamped=False);r.step(1.);r.host_remove_sample();self.balance(r)
+        a,_=self.cycle(r,1e-4,1e-4);b,out=self.cycle(r,5e-5,8e-5)
+        self.assertAlmostEqual(a,1e-4,delta=3e-6);self.assertAlmostEqual(b,5e-5,delta=3e-6);self.assertAlmostEqual(out['nitrogen_left_kg'],3e-5,delta=1e-6)
+    def test_world_preconditions_atomic(self):
+        r=prepared(close=False);before=r.debug_snapshot()
+        with self.assertRaises(ActionRejected):r.host_load_world_sample(1e-4,1e-4,.001,20e-6,0.)                  # a sample is in
+        with self.assertRaises(ActionRejected):r.host_remove_sample()                                               # clamped, door not fully open
+        self.assertEqual(before,r.debug_snapshot())
+        r=VelpUdk159Runtime();r.invoke('plant.configure',**PLANT_EXAMPLE);before=r.debug_snapshot()
+        for bad in [(1e-4,2e-4,.001,20e-6,0.),(1e-4,1e-4,.001,200e-6,0.),(1.,1.,.001,20e-6,0.),(1e-4,float('nan'),.001,20e-6,0.)]:
+            with self.assertRaises(ActionRejected):r.host_load_world_sample(*bad)
+            self.assertEqual(before,r.debug_snapshot())
+class D95SupportTravel(unittest.TestCase):
+    """1.2.4, decision 2026-11-14) ASSUMPTION: the tube support lowers 30 mm below its photo-estimated position for loading and
+    travels 42 mm in all; released = 0 (the loading position), clamped = 0.042 m (the old clamped position)."""
+    def test_support_travel(self):
+        r=prepared(close=False);self.assertAlmostEqual(r.read()['holder.lift_m'],.042,12)
+        r.invoke('tube.set_clamped',clamped=False);r.step(5.);self.assertEqual((r.lever_angle,r.read()['holder.lift_m']),(0.,0.))
+        r.invoke('tube.set_clamped',clamped=True);r.step(.1);self.assertGreater(r.read()['holder.lift_m'],0.);self.assertLess(r.read()['holder.lift_m'],.042)
+        r.step(5.);self.assertAlmostEqual(r.read()['holder.lift_m'],.042,12)
+        self.assertEqual(SLOTS['holder.lift_m'][0]['maximum'],.042)
+class TubePositionSensor(unittest.TestCase):
+    """1.2.5 (new-240, 2026-11-14): the tube positioning sensor (UDK 159 leaflet PDF p.1 'A range of sensors ... tube positioning') reads where the
+    support physically stands when the scene recorded it (scene.set_holder, host / evaluator only); short of the clamped position the analysis
+    does not start; a new lever stroke clears the record; without a record nothing changes (text mode)."""
+    def test_sensor(self):
+        r=prepared();self.assertNotIn('holder_measured',r.__dict__);self.assertTrue(r.panel_read()['host.tube_ready'])
+        before=r.debug_snapshot();r.invoke('scene.set_holder',lift_m=.0291);self.assertAlmostEqual(r.read()['holder.lift_m'],.0291,12)
+        self.assertFalse(r.panel_read()['host.tube_ready'])
+        b2=r.debug_snapshot()
+        with self.assertRaises(ActionRejected):r.invoke('acquisition.start')
+        self.assertEqual(b2,r.debug_snapshot());self.assertEqual(r.phase,'idle')
+        r.invoke('scene.set_holder',lift_m=.042);r.invoke('acquisition.start');self.assertEqual(r.phase,'running')
+    def test_new_stroke_clears(self):
+        r=prepared(close=False);r.invoke('scene.set_holder',lift_m=.03);r.invoke('tube.set_clamped',clamped=False);self.assertNotIn('holder_measured',r.__dict__)
+        r.step(5.);self.assertEqual(r.read()['holder.lift_m'],0.)
+    def test_agent_cannot_record(self):
+        h=VelpUdk159Runtime();self.assertEqual(CAPS['scene.set_holder'][5],'evaluator');self.assertIsNone(SLOTS['holder.lift_m'][5])
 if __name__=='__main__':unittest.main()

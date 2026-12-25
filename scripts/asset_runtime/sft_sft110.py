@@ -8,7 +8,7 @@ import copy,functools,importlib.util,json,math,sys
 from pathlib import Path
 from asset_runtime.mt_hx204 import ActionRejected,number,obj,BOOL,TEXT
 from asset_runtime.antonpaar_abbematadvanced import validate
-ROOT=Path(__file__).resolve().parents[2];ASSET_VERSION='1.1.3';SLUG='sft_sft110';OUT=ROOT/'outputs/expansion_batch03/t2_vacuum/sft_sft110';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-032';PROTOCOL_VERSION='1.0.0';TEMPLATE_REL='assets/reactions/sft_sft110_solubility_library/templates.json';VMAX=100e-6;PMAX=68.9e6;MWCO2=.0440098
+ROOT=Path(__file__).resolve().parents[2];ASSET_VERSION='1.1.4';SLUG='sft_sft110';OUT=ROOT/'outputs/expansion_batch03/t2_vacuum/sft_sft110';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-032';PROTOCOL_VERSION='1.0.0';TEMPLATE_REL='assets/reactions/sft_sft110_solubility_library/templates.json';VMAX=100e-6;PMAX=68.9e6;MWCO2=.0440098
 def cp():
  sys.path.insert(0,str(OUT/'vendor')) if str(OUT/'vendor') not in sys.path else None
  import CoolProp.CoolProp as C
@@ -33,7 +33,7 @@ REF=obj({'substance_id':TEXT,'mole_fraction':number('1',0,1),'temperature_k':num
 CAPS={
  'plant.configure':(PLANT,obj({'configured':BOOL}),['pump_head_0','pump_head_1','co2_inlet','vent_port'],'有限CO2供应、床/热/传质与捕集条件；宿主前置置换确认','configuration','evaluator',EXAMPLE,['plant.configured']),
  'method.configure':(METHOD,obj({'configured':BOOL}),['heater','restrictor','static_dynamic_valve'],'教学静态/动态顺序，不是原机自动配方固件','configuration','agent',METHOD_EXAMPLE,['method.configured','thermal.target_k','pressure.target_abs_pa']),
- 'door.set_angle':(obj({'angle_rad':number('rad',0,1.5)}),obj({'angle_rad':number('rad',0,1.5)}),['door','door_handle'],'宿主手动开门位姿；非自驱动门','configuration','evaluator',{'angle_rad':1.2},['door.angle_rad']),
+ 'door.set_angle':(obj({'angle_rad':number('rad',0,1.5)}),obj({'angle_rad':number('rad',0,1.5)}),['door','door_handle'],'宿主手动开门位姿；非自驱动门','configuration','agent',{'angle_rad':1.2},['door.angle_rad']),  # the oven cover is lifted by the robot (agent-visible)
  'cap.set_lift':(obj({'lift_m':number('m',0,.07)}),obj({'lift_m':number('m',0,.07)}),['vessel_cap'],'宿主闭合件教学位姿；真实旋拧/密封未模拟','configuration','evaluator',{'lift_m':.07},['cap.lift_m']),
  'sample.configure':(SAMPLE,obj({'configured':BOOL,'attachment_event':TEXT}),['sample_basket','vessel'],'100mL容器内单稀溶质+惰性多孔床；原始物质真值仅宿主','configuration','evaluator',SAMPLE_EXAMPLE,['sample.configured']),
  'power.set':(obj({'enabled':BOOL}),obj({'enabled':BOOL}),['pump_housing','heater','restrictor'],'开关电；断电不自动放空，残压保留','device_command','agent',{'enabled':True},['power.enabled']),
@@ -99,6 +99,27 @@ class SftSft110Runtime:
     f=(p-a['pressure_abs_pa'])/(b['pressure_abs_pa']-a['pressure_abs_pa']);y=math.exp((1-f)*math.log(a['mole_fraction'])+f*math.log(b['mole_fraction']));break
   return dict(substance_id=sid,mole_fraction=y,temperature_k=t,pressure_abs_pa=p,evidence='derived_log_linear_interpolation_of_curated_measured_binary_solubility_not_extraction_recovery',source=r['source'],original_literature=r['original_literature'],template_source=TEMPLATE_REL)
  def _handling(self):return self.phase!='running' and self.pressure-self._ambient()<=self.plant['opening_pressure_margin_pa'] and self.temperature<=self.plant['handling_temperature_limit_k']
+ def host_unload_sample(self,check_handling=True):
+  """1.1.4 (2026-10-28): trusted host - the sample (basket) taken out of the opened vessel: returns what it leaves behind
+  (residue in the sample, solute still dissolved in the CO2 - it precipitates into the sample on opening -, collected, restrictor deposit,
+  inert matrix) and clears the sample, the solute inventories and the cycle (idle / standby) so a new sample and run can follow.  Needs a
+  configured plant, no run, and (check_handling) the vessel open: door >= 1 rad, cap lifted >= 0.06 m, depressurized and cool (the
+  sample.configure rule); check_handling=False is the host's own set-up (the lab cleared the vessel before the day)."""
+  if not self.plant or self.phase=='running':raise ActionRejected('PRECONDITION_FAILED')
+  if check_handling and (self.door<1. or self.cap<.06 or not self._handling()):raise ActionRejected('PRECONDITION_FAILED')
+  out=dict(substance_id=self.sample['substance_id'] if self.sample else None,residue_kg=self.residue+self.dissolved,dissolved_kg=self.dissolved,collected_kg=self.collected,deposit_kg=self.deposit,inert_matrix_kg=self.sample['inert_matrix_mass_kg'] if self.sample else 0.)
+  self.sample=None;self.residue=self.dissolved=self.collected=self.deposit=0.;self.ysat=None
+  self.phase='idle';self.stage='standby';self.fault='';self.elapsed_s=0.;self.stage_elapsed=0.;self._vent_alone=False;self._vent_done_op=None;self.revision+=1
+  return out
+ def host_open_vessel(self):
+  """Trusted host - the extraction vessel stands open to the air (its screw cap taken off by the
+  robot): the CO2 above the ambient pressure leaves at once (booked to the exhaust, so initial CO2 = tank + chamber + exhaust still holds)
+  and the chamber keeps CO2 at the ambient pressure and the vessel temperature (the oven warming an open vessel builds no pressure).
+  No-op without a plant or while running.  Returns the CO2 mass released (kg)."""
+  if not self.plant or self.phase=='running':return 0.
+  target=eos_tp(self.temperature,self._ambient())[0]*self._free();dm=max(0.,self.mco2-target)
+  if dm<=0.:return 0.
+  self.mco2-=dm;self.exhaust+=dm;self._update_pressure();self.revision+=1;return dm
  def _bed_drop(self,t,p,q):
   rho,mu=eos_tp(t,p);v=q/rho/self.plant['bed_area_m2'];ep=self.plant['porosity'];d=self.plant['particle_diameter_m'];return self.plant['bed_length_m']*(150*mu*(1-ep)**2/ep**3/d**2*v+1.75*rho*(1-ep)/ep**3/d*v*v)
  def invoke(self,capability,**a):
@@ -132,10 +153,11 @@ class SftSft110Runtime:
    if not self.powered and self.phase=='running':self.phase='cancelled';self.qin=self.qgas=self.drop=0.
    out={'enabled':self.powered}
   elif capability in ['acquisition.start','pressure.vent']:
-   if not self.powered or not self.sample or self.door>1e-5 or self.cap>1e-5:raise ActionRejected('PRECONDITION_FAILED')
-   if capability=='acquisition.start' and self.phase not in ['idle','cancelled']:raise ActionRejected('PRECONDITION_FAILED')
+   if not self.powered or (capability=='acquisition.start' and not self.sample) or self.door>1e-5 or self.cap>1e-5:raise ActionRejected('PRECONDITION_FAILED')   # 1.1.4: an empty closed vessel can be vented too
+   if capability=='acquisition.start' and self.phase not in ['idle','cancelled','succeeded']:raise ActionRejected('PRECONDITION_FAILED')   # a finished cycle on the still-loaded, closed sample can be run again
    if capability=='pressure.vent' and (self.phase=='running' or self.pressure<=self._ambient()+1):raise ActionRejected('PRECONDITION_FAILED')
    if capability=='pressure.vent':self.stage='venting';self.stage_elapsed=0.;self.fault=''
+   elif self.phase=='succeeded':self.stage='conditioning';self.stage_elapsed=0.;self.elapsed_s=0.;self.fault=''   # a further cycle on the same bed (residue, collected and deposit carry on)
    elif self.phase=='idle':self.stage='conditioning';self.stage_elapsed=0.
    elif self.stage!='venting' and abs(self.temperature-self.method['temperature_k'])>.1:raise ActionRejected('RECONDITION_REQUIRED')
    if capability=='pressure.vent':self._vent_alone=self.phase=='idle' or (self.phase=='cancelled' and getattr(self,'_vent_alone',False))   # 1.1.3: no extraction yet in this cycle
@@ -303,7 +325,7 @@ class SftSft110Session:
 
     def _guard(self,capability_id,arguments):
         """An agent may not stop or change the set points of another agent's running sequence (direct call or panel key alike).  The main power
-        switch and the two heater toggle switches are hard switches (lead rule 2026-10-19): never refused; the unit reacts as to a power loss."""
+        switch and the two heater toggle switches are hard switches (rule 2026-10-19): never refused; the unit reacts as to a power loss."""
         h=self._host; owner=h._owners.get(h.operation_id)
         if self._role=='agent' and h.phase=='running' and owner is not None and owner!=self._principal and capability_id in ('acquisition.stop','setpoint.set'): raise ActionRejected('ACCESS_DENIED')
 
@@ -339,8 +361,8 @@ def export_sft_sft110_contract_metadata():
           'sample.configure':('首次且门/闭合件打开，冷却降压；选定单物质在等温线内',['door.angle_rad','cap.lift_m','sample.configured','method.configured'],'open and cold and depressurized and one_valid_reference'),
           'door.set_angle':('停止、已降压且在宿主取放温度内，盖未升起才能关门',['cycle.phase','pressure.indicated_gauge_pa','thermal.temperature_k','cap.lift_m'],'not_running and safe_handling and no_cap_interference'),
           'cap.set_lift':('门开，停止、降压及宿主温度域内',['door.angle_rad','cycle.phase','pressure.indicated_gauge_pa','thermal.temperature_k'],'door>=1 and not_running and safe_handling'),
-          'acquisition.start':('通电、样品就绪、门和闭合件关；首次或可续作',['power.enabled','sample.configured','door.angle_rad','cap.lift_m','cycle.phase'],'powered and loaded and closed and resumable'),
-          'pressure.vent':('有样品、通电、关闭门盖、有残压且未运行',['power.enabled','sample.configured','door.angle_rad','cap.lift_m','cycle.phase','pressure.indicated_gauge_pa'],'powered and loaded and closed and not_running and positive_pressure')}
+          'acquisition.start':('通电、样品就绪、门和闭合件关；首次、可续作或同一样品再次萃取',['power.enabled','sample.configured','door.angle_rad','cap.lift_m','cycle.phase'],'powered and loaded and closed and (first, resumable or again on the loaded sample)'),
+          'pressure.vent':('通电、关闭门盖、有残压且未运行（1.1.4：无样品的空釜也可放气）',['power.enabled','door.angle_rad','cap.lift_m','cycle.phase','pressure.indicated_gauge_pa'],'powered and closed and not_running and positive_pressure')}
         if key in premap:
             text,states,expr=premap[key];pre=[dict(description_zh=text,state_ids=states,enforced_by='runtime',check=expr)]
         caps[key]=dict(function_zh=meaning,kind=kind,visibility=vis,component_ids=components,availability='implemented',

@@ -9,7 +9,7 @@ def energy_error(h):
     s=h.read('evaluator');return s['energy.heater_input_j']+s['energy.loading_input_j']-s['energy.stored_j']-s['energy.loss_j']-s['energy.unloading_output_j']
 class TestKS4000(unittest.TestCase):
     def test_setpoints_and_pure_reads(self):
-        h=IkaKs4000Runtime();h.invoke('thermal.set_temperature',temperature_k=320.15);h.invoke('shaking.set_speed',speed_rad_s=300*RPM);self.assertEqual(h.temperature,298.15);self.assertEqual(h.speed,0.)
+        h=IkaKs4000Runtime();h.invoke('power.set',enabled=True);h.invoke('thermal.set_temperature',temperature_k=320.15);h.invoke('shaking.set_speed',speed_rad_s=300*RPM);self.assertEqual(h.temperature,298.15);self.assertEqual(h.speed,0.)   # fix: set points need the appliance on
         old=copy.deepcopy(h.__dict__);h.read();h.describe();h.session().read(instance_id=h.instance_id);h.invoke('status.measure');self.assertEqual(h.__dict__,old)
     def test_atomic_rejections(self):
         h=IkaKs4000Runtime()
@@ -63,4 +63,15 @@ class TestKS4000(unittest.TestCase):
         call('hood.set_angle',angle_rad=0.);call('thermal.set_enabled',enabled=True);call('shaking.set_speed',**CAPS['shaking.set_speed'][6]);call('shaking.start');h.step(65);call('shaking.stop');call('thermal.set_enabled',enabled=False);call('hood.set_angle',angle_rad=1.5);h.step(30);call('load.unload',slot=4);call('status.measure');self.assertEqual(seen,set(CAPS))
         for k,v in h.read('evaluator').items():self.assertEqual(asset_tool.validate_value(v,SLOTS[k][0]),[],k)
         for c in export_ika_ks4000_contract_metadata()['capabilities'].values():self.assertEqual(asset_tool.lint_schema(c['input_schema']),[]);self.assertEqual(asset_tool.lint_schema(c['output_schema']),[])
+class FixRoundE(unittest.TestCase):
+    """chemlab fix (2026-10-26): the KS 4000 takes temperature and speed set points only while switched on (operating
+    instructions p.17-18); refused PRECONDITION_FAILED with a message, state unchanged."""
+    def test_set_points_need_power(self):
+        h=IkaKs4000Runtime();s=h.session()
+        for i,(cap,a) in enumerate([('thermal.set_temperature',{'temperature_k':320.15}),('shaking.set_speed',{'speed_rad_s':300*RPM})]):
+            old=copy.deepcopy(h.__dict__);r=s.invoke(instance_id=h.instance_id,capability_id=cap,arguments=a,request_id='e3_%d'%i)
+            self.assertEqual((r['status'],r['error']['code']),('rejected','PRECONDITION_FAILED'));self.assertIn('switched off',r['error']['message'])
+            self.assertEqual({k:v for k,v in old.items() if k!='_requests'},{k:v for k,v in h.__dict__.items() if k!='_requests'})
+        h.invoke('power.set',enabled=True);h.invoke('thermal.set_temperature',temperature_k=320.15);h.invoke('shaking.set_speed',speed_rad_s=300*RPM)
+        self.assertEqual((h.target,h.speed_target),(320.15,300*RPM))
 if __name__=='__main__':unittest.main()

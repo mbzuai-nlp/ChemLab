@@ -1,0 +1,74 @@
+{
+ "about": "Ledger sidecar of inventory_lab4.json (read by Chemistry-Sim/chemlab/chemlab/lab_inventory.py when CHEMLAB_INVENTORY points at it; 2026-11-23). Adds the lab's waste containers as records, so what is poured to waste is kept in a record. These records are NOT yet bodies in the 3D room (the layout script does not read this file): open item. Container types are existing catalog products; positions are free positions of the places.",
+ "stations": {},
+ "task_ids": {
+  "h2so4_0_05m_500ml": "acid_bench"
+ },
+ "task_ids_note": "h2so4_0_05m_500ml (DURAN GL 45 500 mL clear, 0.05 mol/L H2SO4) is the bottle quinine_fluorescence adds as acid_bench (same type, same solution)",
+ "containers": [
+  {
+   "id": "waste_aq_wetprep",
+   "type": "labware.nalgene_nm_hdpe_1000ml",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "jasco_fp8350",
+    "jasco_j1500",
+    "antonpaar_litesizerdls",
+    "cytiva_nanoassemblrignite"
+   ],
+   "waste": {
+    "stream": "aqueous waste (dilute H2SO4 / quinine, camphorsulfonic acid, silica sol, NaCl; aqueous nanoparticle outflow)",
+    "max_fill_ml": 900
+   },
+   "source": "specific product: Thermo Scientific Nalgene narrow-mouth HDPE bottle 1000 mL, cat. 312089-0032 (catalog type labware.nalgene_nm_hdpe_1000ml; HDPE resists dilute acids / bases and water-miscible solvents); collecting bottle on the wet-prep reagent shelf (lab 4 has no working-stock places at the instruments); fill limit 90 % of the bottle (common waste-container rule)",
+   "location": {
+    "place": "rshelf_C",
+    "position": "T1-04"
+   },
+   "label": "WASTE - aqueous, dilute acids"
+  },
+  {
+   "id": "waste_org_1",
+   "type": "labware.duran_gl45_1000ml_amber",
+   "contents": [],
+   "storage_class": "flammable",
+   "for": [
+    "hepatochem_photoredoxbox",
+    "cytiva_nanoassemblrignite",
+    "radleys_mya4",
+    "antonpaar_mcr503",
+    "biolin_sigma700"
+   ],
+   "waste": {
+    "stream": "non-halogenated organic solvent waste (methanol, acetonitrile, ethyl acetate, toluene, ethanol)",
+    "max_fill_ml": 900
+   },
+   "source": "specific product: DWK DURAN GL 45 laboratory bottle 1000 mL amber, PP screw cap (DWK 218062405; catalog type labware.duran_gl45_1000ml_amber); a closed waste bottle kept in the safety cabinet of its hazard class (EN 14470-1 type 90 cabinets are made for flammable liquids incl. waste containers); fill limit 90 % of the bottle (common waste-container rule)",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S1-05"
+   },
+   "label": "WASTE - organic solvents, non-halogenated, flammable"
+  },
+  {
+   "id": "waste_halo_nmr",
+   "type": "labware.duran_gl45_1000ml_clear",
+   "contents": [],
+   "storage_class": "toxic",
+   "for": [
+    "magritek_spinsolve80"
+   ],
+   "waste": {
+    "stream": "halogenated organic waste (CDCl3 from NMR tubes)",
+    "max_fill_ml": 900
+   },
+   "source": "specific product: DWK DURAN Original GL 45 laboratory bottle 1000 mL clear, PP screw cap (DWK 218015455; catalog type labware.duran_gl45_1000ml_clear); glass for halogenated solvents; in the lockable toxics cabinet of the NMR room beside chloroform_d_100ml (its stream is CDCl3, class toxic); fill limit 90 % of the bottle (common waste-container rule)",
+   "location": {
+    "place": "toxics_cabinet",
+    "position": "S1-03"
+   },
+   "label": "WASTE - halogenated organic solvents"
+  }
+ ]
+}

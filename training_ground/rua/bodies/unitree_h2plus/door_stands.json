@@ -1,0 +1,41 @@
+{
+ "_doc": "Where a door that is to be opened stands in front of this body when the verb begins (rua/host2/labtask/stand_clear.py, setting HOST2_DOOR_STANDS): the point its hinge line passes through, [x ahead, y to the left] in m in the robot's axes, the body square to the station. The same in every lab, whatever the station's own zero is. Each one is the place from which this body's hand opened that door, the lab's judge said OK (evidence). A door that is not named: the rule of stand_clear.py.",
+ "body": "unitree_h2plus",
+ "open": {
+  "flammables_cabinet:door": {
+   "hinge": [
+    0.675,
+    0.672
+   ],
+   "evidence": "lab 1 ester k 9 (dev_h2plus/ev/doors/evidence_9.json)"
+  },
+  "acids_cabinet:door": {
+   "hinge": [
+    0.675,
+    0.672
+   ],
+   "evidence": "lab 1 ester k 21 (dev_h2plus/ev/hand/k21_202357.json)"
+  },
+  "gas_cabinet_flammable:door": {
+   "hinge": [
+    0.715,
+    0.672
+   ],
+   "evidence": "lab 1 ester k 403 (dev_h2plus/ev/hand/k403_202200.json)"
+  },
+  "fridge_4c:door": {
+   "hinge": [
+    0.745,
+    -0.672
+   ],
+   "evidence": "lab 1 ester k 101 (dev_h2plus/ev/doors/evidence_101.json)"
+  },
+  "agilent_gc8890b:oven_door": {
+   "hinge": [
+    0.581,
+    -0.051
+   ],
+   "evidence": "lab 1 ester k 120 (dev_h2plus/ev/doors/evidence_120.json)"
+  }
+ }
+}

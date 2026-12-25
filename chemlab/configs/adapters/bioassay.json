@@ -441,6 +441,9 @@
     ],
     "start": [
      "the run is followed in run.status; job-N ends when it is completed"
+    ],
+    "method": [
+     "keys: mode=abs_endpoint|fi_endpoint|... wells=A1:H12,... wl=450nm,620nm ex=485nm em=525nm em2=... bw-ex=... bw-em=... format=96 cycles=N interval=60s flashes=N optic=top|bottom gain=N focus=8mm settle=0.2s order=... (native argument names pass through)"
     ]
    },
    "manual": {
@@ -2129,10 +2132,11 @@
      "--into cell (default; 300 uL, rinsed first unless --no-rinse) or --into syringe (from a 60 uL tube). The syringe ends in the cell when both are loaded, in either order. It moves the syringe and waits for each step (a few minutes for the syringe)."
     ],
     "method": [
+     "keys (units as typed; settings not given are kept from the current method): temp=25C (cell temperature), ref=5ucal/s (reference power), feedback=high|low|none (feedback mode), stir=750rpm, delay=60s (initial delay), injections=V@t,NxV@t (e.g. 0.4uL@0.8s,18x2uL@4s; @t = the injection duration), spacing=150s (between injections), cell=0.1mM, syringe=1mM, comment=TEXT",
      "injection duration left out: volume / 0.5 uL/s (the contract example: 2 uL in 4 s)"
     ],
     "analyze": [
-     "MODEL is the fitting model (one_set_of_sites, two_sets_of_sites, ...); keys: exclude=1 cell=0.1mM syringe=1mM"
+     "MODEL is the fitting model (one_set_of_sites, two_sets_of_sites, sequential_binding_sites, competitive, dissociation, ...); keys: exclude=N[,N...] (injections left out of the fit), cell=CONC syringe=CONC (concentrations, default: the method's)"
     ]
    },
    "manual": {
@@ -2140,9 +2144,9 @@
    },
    "examples": {
     "load": "load edta --into cell",
-    "method": "method temp=25C ref=5ucal/s stir=750rpm delay=60s injections=0.4uL@0.8s,18x2uL@4s spacing=150s cell=0.1mM syringe=1mM",
+    "method": "method temp=25C ref=5ucal/s feedback=high stir=750rpm delay=60s injections=0.4uL@0.8s,18x2uL@4s spacing=150s cell=0.1mM syringe=1mM",
     "start": "start e1",
-    "analyze": "analyze one_set_of_sites exclude=1",
+    "analyze": "analyze two_sets_of_sites exclude=1,2",
     "set-temp": "set-temp 25C"
    }
   },
@@ -2425,6 +2429,9 @@
     ],
     "set-temp": [
      "the sample chamber has fixed settings: 4C, 20C, 37C, 42C (or off)"
+    ],
+    "method": [
+     "keys: voltage.DETECTOR=520V (each detector), logic=or|and (threshold logic); native names take JSON values"
     ]
    },
    "manual": {

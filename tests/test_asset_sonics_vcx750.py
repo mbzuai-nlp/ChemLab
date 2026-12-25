@@ -97,10 +97,16 @@ class Vcx750Test(unittest.TestCase):
  def test_reference_real_water_capacity(self):
   r=prepared();cp=r.invoke('reference.lookup',substance_id='water');self.assertTrue(4100<cp['cp_J_kg_K']<4300);self.assertAlmostEqual(r.capacity,.099*cp['cp_J_kg_K']+.002*800+30);self.assertFalse(r.invoke('reference.lookup',substance_id='ethanol')['installed_probe_eligible'])
  def test_reference_range_rejected(self):
-  s=example_sample();s['temperature_K']=310.
+  s=example_sample();s['temperature_K']=360.   # fix (G8): water interval 274-358 K (IAPWS-95 bound), was 298-303.15 K
   with self.assertRaises(ActionRejected):prepared(sample=s)
  def test_reference_failure_honest(self):
-  p=copy.deepcopy(PLANT_EXAMPLE);p.update(full_amplitude_probe_power_W=750.,absorbed_fraction=1.,cooling_W_K=0.,vessel_heat_capacity_J_K=0.);s=example_sample();s['temperature_K']=303.14;m=copy.deepcopy(METHOD_EXAMPLE);m['amplitude_fraction']=1.;r=prepared(plant=p,sample=s,method=m);r.invoke('acquisition.start');r.step(10);self.assertEqual(r.phase,'failed');self.assertEqual(r.mode,'reference_limit');self.assertLessEqual(r.temperature,303.15);self.assertEqual(r.mass,r.initial)
+  p=copy.deepcopy(PLANT_EXAMPLE);p.update(full_amplitude_probe_power_W=750.,absorbed_fraction=1.,cooling_W_K=0.,vessel_heat_capacity_J_K=0.);s=example_sample();s['temperature_K']=338.14;m=copy.deepcopy(METHOD_EXAMPLE);m['amplitude_fraction']=1.;r=prepared(plant=p,sample=s,method=m);r.invoke('acquisition.start');r.step(10);self.assertEqual(r.phase,'failed');self.assertEqual(r.mode,'reference_limit');self.assertLessEqual(r.temperature,338.15);self.assertEqual(r.mass,r.initial)
+ def test_fix_round_g_water_runs_past_30_c(self):
+  # fix (G8): a run that heats the water past 303.15 K went on to 'reference_limit'; the IAPWS-95 Cp of water stays within +0.8 % of the
+  # template value over 274-358 K (NIST WebBook fluid data), so the run continues (the runtime's own 338.15 K model cap is unchanged)
+  p=copy.deepcopy(PLANT_EXAMPLE);p.update(full_amplitude_probe_power_W=750.,absorbed_fraction=1.,cooling_W_K=0.,vessel_heat_capacity_J_K=0.);s=example_sample();s['temperature_K']=302.;m=copy.deepcopy(METHOD_EXAMPLE);m['amplitude_fraction']=1.;r=prepared(plant=p,sample=s,method=m);r.invoke('acquisition.start');r.step(10)
+  self.assertGreater(r.temperature,303.15);self.assertNotEqual(r.mode,'reference_limit')
+  s=example_sample();s['temperature_K']=280.;self.assertAlmostEqual(prepared(sample=s).temperature,280.,delta=1.)   # below 298 K now accepted (IAPWS bound 274 K; schema 278.15 K)
  def test_amplitude_button_limits(self):
   r=prepared();r.invoke('sonication.set_amplitude',amplitude_fraction=1.);r.invoke('sonication.amplitude_up');self.assertEqual(r.amplitude(),1.);r.invoke('sonication.amplitude_down');self.assertAlmostEqual(r.amplitude(),.99)
  def test_half_step(self):
@@ -108,4 +114,41 @@ class Vcx750Test(unittest.TestCase):
   for _ in range(400):a.step(.02)
   for _ in range(800):b.step(.01)
   for k in ['temperature','size','total_energy','heat','loss','storage','on_time','elapsed_s']:self.assertAlmostEqual(getattr(a,k),getattr(b,k),places=7)
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled);
+    switched off they are refused with PRECONDITION_FAILED and nothing changes."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.sonics_vcx750 import SonicsVcx750Runtime as _Rt, ActionRejected as _Rej
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.sonics_vcx750 import SonicsVcx750Runtime as _Rt, ActionRejected as _Rej
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch03/t1_thermal/sonics_vcx750/asset.contract.json').read_text())
+        h = _Rt()
+        for cap in ['thermal.set_temperature']:
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+
+
+class Round5A2mix(unittest.TestCase):
+ """material world, runtime 1.2.3: the world's vessel through host_load_sample / host_unload_sample."""
+ def test_host_vessel_geometry_and_replacement(self):
+  r=prepared();s=dict(example_sample(),carrier_mass_kg=.15,solid_mass_kg=0.)
+  out=r.host_load_sample(sample=s,vessel_radius_m=.0349,ambient_K=295.15,vessel_heat_capacity_J_K=56.)      # 150 mL beaker (ID 69.8 mm)
+  self.assertAlmostEqual(out['liquid_height_m'],.15/1000/(math.pi*.0349**2));self.assertEqual(r.mass,[.15,0.]);self.assertEqual(r.plant['ambient_K'],295.15)
+  r.step(5);self.assertAlmostEqual(r.immersion()/(r.volume()/r.area),.5,places=6)               # the probe at half depth of the real vessel
+  r.invoke('acquisition.start');self.assertEqual(r.phase,'running')
+  with self.assertRaises(ActionRejected):r.host_load_sample(sample=example_sample())             # BUSY during a run
+  r.step(10);self.assertEqual(r.phase,'succeeded');self.assertGreater(r.temperature,295.15)
+  with self.assertRaises(ActionRejected):r.host_load_sample(sample=dict(example_sample(),carrier_mass_kg=.4))   # above 250 mL: refused,
+  self.assertEqual(r.mass,[.15,0.])                                                               # the old sample stays
+  r.host_unload_sample();self.assertIsNone(r.sample);self.assertIsNone(r.indicated_temperature())
+  with self.assertRaises(ActionRejected):r.invoke('acquisition.start')
+
+
 if __name__=='__main__':unittest.main()

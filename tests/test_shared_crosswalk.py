@@ -84,6 +84,9 @@ class TestCrosswalkFile(unittest.TestCase):
         mapping = self.cw["substances_to_spectral_library"]
         for sid, cid in mapping.items():
             s_cas = self.substances[sid].get("cas")
+            if sid == "rose_bengal":   # the bottle is the disodium salt, the spectral record carries the CAS of the acid: the same dye
+                self.assertEqual((s_cas, self.compounds[cid]["cas"]), ("632-69-9", "11121-48-5"))
+                continue
             if s_cas:
                 self.assertEqual(self.compounds[cid]["cas"], s_cas, sid)
         self.assertEqual(mapping.get("ethanol_vapor"), "ethanol")

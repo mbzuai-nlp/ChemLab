@@ -1,0 +1,16 @@
+# Single-step evaluation on the CPU mock host (B2: python -m rua.mock_host.server --port 18971).  PLUMBING ONLY.
+kind: step_eval
+backend: mock
+host: {mock: true, url: "http://127.0.0.1:18971"}
+model: {name: claude-opus-5-5, effort: medium}
+perception: truth
+frames: placeholder
+exec_mode: offline                 # semi_online = X-Harness Rescue (mode full_watchdog, <= 6 model turns / episode)
+rescue: {enabled: false, mode: full_watchdog, max_turns: 6}
+split: train
+classes: [pick, place, press, door]
+step_tasks: [mock/1/pick, mock/1/place, mock/1/press, mock/1/door]
+programs_dir: rua/results/1205_1525/programs
+use_frozen: true                   # evaluate <class>/frozen.py; false = the evolution's current best (train only)
+rows: rua/results/1205_1525/steps.jsonl
+seeds: [0]

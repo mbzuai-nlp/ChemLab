@@ -74,7 +74,8 @@ CASES = {
         ('method oven=80C --dry-run', []),
         ('load mix1', [('lid.set_angle', {'angle_rad': 1.9198621771937625}), ('sample.load', {'sample_id': 'mix1'}),
                        ('lid.set_angle', {'angle_rad': 0.0})]),
-        ('run', []),                                                            # NOT_READY (zones heating)
+        ('set-temp 280C --zone inlet', [('thermal.set_temperature', {'zone': 'inlet', 'temperature_K': K0 + 280})]),
+        ('run', []),                                                            # NOT_READY (inlet heating; the default lab's FID is lit)
         ('run --wait-ready 20min', [('run.prep', {}), ('run.start', {})]),
         ('#wait 60', None),
         ('stop', [('run.stop', {})]),
@@ -174,7 +175,7 @@ CASES = {
         ('set-temp 32C --zone cell', [('temperature.set', {'zone': 'cd_cell', 'enabled': True, 'setpoint_k': K0 + 32})]),
         ('set-temp 30C --zone oven', []),                                       # UNKNOWN_ZONE
         ('load x', []),                                                         # not supported
-        ('flow off', []),                                                       # the pump stopped with the run
+        ('flow off', [('pump.set', {'enabled': False})]),                       # the pump keeps running after a run (1.3.2)
     ]},
     'gas_flavourspec25gc': {'steps': [
         ('method run=200s inlet=90C', []),                                      # GAS_ON (member requirement: method with the gas off)
@@ -208,7 +209,7 @@ CASES = {
             ('concentration.analyze', {})]),
         ('set-temp 60C', []),                                                   # not supported
         ('load x', []),                                                         # not supported
-        ('flow off', []),                                                       # the gas switched off at the end of the run
+        ('flow off', [('gas.set', {'enabled': False})]),                        # the gas stays on after a run (1.3.3)
     ]},
     'wyatt_eclipseaf4': {'steps': [
         ('run', []),                                                            # NO_METHOD

@@ -92,3 +92,30 @@ class SEC(unittest.TestCase):
   for k in UNSUPPORTED:
    with self.assertRaisesRegex(ActionRejected,'UNSUPPORTED'):r.invoke(k)
 if __name__=='__main__':unittest.main()
+
+
+class Round5A3poly(unittest.TestCase):
+ """1.0.1 (2026-10-28): trusted-host world solutes (register_world_solute)."""
+ def test_world_solute_is_measured_and_private(self):
+  r=Agilent1290infinityRuntime();call(r,'plant.configure',**copy.deepcopy(PLANT_EXAMPLE));call(r,'method.configure',**copy.deepcopy(METHOD_EXAMPLE))
+  mn,mw=96.,274.;mp,D=math.sqrt(mn*mw),mw/mn
+  r.register_world_solute('world_ps',polymer_family='ps',mp_kg_mol=mp,dispersity=D,evidence='test: broad PS Mn 96 Mw 274 kg/mol')
+  with self.assertRaisesRegex(ActionRejected,'UNKNOWN_REFERENCE'):r.invoke('template.read',substance_id='world_ps')
+  with self.assertRaisesRegex(ActionRejected,'REQUEST_CONFLICT'):r.register_world_solute('pl2013_5001',polymer_family='ps',mp_kg_mol=1.,dispersity=1.,evidence='x')
+  with self.assertRaises(ActionRejected):r.register_world_solute('bad',polymer_family='pe',mp_kg_mol=1.,dispersity=1.,evidence='x')
+  self.assertEqual(len(r.templates),73)
+  call(r,'drawer.set',position_m=.2);call(r,'sample.load',sample_id='v1',volume_m3=1e-6,solvent='THF',solutes=[dict(substance_id='world_ps',concentration_kg_m3=1.)])
+  call(r,'drawer.set',position_m=0.);call(r,'power.set',enabled=True);call(r,'pump.set',enabled=True);r.step(10.)
+  call(r,'calibration.fit',points=[dict(elution_volume_m3=(6-math.log10(M))/4e6,mp_kg_mol=M) for M in (1.,10.,100.,1000.,10000.)],basis='ps',accept_nominal_or_external_standard=True)
+  call(r,'acquisition.start')
+  for _ in range(1200):r.step(.1)
+  a=call(r,'molecular_weight.analyze');self.assertEqual(a['quality'],'estimated_relative')
+  self.assertAlmostEqual(a['mw_kg_mol']/mw,1,delta=.01);self.assertAlmostEqual(a['mn_kg_mol']/mn,1,delta=.01)
+ def test_family_mismatch_refused(self):
+  r=Agilent1290infinityRuntime();call(r,'plant.configure',**copy.deepcopy(PLANT_EXAMPLE));call(r,'method.configure',**copy.deepcopy(METHOD_EXAMPLE))
+  r.register_world_solute('world_peg',polymer_family='peg_peo',mp_kg_mol=8.,dispersity=1.1,evidence='test')
+  call(r,'drawer.set',position_m=.2);before=copy.deepcopy(r.__dict__)
+  with self.assertRaisesRegex(ActionRejected,'SAMPLE_COMPATIBILITY'):r.invoke('sample.load',sample_id='v2',volume_m3=1e-6,solvent='THF',solutes=[dict(substance_id='world_peg',concentration_kg_m3=1.)])
+  self.assertEqual(r.__dict__,before)
+ def test_describe_reports_asset_version(self):
+  r=Agilent1290infinityRuntime();r.register_principal('a','agent');self.assertEqual(r.session('a').describe(instance_id='sec_01')['asset_version'],ASSET_VERSION)

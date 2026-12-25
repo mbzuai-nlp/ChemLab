@@ -451,7 +451,6 @@
    "advance": "host_advance_abs",
    "agent_session_default": true,
    "cls": "Eppendorf5910Ri",
-   "evaluator_register_positional": true,
    "instance_in_ctor": true,
    "module": "basic40_runtime_analytical"
   },
@@ -1221,7 +1220,6 @@
   "instrument.vici_euta_2sd6mwe": {
    "advance": "vici_set_time",
    "cls": "ViciEutaValveRuntime",
-   "host_is_session": true,
    "instance_in_ctor": true,
    "module": "basic40_runtime_automation"
   },

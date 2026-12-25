@@ -59,7 +59,7 @@ SLOTS={
 # ---------------------------------------------------------------- device layer and front panel (DMA M manual C76IB003EN-U 'dma p.N' = PDF page;
 # M series General Software Functions XPAIB001EN-V 'gsf p.N')
 from asset_runtime import _antonpaar_touch as _ap
-ASSET_VERSION='1.2.1'
+ASSET_VERSION='1.2.4'   # 1.2.4 (2026-11-03): female Luer bores in the adapter tips (collision only); 1.2.3 (2026-10-27, fix, J1): trusted-host load_mixture (U-tube filled with a mixture; OIML R 22 ethanol-water, ideal otherwise)
 ASSET_DIR=ROOT/'assets/expansion_batch03/t4_measure/antonpaar_dma5002'
 SERIAL='DMA5002-0001'                                                     # assumption: serial number of the simulated instrument
 AMBIENT_HPA=1013.25                                                      # assumption: ambient pressure seen by the built-in sensor
@@ -155,6 +155,58 @@ def water_density(t_c,table='Spieweck and Bettin'):
 def air_density(t_c,p_hpa,rh_pct=50.):
     """Density of air in kg/m3 (dma Appendix J p.69: (0.34844 p - h (0.252 t - 2.0582)) / (273.15 + t), h = relative humidity, 0.5 for 50 %)."""
     return (0.34844*p_hpa-rh_pct/100.*(0.252*t_c-2.0582))/(273.15+t_c)
+# ---- liquid mixtures in the U-tube (fix, J1, 2026-10-27): a trusted-host fill with a mixture (load_mixture)
+# Ethanol-water: the density formula of the International Alcoholometric Tables, OIML R 22 (1975), p.12 (formula) and p.13 (coefficients,
+# Wagenbreth & Blanke, PTB), valid -20 °C to +40 °C, p = alcoholic strength by mass as a decimal; the DMA M series carries the same
+# OIML tables as its 'Ethanol OIML-ITS-90' methods (dma p.32).  Checked against Table I of R 22: p 50 %/-20 °C 943.76, p 80 %/30 °C 834.65,
+# p 100 %/40 °C 771.93 kg/m3 (all equal), pure ethanol at 20 °C 789.24 kg/m3 (errata p.1).
+OIML_A=(9.982012300e2,-1.929769495e2,3.891238958e2,-1.668103923e3,1.352215441e4,-8.829278388e4,3.062874042e5,-6.138381234e5,7.470172998e5,
+        -5.478461354e5,2.234460334e5,-3.903285426e4)
+OIML_B=(-2.0618513e-1,-5.2682542e-3,3.6130013e-5,-3.8957702e-7,7.1693540e-9,-9.9739231e-11)
+OIML_C=((1.693443461530087e-1,-1.046914743455169e1,7.196353469546523e1,-7.047478054272792e2,3.924090430035045e3,-1.210164659068747e4,
+         2.248646550400788e4,-2.605562982188164e4,1.852373922069467e4,-7.420201433430137e3,1.285617841998974e3),
+        (-1.193013005057010e-2,2.517399633803461e-1,-2.170575700536993,1.353034988843029e1,-5.029988758547014e1,1.096355666577570e2,
+         -1.422753946421155e2,1.080435942856230e2,-4.414153236817392e1,7.442971530188783),
+        (-6.802995733503803e-4,1.876837790289664e-2,-2.002561813734156e-1,1.022992966719220,-2.895696483903638,4.810060584300675,
+         -4.672147440794683,2.458043105903461,-5.411227621436812e-1),
+        (4.075376675622027e-6,-8.763058573471110e-6,6.515031360099368e-6,-1.515784836987210e-6),
+        (-2.788074354782409e-8,1.345612883493354e-8))
+OIML_T_C=(-20.,40.)                                                       # validity of the formula (R 22 p.12)
+def ethanol_water_density(p,t_c):
+    """Density in kg/m3 of an ethanol-water mixture of alcoholic strength by mass p (decimal) at t_c °C (OIML R 22 formula, -20..40 °C)."""
+    d=t_c-20.
+    r=OIML_A[0]+sum(OIML_A[k-1]*p**(k-1) for k in range(2,13))+sum(OIML_B[k-1]*d**k for k in range(1,7))
+    for i,ci in enumerate(OIML_C,1):
+        r+=sum(c*p**k for k,c in enumerate(ci,1))*d**i
+    return r
+MIXTURE_MODELS=('ideal_volume_additivity','oiml_r22_ethanol_water')
+def mixture_density(templates,composition_kg,tk,foreign=None):
+    """(density kg/m3, model, reference) of a liquid mixture {substance: kg} at tk.  Components are the runtime's own library records (their
+    temperature dependence as template_density) or host-declared constant densities (foreign: {substance: kg/m3}, assumption: no thermal
+    expansion).  Ethanol + water together follow the OIML R 22 formula (their excess volume of mixing: an 80:20 w/w mixture is 843.4 kg/m3 at
+    20 °C, ideal additivity would give 823.8); outside -20..40 °C the R 22 excess factor at the nearest valid temperature scales the ideal
+    value (assumption).  Every other combination: ideal volume additivity 1/rho = sum w_i / rho_i (assumption: the excess volume of mixing
+    is neglected - no cited mixing data in this runtime).  reference = True when every density used is reference data at tk."""
+    foreign=foreign or {}; tot=sum(composition_kg.values()); ref=True
+    def rho_i(sid,t):
+        rec=templates.get(sid)
+        if rec is not None and rec.get('runtime_eligible'): return template_density(rec,t)
+        return float(foreign[sid])
+    def ideal(parts,t): return sum(parts.values())/sum(m/rho_i(s,t) for s,m in parts.items())
+    for s in composition_kg:
+        rec=templates.get(s)
+        if rec is None or not rec.get('runtime_eligible'): ref=False
+        elif not template_is_reference(rec,tk): ref=False
+    ew={s:composition_kg[s] for s in ('ethanol','water') if composition_kg.get(s,0.)>0.}
+    if len(ew)==2:
+        m_ew=sum(ew.values()); p=ew['ethanol']/m_ew; tc=tk-273.15
+        if OIML_T_C[0]<=tc<=OIML_T_C[1]: rho_ew=ethanol_water_density(p,tc); ref_ew=True
+        else:
+            tcl=min(max(tc,OIML_T_C[0]),OIML_T_C[1]); rho_ew=ideal(ew,tk)*ethanol_water_density(p,tcl)/ideal(ew,tcl+273.15); ref_ew=False
+        others={s:m for s,m in composition_kg.items() if s not in ew}
+        v=m_ew/rho_ew+sum(m/rho_i(s,tk) for s,m in others.items())
+        return tot/v,'oiml_r22_ethanol_water',ref_ew and not others
+    return ideal(composition_kg,tk),'ideal_volume_additivity',False
 def _dma_settings_t(h): return h.ap['settings']
 def _dma_apply(h,m,q):
     target=round(min(max(q.get('den.temperature',m['settings']['den.temperature'])+273.15,273.15),373.15),6)
@@ -176,7 +228,7 @@ def _dma_precheck(h,run):
         _ap.need(h.cell_kg<=1e-12 and h.cleaner_remaining_kg<=1e-12,'CELL_NOT_EMPTY')
         return
     if h.sid is not None:
-        t=h.templates[h.sid]
+        t=h._record(h.sid)
         for tc in (run['temps'] if run['kind']=='sample' else [run['params']['temp_c']]):
             tk=tc+273.15
             _ap.need(not (t['phase']=='unresolved' and abs(tk-t['temperature_k'])>.001),'PRECONDITION_FAILED')
@@ -515,6 +567,7 @@ class AntonpaarDma5002Runtime:
         self.cleaner_input_kg=0.; self.cleaner_remaining_kg=0.; self.cleaner_waste_kg=0.; self._clean_start_kg=0.
         self.result=None
         self.templates=json.loads((ROOT/TEMPLATE_REL).read_text())['substances']
+        self.mixtures={}; self._mix_count=0                  # fix (J1): host-filled mixtures, id -> record (load_mixture)
         self._principals={'__public_agent__':'agent'}; self._requests={}; self._owners={}
         self._reading_s=30.; self.sensor={'offset_kg_m3':0.,'gain':0.,'pressure_offset_hpa':0.}; self.adjust=copy.deepcopy(FACTORY_ADJUST)
         self.ap=_ap.new_device(PROFILE); self.panel_state=None; self.panel_capture_dir=None
@@ -553,8 +606,59 @@ class AntonpaarDma5002Runtime:
         """Empty, dry U-tube: the density of air at the cell temperature and ambient pressure, plus the sensor errors (kg/m3)."""
         rho=air_density(self.temperature_k-273.15,AMBIENT_HPA); e=self.sensor
         return rho+e['offset_kg_m3']+e['gain']*(rho-998.)
+    def _record(self,sid):
+        """The library record of a filled substance, or the record of a host-filled mixture (fix, J1)."""
+        return self.mixtures[sid] if sid in self.mixtures else self.templates[sid]
+    def _density_of(self,sid,tk):
+        m=self.mixtures.get(sid)
+        if m is None: return template_density(self.templates[sid],tk)
+        return mixture_density(self.templates,m['composition_kg'],tk,m['foreign_densities_kg_m3'])[0]
+    def _is_reference(self,sid,tk):
+        m=self.mixtures.get(sid)
+        if m is None: return template_is_reference(self.templates[sid],tk)
+        return mixture_density(self.templates,m['composition_kg'],tk,m['foreign_densities_kg_m3'])[2]
+    def load_mixture(self,composition_kg,volume_m3,*,foreign_densities_kg_m3=None,bubble_point_k=None,bubble_fraction=0.,contamination_fraction=0.,label=None):
+        """Trusted host (the material world): fill the clean, dry U-tube with a liquid mixture {substance id: kg} - what a syringe injects
+        (dma p.37-38).  Its density at every cell temperature comes from mixture_density (the runtime's own records; OIML R 22 for
+        ethanol-water; ideal volume additivity otherwise, stated); substances the density library lacks need a host-declared density
+        (foreign_densities_kg_m3, kg/m3, no thermal expansion: assumption).  bubble_point_k: the mixture's bubble point (the upper end of its
+        liquid range; default the lowest boiling point of the library components).  Same preconditions as sample.configure (switched on,
+        cell empty of sample and cleaning liquid, nothing running).  Returns {'configured', 'sample_id', 'density_kg_m3_293_15', 'model'}."""
+        if self.phase=='running': raise ActionRejected('BUSY')
+        why=('the instrument is switched off' if not self.powered else 'the cell still holds sample; drain or clean it first' if self.cell_kg>1e-12 else
+             'cleaning liquid is still in the cell; finish the cleaning first' if self.cleaner_remaining_kg>1e-12 else None)
+        if why: raise _rejected('PRECONDITION_FAILED',why)
+        foreign=dict(foreign_densities_kg_m3 or {})
+        if not isinstance(composition_kg,dict) or not composition_kg or len(composition_kg)>32: raise _rejected('INVALID_ARGUMENT','composition_kg: 1 to 32 substances')
+        comp={}
+        for s,kg in composition_kg.items():
+            if not isinstance(s,str) or isinstance(kg,bool) or not isinstance(kg,(int,float)) or not math.isfinite(kg) or kg<=0:
+                raise _rejected('INVALID_ARGUMENT','composition_kg: positive finite masses by substance id')
+            rec=self.templates.get(s)
+            if not (rec and rec.get('runtime_eligible')):
+                d=foreign.get(s)
+                if isinstance(d,bool) or not isinstance(d,(int,float)) or not math.isfinite(d) or not 100.<=d<=5000.:
+                    raise _rejected('INVALID_ARGUMENT','%s has no runtime density record: give its density (foreign_densities_kg_m3, 100-5000 kg/m3)'%s)
+            comp[s]=float(kg)
+        if isinstance(volume_m3,bool) or not isinstance(volume_m3,(int,float)) or not 1e-6<=volume_m3<=5e-6: raise _rejected('INVALID_ARGUMENT','volume_m3 1e-6..5e-6')
+        for nm,v in (('bubble_fraction',bubble_fraction),('contamination_fraction',contamination_fraction)):
+            if isinstance(v,bool) or not isinstance(v,(int,float)) or not 0<=v<=.2: raise _rejected('INVALID_ARGUMENT',nm+' 0..0.2')
+        bps=[self.templates[s].get('boiling_point_k') for s in comp if s in self.templates and self.templates[s].get('boiling_point_k')]
+        tb=float(bubble_point_k) if isinstance(bubble_point_k,(int,float)) and not isinstance(bubble_point_k,bool) and bubble_point_k>0 else (min(bps) if bps else None)
+        if not (tb or 10000)>self.temperature_k: raise _rejected('PRECONDITION_FAILED','the cell temperature %.2f K is at or above the bubble point of the mixture'%self.temperature_k)
+        rho20,model,_=mixture_density(self.templates,comp,293.15,foreign)
+        self._mix_count+=1; mid='mixture_%d'%self._mix_count
+        self.mixtures[mid]=dict(id=mid,name_en=label or 'mixture %d'%self._mix_count,phase='liquid',temperature_k=293.15,value=rho20,runtime_eligible=True,
+                               composition_kg=comp,foreign_densities_kg_m3={s:float(foreign[s]) for s in comp if s in foreign},model=model,
+                               melting_point_k=None,boiling_point_k=tb,evidence='derived' if model!='ideal_volume_additivity' else 'synthetic')
+        self.sid=mid; self.volume_m3=float(volume_m3); self.bubbles=float(bubble_fraction); self.contamination=float(contamination_fraction)
+        self.cell_kg=self._density_of(mid,self.temperature_k)*self.volume_m3*(1-self.bubbles)
+        self.input_kg+=self.cell_kg; self.result=None; self.phase='idle'; self.operation='none'; self.elapsed_s=0.
+        if self.ap['run'] is None: self.operation_id=None
+        self.revision+=1
+        return dict(configured=True,sample_id=mid,density_kg_m3_293_15=rho20,model=model)
     def _raw_density(self,tk):
-        t=self.templates[self.sid]; rho=template_density(t,tk); rho=rho*(1-self.bubbles)+5*self.contamination
+        rho=self._density_of(self.sid,tk); rho=rho*(1-self.bubbles)+5*self.contamination
         e=self.sensor; return rho+e['offset_kg_m3']+e['gain']*(rho-998.)
     def _indicate(self,raw):
         """The adjustment (air / water: slope and offset; wide range: per temperature, linear in between) applied to a raw density, quantized."""
@@ -585,6 +689,7 @@ class AntonpaarDma5002Runtime:
         if capability in DEVICE_TUPLES or capability in PROFILE['handlers']: return _ap.device_invoke(self,capability,a)
         if capability in PANEL_CAPS: return _ap.panel_invoke(self,capability,a)
         validate(CAPS[capability][0],a)
+        if capability in ('thermal.set_temperature',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (switched off its controller takes no input)
         if capability=='sensor.configure_error':
             _ap.check(CAPS[capability][0],a); self.sensor=dict(a); self.revision+=1; return dict(a)
         if capability=='fault.inject':                                    # dma p.57: the measuring cell is broken
@@ -623,7 +728,7 @@ class AntonpaarDma5002Runtime:
             why=('the instrument is switched off' if not self.powered else 'the measuring cell is not filled' if not self._values()['fill.detected'] else
                  'the cell temperature %.3f K has not reached the set point %.3f K within 0.05 K'%(self.temperature_k,self.target_k) if abs(self.temperature_k-self.target_k)>.05 else None)
             if why: raise _rejected('PRECONDITION_FAILED',why)   # 1.2.1: the message names the cause
-            t=self.templates[self.sid]
+            t=self._record(self.sid)
             if t['phase']=='unresolved' and abs(self.target_k-t['temperature_k'])>.001: raise _rejected('PRECONDITION_FAILED','the density reference exists only at %.2f K; set that temperature'%t['temperature_k'])
             if not (t.get('melting_point_k') or 0)<self.target_k<(t.get('boiling_point_k') or 10000): raise _rejected('PRECONDITION_FAILED','the set point %.2f K is outside the liquid range of the sample'%self.target_k)
             self._reading_s=30.; r=self._start('measurement')
@@ -680,10 +785,10 @@ class AntonpaarDma5002Runtime:
                         self.waste_kg+=self.cell_kg; self.cell_kg=0.; self.volume_m3=0.; self.sid=None; self.bubbles=0.
                         self.cleaner_waste_kg+=self.cleaner_remaining_kg; self.cleaner_remaining_kg=0.
                     else:
-                        t=self.templates[self.sid]; v=self._values()
+                        v=self._values()
                         self.result=dict(density_kg_m3=self._density(),temperature_k=v['thermal.indicated_temperature_k'],phase='succeeded',filled=True,
                             bubble_warning=v['bubble.detected'],quality='suspect' if self.bubbles>.002 or self.contamination>.002 else 'estimated',
-                            evidence='derived' if template_is_reference(t,self.temperature_k) and self.bubbles==0 and self.contamination==0 else 'synthetic',template_source=TEMPLATE_REL)
+                            evidence='derived' if self._is_reference(self.sid,self.temperature_k) and self.bubbles==0 and self.contamination==0 else 'synthetic',template_source=TEMPLATE_REL)
                         done=_dma_reading(self)
                         if self.ap['run'] and done['values']['density'] is not None: self.result['density_kg_m3']=round(done['values']['density']*1000.,3)
             left-=h; self.time_s+=h
@@ -766,6 +871,7 @@ class AntonpaarDma5002Session:
         response=self.invoke(instance_id=self._host.instance_id,capability_id='acquisition.stop',arguments={},request_id=request_id)
         return dict(operation_id=operation_id,status=self._host.phase,result=response['result'])
 
+F6_POWER={'thermal.set_temperature': '供电：测量温度在触摸屏方法里设定，关机时不接受（DMA M说明书C76IB003EN-U p.23用后部电源开关开机；p.30测量温度为方法设定）'}   # fix (2026-10-26): set points that need the instrument switched on (manual locators)
 def export_antonpaar_dma5002_contract_metadata():
     caps={}; slots={}
     for key,(schema,unit,origin,visibility,components,write) in SLOTS.items():
@@ -786,6 +892,7 @@ def export_antonpaar_dma5002_contract_metadata():
         if key in conditions:
             description,states,check=conditions[key]
             pre=[dict(description_zh=description,state_ids=states,enforced_by='runtime',check=check)]
+        if key in F6_POWER:pre=pre+[dict(description_zh=F6_POWER[key],state_ids=['power.enabled'],enforced_by='runtime',check='powered')]   # fix
         caps[key]=dict(function_zh=meaning,kind=kind,visibility=vis,component_ids=components,availability='implemented',
           input_schema=copy.deepcopy(inp),output_schema=copy.deepcopy(out),
           implementation=dict(process='implemented',scene='absent',robot='absent',hardware='absent',host='implemented'),
@@ -803,7 +910,8 @@ def export_antonpaar_dma5002_contract_metadata():
       meaning_zh='公开单点液体密度与明确合成的温度/气泡/污染响应；清洗物料守恒',implementation='lumped',
       equations=['T_next=T_target+(T-T_target)*exp(-dt/25)',
       'rho=rho_ref/(1+0.001*(T-T_ref)) (water: linear interpolation in the 1 K CIPM / IAPWS-95 table of its library record); rho_display=quantize_0.005(rho*(1-bubble_fraction)+5*contamination_fraction)',
-      'sample_input=sample_cell+sample_waste; cleaner_input=cleaner_remaining+cleaner_waste'],
+      'sample_input=sample_cell+sample_waste; cleaner_input=cleaner_remaining+cleaner_waste',
+      'host load_mixture (fix): ethanol+water rho=OIML R 22 (1975) p.12-13 formula rho(p,t), -20..40 C (outside: ideal x the R 22 excess factor at the nearest valid t); other components 1/rho=(m_ew/rho_ew+sum m_i/rho_i)/m; mixtures without ethanol+water 1/rho=sum w_i/rho_i (ideal volume additivity, assumption)'],
       parameters={'temperature_tau_s':dict(value=25.,unit='s',meaning_zh='未标定集中参数热时间常数',evidence='assumption',source_ids=['simulation_assumption'],uncertainty=None),
       'thermal_expansion_per_k':dict(value=.001,unit='1/K',meaning_zh='所有物质共用的合成热膨胀占位；非实测系数（水除外：按库记录的CIPM / IAPWS-95参考表）',evidence='assumption',source_ids=['simulation_assumption'],uncertainty=None)},
       source_ids=['density_templates','simulation_assumption'],limitations=['未实现真实脉冲激励/黏度修正、厂家校准、压力、U-View图像或真实精度噪声。'])

@@ -6,7 +6,7 @@ from __future__ import annotations
 import copy,hashlib,importlib.util,json,math,os,tempfile,weakref
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-SLUG='laboao_cvdltf12p50';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-063';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.1.3'
+SLUG='laboao_cvdltf12p50';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-063';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.1.4'
 TEMPLATE_REL='assets/reactions/laboao_cvdltf12p50_thermo_library/templates.json'
 R=8.31446261815324;STD_T=273.15;STD_P=101325.;SPECIES=['CH4','H2','N2','AR','O2'];ELEMENTS=['C','H','N','Ar','O']
 ATOMS={'CH4':[1,4,0,0,0],'H2':[0,2,0,0,0],'N2':[0,0,2,0,0],'AR':[0,0,0,1,0],'O2':[0,0,0,0,2]};CARBON_KG_MOL=.012011

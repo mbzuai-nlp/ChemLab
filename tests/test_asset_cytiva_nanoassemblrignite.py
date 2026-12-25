@@ -12,6 +12,14 @@ def prepared(dilution=True,method=None):
     h.invoke('method.configure',**(method or dict(METHOD_EXAMPLE,dilution_ratio=1. if dilution else 0.)))
     h.invoke('block.set',opened=False);h.invoke('lid.set',opened=False);h.invoke('power.set',enabled=True);return h
 class IgniteTests(unittest.TestCase):
+    def test_cartridge_goes_in_and_out_with_the_block_down(self):
+        # 1.1.7 (OI NIN1134 AA p.90 step 3, p.104 step 5): the host attaches / takes the cartridge with the block in its default position; the lid must be open
+        h=CytivaNanoassemblrigniteRuntime();h.invoke('plant.configure',**PLANT_EXAMPLE);h.invoke('block.set',opened=False)
+        self.assertTrue(h.invoke('cartridge.install',dilution=False,cartridge_id='chip',accept_host_attachment=True)['installed'])
+        self.atomic(h,'syringe.load',**SYRINGE_EXAMPLES[1])
+        h.invoke('block.set',opened=True);h.invoke('syringe.load',**SYRINGE_EXAMPLES[1]);h.invoke('syringe.unload',channel=1);h.invoke('block.set',opened=False)
+        self.assertEqual(h.invoke('cartridge.remove')['attachment_event'],'cartridge.release_and_dispose')
+        h.invoke('lid.set',opened=False);self.atomic(h,'cartridge.install',dilution=False,cartridge_id='chip2',accept_host_attachment=True)
     def atomic(self,h,k,**a):
         before=h.debug_snapshot()
         with self.assertRaises(ActionRejected):h.invoke(k,**a)
@@ -181,6 +189,20 @@ class IgniteTerminalTests(unittest.TestCase):
         h.invoke('settings.set_syringes',enabled=['BD3','BD10']);self.assertEqual(h.read()['term.syringes_enabled'],['BD10','BD3'])
         with self.assertRaises(ActionRejected):h.invoke('recipe.save',slot=1,name='x',params=dict(PARAM_EXAMPLE))      # BD1 no longer offered
         with self.assertRaises(ActionRejected):h.invoke('settings.set_syringes',enabled=['XX9'])
+class FixRound5Rebind(unittest.TestCase):
+    """1.1.3 (chemlab material world): the trusted host releases a channel's source binding when its syringe is out."""
+    def test_new_liquid_on_a_channel_after_rebind(self):
+        h=prepared();new=dict(SYRINGE_EXAMPLES[2],source_tag='acetonitrile_plga',density_kg_m3=786.,solute_kg_m3=10.)
+        h.invoke('lid.set',opened=True);h.invoke('block.set',opened=True)
+        h.invoke('syringe.unload',channel=2)
+        with self.assertRaises(ActionRejected):h.invoke('syringe.load',**new)          # the session binding still holds
+        self.assertEqual(h.world_rebind_channel(2),dict(channel=2,released=True))
+        h.invoke('syringe.load',**new);self.assertEqual(h.sources[2]['source_tag'],'acetonitrile_plga')
+    def test_rebind_refused_while_loaded_or_running(self):
+        h=prepared();before=h.debug_snapshot()
+        with self.assertRaises(ActionRejected):h.world_rebind_channel(1)               # syringe still loaded
+        with self.assertRaises(ActionRejected):h.world_rebind_channel(3)
+        self.assertEqual(before,h.debug_snapshot())
+        h.invoke('acquisition.start')
+        with self.assertRaises(ActionRejected):h.world_rebind_channel(1)
 if __name__=='__main__':unittest.main()
-
-

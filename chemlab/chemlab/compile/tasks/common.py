@@ -38,11 +38,17 @@ class Check:
             self._ev[iid] = {k: (o.get('value') if isinstance(o, dict) else o) for k, o in (r.get('observations') or {}).items()}
         return self._ev[iid]
 
-    def add(self, name, ok, detail=''):
-        self.items.append({'check': name, 'ok': bool(ok), 'detail': str(detail)[:300]})
+    def add(self, name, ok, detail='', gate=False):
+        item = {'check': name, 'ok': bool(ok), 'detail': str(detail)[:300]}
+        if gate:                        # a method gate (rl/reward.py): how the work was done (the method, a required step), not
+            item['gate'] = gate if isinstance(gate, str) else True   # what came out; once due, a failed gate scales partial
+                                        # credit down.  gate=True: due once the episode gained score; gate='<milestone name>':
+                                        # due once that milestone is reached (the step must have happened by then)
+        self.items.append(item)
         return ok
 
     def near(self, name, got, want, tol):
+        tol = max(tol, 1e-5 * abs(want))                                    # a value typed as the lab prints it (six digits) is right
         ok = isinstance(got, (int, float)) and not isinstance(got, bool) and math.isfinite(got) and abs(got - want) <= tol
         return self.add(name, ok, 'got %r, want %r ± %r' % (got, want, tol))
 
@@ -92,6 +98,41 @@ class Check:
         return {'task': self.task['id'], 'passed': bool(self.items) and all(i['ok'] for i in self.items), 'checks': self.items}
 
 
+def milestone(name, w, v, met=None, needs=None):
+    """One milestone of a world task's progress (task['milestones'](c) -> [milestone(...)], in the order the work reaches them).
+    name; w > 0 its weight (later, harder milestones weigh more); v in [0, 1] (a bool counts 0/1) read from the world's truth as
+    it stands at the end (a product spilled or spoiled later no longer counts); met: reached (default v >= 0.999); needs: names
+    of earlier milestones it builds on (default: the one just before it; () for none)."""
+    v = 1.0 if v is True else 0.0 if v in (False, None) else float(v)
+    v = 0.0 if not math.isfinite(v) else max(0.0, min(1.0, v))
+    return {'name': str(name), 'w': float(w), 'v': v, 'met': bool(v >= 0.999 if met is None else met),
+            'needs': None if needs is None else [str(n) for n in needs]}
+
+
+def progress(ms):
+    """(phi, rows): phi in [0, 1] = sum of w * v over the milestones whose needs are all reached (transitively) / sum of w; rows:
+    the milestones with 'open' (its needs reached) and 'credit'.  A milestone that is reached while one it builds on is not
+    gives no credit, so skipping ahead or undoing an earlier step does not pay."""
+    reached, rows, prev = {}, [], None
+    total = sum(m['w'] for m in ms)
+    if total <= 0:
+        return 0.0, []
+    phi = 0.0
+    for m in ms:
+        needs = ([prev] if prev else []) if m['needs'] is None else m['needs']
+        missing = [n for n in needs if n not in reached]
+        if missing:
+            raise ValueError('milestone %r needs %s, not an earlier milestone' % (m['name'], ', '.join(missing)))
+        is_open = all(reached[n] for n in needs)
+        reached[m['name']] = is_open and m['met']
+        credit = m['w'] * m['v'] if is_open else 0.0
+        phi += credit
+        rows.append({'name': m['name'], 'w': m['w'], 'v': round(m['v'], 4), 'met': m['met'], 'open': is_open,
+                     'credit': round(credit / total, 4)})
+        prev = m['name']
+    return round(phi / total, 6), rows
+
+
 def lab_config(task):
     if task.get('lab_config'):                                              # the task builds its whole lab config (e.g. a Flex with a deck)
         return task['lab_config']()
@@ -119,6 +160,11 @@ def run_task(task, out_dir, solution=None, timeout=900, sandbox=True):
     t0 = time.monotonic()
     lab = make_lab(task, out_dir, sandbox=sandbox)
     script = task['gold'] if solution is None else solution
+    _w = getattr(lab.backend, 'world', None)
+    if (script and script == task.get('gold') and task.get('gold_doors', 'own' if task.get('level') == 6 else 'rewrite') == 'rewrite'
+            and getattr(getattr(_w, 'lab_stations', None), 'doors', None)):   # L6 golds open / shut their own doors (gold_doors 'own')
+        from ...labtasks import doors as _D      # L6 doors (lab inventory on): the gold opens / shuts the storage doors it needs
+        script = _D.lab_gold(script, _w)
     r = None
     try:
         r = lab.sh(script, timeout=timeout) if script else None
@@ -126,7 +172,11 @@ def run_task(task, out_dir, solution=None, timeout=900, sandbox=True):
             task['after'](lab)
     finally:
         lab.stop()
-    return judge(task, lab, out_dir, t0, r, script)
+    res = judge(task, lab, out_dir, t0, r, script)
+    from ... import lab_inventory as LI
+    if LI.active() and getattr(lab.backend, 'world', None) is not None:      # opt-in: the live lab inventory (L6)
+        LI.after_run(lab.backend.world, task.get('id'), out_dir)
+    return res
 
 
 def judge(task, lab, out_dir, t0, r=None, script=None):
@@ -138,6 +188,18 @@ def judge(task, lab, out_dir, t0, r=None, script=None):
     except Exception as exc:                                                 # noqa: BLE001 - a checker crash fails the task
         c.add('checker ran', False, '%s: %s' % (type(exc).__name__, exc))
     res = c.result()
+    if task.get('score'):                                                   # world tasks: the reward (0-1) from the world's truth
+        try:
+            res['score'] = round(float(task['score'](c)), 6)
+        except Exception as exc:                                             # noqa: BLE001
+            res['score'] = 0.0
+            res['score_error'] = '%s: %s' % (type(exc).__name__, exc)
+    if task.get('milestones'):                                              # L4/L5 world tasks: progress from the world's truth
+        try:
+            res['progress'], res['milestones'] = progress(task['milestones'](c))
+        except Exception as exc:                                             # noqa: BLE001
+            res['progress'], res['milestones'] = 0.0, []
+            res['milestones_error'] = '%s: %s' % (type(exc).__name__, exc)
     entries = lab.core.log.entries
     res.update({'wall_s': round(time.monotonic() - t0, 2), 'sim_time_s': round(lab.backend.now(), 1),
                 'exit_code': None if r is None else r.exit_code, 'timed_out': bool(r and r.timed_out), 'requests': len(entries),

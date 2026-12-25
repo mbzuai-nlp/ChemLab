@@ -4,7 +4,7 @@ import copy,importlib.util,json,math
 from pathlib import Path
 from asset_runtime.mt_hx204 import ActionRejected,number,obj,BOOL,TEXT
 from asset_runtime.antonpaar_abbematadvanced import validate as _validate
-ROOT=Path(__file__).resolve().parents[2];SLUG='pccell_ed64002';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-035';PROTOCOL_VERSION='1.0.0';TEMPLATE_REL='assets/reactions/pccell_ed64002_ion_library/templates.json'
+ROOT=Path(__file__).resolve().parents[2];SLUG='pccell_ed64002';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-035';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.1';TEMPLATE_REL='assets/reactions/pccell_ed64002_ion_library/templates.json'   # 1.0.1 (2026-10-28): host_load_loops / host_drain_loops
 AREA=.0064;GAP=.0005;PAIRS=10;F=96485.33212331001;HOLDUP=AREA*GAP*PAIRS
 def validate(s,v):
  if s.get('type')=='integer':
@@ -80,6 +80,30 @@ class PccellEd64002Runtime:
  def read(self,visibility='agent'):return copy.deepcopy({k:v for k,v in self._values().items() if SLOTS[k][3]=='agent' or visibility in ('debug','evaluator')})
  def debug_snapshot(self):return copy.deepcopy(dict(state=self.read('evaluator'),plant=self.plant,membrane=self.membrane,method=self.method,sample=self.sample,clock=self.time_s,revision=self.revision,operation=self.operation_id,history=self.history))
  def _stop(self,phase,fault=''):self.phase=phase;self.fault=fault;self.current=0.;self.voltage=0.;self.flow=0.
+ # 1.0.1 (2026-10-28): trusted-host entry points for a material world - the diluate and concentrate loops are filled
+ # from and drained into the host's containers (BED feed cylinders / tanks); never while a batch runs.
+ def host_load_loops(self,substance_id,diluate_volume_m3,diluate_amount_mol,concentrate_volume_m3,concentrate_amount_mol):
+  """Fill both loops for a new batch (the sample.configure rules: one salt of the library, volumes 33 mL hold-up + 1 mL .. 2 L, at most
+  2 mmol and the plant's dilute envelope per loop); a previous batch's loops are replaced (drain them first to book them).  The batch
+  record (cycle, charge, energy, history) starts again; method and membranes stay."""
+  if self.phase=='running':raise ActionRejected('BUSY')
+  if not self.plant or not self.method or not self.membrane:raise ActionRejected('PRECONDITION_FAILED')
+  a=dict(sample_id='host_loops',substance_id=substance_id,diluate_volume_m3=float(diluate_volume_m3),concentrate_volume_m3=float(concentrate_volume_m3),diluate_amount_mol=float(diluate_amount_mol),concentrate_amount_mol=float(concentrate_amount_mol),single_stable_dilute_electrolyte_confirmed=True)
+  validate(SAMPLE,a)
+  if substance_id not in self.templates:raise ActionRejected('UNKNOWN_REFERENCE')
+  volumes=[a['diluate_volume_m3'],a['concentrate_volume_m3']];amounts=[a['diluate_amount_mol'],a['concentrate_amount_mol']]
+  if any(n/v>self.plant['max_concentration_mol_m3'] for n,v in zip(amounts,volumes)):raise ActionRejected('REFERENCE_RANGE')
+  self.vol=volumes;self.amount=amounts;self.initial_amount=sum(amounts);self.initial_volume=sum(volumes);self.sample=a
+  self.phase='idle';self.fault='';self.elapsed_s=0.;self.charge=0.;self.energy=0.;self.ilim=0.;self.history=[];self.revision+=1
+  return dict(configured=True)
+ def host_drain_loops(self):
+  """Empty both loops into the host's containers: returns what they hold (salt and volume per loop, the batch's charge and energy) and
+  leaves the stack without a sample (a new method can be set)."""
+  if self.phase=='running':raise ActionRejected('BUSY')
+  out=dict(substance_id=self.sample['substance_id'] if self.sample else None,diluate_amount_mol=self.amount[0],diluate_volume_m3=self.vol[0],concentrate_amount_mol=self.amount[1],concentrate_volume_m3=self.vol[1],charge_c=self.charge,energy_j=self.energy,phase=self.phase,fault=self.fault)
+  self.sample=None;self.vol=[0.,0.];self.amount=[0.,0.];self.initial_amount=0.;self.initial_volume=0.
+  self.phase='idle';self.fault='';self.elapsed_s=0.;self.ilim=0.;self.revision+=1
+  return out
  def invoke(self,capability,**a):
   if capability not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
   validate(CAPS[capability][0],a)
@@ -167,7 +191,7 @@ class PccellEd64002Session:
         if instance_id is not None: self._target(instance_id)
         if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID: raise ActionRejected('UNKNOWN_INSTANCE')
         meta=export_pccell_ed64002_contract_metadata()
-        return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',
+        return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,
           capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},
           state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
 

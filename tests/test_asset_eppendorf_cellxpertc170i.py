@@ -120,6 +120,21 @@ def truth(h, vid):
 
 
 # ---------------------------------------------------------------- contract, libraries
+class FixRoundH(unittest.TestCase):
+    """chemlab fix (2026-10-27): the alarm settings written by alarm.configure are readable state (alarm.settings)."""
+    def test_alarm_settings_are_readable(self):
+        h = powered()
+        v = h.read()['alarm.settings']
+        self.assertEqual((v['temperature'], v['door']), (dict(low_k=0.5, high_k=0.5, enabled=True), dict(signal_s=30.0, enabled=True)))
+        h.invoke('alarm.configure', kind='door', enabled=True, signal_s=60.0)
+        h.invoke('alarm.configure', kind='temperature', enabled=True, low_k=1.0, high_k=2.0)
+        v = h.read()['alarm.settings']
+        self.assertEqual((v['door']['signal_s'], v['temperature']['low_k'], v['temperature']['high_k']), (60.0, 1.0, 2.0))
+        meta = rt.export_eppendorf_cellxpertc170i_contract_metadata()
+        self.assertEqual(asset_tool.validate_value(v, meta['state_slots']['alarm.settings']['value_schema']), [])
+        self.assertIn('alarm.settings', [e['state_id'] for e in meta['capabilities']['alarm.configure']['state_effects']])
+
+
 class ContractAndLibraries(unittest.TestCase):
     def test_module_identity_and_export(self):
         m = _meta()

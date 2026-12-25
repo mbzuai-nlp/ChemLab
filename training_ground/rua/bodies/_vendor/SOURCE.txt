@@ -1,0 +1,26 @@
+repo: https://github.com/unitreerobotics/unitree_ros
+licence: BSD-3-Clause
+commit: 42af0795621533717003885bdcbe1c88266a1ce4
+commit date: Sat Dec 12 21:38:00 2026 +0800
+fetched: 2026-12-18
+folders: robots/g1_d_description, robots/dexterous_hand_description/dex3_1, robots/g1_description, robots/h2_plus, robots/h2_description, robots/h1_2_description
+used by: unitree_g1d_dex3 (g1_d_description, dex3_1, g1_description), unitree_h2plus (h2_plus)
+
+repo: https://github.com/unitreerobotics/unitree_sim_isaaclab
+licence: Apache-2.0 (LICENSE copied to unitree_sim_isaaclab/LICENSE)
+commit: b09314565e771999d6c2741611a3aaf28e70e14f
+commit date: Thu Dec 10 14:52:14 2026 +0800
+fetched: 2026-12-18
+files (unchanged copies, reference only, not imported): robots/unitree_g1d.py, robots/sysid/g1d.py, robots/sysid/__init__.py,
+  action_provider/action_provider_g1d_dds.py, action_provider/base_response.py
+what is used, where:
+  unitree_g1d_dex3/sim/cfg.py      robot gravity off (every link: session.enable_contact_reports), retain_accelerations, wheel/caster/column/waist
+                                   drive gains (G1D_BASE_ACTUATORS); G1D_ARM_ACTUATOR kept as ARM_GAINS_UNITREE but NOT used (tuck stalled with it).
+                                   Since 2026-12-19 the EFFORT limits are no longer this file's (column 5000 N, waist 2000 N m) but the URDF's
+                                   (unitree_ros g1_d_description: column 500 N a stage, waist 80 / 30 N m, wheels 8 N m); the gains stay
+  unitree_g1d_dex3/session.py      the carried base: hover 3 mm, root-link velocity written every step with the planar pose hold, height hold
+                                   and tilt correction (ActionProvider._apply_base, BASE_HOLD_GAIN 0.5, BASE_HOLD_LEAD 0.02 m / 0.05 rad)
+  unitree_g1d_dex3/spec.py         from robots/sysid/g1d.py: base acceleration limits (linear accel 0.35 / decel 1.2 m/s^2, angular accel 1.8 / decel
+                                   4.0 rad/s^2) and the top speed 1.0 m/s (the real G1-D's recorded drives 0 .. 1.0 m/s)
+not taken: the arm gravity load (action_provider/arm_gravity.py, needs pinocchio), the DDS / real-robot response delays, the Dex3 hand gains
+  (stiffness 100, damping 10, armature 0.1, effort 300 N m: ours stay Isaac Lab's Dex3 values with the URDF effort limits)

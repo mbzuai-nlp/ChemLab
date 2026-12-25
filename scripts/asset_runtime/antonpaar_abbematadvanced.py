@@ -5,6 +5,7 @@ list, data memory, checks, adjustments, user functions): the 7 in touch screen o
 manual (panel_ui.json beside the contract), run by the generic engine _panel_ui.py and the shared Anton Paar device layer _antonpaar_touch.py
 on top of the commands below (no second copy of the measuring logic)."""
 from __future__ import annotations
+import bisect
 import copy
 from asset_runtime import _annotations as _ann
 import json
@@ -90,7 +91,7 @@ def validate(schema,value):
 
 # ---------------------------------------------------------------- device layer and front panel (Abbemat 350/550 manual D22IB001PL-G, 'abm p.N')
 from asset_runtime import _antonpaar_touch as _ap
-ASSET_VERSION='1.1.3'
+ASSET_VERSION='1.1.6'  # 1.1.6 (2026-10-27, fix, J6): trusted-host load_aqueous_solution (sucrose: OIV/ICUMSA tables); 1.1.5 (2026-10-27, fix, G5): library multi-temperature strings split, propan-2-ol nD20 1.37723
 ASSET_DIR=ROOT/'assets/expansion_batch03/t4_measure/antonpaar_abbematadvanced'
 SERIAL='AB5201-0001'                                                     # assumption: serial number of the simulated instrument
 WAVELENGTH_NM=589.3
@@ -151,6 +152,43 @@ ADJUST_STANDARD=_ap.obj(dict(name=_ap.NAME,temperature_c=_ap.num('°C',4,105),nd
 def water_nd(t_c):
     """Water reference nD at the method temperature (abm p.65 'Water (method temp.)'); assumption: quadratic fit around 1.33299 at 20 °C."""
     d=t_c-20.; return round(1.33299-8.0e-5*d-1.6e-6*d*d,6)
+# ---- aqueous sucrose solutions (fix, J6, 2026-10-27): the ICUMSA-coordinated OIV sugar tables (OENO 21/2004): Table IV n(20 °C, Na D)
+# vs % by mass 0-85 %, Table I temperature correction 5-40 °C (10-75 %; 5-9 °C only 10-30 %), built by outputs/.../build_sucrose_oiv.py.
+# The Abbemat's own sugar scale is the ICUMSA one (abm method list 'Sucrose ICUMSA 1974' / Brix).
+SUCROSE_REL='assets/reactions/antonpaar_abbematadvanced_refractive_library/sucrose_oiv_oeno21_2004.json'
+_SUCROSE=None
+def _sucrose():
+    global _SUCROSE
+    if _SUCROSE is None: _SUCROSE=json.loads((ROOT/SUCROSE_REL).read_text())
+    return _SUCROSE
+def sucrose_n20(w_pct):
+    """n at 20 °C of a sucrose solution of w_pct % by mass (OIV Table IV, linear between its 0.1 % rows; below 0 % the 0-0.1 % slope)."""
+    t=_sucrose()['refractive_index_20c']; ws,ns=t['mass_percent'],t['n']
+    i=min(max(bisect.bisect_right(ws,w_pct)-1,0),len(ws)-2)
+    return ns[i]+(ns[i+1]-ns[i])*(w_pct-ws[i])/(ws[i+1]-ws[i])
+def sucrose_correction(t_c,w_pct):
+    """OIV Table I: the % by mass to add to a reading taken at t_c (bilinear in t and %); below 10 % interpolated towards pure water, whose
+    'reading' on the 20 °C scale follows from water_nd(t_c) (assumption); None outside the table."""
+    tc=_sucrose()['temperature_correction']; cols=tc['mass_percent_columns']; rows={int(k):v for k,v in tc['rows'].items()}
+    if not 5.<=t_c<=40. or w_pct>cols[-1]: return None
+    t0=min(int(math.floor(t_c)),39); f=t_c-t0
+    def at(t,w):
+        r=rows[t]; c=cols[:len(r)]
+        if w>c[-1]: return None
+        if w<=c[0]:
+            corr0=-(water_nd(t)-sucrose_n20(0.))/((sucrose_n20(.1)-sucrose_n20(0.))/.1)   # pure water: 0 % minus its reading on the 20 °C scale
+            return corr0+(r[0]-corr0)*w/c[0]
+        j=min(bisect.bisect_right(c,w)-1,len(c)-2)
+        return r[j]+(r[j+1]-r[j])*(w-c[j])/(c[j+1]-c[j])
+    a,b=at(t0,w_pct),at(t0+1,w_pct)
+    if a is None or b is None: return None
+    return a+(b-a)*f
+def sucrose_nd(t_c,w_pct):
+    """nD of an aqueous sucrose solution at t_c: n20 of the percentage the 20 °C scale would read, w - correction(t, w); None without data."""
+    if abs(t_c-20.)<1e-9: return sucrose_n20(w_pct) if 0.<=w_pct<=85. else None
+    c=sucrose_correction(t_c,w_pct)
+    return None if c is None else sucrose_n20(w_pct-c)
+SOLUTIONS={('water','sucrose'):sucrose_nd}                                # supported (solvent, solute) pairs with cited data
 
 
 def _abm_method_temperature(m): return m['settings']['ri.temperature']
@@ -371,6 +409,7 @@ class AntonpaarAbbematadvancedRuntime:
         self.target_k=293.15; self.temperature_k=293.15; self.lid_angle=0.; self.mode='refractive_index'; self.calibration=None
         self.phase='idle'; self.operation='none'; self.elapsed_s=0.; self.operation_id=None; self._operation_count=0
         self.remaining={}; self.initial_species={}; self.waste_species={}; self.matrix_id=None; self.contamination=0.
+        self.solution=None                                   # fix (J6): an aqueous solution on the prism {'solvent', 'solute', 'mass_percent'}
         self.cleaner_input_m3=0.; self.cleaner_remaining_m3=0.; self.cleaner_waste_m3=0.; self._clean_start_m3=0.
         self.result=None; self.templates=json.loads((ROOT/TEMPLATE_REL).read_text())['substances']
         self._principals={'__public_agent__':'agent'}; self._requests={}; self._owners={}
@@ -423,7 +462,35 @@ class AntonpaarAbbematadvancedRuntime:
     def _live_index(self):
         if not self.powered or sum(self.remaining.values())<70e-9-1e-15: return None
         n=self._index(); return n if ND_RANGE[0]<=n<=ND_RANGE[1] else None
+    def _solution_nd(self,temp_k):
+        s=self.solution; return SOLUTIONS[(s['solvent'],s['solute'])](temp_k-273.15,s['mass_percent'])
+    def load_aqueous_solution(self,solute_id,mass_fraction,volume_m3,*,contamination_fraction=0.):
+        """Trusted host (the material world, fix, J6): a solution of a dissolved solid in water pipetted onto the clean prism (lid open,
+        switched on, as sample.configure).  Only solutions with cited refractive-index data: sucrose in water (OIV OENO 21/2004 Table IV, 0-85 %
+        by mass at 20 °C; Table I temperature correction 5-40 °C).  Its volume is booked as the solution ('aqueous_<solute>')."""
+        if self.phase=='running': raise ActionRejected('BUSY')
+        if ('water',solute_id) not in SOLUTIONS: raise _rejected('INVALID_ARGUMENT','no refractive-index data for %s in water (supported: %s)'%(solute_id,', '.join(b for _,b in SOLUTIONS)))
+        if isinstance(mass_fraction,bool) or not isinstance(mass_fraction,(int,float)) or not 0.<=mass_fraction<=.85: raise _rejected('INVALID_ARGUMENT','mass_fraction 0..0.85 (OIV Table IV)')
+        if isinstance(volume_m3,bool) or not isinstance(volume_m3,(int,float)) or not 70e-9<=volume_m3<=2e-6: raise _rejected('INVALID_ARGUMENT','volume_m3 70e-9..2e-6')
+        if isinstance(contamination_fraction,bool) or not isinstance(contamination_fraction,(int,float)) or not 0<=contamination_fraction<=.2: raise _rejected('INVALID_ARGUMENT','contamination_fraction 0..0.2')
+        why=('the instrument is switched off' if not self.powered else 'the lid is not open (lid.set_angle about pi/2)' if self.lid_angle<1.4 else
+             'sample is still on the prism; clean it first' if sum(self.remaining.values())>1e-15 else 'cleaning liquid is still on the prism; finish the cleaning first' if self.cleaner_remaining_m3>1e-15 else None)
+        if why: raise _rejected('PRECONDITION_FAILED',why)
+        key='aqueous_'+solute_id
+        self.solution=dict(solvent='water',solute=solute_id,mass_percent=100.*float(mass_fraction))
+        self.remaining={key:float(volume_m3)}; self.initial_species[key]=self.initial_species.get(key,0.)+float(volume_m3); self.waste_species.setdefault(key,0.)
+        self.matrix_id='water'; self.contamination=float(contamination_fraction); self.result=None
+        self.phase='idle'; self.operation='none'; self.elapsed_s=0.
+        if self.ap['run'] is None: self.operation_id=None
+        self.revision+=1
+        return dict(configured=True,nd_20c=self._solution_nd(293.15))
     def _true_index(self):
+        if self.solution is not None:
+            n=self._solution_nd(self.temperature_k)
+            if n is None:
+                t=min(max(self.temperature_k-273.15,5.),40.); w=min(self.solution['mass_percent'],30. if t<10 else 75.)
+                n=sucrose_nd(t,w) or sucrose_n20(w)                       # display only: the measurement itself is refused without data
+            return round(n+.001*self.contamination,6)
         total=sum(self.remaining.values()); lorentz=0.
         for sid,v in self.remaining.items():
             t=self.templates[sid]; n=t['value']-.0004*(self.temperature_k-t['temperature_k'])
@@ -437,6 +504,11 @@ class AntonpaarAbbematadvancedRuntime:
         for a,b in zip(p,p[1:]):
             if a['index']<=n<=b['index']: return a['mass_fraction']+(b['mass_fraction']-a['mass_fraction'])*(n-a['index'])/(b['index']-a['index'])
     def _check_phase(self,sid,temp):
+        if self.solution is not None and sid=='aqueous_'+self.solution['solute']:
+            if self._solution_nd(temp) is None:
+                raise _rejected('PRECONDITION_FAILED','no refractive-index data for %.1f %% %s in water at %.2f K (OIV Table I: 5-40 °C, up to 75 %% by mass; 5-9 °C up to 30 %%)'
+                                %(self.solution['mass_percent'],self.solution['solute'],temp))
+            return
         row=self.templates[sid]
         if not row['runtime_eligible']: raise _rejected('PRECONDITION_FAILED','%s has no runtime refractive-index reference'%sid)
         if not (row.get('melting_point_k') or 0)<temp<(row.get('boiling_point_k') or 10000): raise _rejected('PRECONDITION_FAILED','%.2f K is outside the liquid range of %s'%(temp,sid))
@@ -450,6 +522,7 @@ class AntonpaarAbbematadvancedRuntime:
         if capability in DEVICE_TUPLES or capability in ('adjustment.start','adjustment.decide'): return _ap.device_invoke(self,capability,a)
         if capability in PANEL_CAPS: return _ap.panel_invoke(self,capability,a)
         validate(CAPS[capability][0],a)
+        if capability in ('thermal.set_temperature',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (switched off its controller takes no input)
         if capability=='sensor.configure_error':
             _ap.check(CAPS[capability][0],a); self.sensor=dict(a); self.revision+=1; return dict(a)
         if capability not in ('power.set','acquisition.stop','refractometry.measure') and self.phase=='running': raise ActionRejected('BUSY')
@@ -472,6 +545,7 @@ class AntonpaarAbbematadvancedRuntime:
                  'sample is still on the prism; clean it first' if sum(self.remaining.values())>1e-15 else 'cleaning liquid is still on the prism; finish the cleaning first' if self.cleaner_remaining_m3>1e-15 else None)
             if why: raise _rejected('PRECONDITION_FAILED',why)   # 1.1.3: the message names the cause
             for sid in f: self._check_phase(sid,self.temperature_k)
+            self.solution=None
             self.remaining={sid:fraction*a['volume_m3'] for sid,fraction in f.items()}
             for sid,v in self.remaining.items(): self.initial_species[sid]=self.initial_species.get(sid,0.)+v; self.waste_species.setdefault(sid,0.)
             self.matrix_id=a['matrix_id']; self.contamination=a['contamination_fraction']; self.result=None
@@ -525,13 +599,15 @@ class AntonpaarAbbematadvancedRuntime:
                     self.phase='succeeded'
                     if self.operation=='cleaning':
                         for sid,v in self.remaining.items(): self.waste_species[sid]+=v
-                        self.remaining={}; self.matrix_id=None; self.cleaner_waste_m3+=self.cleaner_remaining_m3; self.cleaner_remaining_m3=0.
+                        self.remaining={}; self.matrix_id=None; self.solution=None; self.cleaner_waste_m3+=self.cleaner_remaining_m3; self.cleaner_remaining_m3=0.
                     else:
                         n=self._index(); conc=self._concentration(n); valid=1.26<=n<=1.72
-                        exact=len(self.remaining)==1 and self.contamination==0 and all(abs(self.temperature_k-self.templates[s]['temperature_k'])<1e-6 for s in self.remaining)
+                        exact=(self.solution is not None and self.contamination==0) or (self.solution is None and len(self.remaining)==1 and self.contamination==0 and
+                                   all(abs(self.temperature_k-self.templates[s]['temperature_k'])<1e-6 for s in self.remaining))
                         self.result=dict(index=n if valid else None,temperature_k=self._values()['thermal.indicated_temperature_k'],wavelength_m=589.3e-9,mass_fraction=conc,
                             phase='succeeded',quality='suspect' if not valid or self.contamination>.002 or (self.mode=='calibrated_concentration' and conc is None) else 'estimated',
-                            evidence='derived' if exact else 'synthetic',concentration_evidence='user_supplied_calibration' if conc is not None else 'unavailable',template_source=TEMPLATE_REL)
+                            evidence='derived' if exact else 'synthetic',concentration_evidence='user_supplied_calibration' if conc is not None else 'unavailable',
+                            template_source=SUCROSE_REL if self.solution is not None else TEMPLATE_REL)
                         done=True
             self.time_s+=h; left-=h
             if done: _ap.run_reading_done(self,_abm_reading(self))         # device layer: data memory / next reading of the run
@@ -612,6 +688,7 @@ class AntonpaarAbbematadvancedSession:
         response=self.invoke(instance_id=self._host.instance_id,capability_id='acquisition.stop',arguments={},request_id=request_id)
         return dict(operation_id=operation_id,status=self._host.phase,result=response['result'])
 
+F6_POWER={'thermal.set_temperature': '供电：关机时触摸屏与RS-232都不接受温度设定（Abbemat 350/550说明书D22IB001PL-G p.23 §6.2用后部开关开/关机；p.111 RS-232 set temperature命令由运行中的仪器应答）'}   # fix (2026-10-26): set points that need the instrument switched on (manual locators)
 def export_antonpaar_abbematadvanced_contract_metadata():
     caps={}; slots={}
     for key,(schema,unit,origin,visibility,components,write) in SLOTS.items():
@@ -633,6 +710,7 @@ def export_antonpaar_abbematadvanced_contract_metadata():
         if key in conditions:
             description,states,check=conditions[key]
             pre=[dict(description_zh=description,state_ids=states,enforced_by='runtime',check=check)]
+        if key in F6_POWER:pre=pre+[dict(description_zh=F6_POWER[key],state_ids=['power.enabled'],enforced_by='runtime',check='powered')]   # fix
         caps[key]=dict(function_zh=meaning,kind=kind,visibility=vis,component_ids=components,availability='implemented',
           input_schema=copy.deepcopy(inp),output_schema=copy.deepcopy(out),
           implementation=dict(process='implemented',scene='absent',robot='absent',hardware='absent',host='implemented'),

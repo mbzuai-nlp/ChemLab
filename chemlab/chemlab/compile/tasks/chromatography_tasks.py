@@ -6,6 +6,11 @@ import json
 
 from .chromatography_world import config as world_config
 from .common import run_suite
+from .strict_checks import calls, last_args, near, job_status_checked, piecewise
+
+import itertools as _itertools
+_CHECK_SEQ = _itertools.count(1)     # a fresh request id per checker call (a repeated id
+                                     # with other arguments would replay the first reply)
 
 K0 = 273.15
 ML_MIN = 1e-6 / 60
@@ -20,7 +25,7 @@ CE_STEPS = ('[{"type":"rinse","inlet":"BI:A1","outlet":"BO:A1","pressure_pa":137
 
 def query(c, iid, cap, args):
     """The instrument's own query, called by the evaluator (host side) after the run."""
-    r = c.lab.backend.evaluator_invoke(iid, cap, args, 'check-%s-%s' % (iid, cap))
+    r = c.lab.backend.evaluator_invoke(iid, cap, args, 'check-%s-%s-%d' % (iid, cap, next(_CHECK_SEQ)))
     return r.get('result') or {} if r.get('status') == 'succeeded' else {}
 
 
@@ -69,6 +74,14 @@ def c_sfc(c):
     peaks = query(c, SFC, 'chromatogram.read', {}).get('peaks') or []
     want = max((p['area_au_s'] for p in peaks), default=None)
     c.near('sfc.txt = area of the largest peak', c.number_file('sfc.txt'), want if want is not None else -1, 1e-9 + 1e-6 * abs(want or 0))
+    m = last_args(c, SFC, 'method.configure', before='run.start') or {}
+    prog = [(x.get('time_s'), x.get('modifier_fraction')) for x in m.get('program') or []]
+    want_prog = {0: 0.02, 30: 0.02, 60: 0.02, 180: 0.235, 300: 0.45, 330: 0.45, 360: 0.45}
+    c.add('modifier 2 % to 1 min, up to 45 % at 5 min, held to 6 min', bool(prog) and all(near(piecewise(prog, t), f, 1e-6) for t, f in want_prog.items()), prog)
+    c.near('a 7 min run', e.get('run.elapsed_s'), 420.0, 1.0)
+    c.near('detection 254 nm', e.get('detector.wavelength_m'), 2.54e-07, 1e-15)
+    st = calls(c, SFC, 'run.start')
+    c.equal('the vial in drawer 1, position 1 was injected', (st[-1][3].get('drawer'), st[-1][3].get('position')) if st else None, (1, 1))
 
 
 def c_ic(c):
@@ -106,6 +119,9 @@ def c_af4(c):
         rec = {}
     tr = ((rec.get('chromatogram') or {}).get('trace') or {})
     c.add('af4.json holds the fractogram', len(tr.get('x') or []) > 1000, len(tr.get('x') or []))
+    sl = e.get('sample.loaded') or {}
+    c.add('20 µL of unknown_1 injected', sl.get('sample_id') == 'unknown_1' and near(sl.get('volume_m3'), 2e-8, 1e-12), sl)
+    job_status_checked(c, AF4)
 
 
 def c_ce(c):
@@ -115,6 +131,23 @@ def c_ce(c):
     peaks = query(c, CE, 'electropherogram.read', {}).get('peaks') or []
     want = max(peaks, key=lambda p: p['height_au'])['migration_time_s'] if peaks else None
     c.near('ce.txt = migration time of the main peak (s)', c.number_file('ce.txt'), want if want is not None else -1, 0.01)
+    got = (last_args(c, CE, 'method.configure', before='run.start') or {}).get('steps') or []
+    c.add('the method is the asked rinse / injection / separation', _same_steps(got, json.loads(CE_STEPS)), got)
+
+
+def _same_steps(got, want):
+    """Step lists equal: the same keys with equal text and numbers within 0.5 % (unit round trips)."""
+    if len(got) != len(want):
+        return False
+    for g, w in zip(got, want):
+        for k, v in w.items():
+            x = g.get(k)
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                if not near(x, v, 0.005 * abs(v) + 1e-12):
+                    return False
+            elif x != v:
+                return False
+    return True
 
 
 def c_gel(c):
@@ -128,6 +161,8 @@ def c_gel(c):
     c.equal('the lysate proteins are in lane 2 only', {k: v for k, v in lanes.items() if v}, {2: ['bsa', 'lysozyme_hen', 'ovalbumin']})
     front = query(c, GEL, 'gel.observe', {'position': 1}).get('dye_front_m')
     c.near('gel.txt = dye front in mm', c.number_file('gel.txt'), front * 1000 if front is not None else -1, 0.05)
+    ld = [x[3] for x in calls(c, GEL, 'sample.load') if x[3].get('sample_id') == 'lysate_1']
+    c.add('10 µL of lysate_1 loaded', bool(ld) and near(ld[-1].get('volume_m3'), 1e-8, 1e-12), ld[-1:])
 
 
 def c_gc7(c):
@@ -146,6 +181,7 @@ def c_cpc(c):
     c.equal('the CPC run is cancelled', e.get('cycle.phase'), 'cancelled')
     js = jobs_of(c, CPC)
     c.add('the class job was cancelled', any(j.state == 'cancelled' for j in js), [(j.handle, j.state) for j in js])
+    job_status_checked(c, CPC)
 
 
 # ------------------------------------------------------------------ gold solutions

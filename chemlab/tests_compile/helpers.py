@@ -63,7 +63,7 @@ def class_suite(cls, lowering=True, acceptance=True):
             self.assertTrue(members)
             tmp = tmpdir()
             lab = GenericLab(tmp + '/lab', single(members), setup=False)
-            for slug, ad in adapters_for(single(members), frag, strict=True).items():   # strict: a class module error fails here
+            for slug, ad in adapters_for(single(members), frag, strict=True).items():   # a class module error fails here
                 self.assertEqual(ad.check_mapping(lab.backend.instruments[slug]), [], slug)
 
         if lowering:

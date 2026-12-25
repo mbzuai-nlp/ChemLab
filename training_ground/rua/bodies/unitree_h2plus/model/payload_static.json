@@ -1,0 +1,157 @@
+{
+ "grasp_point_xyz_in_palm_frame_m": [
+  0.06,
+  0.01,
+  0.06
+ ],
+ "g": 9.81,
+ "poses": {
+  "arm_straight_horizontal_forward": {
+   "joints": {
+    "right_shoulder_pitch_joint": {
+     "effort_limit_Nm": 130.0,
+     "torque_own_weight_Nm": 21.25,
+     "torque_per_kg_payload_Nm": 5.606,
+     "payload_limit_kg": 19.4
+    },
+    "right_shoulder_roll_joint": {
+     "effort_limit_Nm": 60.0,
+     "torque_own_weight_Nm": 5.16,
+     "torque_per_kg_payload_Nm": 1.442,
+     "payload_limit_kg": 38.02
+    },
+    "right_shoulder_yaw_joint": {
+     "effort_limit_Nm": 60.0,
+     "torque_own_weight_Nm": 0.06,
+     "torque_per_kg_payload_Nm": 0.592,
+     "payload_limit_kg": 101.28
+    },
+    "right_elbow_joint": {
+     "effort_limit_Nm": 60.0,
+     "torque_own_weight_Nm": 8.12,
+     "torque_per_kg_payload_Nm": 3.371,
+     "payload_limit_kg": 15.39
+    },
+    "right_wrist_roll_joint": {
+     "effort_limit_Nm": 60.0,
+     "torque_own_weight_Nm": -0.06,
+     "torque_per_kg_payload_Nm": -0.59,
+     "payload_limit_kg": 101.53
+    },
+    "right_wrist_pitch_joint": {
+     "effort_limit_Nm": 10.0,
+     "torque_own_weight_Nm": 2.02,
+     "torque_per_kg_payload_Nm": 1.392,
+     "payload_limit_kg": 5.73
+    },
+    "right_wrist_yaw_joint": {
+     "effort_limit_Nm": 10.0,
+     "torque_own_weight_Nm": 0.4,
+     "torque_per_kg_payload_Nm": 0.256,
+     "payload_limit_kg": 37.54
+    }
+   },
+   "static_payload_kg": 5.73,
+   "limited_by": "right_wrist_pitch_joint",
+   "distal_mass_kg": 7.192
+  },
+  "upper_arm_down_forearm_horizontal": {
+   "joints": {
+    "right_shoulder_pitch_joint": {
+     "effort_limit_Nm": 130.0,
+     "torque_own_weight_Nm": 8.52,
+     "torque_per_kg_payload_Nm": 3.477,
+     "payload_limit_kg": 34.94
+    },
+    "right_shoulder_roll_joint": {
+     "effort_limit_Nm": 60.0,
+     "torque_own_weight_Nm": 0.26,
+     "torque_per_kg_payload_Nm": -0.545,
+     "payload_limit_kg": 110.56
+    },
+    "right_shoulder_yaw_joint": {
+     "effort_limit_Nm": 60.0,
+     "torque_own_weight_Nm": -0.0,
+     "torque_per_kg_payload_Nm": -0.0,
+     "payload_limit_kg": null
+    },
+    "right_elbow_joint": {
+     "effort_limit_Nm": 60.0,
+     "torque_own_weight_Nm": 8.45,
+     "torque_per_kg_payload_Nm": 3.5,
+     "payload_limit_kg": 14.73
+    },
+    "right_wrist_roll_joint": {
+     "effort_limit_Nm": 60.0,
+     "torque_own_weight_Nm": -0.02,
+     "torque_per_kg_payload_Nm": -0.587,
+     "payload_limit_kg": 102.15
+    },
+    "right_wrist_pitch_joint": {
+     "effort_limit_Nm": 10.0,
+     "torque_own_weight_Nm": 2.09,
+     "torque_per_kg_payload_Nm": 1.438,
+     "payload_limit_kg": 5.5
+    },
+    "right_wrist_yaw_joint": {
+     "effort_limit_Nm": 10.0,
+     "torque_own_weight_Nm": -0.0,
+     "torque_per_kg_payload_Nm": -0.0,
+     "payload_limit_kg": null
+    }
+   },
+   "static_payload_kg": 5.5,
+   "limited_by": "right_wrist_pitch_joint",
+   "distal_mass_kg": 7.192
+  },
+  "arm_straight_down": {
+   "joints": {
+    "right_shoulder_pitch_joint": {
+     "effort_limit_Nm": 130.0,
+     "torque_own_weight_Nm": 0.02,
+     "torque_per_kg_payload_Nm": 0.064,
+     "payload_limit_kg": 2015.15
+    },
+    "right_shoulder_roll_joint": {
+     "effort_limit_Nm": 60.0,
+     "torque_own_weight_Nm": 0.26,
+     "torque_per_kg_payload_Nm": -0.545,
+     "payload_limit_kg": 110.56
+    },
+    "right_shoulder_yaw_joint": {
+     "effort_limit_Nm": 60.0,
+     "torque_own_weight_Nm": -0.0,
+     "torque_per_kg_payload_Nm": -0.0,
+     "payload_limit_kg": null
+    },
+    "right_elbow_joint": {
+     "effort_limit_Nm": 60.0,
+     "torque_own_weight_Nm": -0.37,
+     "torque_per_kg_payload_Nm": -0.04,
+     "payload_limit_kg": 1494.62
+    },
+    "right_wrist_roll_joint": {
+     "effort_limit_Nm": 60.0,
+     "torque_own_weight_Nm": 0.0,
+     "torque_per_kg_payload_Nm": -0.0,
+     "payload_limit_kg": null
+    },
+    "right_wrist_pitch_joint": {
+     "effort_limit_Nm": 10.0,
+     "torque_own_weight_Nm": 0.1,
+     "torque_per_kg_payload_Nm": 0.081,
+     "payload_limit_kg": 122.35
+    },
+    "right_wrist_yaw_joint": {
+     "effort_limit_Nm": 10.0,
+     "torque_own_weight_Nm": -0.01,
+     "torque_per_kg_payload_Nm": -0.588,
+     "payload_limit_kg": 16.99
+    }
+   },
+   "static_payload_kg": 16.99,
+   "limited_by": "right_wrist_yaw_joint",
+   "distal_mass_kg": 7.192
+  }
+ }
+}

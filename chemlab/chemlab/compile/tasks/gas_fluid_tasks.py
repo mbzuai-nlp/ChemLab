@@ -3,6 +3,7 @@ cover); the checkers read the evaluator view (process truth where the twin has i
 the class world (tasks/gas_fluid_world.py)."""
 from .common import run_suite
 from .gas_fluid_world import config as world_config
+from .strict_checks import calls, job_status_checked
 
 K0 = 273.15
 PSI = 6894.757293168
@@ -61,8 +62,9 @@ def c_pumpdown(c):
 def c_adjust(c):
     e = c.ev(VAC)
     adj = e.get('sensor.adjustment') or {}
-    c.near('atmosphere reference 1013 mbar', adj.get('atm_ref_pa'), 101300.0, 1e-6)
-    c.near('adjustment factor near 1 (it was adjusted at atmosphere, not under vacuum)', adj.get('k'), 1.0, 0.01)
+    c.near('atmosphere reference 1028 mbar', adj.get('atm_ref_pa'), 102800.0, 1e-6)     # was 1013 (the help example)
+    c.near('adjustment factor near 1 (it was adjusted at atmosphere, not under vacuum)', adj.get('k'), 1.0, 0.05)    # the generator's band:
+    # the room is at 1013.25 mbar in the world, so a 1028 mbar barometer reading gives k = 1.015; adjusting under vacuum gives k >> 1
     c.add('pump stopped', not e['vacuum.running'])
     c.equal('vent valve closed again', (e.get('vent.state') or {}).get('mode'), 'closed')
 
@@ -105,6 +107,7 @@ def c_water(c):
     jobs = [j for j in getattr(c.lab.core, 'class_jobs', {}).values() if j.instrument == ELGA]
     c.add('a job was used and it succeeded', any(j.state == 'succeeded' for j in jobs), [(j.handle, j.state) for j in jobs])
     c.near('quality.txt reports 18.2 MOhm.cm', c.number_file('quality.txt'), 18.2, 0.05)
+    job_status_checked(c, ELGA)
 
 
 def c_nox(c):
@@ -114,6 +117,10 @@ def c_nox(c):
     c.add('zero offset small (zeroed on zero air)', abs(e['calibration.zero_offset_no_mol_mol']) < 1e-6, e['calibration.zero_offset_no_mol_mol'])
     c.equal('inlet back on the sample', e['inlet.source'], 'ambient_air')
     c.equal('no calibration running', e['calibration.phase'], 'idle')
+    zs = calls(c, ECO, 'calibration.zero')
+    src = [x for x in calls(c, ECO, ('inlet.connect_standard', 'inlet.disconnect')) if zs and x[0] < zs[-1][0]]
+    c.add('zeroed with zero air on the inlet', bool(zs) and bool(src) and src[-1][2] == 'inlet.connect_standard' and src[-1][3].get('standard_id') == 'zero_air',
+          [(x[2], x[3].get('standard_id')) for x in src[-2:]])
 
 
 def c_leak(c):
@@ -128,6 +135,16 @@ def c_leak(c):
     c.equal('leak.txt gives the right verdict', (c.work_file('leak.txt') or '').upper(), want)
     c.add('stopped (standby or venting)', e['state.current'] in ('standby', 'vent'), e['state.current'])
     c.add('inlet vented (above 500 mbar)', (e.get('pressure.inlet_pa') or 0) > 50000, e.get('pressure.inlet_pa'))
+    st = calls(c, LEAK, 'measure.start')
+    sp = calls(c, LEAK, 'spray.set')
+    on = [x for x in sp if x[3].get('on')]
+    zero = [x for x in calls(c, LEAK, 'zero.set') if x[3].get('enabled') and st and x[0] > st[0][0] and (not on or x[0] < on[0][0])]
+    c.add('settled 2 min, then the background subtracted (zero) before spraying', bool(zero) and zero[0][1] >= st[0][1] + 120 - 1,
+          (st[0][1] if st else None, [x[1] for x in zero]))
+    off = [x for x in sp if not x[3].get('on') and on and x[0] > on[0][0]]
+    dt = (off[0][1] - on[0][1]) if on and off else None
+    reads = [x for x in c.looked(LEAK) if on and off and on[0][5] < x['seq'] < off[0][5]]
+    c.add('sprayed the weld about 10 s (8-20 s) and read during the spray', dt is not None and 8 <= dt <= 20 and bool(reads), (dt, len(reads)))
 
 
 def c_mfc(c):
@@ -139,11 +156,8 @@ def c_mfc(c):
     c.near('flow.txt reports the flow in sccm (+-2.5)', c.number_file('flow.txt'), 250.0, 2.5)
 
 
-GOLD_G10 = r'''chemlab run alicat_mc_1slpm_rev6 setpoint 250sccm --json > s.json; rc=$?
-jq -r '.error.code + ": " + .error.fix' s.json
-if [ $rc -eq 3 ] && jq -e '.error.code == "NO_GAS"' s.json >/dev/null; then
-  chemlab run alicat_mc_1slpm_rev6 select nitrogen
-fi
+GOLD_G10 = r'''chemlab run alicat_mc_1slpm_rev6 status
+chemlab run alicat_mc_1slpm_rev6 select nitrogen
 chemlab run alicat_mc_1slpm_rev6 zero
 chemlab run alicat_mc_1slpm_rev6 setpoint 250sccm --wait --max 2min
 chemlab run alicat_mc_1slpm_rev6 read --json | jq -r '.readings["measurement.standard_flow_m3_s"] * 60000000 * 10 | round / 10' > flow.txt
@@ -157,13 +171,13 @@ if [ $rc -eq 3 ] && jq -e '.error.code == "NOT_RUNNING"' s.json >/dev/null; then
 fi
 chemlab run vacuubrand_pc3001_vario_select status'''
 
-GOLD_G02 = r'''chemlab run vacuubrand_pc3001_vario_select calibrate reference=1013mbar --json > c.json; rc=$?
+GOLD_G02 = r'''chemlab run vacuubrand_pc3001_vario_select calibrate reference=1028mbar --json > c.json; rc=$?
 jq -r '.error.code + ": " + .error.message' c.json
 if [ $rc -eq 3 ] && jq -e '.error.code == "NOT_AT_REFERENCE"' c.json >/dev/null; then
   chemlab run vacuubrand_pc3001_vario_select vent
   chemlab wait 300
   chemlab run vacuubrand_pc3001_vario_select read
-  chemlab run vacuubrand_pc3001_vario_select calibrate reference=1013mbar
+  chemlab run vacuubrand_pc3001_vario_select calibrate reference=1028mbar
 fi
 chemlab run vacuubrand_pc3001_vario_select vent off
 chemlab run vacuubrand_pc3001_vario_select status'''
@@ -232,7 +246,7 @@ TASKS = [
      'instruction': 'A 2 L flask is connected to the VACUUBRAND PC 3001 pump (vacuubrand_pc3001_vario_select). Bring it down to 30 mbar under '
                     'pressure control and make sure it has reached 30 mbar.', 'gold': GOLD_G01},
     {'id': 'gf02_gauge_adjust', 'kind': 'recovery: gauge not at the reference', 'instruments': [VAC], 'world': w_vac_at_50mbar, 'check': c_adjust,
-     'instruction': 'The room barometer reads 1013 mbar. Adjust the vacuum gauge of the VACUUBRAND pump (vacuubrand_pc3001_vario_select) to this '
+     'instruction': 'The room barometer reads 1028 mbar. Adjust the vacuum gauge of the VACUUBRAND pump (vacuubrand_pc3001_vario_select) to this '
                     'atmospheric reference. Leave the pump stopped and its vent valve closed afterwards.', 'gold': GOLD_G02},
     {'id': 'gf03_backpressure', 'kind': 'long action (blocking wait) + report', 'instruments': [P702], 'check': c_backpressure,
      'instruction': 'Regulate the nitrogen line upstream of the Bronkhorst EL-PRESS back-pressure controller (bronkhorst_p702cv_5bar_gauge_n2) at '
@@ -257,7 +271,7 @@ TASKS = [
      'instruction': 'A test chamber is on the inlet of the INFICON UL1000 Fab leak detector (inficon_ul1000fab). Start measuring, let it settle '
                     'for 2 minutes, subtract the helium background, then spray helium on the weld (the target "weld") for 10 s and decide '
                     'against its trigger: write PASS or REJECT into leak.txt. Stop spraying, then stop and vent the inlet.', 'gold': GOLD_G09},
-    {'id': 'gf10_mfc_nitrogen', 'kind': 'recovery: no gas selected', 'instruments': [MFC], 'check': c_mfc,
+    {'id': 'gf10_mfc_nitrogen', 'kind': 'trap: the factory gas (air) is active, the line carries nitrogen (round H default lab)', 'instruments': [MFC], 'check': c_mfc,
      'instruction': 'The Alicat MC mass-flow controller (alicat_mc_1slpm_rev6) sits in a nitrogen line. Tare it at zero flow, then deliver '
                     '250 sccm of nitrogen; when the flow is there, write the measured flow in sccm into flow.txt.', 'gold': GOLD_G10},
 ]

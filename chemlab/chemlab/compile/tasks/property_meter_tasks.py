@@ -7,6 +7,7 @@ import re
 from ...glab import single
 from .common import run_suite
 from .property_meter_world import config as world_config
+from .strict_checks import job_status_checked
 
 K0 = 273.15
 DMA, ABM, JAS, M914, AQ, HACH, KN, HX, MP = ('antonpaar_dma5002', 'antonpaar_abbematadvanced', 'jasco_p4200_sample', 'metrohm_914',
@@ -119,6 +120,7 @@ def c_jasco(c):
     c.near('rotation.txt reports the rotation in degrees (6.64 ± 0.01)', c.number_file('rotation.txt'), 6.637, 0.01)
     c.add('a job was used and it succeeded', any(j.state == 'succeeded' for j in jobs_of(c, JAS)), [(j.handle, j.state) for j in jobs_of(c, JAS)])
     c.equal('the last scan was a sample scan', e.get('scan.phase'), 'succeeded')
+    job_status_checked(c, JAS)
 
 
 def c_914(c):
@@ -126,6 +128,7 @@ def c_914(c):
     c.add('pH channel calibrated', e.get('probe.ph.calibrated'), e.get('probe.ph.calibrated'))
     c.near('endpoint hold 5 s', e.get('endpoint.hold_s'), 5.0, 1e-9)
     c.near('ph.txt reports pH 6.864', c.number_file('ph.txt'), 6.864, 0.002)
+    c.near('endpoint tolerance 0.1 %', e.get('endpoint.tolerance_fraction'), 0.001, 1e-9)
 
 
 def c_knauer(c):
@@ -141,6 +144,7 @@ def c_moisture(c):
     c.near('drying time 5 min', e.get('method.duration_s'), 300.0, 1e-6)
     c.equal('the drying run finished', e.get('cycle.phase'), 'succeeded')
     c.near('mc.txt reports the moisture content in % (4.2 ± 0.3)', c.number_file('mc.txt'), 4.18, 0.3)
+    c.equal('standard program, wet basis', (e.get('method.mode'), e.get('method.basis')), ('standard', 'wet'))
 
 
 def c_melting(c):
@@ -149,6 +153,9 @@ def c_melting(c):
     c.near('clear point of capillary 1 (123.1 ± 0.3 °C)', c.number_file('mp.txt'), 123.1, 0.3)
     c.add('both capillaries melted (onset found)', all(e.get('channel_%d.onset_k' % i) for i in (0, 1)),
           [e.get('channel_%d.onset_k' % i) for i in (0, 1)])
+    m = next((x for x in e.get('methods.catalog') or [] if x.get('method_id') == e.get('method.selected')), {})
+    c.add('method 110 -> 130 °C at 1 K/min, transmission criterion', (m.get('start_c'), m.get('end_c'), m.get('rate_c_min'), m.get('criterion'))
+          == (110.0, 130.0, 1.0, 'transmission'), m)
 
 
 # ------------------------------------------------------------------ gold solutions

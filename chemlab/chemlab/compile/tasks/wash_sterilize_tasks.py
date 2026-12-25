@@ -2,6 +2,7 @@
 (for what happened during a run).  The labs carry the class world (tasks/wash_sterilize_world.py)."""
 from .common import run_suite
 from .wash_sterilize_world import config as world_config
+from .strict_checks import calls, near
 
 K0 = 273.15
 WASH, AUTO = 'miele_plw6111', 'tuttnauer_3870elvd'
@@ -80,17 +81,24 @@ def c_restart(c):
 def c_media(c):
     e = c.ev(AUTO)
     cur = e.get('program.current') or {}
-    c.equal('custom_1 program', cur.get('program'), 'custom_1')
-    c.near('121 C', cur.get('temperature_k'), K0 + 121, 1e-6)
+    # program custom_2, 125 C, 20 min, 70 C end, a 0.5 L bottle with 300 g water as media_5 (was custom_1, 121 C, 20 min,
+    # 80 C, 1 L / 700 g as media_1: the help example's load)
+    c.equal('custom_2 program', cur.get('program'), 'custom_2')
+    c.near('125 C', cur.get('temperature_k'), K0 + 125, 1e-6)
     c.near('20 min', cur.get('time_s'), 1200.0, 1e-6)
     c.equal('slow liquid exhaust', cur.get('exhaust'), 'slow_liquids')
-    c.near('end temperature 80 C', cur.get('end_temperature_k'), K0 + 80, 1e-6)
+    c.near('end temperature 70 C', cur.get('end_temperature_k'), K0 + 70, 1e-6)
     st = e.get('cycle.status') or {}
     c.equal('the cycle ended normally', st.get('result'), 'CYCLE ENDED')
-    c.add('the bottle is in the chamber', any((x.get('load_id') if isinstance(x, dict) else x) == 'media_1' for x in (e.get('loads.present') or [])))
+    c.add('the bottle is in the chamber', any((x.get('load_id') if isinstance(x, dict) else x) == 'media_5' for x in (e.get('loads.present') or [])))
     c.add('lid open', (e.get('lid.angle_rad') or 0) > 0)
     jobs = [j for j in getattr(c.lab.core, 'class_jobs', {}).values() if j.instrument == AUTO]
     c.add('a job was used and it succeeded', any(j.state == 'succeeded' for j in jobs), [(j.handle, j.state) for j in jobs])
+    ld = [x[3] for x in calls(c, AUTO, 'load.add') if x[3].get('load_id') == 'media_5']
+    a = ld[-1] if ld else {}
+    c.add('media_5: 0.5 L borosilicate bottle, 300 g water, cap loose', a.get('kind') == 'liquid' and near(a.get('mass_kg'), 0.3, 1e-9)
+          and a.get('liquid') == 'water' and a.get('material') == 'borosilicate_glass' and near(a.get('container_volume_m3'), 0.5e-3, 1e-9)
+          and a.get('closure') == 'loose', a)
 
 
 def c_unload(c):
@@ -129,19 +137,19 @@ chemlab run miele_plw6111 close door
 chemlab run miele_plw6111 start
 chemlab run miele_plw6111 status'''
 
-GOLD_W03 = r'''chemlab run tuttnauer_3870elvd configure temp=121C time=20min exhaust=slow_liquids end_temp=80C --json > c.json; rc=$?
+GOLD_W03 = r'''chemlab run tuttnauer_3870elvd configure temp=125C time=20min exhaust=slow_liquids end_temp=70C --json > c.json; rc=$?
 jq -r '.error.code + ": " + .error.fix' c.json
 if [ $rc -eq 3 ] && jq -e '.error.code == "NOT_EDITABLE"' c.json >/dev/null; then
-  chemlab run tuttnauer_3870elvd program custom_1
-  chemlab run tuttnauer_3870elvd configure temp=121C time=20min exhaust=slow_liquids end_temp=80C
+  chemlab run tuttnauer_3870elvd program custom_2
+  chemlab run tuttnauer_3870elvd configure temp=125C time=20min exhaust=slow_liquids end_temp=70C
 fi
 chemlab run tuttnauer_3870elvd open lid
-chemlab run tuttnauer_3870elvd load media_1 --kind liquid --mass 700g --liquid water --volume 1L --material borosilicate_glass --closure loose
+chemlab run tuttnauer_3870elvd load media_5 --kind liquid --mass 300g --liquid water --volume 0.5L --material borosilicate_glass --closure loose
 chemlab run tuttnauer_3870elvd close lid
 job=$(chemlab run tuttnauer_3870elvd start --json | jq -r .job)
 chemlab status "$job"
-chemlab wait "$job" --max 5h
-for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+chemlab wait "$job" --max 6h
+for i in $(seq 1 18); do
   chemlab run tuttnauer_3870elvd open lid --json > o.json && break
   jq -r '.error.code + ": " + .error.message' o.json
   chemlab wait 600
@@ -164,8 +172,8 @@ TASKS = [
      'instruction': 'You started a quick-wash programme on the Miele washer (miele_plw6111) and a beaker was forgotten. Get the door open so the '
                     'operator can put it in, close it again and run the quick-wash programme from the start.', 'gold': GOLD_W02},
     {'id': 'ws03_autoclave_media', 'kind': 'recovery: program not editable + job', 'instruments': [AUTO], 'check': c_media,
-     'instruction': 'Sterilize a 1 L borosilicate bottle with 700 g of water (cap loose, load id media_1) in the Tuttnauer 3870ELV-D autoclave '
-                    '(tuttnauer_3870elvd): 121 C for 20 min, slow liquid exhaust, 80 C end temperature, in a custom program. Follow the cycle '
+     'instruction': 'Sterilize a 0.5 L borosilicate bottle with 300 g of water (cap loose, load id media_5) in the Tuttnauer 3870ELV-D autoclave '
+                    '(tuttnauer_3870elvd): 125 C for 20 min, slow liquid exhaust, 70 C end temperature, in program custom 2. Follow the cycle '
                     'with a job, and open the lid when it has finished.', 'gold': GOLD_W03},
     {'id': 'ws04_autoclave_unload', 'kind': 'recovery: lid locked (wait for the end)', 'instruments': [AUTO], 'world': w_autoclave_running,
      'check': c_unload, 'instruction': 'A tray of instruments (load tray_1) is being sterilized in the Tuttnauer autoclave (tuttnauer_3870elvd). '

@@ -5,9 +5,20 @@ from pathlib import Path
 import numpy as np
 from scipy.linalg import expm
 from scipy.optimize import minimize_scalar
+ASSET_VERSION='1.0.2'   # 1.0.2 (2026-10-28): trusted-host register_world_sample (proton pools of a world tube), unpolarised world tubes, relaxation.fit components=2   # fix (2026-10-26): the version as a constant (describe used a literal)
 ROOT=Path(__file__).resolve().parents[2];SLUG='bruker_minispecmq20';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-066';PROTOCOL_VERSION='1.0.0'
 TEMPLATE_REL='assets/reactions/bruker_minispecmq20_relaxometry_library/templates.json'
 RESOLUTION=20e-9;FIXED_HZ=20e6
+# material world: the signal of a world tube scales with its protons; amplitude 1 = the protons of 1.0 mL of water at 25 C
+# (0.99705 g / 18.01528 g/mol x 2; ASSUMPTION: the full-scale reference sample; the catalog's 10 mm tube holds 1 mL, all inside the coil)
+WORLD_REFERENCE_PROTONS_MOL=.99705/18.01528*2
+def _interp(tab,T):
+ """Linear interpolation in a [[T_K, value], ...] table (sorted); None outside it."""
+ if not tab or T<tab[0][0]-1e-9 or T>tab[-1][0]+1e-9:return None
+ T=min(max(T,tab[0][0]),tab[-1][0])
+ for (t0,v0),(t1,v1) in zip(tab,tab[1:]):
+  if T<=t1:return v0+(v1-v0)*(T-t0)/(t1-t0) if t1>t0 else v0
+ return tab[-1][1]
 BOOL={'type':'boolean'};TEXT={'type':'string'}
 class ActionRejected(ValueError):pass
 def number(unit,low=None,high=None):
@@ -55,7 +66,8 @@ CPMG_METHOD=dict(METHOD_EXAMPLE,sequence='cpmg',points=80)
 POINT=obj({'delay_s':number('s',0),'signal':number('1',-1,1),'sample_time_s':number('s',0),'average':integer(1,16),'index':integer(0,32767)})
 MEASURE=obj({'phase':PHASE,'elapsed_s':number('s',0),'completed_points':integer(0,524288),'signal':nullable(number('1')),'temperature_k':number('K'),'warning':TEXT})
 RESULT=obj({'phase':PHASE,'complete':BOOL,'sequence':TEXT,'points':arr(POINT),'template_source':TEXT,'r1_evidence':TEXT,'r2_evidence':TEXT,'waveform_evidence':TEXT,'limitations':arr(TEXT)})
-FIT=obj({'quantity':dict(type='string',enum=['T1','T2']),'time_s':number('s',0),'rate_s_inv':number('s^-1',0),'amplitude':number('1'),'offset':number('1'),'rmse':number('1',0),'r_squared':number('1'),'points':integer(4,32768),'method':TEXT,'evidence':TEXT})
+FIT=obj({'quantity':dict(type='string',enum=['T1','T2']),'time_s':number('s',0),'rate_s_inv':number('s^-1',0),'amplitude':number('1'),'offset':number('1'),'rmse':number('1',0),'r_squared':number('1'),'points':integer(4,32768),'method':TEXT,'evidence':TEXT,'components':arr(obj({'time_s':number('s',0),'rate_s_inv':number('s^-1',0),'amplitude':number('1')}))})
+FIT_IN=dict(type='object',properties={'components':integer(1,2)},required=[],additionalProperties=False)   # material world: optional; 1 = the original single exponential
 LEDGER=obj({'registered_volume_m3':number('m^3',0),'attached_volume_m3':number('m^3',0),'external_volume_m3':number('m^3',0),'volume_residual_m3':number('m^3'),'rf_initial_j':number('J',0),'rf_remaining_j':number('J',0),'rf_delivered_j':number('J',0),'rf_residual_j':number('J'),'thermal_bath_j':number('J'),'thermal_stored_j':number('J'),'thermal_residual_j':number('J'),'template_id':TEXT,'r1_s_inv':nullable(number('s^-1')),'r2_s_inv':nullable(number('s^-1')),'magnetization':arr(arr(number('1'),3),3),'evidence':TEXT})
 CAPS={}
 def cap(k,i,o,c,z,kind='device_command',vis='agent',ex=None):CAPS[k]=(i,o,c,z,kind,vis,ex or {},[])
@@ -71,7 +83,7 @@ cap('acquisition.start',obj({}),obj({'phase':PHASE,'operation_id':TEXT}),['rf_co
 cap('acquisition.stop',obj({}),obj({'phase':PHASE}),['receiver','host_screen'],'关RF保留已采集点及能量；不伪造完整数据')
 cap('process.measure',obj({}),MEASURE,['host_screen'],'只读末次采样和当前模型温度','query')
 cap('signal.read',obj({}),RESULT,['host_screen'],'已采集数字信号和分量证据','query')
-cap('relaxation.fit',obj({}),FIT,['host_screen'],'只用观测曲线拟合T1/T2和倒数弛豫率，不读取隐藏T','analysis')
+cap('relaxation.fit',FIT_IN,FIT,['host_screen'],'只用观测曲线拟合T1/T2和倒数弛豫率，不读取隐藏T；components=2为双组分（如油/水两种T2）','analysis')
 cap('template.read',obj({'substance_id':TEXT}),obj({'substance_id':TEXT,'r1_m3_mol_s':number('m^3/(mol*s)'), 'r2_m3_mol_s':nullable(number('m^3/(mol*s)')),'conditions_json':TEXT,'source':TEXT,'evidence':TEXT}),['host_screen'],'公共参考r1/r2与条件，不泄露当前样品身份','query','agent',{'substance_id':SAMPLE_EXAMPLE['template_id']})
 cap('product.read',obj({}),LEDGER,['probe_bore','rf_coil','vt_probe'],'私有物料/RF能量/热量与Bloch真值','query','evaluator')
 cap('magnet.set_frequency',obj({'frequency_hz':number('Hz',2e6,65e6)}),obj({}),['permanent_magnet'],'固定mq20不能把电子学2–65MHz当可调磁体','configuration','agent',{'frequency_hz':60e6})
@@ -118,14 +130,58 @@ class BrukerMinispecMq20Runtime:
  def debug_snapshot(self):
   v=copy.deepcopy({k:x for k,x in self.__dict__.items() if k not in ['templates','_rng','mag']});v['mag']=self.mag.tolist();v['_rng_state']=copy.deepcopy(self._rng.bit_generator.state);return v
  def _sample(self):return self.samples.get(self.active)
+ # ------------------------------------------------------------------ material world (2026-10-28): a tube from the material world
+ # The chemlab material world registers what is really in a 10 mm tube as proton pools (water, olive oil ...: amounts of protons and
+ # their R1/R2 against temperature from the shared spectral_library/td_nmr_relaxation.json - Simpson & Carr 1958 water, Okay 2023 olive
+ # oil on a minispec mq20).  Each pool relaxes by its own Bloch equations; the receiver sees the sum weighted by the pool's protons.
+ def register_world_sample(self,sample_id,pools,volume_m3,tube_od_m=.01,source='',truth=None):
+  """Trusted host: pools = [{'label','protons_mol','r1_s_inv':[[T_K,R1],...],'r2_s_inv':[[T_K,R2],...]}] (rates in s^-1, linear in T
+  inside the tables; acquisition.start refuses a probe temperature outside them).  The tube is loaded unpolarised (sample.load)."""
+  if not self.plant:raise ActionRejected('PRECONDITION_FAILED')
+  if not isinstance(sample_id,str) or not sample_id or sample_id in self.samples:raise ActionRejected('REQUEST_CONFLICT')
+  if not isinstance(pools,list) or not 1<=len(pools)<=4:raise ActionRejected('INVALID_ARGUMENT')
+  ps=[]
+  for p in pools:
+   try:
+    n=float(p['protons_mol']);t1=sorted([float(a),float(b)] for a,b in p['r1_s_inv']);t2=sorted([float(a),float(b)] for a,b in p['r2_s_inv'])
+   except (KeyError,TypeError,ValueError):raise ActionRejected('INVALID_ARGUMENT')
+   if not 0<=n<1 or not t1 or not t2 or any(not 0<r<1e5 or not 200<T<400 for T,r in t1+t2):raise ActionRejected('INVALID_ARGUMENT')
+   lo=max(t1[0][0],t2[0][0]);hi=min(t1[-1][0],t2[-1][0])
+   if lo>hi:raise ActionRejected('INVALID_ARGUMENT')
+   for T in sorted({T for T,_ in t1+t2 if lo<=T<=hi}|{lo,hi}):
+    if 2*_interp(t2,T)<_interp(t1,T)-1e-12:raise ActionRejected('BLOCH_RATE_CONSISTENCY')
+   ps.append(dict(label=str(p.get('label','')),protons_mol=n,amplitude=n/WORLD_REFERENCE_PROTONS_MOL,r1_s_inv=t1,r2_s_inv=t2,temperature_range_k=[lo,hi]))
+  if not isinstance(volume_m3,(int,float)) or not 0<volume_m3 or not isinstance(tube_od_m,(int,float)) or tube_od_m>.010+1e-12 or volume_m3>math.pi*(tube_od_m/2)**2*.12:raise ActionRejected('TUBE_ENVELOPE_PROXY')
+  self.samples[sample_id]=dict(sample_id=sample_id,template_id='',world=True,pools=ps,volume_m3=float(volume_m3),tube_od_m=float(tube_od_m),source=str(source),truth=copy.deepcopy(truth))
+  self.revision+=1
+  return {'registered':True,'amplitudes':[p['amplitude'] for p in ps]}
+ def _pools(self):
+  """[(amplitude, R1, R2)] of the loaded sample: one pool of amplitude 1 for a library solution; a world tube's pools at the probe
+  temperature (clamped to their tables; acquisition.start refuses outside them)."""
+  s=self._sample()
+  if not s:return []
+  if not s.get('world'):
+   r1,r2=self._rates();return [(1.,r1,r2)]
+  out=[]
+  for p in s['pools']:
+   T=min(max(self.temperature,p['temperature_range_k'][0]),p['temperature_range_k'][1])
+   out.append((p['amplitude'],_interp(p['r1_s_inv'],T),_interp(p['r2_s_inv'],T)))
+  return out
+ def _mag3(self):
+  """The 3 isochromats' magnetisation (a world tube: the pools summed with their amplitudes)."""
+  s=self._sample()
+  if not s or not s.get('world'):return self.mag
+  w=np.array([p['amplitude'] for p in s['pools']]);return np.einsum('p,pij->ij',w,self.mag.reshape(len(w),3,3))
  def _rates(self):
   s=self._sample()
   if not s:return None,None
+  if s.get('world'):
+   p=self._pools();return (p[0][1],p[0][2]) if len(p)==1 else (None,None)
   r=self.templates[s['template_id']];r2=r['r2_m3_mol_s'] if r['r2_m3_mol_s'] is not None else s['missing_r2_m3_mol_s'];c=s['metal_concentration_mol_m3']
   return s['baseline_r1_s_inv']+r['r1_m3_mol_s']*c,s['baseline_r2_s_inv']+r2*c
  def _ledger(self):
   vol=sum(s['volume_m3'] for s in self.samples.values());inside=self._sample()['volume_m3'] if self.active else 0.;budget=self.plant['rf_budget_j'] if self.plant else 0.;stored=(self.plant['thermal_capacity_j_k']*(self.temperature-self.initial_temperature)) if self.plant else 0.;r1,r2=self._rates()
-  return dict(registered_volume_m3=vol,attached_volume_m3=inside,external_volume_m3=vol-inside,volume_residual_m3=vol-inside-(vol-inside),rf_initial_j=budget,rf_remaining_j=max(0.,budget-self.rf_delivered),rf_delivered_j=self.rf_delivered,rf_residual_j=budget-max(0.,budget-self.rf_delivered)-self.rf_delivered,thermal_bath_j=self.thermal_bath,thermal_stored_j=stored,thermal_residual_j=self.thermal_bath-stored,template_id=self._sample()['template_id'] if self.active else '',r1_s_inv=r1,r2_s_inv=r2,magnetization=self.mag.tolist(),evidence='prefilled volume conserved; RF P*dt budget not sample deposited heat; thermal bath C*dT bookkeeping with no RF-to-heat claim')
+  return dict(registered_volume_m3=vol,attached_volume_m3=inside,external_volume_m3=vol-inside,volume_residual_m3=vol-inside-(vol-inside),rf_initial_j=budget,rf_remaining_j=max(0.,budget-self.rf_delivered),rf_delivered_j=self.rf_delivered,rf_residual_j=budget-max(0.,budget-self.rf_delivered)-self.rf_delivered,thermal_bath_j=self.thermal_bath,thermal_stored_j=stored,thermal_residual_j=self.thermal_bath-stored,template_id=self._sample()['template_id'] if self.active else '',r1_s_inv=r1,r2_s_inv=r2,magnetization=self._mag3().tolist(),evidence='prefilled volume conserved; RF P*dt budget not sample deposited heat; thermal bath C*dT bookkeeping with no RF-to-heat claim')
  def _fit_or_none(self):
   if self.phase!='succeeded':return None
   try:return self._fit()
@@ -142,6 +198,7 @@ class BrukerMinispecMq20Runtime:
  def invoke(self,capability_id,**arguments):
   if capability_id not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
   validate(CAPS[capability_id][0],arguments)
+  if capability_id in ('thermal.set_temperature',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (contract precondition power.enabled)
   if capability_id in UNSUPPORTED:raise ActionRejected('UNSUPPORTED')
   old=copy.deepcopy(self.__dict__)
   try:
@@ -175,7 +232,10 @@ class BrukerMinispecMq20Runtime:
   if k=='sample.load':
    if not self.opened or self.active or self.phase=='running':raise ActionRejected('SAMPLE_ACCESS_REQUIRED')
    if a['sample_id'] not in self.samples:raise ActionRejected('UNKNOWN_SAMPLE')
-   self.active=a['sample_id'];self.mag[:]=[0,0,1];self._invalidate();return dict(loaded=True,attachment_event='host_prefilled_tube_attached_equilibrated_spin_assumption')
+   s=self.samples[a['sample_id']];self.active=a['sample_id']
+   if s.get('world'):   # material world: a tube brought into the 0.47 T field starts unpolarised; M builds up with T1 (user manual E1400011 ch.10, Fig. 10.1)
+    self.mag=np.zeros((3*len(s['pools']),3));self._invalidate();return dict(loaded=True,attachment_event='host_world_tube_attached_unpolarised')
+   self.mag=np.tile([0.,0.,1.],(3,1));self._invalidate();return dict(loaded=True,attachment_event='host_prefilled_tube_attached_equilibrated_spin_assumption')
   if k=='sample.unload':
    if not self.opened or not self.active or self.phase=='running' or not a['recipient_id']:raise ActionRejected('SAMPLE_ACCESS_REQUIRED')
    self.active=None;self._invalidate();return dict(unloaded=True,attachment_event='host_entire_tube_to_external')
@@ -202,15 +262,19 @@ class BrukerMinispecMq20Runtime:
   if k=='acquisition.start':
    if self.phase=='running':raise ActionRejected('BUSY')
    if not self.plant or not self.method or not self.powered or self.opened or not self.active:raise ActionRejected('PRECONDITION_FAILED')
-   temp=self.templates[self._sample()['template_id']]['conditions']['temperature_k']
-   if abs(self.temperature-temp)>.1 or abs(self.target-temp)>.1:raise ActionRejected('TEMPLATE_TEMPERATURE_MISMATCH')
+   s=self._sample()
+   if s.get('world'):   # material world: the pools' relaxation data cover a temperature range
+    if any(not p['temperature_range_k'][0]-1e-9<=x<=p['temperature_range_k'][1]+1e-9 for p in s['pools'] for x in (self.temperature,self.target)):raise ActionRejected('TEMPLATE_TEMPERATURE_MISMATCH')
+   else:
+    temp=self.templates[s['template_id']]['conditions']['temperature_k']
+    if abs(self.temperature-temp)>.1 or abs(self.target-temp)>.1:raise ActionRejected('TEMPLATE_TEMPERATURE_MISMATCH')
    self._schedule();self.phase='running';self.points=[];self.elapsed_s=0.;self.warning='';self._start=self.time_s;self._index=0;self._op_count+=1;self.operation_id=self.instance_id+':'+str(self._op_count);return dict(phase=self.phase,operation_id=self.operation_id)
   if k=='acquisition.stop':self._stop('cancelled','CANCELLED');return {'phase':self.phase}
   if k=='process.measure':return dict(phase=self.phase,elapsed_s=self.elapsed_s,completed_points=len(self.points),signal=self.points[-1]['signal'] if self.points else None,temperature_k=self.temperature,warning=self.warning)
   if k=='signal.read':
-   row=self.templates[self._sample()['template_id']] if self.active else None
-   return dict(phase=self.phase,complete=self.phase=='succeeded',sequence=self.method['sequence'] if self.method else '',points=self.points,template_source=row['source'] if row else '',r1_evidence='measured_literature',r2_evidence='measured_literature' if row and row['r2_m3_mol_s'] is not None else 'synthetic_explicit_host',waveform_evidence='simulated_Bloch_from_literature_rates_and_synthetic_baselines',limitations=['Not raw measured decay','No calibrated RF/receiver/noise/thermal model','No chemical shifts, gradients or diffusion','Concentration, medium and temperature conditions restricted'])
-  if k=='relaxation.fit':return self._fit()
+   s=self._sample();row=self.templates[s['template_id']] if s and not s.get('world') else None
+   return dict(phase=self.phase,complete=self.phase=='succeeded',sequence=self.method['sequence'] if self.method else '',points=self.points,template_source=row['source'] if row else (s.get('source','') if s else ''),r1_evidence='measured_literature',r2_evidence='measured_literature' if (row and row['r2_m3_mol_s'] is not None) or (s and s.get('world')) else 'synthetic_explicit_host',waveform_evidence='simulated_Bloch_from_literature_rates_and_synthetic_baselines',limitations=['Not raw measured decay','No calibrated RF/receiver/noise/thermal model','No chemical shifts, gradients or diffusion','Concentration, medium and temperature conditions restricted'])
+  if k=='relaxation.fit':return self._fit(a.get('components',1))
   if k=='product.read':return self._ledger()
   if k=='template.read':
    r=self.templates.get(a['substance_id'])
@@ -239,15 +303,16 @@ class BrukerMinispecMq20Runtime:
    if self.powered:self.temperature=self.target+(old-self.target)*math.exp(-self.plant['thermal_ua_w_k']*dt/self.plant['thermal_capacity_j_k'])
    self.thermal_bath+=self.plant['thermal_capacity_j_k']*(self.temperature-old)
   if self.active and self.plant:
-   r1,r2=self._rates();omega=self.plant['rf_nutation_rad_s_sqrt_w']*math.sqrt(self.rf)
-   for i,df in enumerate([-self.plant['offset_hz'],0.,self.plant['offset_hz']]):
-    wx=omega if self.axis=='x' else 0.;wy=omega if self.axis=='y' else 0.;wz=2*math.pi*df
-    if not self.rf:
-     x,y,z=self.mag[i];q=wz*dt;e=math.exp(-r2*dt);self.mag[i]=[e*(x*math.cos(q)-y*math.sin(q)),e*(x*math.sin(q)+y*math.cos(q)),1+(z-1)*math.exp(-r1*dt)]
-    else:
-     # Affine Bloch equation exactly propagated for this finite rectangular RF pulse.
-     matrix=np.array([[-r2,-wz,wy,0.],[wz,-r2,-wx,0.],[-wy,wx,-r1,r1],[0,0,0,0.]])
-     self.mag[i]=(expm(matrix*dt)@np.r_[self.mag[i],1.])[:3]
+   omega=self.plant['rf_nutation_rad_s_sqrt_w']*math.sqrt(self.rf)
+   for k,(_,r1,r2) in enumerate(self._pools()):   # material world: one Bloch system per proton pool (a library solution: one pool)
+    for i,df in enumerate([-self.plant['offset_hz'],0.,self.plant['offset_hz']]):
+     wx=omega if self.axis=='x' else 0.;wy=omega if self.axis=='y' else 0.;wz=2*math.pi*df;j=3*k+i
+     if not self.rf:
+      x,y,z=self.mag[j];q=wz*dt;e=math.exp(-r2*dt);self.mag[j]=[e*(x*math.cos(q)-y*math.sin(q)),e*(x*math.sin(q)+y*math.cos(q)),1+(z-1)*math.exp(-r1*dt)]
+     else:
+      # Affine Bloch equation exactly propagated for this finite rectangular RF pulse.
+      matrix=np.array([[-r2,-wz,wy,0.],[wz,-r2,-wx,0.],[-wy,wx,-r1,r1],[0,0,0,0.]])
+      self.mag[j]=(expm(matrix*dt)@np.r_[self.mag[j],1.])[:3]
    self.rf_delivered+=self.rf*dt
   if self.phase=='running':self.elapsed_s+=dt
   self.time_s+=dt
@@ -267,14 +332,14 @@ class BrukerMinispecMq20Runtime:
     elif kind=='off':self.rf=0.
     elif kind=='done':self._stop('succeeded','')
     else:
-     sig=-float(self.mag[:,1].mean())*self.plant['receiver_gain']+float(self._rng.normal(0,self.plant['noise_sd']))
+     sig=-float(self._mag3()[:,1].mean())*self.plant['receiver_gain']+float(self._rng.normal(0,self.plant['noise_sd']))
      if abs(sig)>1:self._stop('failed','RECEIVER_OVERFLOW');continue
      # 12-bit bipolar normalized ADC: exactly4096 codes, endpoints [-1,1].
      sig=2*round((sig+1)*4095/2)/4095-1;avg,idx,delay=data
      self.points.append(dict(delay_s=delay,signal=sig,sample_time_s=self.time_s,average=avg,index=idx))
    if self.time_s>=end-1e-13 and not(self.phase=='running' and self._start+self._events[self._index][0]<=self.time_s+1e-12):break
   self.revision+=1
- def _fit(self):
+ def _fit(self,components=1):
   if self.phase!='succeeded' or not self.method:raise ActionRejected('COMPLETE_SCAN_REQUIRED')
   m=self.method;n=m['points'];x=np.array([next(p['delay_s'] for p in self.points if p['index']==i) for i in range(n)]);y=np.array([np.mean([p['signal'] for p in self.points if p['index']==i]) for i in range(n)])
   if np.ptp(y)<.001:raise ActionRejected('INSUFFICIENT_DYNAMIC_RANGE')
@@ -283,7 +348,23 @@ class BrukerMinispecMq20Runtime:
    e=np.exp(-np.exp(log_r)*x);X=np.column_stack([np.ones(n),e]) if ir else e[:,None];coef=np.linalg.lstsq(X,y,rcond=None)[0];res=y-X@coef;return float(res@res),coef
   fit=minimize_scalar(lambda z:solve(z)[0],bounds=(-8.,16.),method='bounded',options={'xatol':1e-10});loss,b=solve(fit.x);rate=math.exp(fit.x)
   if not fit.success or abs(fit.x+8)<1e-4 or abs(fit.x-16)<1e-4:raise ActionRejected('FIT_FAILED')
-  return dict(quantity='T1' if ir else 'T2',time_s=1/rate,rate_s_inv=rate,amplitude=float(b[-1]),offset=float(b[0]) if ir else 0.,rmse=math.sqrt(loss/n),r_squared=1-loss/float(np.sum((y-y.mean())**2)),points=n,method='observed signed IR A+Bexp(-R*t) or CPMG Aexp(-R*t); bounded log-rate least-squares, no template/hidden rate access',evidence='inferred_from_simulated_observations')
+  if components==2:return self._fit2(x,y,n,ir)
+  return dict(quantity='T1' if ir else 'T2',time_s=1/rate,rate_s_inv=rate,amplitude=float(b[-1]),offset=float(b[0]) if ir else 0.,rmse=math.sqrt(loss/n),r_squared=1-loss/float(np.sum((y-y.mean())**2)),points=n,method='observed signed IR A+Bexp(-R*t) or CPMG Aexp(-R*t); bounded log-rate least-squares, no template/hidden rate access',evidence='inferred_from_simulated_observations',components=[dict(time_s=1/rate,rate_s_inv=rate,amplitude=float(b[-1]))])
+ def _fit2(self,x,y,n,ir):
+  """Material world: two exponentials (two proton pools, e.g. oil and water T2) by variable projection: a grid over both log-rates within the
+  sampled time window, then Nelder-Mead; amplitudes linear.  FIT_FAILED when the two rates do not separate (within 20 %), an amplitude
+  changes sign against the other or a rate runs to the window edge."""
+  from scipy.optimize import minimize
+  def solve(z):
+   X=np.column_stack(([np.ones(n)] if ir else [])+[np.exp(-np.exp(q)*x) for q in z]);coef=np.linalg.lstsq(X,y,rcond=None)[0];res=y-X@coef;return float(res@res),coef
+  pos=x[x>0];lo=math.log(.05/float(x.max()));hi=math.log(20./float(pos.min() if pos.size else x.max()))
+  g=np.linspace(lo,hi,40);best=min((solve((a,b))[0],a,b) for i,a in enumerate(g) for b in g[i+1:])
+  r=minimize(lambda z:solve(z)[0],[best[1],best[2]],method='Nelder-Mead',options={'xatol':1e-9,'fatol':1e-18,'maxiter':4000})
+  z=sorted(float(q) for q in r.x);loss,b=solve(z);amps=[float(v) for v in b[-2:]]
+  if abs(z[1]-z[0])<math.log(1.2) or amps[0]*amps[1]<=0 or min(z)<lo-1e-6 or max(z)>hi+1e-6:raise ActionRejected('FIT_FAILED')
+  comps=sorted([dict(time_s=math.exp(-q),rate_s_inv=math.exp(q),amplitude=a) for q,a in zip(z,amps)],key=lambda c:c['time_s'])
+  main=max(comps,key=lambda c:abs(c['amplitude']))
+  return dict(quantity='T1' if ir else 'T2',time_s=main['time_s'],rate_s_inv=main['rate_s_inv'],amplitude=main['amplitude'],offset=float(b[0]) if ir else 0.,rmse=math.sqrt(loss/n),r_squared=1-loss/float(np.sum((y-y.mean())**2)),points=n,method='two components: observed IR C+A1exp(-R1*t)+A2exp(-R2*t) or CPMG A1exp(-R1*t)+A2exp(-R2*t); variable projection (log-rate grid + Nelder-Mead); time_s/rate/amplitude = the larger component, components sorted by time_s',evidence='inferred_from_simulated_observations',components=comps)
 class BrukerMinispecMq20Session:
     """Only the trusted host assigns roles; returned data obey the same boundary."""
     def __init__(self,host,principal_id):self._host=host;self._principal=principal_id
@@ -295,7 +376,7 @@ class BrukerMinispecMq20Session:
         if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
         if instance_id is not None:self._target(instance_id)
         if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-        m=export_bruker_minispecmq20_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+        m=export_bruker_minispecmq20_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
     def read(self,*,instance_id,state_ids=None):
         self._target(instance_id);h=self._host;v=h.read(self._role);ids=list(v) if state_ids is None else state_ids
         if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')

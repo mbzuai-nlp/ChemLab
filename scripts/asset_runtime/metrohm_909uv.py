@@ -7,13 +7,15 @@ display contrast, the configurable lamp lifetime (Replace after) and the lamp co
 injection for the three instrument defects of manual chapter 8 (Adj. data missing, Check Sensor/Lamp with the firmware's no-temperature-rise
 check, Thermo switch open); a run started with START belongs to the calling session (cycle.operation_id), and an agent cannot stop or change
 another agent's running digestion (key or direct).  1.2.1: the rear mains switch (power.set) is a hard switch and never refused; switching off
-during radiating or the cooling acts as a power loss (lamp and fan off, the run cancelled, the cooling time continues after the next switch-on)."""
+during radiating or the cooling acts as a power loss (lamp and fan off, the run cancelled, the cooling time continues after the next switch-on).
+1.2.6 (2026-10-28): trusted-host entry host_load_world_tubes - the material world tells the runtime which sample volumes stand in the
+12 positions (the robot fills and sets the quartz vessels); the sample.configure capability (once per day, the operator's set-up) is unchanged."""
 from __future__ import annotations
 import copy,importlib.util,json,math,os
 from pathlib import Path
 from asset_runtime.mt_hx204 import ActionRejected,number,obj,BOOL,TEXT
 from asset_runtime.pccell_ed64002 import validate
-ROOT=Path(__file__).resolve().parents[2];SLUG='metrohm_909uv';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-046';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.2.2';ASSET_DIR=ROOT/'assets/expansion_batch03/t1_thermal'/SLUG;TEMPLATE_REL='assets/reactions/metrohm_909uv_digestion_library/templates.json'
+ROOT=Path(__file__).resolve().parents[2];SLUG='metrohm_909uv';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-046';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.2.7';ASSET_DIR=ROOT/'assets/expansion_batch03/t1_thermal'/SLUG;TEMPLATE_REL='assets/reactions/metrohm_909uv_digestion_library/templates.json'
 PHASE=dict(type='string',enum=['idle','running','succeeded','cancelled','failed'])
 CONTRAST_STEPS=10;CONTRAST_DEFAULT=6;LIFETIME_DEFAULT_H=750
 # instrument defects of manual p.45-46 that only an evaluator can cause (fault.inject); the firmware's "no increase in temperature" check of
@@ -98,6 +100,22 @@ class Metrohm909uvRuntime:
   return Metrohm909uvSession(self,principal_id)
  def describe(self):return self.session().describe(instance_id=self.instance_id)
  def remaining(self):return max(0.,self.duration-self.elapsed_s)
+ def host_load_world_tubes(self,volumes_m3,temperature_K=None):
+  """1.2.6: trusted host only (the material world, chemlab world/bridges_digest.py).  The 12 positions of the sample holder hold what the
+  robot set in them: volumes_m3[i] is the liquid in position i+1 (0 = no vessel or an empty one: a start is then refused, 'a sample tube is empty',
+  as before - the manual fills unused positions with water, p.27).  The world does the chemistry of its vessels from this runtime's OH exposure
+  (truth.oh_exposure_mol_s_m3): the runtime's own photochemistry library is not used for them (substance_id '').  Allowed when no digestion runs
+  and the fan cooling is over; the temperature node keeps its value unless temperature_K is given; exposures and lamp counters continue."""
+  if self.phase=='running' or self.cooldown>1e-9:raise ActionRejected('BUSY')
+  if not self.plant:raise ActionRejected('PRECONDITION_FAILED')
+  if not isinstance(volumes_m3,(list,tuple)) or len(volumes_m3)!=12 or any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or not 0<=v<=12e-6*1.0001 for v in volumes_m3):raise ActionRejected('INVALID_ARGUMENT')
+  T=self.temperature if temperature_K is None else float(temperature_K)
+  tubes=[dict(sample_id='world_pos_'+str(i+1),substance_id='',volume_m3=float(v),parent_mol=0.,pH=None,accept_unknown_reference_pH=False) for i,v in enumerate(volumes_m3)]
+  self.sample=dict(tubes=tubes,temperature_K=T,sensor_connected=self.sensor,sensor_position=6,host='world')
+  self.parent=[0.]*12;self.initial=[0.]*12;self.converted=[0.]*12;self.volumes=[float(v) for v in volumes_m3]
+  self.capacity=sum(self.volumes)*self.plant['density_kg_m3']*self.plant['liquid_cp_J_kg_K']+self.plant['dry_heat_capacity_J_K'];self.temperature=T
+  self.revision+=1
+  return dict(loaded=[i+1 for i,v in enumerate(self.volumes) if v>0],volumes_m3=list(self.volumes),capacity_J_K=self.capacity)
  def status_text(self):return self.fault or ('Lamp cooling' if self.cooldown>1e-9 else ('Temp. reached' if abs(self.temperature-self.target)<=3 else 'Heating') if self.phase=='running' else self.phase)
  def indicated(self):return round(self.temperature-273.15,1)+273.15 if self.sensor and self.powered else None
  def _values(self):return {'plant.configured':bool(self.plant),'method.configured':bool(self.method),'sample.configured':bool(self.sample),'power.enabled':self.powered,'shield.open_target':self.shield_open,'shield.angle_rad':self.shield_angle,'thermal.target_k':self.target,'thermal.indicated_temperature_k':self.indicated(),'sensor.connected':self.sensor,'cycle.phase':self.phase,'cycle.operation_id':self.operation_id or None,'fault.injected':list(self.injected),'cycle.status_text':self.status_text(),'cycle.elapsed_s':self.elapsed_s,'cycle.remaining_s':self.remaining(),'cycle.cooldown_s':self.cooldown,'lamp.power_w':self.lamp_power,'lamp.usage_s':self.lamp_usage,'lamp.ignitions':self.ignitions,'fan.running':bool(self.powered and (self.phase=='running' or self.cooldown>1e-9)),'panel.remaining_min':math.ceil((self.remaining()-1e-9)/60),'display.contrast':self.contrast,'lamp.replace_after_h':self.replace_after,'truth.parent_mol':self.parent,'truth.converted_mol':self.converted,'truth.initial_mol':self.initial,'truth.collected_mol':self.collected,'truth.volume_m3':self.volumes,'truth.collected_volume_m3':self.collected_volumes,'truth.temperature_k':self.temperature,'truth.absorbed_energy_j':self.energy,'truth.thermal_storage_j':self.storage,'truth.ambient_heat_j':self.loss,'truth.collected_heat_j':self.collected_heat,'truth.oh_exposure_mol_s_m3':self.exposure}
@@ -114,12 +132,35 @@ class Metrohm909uvRuntime:
   owner=self._owners.get(self.operation_id)
   if owner is not None and owner!=who:raise ActionRejected('ACCESS_DENIED')
  def _end(self,phase,fault=''):self.phase=phase;self.fault=fault;self.cooldown=600.;self.lamp_power=0.
+ def _start_refusal(self):
+  """1.2.4 (round H): why a start is refused (the code stays PRECONDITION_FAILED; the message names the cause and the remedy)."""
+  if not self.plant:return 'the trusted host has not configured the digester (plant.configure)'
+  if not self.powered:return 'the digester is switched off (power.set enabled=true)'
+  if not self.sample:return 'no sample tubes are loaded (sample.configure by the operator)'
+  if not self.sensor:return 'the temperature sensor is not connected'
+  if self.phase=='running':return 'a digestion is already running'
+  if self.phase=='failed':return 'the last digestion failed (%s): remove the cause and acknowledge it first (fault.acknowledge)'%(self.fault or 'fault')
+  if self.cooldown>1e-9:return 'the fan is still cooling after the last run (%.0f s left)'%self.cooldown
+  if self.shield_open:return 'the UV protection shield is open: close it (shield.set_open open=false)'
+  if self.shield_angle>1e-9:return 'the UV protection shield is still closing (%.0f deg open, closed in about %.1f s): wait until it is shut'%(math.degrees(self.shield_angle),self.shield_angle/((self.plant or {}).get('shield_speed_rad_s') or math.pi))   # round H: a start right after the close command
+  if min(self.volumes)<=0:return 'a sample tube is empty'
+  if self.lamp_usage>=self.lifetime_s():return 'the UV lamp has reached its lifetime: replace it (lamp.replace)'
+  if self.temperature>378.15:return 'the digester is above 105 C: let it cool first'
+  if not self.method:return 'no digestion method: set temperature and time (method.configure)'
+  return None
  def _start(self):
-  if not all([self.plant,self.method,self.sample,self.powered,self.sensor]) or self.phase in ['running','failed'] or self.cooldown>1e-9 or self.shield_open or self.shield_angle>1e-9 or min(self.volumes)<=0 or self.lamp_usage>=self.lifetime_s() or self.temperature>378.15:raise ActionRejected('PRECONDITION_FAILED')
+  # 1.2.4 (round H): with no method set a direct start runs the displayed set points (temperature, time), as the panel Start does
+  saved=self.method
+  if not self.method and self.plant and abs((self.target-273.15)-round(self.target-273.15))<=1e-8 and 60<=self.duration<=59940 and not self.duration%60:
+   self.method=dict(temperature_K=self.target,duration_s=self.duration)
+  why=self._start_refusal()
+  if why:
+   self.method=saved;e=ActionRejected('PRECONDITION_FAILED');e.detail=why;raise e
   self._operation_count+=1;self.operation_id=self.instance_id+':'+str(self._operation_count);self.phase='running';self.elapsed_s=0.;self.ignitions+=1;self.fault='';self._chk=None
  def invoke(self,capability,**a):
   if capability not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
   validate(CAPS[capability][0],a)
+  if capability in ('thermal.set_temperature',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (contract precondition power.enabled)
   if capability in ('panel.capture','panel.frame'):return self._panel_cmd(capability,a)
   self._check_caller(capability)
   if (self.phase=='running' or self.cooldown>1e-9) and capability in ['plant.configure','sample.configure','product.collect','lamp.replace']:raise ActionRejected('BUSY')
@@ -306,7 +347,7 @@ class Metrohm909uvSession:
         except ActionRejected as exc:
             return dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=None,
                 status='rejected',state_revision=self._host.revision,clock={'domain':'simulation','time_s':self._host.time_s},
-                result={},observations={},error=dict(code=str(exc),message=str(exc),retryable=False,side_effects='none'))
+                result={},observations={},error=dict(code=str(exc),message=getattr(exc,'detail',None) or str(exc),retryable=False,side_effects='none'))
 
     def _invoke(self,*,instance_id,capability_id,arguments,request_id):
         self._target(instance_id); h=self._host

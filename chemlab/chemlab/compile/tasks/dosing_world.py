@@ -2,8 +2,13 @@
 
 Quantos Q2 + XPE206DR: the front-door geometry is registered (travel = the contract door_kinematics.authored_travel (0.5495 m since asset 1.2.2: the arc length of the top-hung door's hinge pin, lever fully lifted; manual p.25-26)),
 the operator opens the front door, inserts a free-flowing powder dosing head (2 g of powder) and puts an empty vial on the
-weighing pan, closes the door, and the dosing rate of the powder is declared (0.5 mg/s: about 20 s for 10 mg, the order of the
-brochure's typical 10 mg dosing time).  Nothing here is reachable from the sandbox.
+weighing pan, closes the door, and the dosing rate of the powder is declared: 1.41e-5 kg/s = 1000 mg in 71 s, the maker's
+specification table (calcium carbonate with an XPE206DR and a Q2 module: references/manuals/mt_quantos_q2_xpe206dr/
+datasheet__quantos_powder_dosing_brochure.pdf, p.5 "Powder Dosing Specifications"), the rate the material world's Quantos uses
+since the round-4 physics round (default_world_overrides.QUANTOS_RATE_KG_S: this class world had kept
+0.5 mg/s, about 20 s for 10 mg, which made a gram take half an hour).  The runtime doses at a constant rate, so doses below
+~250 mg run faster than the table (which includes start-up and fine dosing: 10 mg 22 s).  Nothing here is reachable from the
+sandbox.
 """
 import copy
 
@@ -21,7 +26,7 @@ def contract_travel_m(slug=Q):
 
 
 TRAVEL_M = contract_travel_m()
-RATE_KG_S = 5e-7
+RATE_KG_S = 1.0e-3 / 71.0          # brochure p.5: 1000 mg in 71 s (= default_world_overrides.QUANTOS_RATE_KG_S)
 
 
 def world_steps(iid=Q, *, source_kg=0.002, vial_content_kg=0.0, head_id='head_1', vial_id='vial_1', position='balance_pan',

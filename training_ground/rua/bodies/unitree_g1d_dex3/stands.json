@@ -1,0 +1,270 @@
+{
+ "_doc": "Standing places for the few places this body's hands reach only from elsewhere than the middle of a station's front line (rua/host2/labtask/stands.py says when and how). Per entry: verbs, items and places as shell patterns, tasks (optional), and per hand [u, v] in m: along the line, and the chassis front's distance from it; first: the hand of a pick with both hands empty. Each one is from a run in the lab in which that hand did the verb there and the lab judged it OK (evidence).",
+ "body": "unitree_g1d_dex3",
+ "stands": [
+  {"verbs": ["place"], "items": ["toc_std_1000"], "places": ["standards_cabinet:S1-06"], "tasks": ["l6_lab2_water_panel*"], "env": "HOST2_RARE_STAND", "right": [0.0, 0.2], "left": [0.0, 0.2], "evidence": "OFFLINE ONLY so far (tool dev_reward//off/look74.py: whole robot, solid shapes): k 232: from the walk's place 0 of 46 poses (shoulder 12 to 24 mm in the cabinet's side), from here 13 of 29 with the left hand. The rows below name this bottle for the pick only; std_*_1000 are placed from the same stand, judged OK"},
+  {"verbs": ["pick"], "items": ["watch_glass_1"], "places": ["bench_pad:P5"], "tasks": ["l6_lab1_acetanilide*"], "env": "HOST2_GLASS_STAND", "first": "left", "left": [-0.2, 0.062], "evidence": "BY HAND 12-24 13:18 (k 287): from here the right hand picked it up, judged OK. Before, OFFLINE ONLY so far (tool dev_reward//off/look74.py: whole robot, solid shapes): k 287, 358: the pad is 575 mm to the left, from the walk's place no arm gets there (30 to 200 mm short); from here 49 of 88 poses, from u -0.10 30 of 56"},
+  {"verbs": ["pick"], "items": ["watch_glass_1"], "places": ["watch_glass_tray:W1"], "tasks": ["l6_lab1_acetanilide*"], "env": "HOST2_GLASS_STAND", "first": "left", "left": [-0.1, 0.062], "evidence": "BY HAND 12-24 11:50 (k 4): from here the right hand picked it up, judged OK; from the walk's own place 0 of 1. Before, OFFLINE ONLY so far (tool dev_reward//off/look74.py: whole robot, solid shapes): k 4: from the walk's place 0 of 12 poses (a finger 3 to 8 mm in the tray), from here 8 of 32"},
+  {"verbs": ["place"], "items": ["hs_vial_20ml_3"], "places": ["reagent_cabinet:G26"], "tasks": ["l6_lab1_acetanilide*"], "env": "HOST2_G26_STAND", "left": [-0.25, 0.02], "evidence": "by hand on next_h (k 428): from the walk's place the left hand ends 229 mm short; from u -0.25, v 0.02 it has the vial 43 mm beside its place and 9 mm above it (50 and 25 allowed); the 12 turns were used up at the let-go; 17:43, p6: judge OK from here, 5 turns, 13 calls, the vial 43 mm beside its place; shoulder and head touch the shelf edge at z 1.175 to 1.194 on the way (43 to 115 N); 18:00, p8: judge OK from u -0.23, hand turned 12 deg, 4 turns, 10 calls, no touch. Nearer the place the door that verb 424 leaves at 90 deg is in the way: driven to u -0.27 the left wrist met it with 72 N, to u -0.30 the left middle finger with 54 and 62 N; the door's inner face would stand at y +0.09 at u -0.50, so the offline rows (12-23: right -0.5, left -0.3, its door not in that place) are gone"},
+  {"verbs": ["pick"], "items": ["std_zn_1000"], "places": ["standards_cabinet:S1-02"], "tasks": ["l6_lab2_icp*"], "env": "HOST2_SHELF_STAND", "first": "right", "right": [0.0, 0.29], "evidence": "BY HAND in the simulator (copy of next_h_try): right hand, palm left, from here 7 of 7 with HOST2_SHELF_GAPS (pinch 5, power 2), 3 of 3 pinch with the bottles at their old places; the same hold from 0.0, 0.2 0 of 3. Before that offline (records of the project: the live planner in the physics' own shapes, leaves at 90 deg, holds from the front at four heights, power and pinch; column at its lowest, 0.0, in every pose): lowest board, 0.36 m high; from 0.0, 0.2 the head is 19 .. 24 mm inside the board above or no way leads there (0 of 8 holds); from here 8 of 8 (v 0.28 and 0.30) for the right hand, palm left, once std_chloride_1000 stands 90 mm away (HOST2_SHELF_GAPS)"},
+  {"verbs": ["pick"], "items": ["std_cu_1000"], "places": ["standards_cabinet:S1-01"], "tasks": ["l6_lab2_icp*"], "env": "HOST2_SHELF_STAND", "first": "left", "left": [-0.1, 0.28], "right": [0.0, 0.2], "evidence": "BY HAND in the simulator: left hand, palm right, pinch 5 of 5 (an earlier check 9 of 9 by the like row HOST2_SHELF_FREE_SIDE). Before that offline (records of the project: the live planner in the physics' own shapes, leaves at 90 deg, holds from the front at four heights, power and pinch; column at its lowest, 0.0, in every pose): lowest board, 0.36 m high; its free side is the left one (std_zn_1000 stands 18 mm to the right): the left hand, palm right, 6 of 8 holds with a way; from 0.0, 0.2 none (an earlier check by hand 20:31: twice in_the_way, 207 and 246 mm short). right: the row below, as before"},
+  {"verbs": ["pick"], "items": ["std_cu_1000"], "places": ["standards_cabinet:S1-01"], "tasks": ["l6_lab2_icp*"], "env": "HOST2_SHELF_FREE_SIDE", "first": "left", "left": [-0.1, 0.28], "right": [0.0, 0.2], "evidence": "BY HAND in the simulator (run2.out; next_g4, the bottles where they stand): the same row as HOST2_SHELF_STAND's, for this one bottle alone. Its right neighbour is 18 mm away, its left side is free (91 mm): left hand, fingers forward, palm right, power at three heights and pinch at one: 5 of 5 at the first closing; from 0.0, 0.2 the left hand meets the cabinet (0 of 2) and the right hand, palm down, closes on the cap (0 of 5). Then put down at bench_pad:P3 with the left hand, 3 of 3."},
+  {"verbs": ["pick"], "items": ["dma_boat_*"], "places": ["mt_xpr204e:pan"], "tasks": ["l6_lab2_water_panel*"], "env": "HOST2_BOAT_FACT", "first": "left", "left": [-0.2, 0.02], "evidence": "(results.jsonl, slot 66, solid hands): the bench pipettes stand 95 mm deep in the way of the right hand's palm at the open right side (from u 0.39, 0 of 2); the left hand through the open left side (yaw -90, nip, pitch 16) from u -0.2: judged OK 1 of 1; from u 0 it is 53 mm short, from u 0.2 104 mm"},
+  {"verbs": ["scrape"], "items": ["caco3_1kg"], "places": ["bench_pad:P1"], "tasks": ["l6_lab3_calcination"], "env": "HOST2_STAND_SCRAPE", "first": "left", "left": [-0.05, 0.02], "evidence": "a record of the project, _near2.json, scrape_caco3_k138_near.json (12-23 04:30 to 04:49): whole scrapes with the left hand judged OK 3 of 3; the body leans 39 to 41 deg over the far crucible instead of 72. The row itself not seen at work yet"},
+  {
+   "verbs": [
+    "pick",
+    "place"
+   ],
+   "items": [
+    "qtube50_*"
+   ],
+   "places": [
+    "mt_xpr204e:pan"
+   ],
+   "env": "HOST2_TUBE_PAN",
+   "first": "left",
+   "left": [
+    -0.4,
+    0.062
+   ],
+   "evidence": "the 50 mL tube in the basket on the pan: left hand through the wholly open left side door, palm upright, from this stand: records of the project, icp_k70_pick_qtube50_1.json; from u -0.43, v 0.02 the left shoulder meets the cap of waste_aq_weigh while the hand goes down"
+  },
+  {
+   "verbs": [
+    "pick",
+    "place"
+   ],
+   "places": [
+    "mt_xpr204e:pan"
+   ],
+   "first": "right",
+   "right": [
+    0.39,
+    0.02
+   ],
+   "left": [
+    -0.43,
+    0.02
+   ],
+   "evidence": "crucible: a record of the project 12-22 20:21, 20:25, 20:31 (pick OK, place OK twice, right hand through the open right side); a record of the project k 21, 26; boat: calls_19113.jsonl k 6, 11"
+  },
+  {
+   "verbs": [
+    "place"
+   ],
+   "places": [
+    "nabertherm_l9:hearth_*"
+   ],
+   "right": [
+    0.0,
+    0.2
+   ],
+   "left": [
+    0.0,
+    0.2
+   ],
+   "evidence": "a record of the project k 4, 8: from 0.06 the open flap lies over the hands (contact at z 1.17), from 0.20 judged OK"
+  },
+  {
+   "verbs": [
+    "pick",
+    "place",
+    "uncap",
+    "recap",
+    "pour"
+   ],
+   "items": [
+    "waste_org_1",
+    "nmr_tube_*",
+    "bottle_100ml_1"
+   ],
+   "places": [
+    "hood_pad:P6"
+   ],
+   "tasks": [
+    "l6_lab4_sensitiser*"
+   ],
+   "right": [
+    -0.42,
+    0.1
+   ],
+   "left": [
+    -0.42,
+    0.1
+   ],
+   "evidence": "waste bottle picked, placed, uncapped by the right hand from there: a record of the project 18:21, 18:24, calls_19116.jsonl 19:02; from the middle of the line it is 0.43 m to the left behind the clamp and the rack"
+  },
+  {
+   "verbs": [
+    "pick"
+   ],
+   "items": [
+    "std_*_1000",
+    "toc_std_1000"
+   ],
+   "places": [
+    "standards_cabinet:S1-*"
+   ],
+   "tasks": [
+    "l6_lab2_*"
+   ],
+   "first": "right",
+   "right": [
+    0.0,
+    0.2
+   ],
+   "evidence": "lowest board, 0.36 m high. an earlier check: icp k 7 at 21:56 and k 3 at 21:59 (pk2c.txt): five plain moves of the right hand, judged OK; from the middle of the line at 0.06 the same moves stop 119 .. 242 mm short, the head would be 25 mm inside the board above (and exam s9 k3, k7 failed after 12 turns each). Water panel k 22, 26, 30 by hand from the same place (doable table)"
+  },
+  {
+   "verbs": [
+    "place"
+   ],
+   "items": [
+    "std_*_1000"
+   ],
+   "places": [
+    "standards_cabinet:S1-*"
+   ],
+   "tasks": [
+    "l6_lab2_*"
+   ],
+   "right": [
+    0.0,
+    0.2
+   ],
+   "evidence": "lowest board, 0.36 m high. an earlier check: icp k 75 at 22:08 and k 79 at 22:09 (p79.txt): four plain moves of the right hand (a point in front, over the place, down, open), judged OK, 2.1 mm off; the same moves from the middle of the line at 0.06: the torso 28 mm, the head 27 mm inside the board above, DROPPED. Water panel k 211, 215 by hand from the same place (doable table)"
+  },
+  {
+   "verbs": [
+    "place"
+   ],
+   "items": [
+    "pd_c_10"
+   ],
+   "places": [
+    "hood_pad:P2"
+   ],
+   "stations": ["pads_fume_hood"],
+   "tasks": [
+    "l6_lab5_parr*"
+   ],
+   "right": [
+    -0.3,
+    0.06
+   ],
+   "evidence": "(k 11): one move to 50 mm over the pad, one down, opened: judged OK; from the middle of the line the head would be 71 mm inside the bench (exam s33 k11 failed, the same moves at 20:34 TOPPLED). a record of the project"
+  },
+  {
+   "verbs": [
+    "place"
+   ],
+   "items": [
+    "waste_pdc_spent"
+   ],
+   "places": [
+    "flammables_cabinet:S1-04"
+   ],
+   "tasks": [
+    "l6_lab5_parr*"
+   ],
+   "right": [
+    -0.27,
+    0.21
+   ],
+   "evidence": "(k 193): three plain moves, judged OK twice; from the middle of the line the head is 6 mm inside the shelf above (exam s40 k193 failed after 12 turns). a record of the project"
+  },
+  {
+   "verbs": [
+    "place"
+   ],
+   "items": [
+    "hs_vial_20ml_1"
+   ],
+   "places": [
+    "fridge_4c:S2-02"
+   ],
+   "tasks": [
+    "l6_lab5_parr*"
+   ],
+   "left": [
+    0.0,
+    0.19
+   ],
+   "evidence": "(k 205), left hand: plain moves, judged OK; from 0.06 the same moves met the shelf above 0.1 m before the place (MISPLACED). a record of the project (doable row: stand v 0.19)",
+   "first": "left"
+  },
+  {
+   "verbs": [
+    "pick",
+    "place"
+   ],
+   "places": [
+    "acids_cabinet:A:S2-*"
+   ],
+   "env": "HOST2_ACID_STAND",
+   "first": "left",
+   "left": [
+    -0.24,
+    0.2
+   ],
+   "right": [
+    -0.28,
+    0.2
+   ],
+   "evidence": "board 0.60 m high, 0.15 m behind the front, open 1.3 m upward (slot 46, ester, solid hands): from the middle of the line at 0.06 the head has to go 95 mm into the cabinet's middle post; from here the whole head stays about 0.1 m in front of the cabinet. Plain moves (in front, over, down, open or close, up, out), judged OK: left k 30, 22, 41, 33, right k 30, 22, 41: records of the project. Right k 33: once stopped on the way down by the bottle's own cap"
+  },
+  {
+   "verbs": [
+    "uncap"
+   ],
+   "items": [
+    "hs_vial_20ml_2"
+   ],
+   "places": [
+    "bench_pad:P3"
+   ],
+   "tasks": [
+    "l6_lab1_acetanilide*"
+   ],
+   "env": "HOST2_VIAL_STAND",
+   "first": "left",
+   "left": [
+    -0.145,
+    0.02
+   ],
+   "evidence": "12-23 01:06:10 (k 335, slot 84, solid hands, HOST2_LIGHT_SOLVER=0): left hand alone from here, judged OK, the vial upright, its cap flat beside it; 1 of 1. From the middle of the line (u 0, v 0.06) the same way ended CAP_ON, 2 of 2: a 62 deg stroke of the wrist has no joint solution at the pad's place there"
+  },
+  {"verbs": ["pick", "place"], "items": ["vial_2ml_*"], "places": ["agilent_gc8890b:vial"], "tasks": ["l6_lab1_gc_monitored_ester*"], "env": "HOST2_GC_STAND", "not_env": "HOST2_GC_SAMPLER", "first": "left", "left": [0.0, 0.12], "evidence": "the vial's pad before the GC in lab 1 (0.17 m to the left of the line's middle, 0.15 m nearer than in lab 5): from the walk's 0.06 the straight way in is refused, the torso would be 8 to 15 mm inside the GC (16 of 19 first moves of the training's places). From 0.12 it is reached. Left hand, 12-23 02:02 to 02:18, a record of the project: driven there in the verb k 232, 235, 265 judged OK (3 of 3), begun there by this row k 127 OK twice, k 124 OK once and twice let go badly. The right hand: not shown (0 of 6 in the training)"},
+  {"verbs": ["pour"], "items": ["bottle_100ml_1", "vial_2ml_*"], "places": ["ws_rotavap:P6"], "env": "HOST2_STAND_ROTAVAP", "left": [-0.35, 0.05], "evidence": "a record of the project, pour_vial_waste_k328.json: 2 of 2 whole pours with the left hand judged OK; from the middle the head or shoulder meets the rotavap. The right hand was not tried"},
+  {"verbs": ["base"], "places": ["fridge_4c"], "tasks": ["l6_lab4_*"], "env": "HOST2_FRIDGE_STAND", "right": [-0.05, 0.06], "left": [-0.05, 0.06], "evidence": "with the fridge's door open at 90 deg the free side of the leaf is 0.301 m right of the middle of the line, and the wrist of a right hand that holds a bottle is carried 0.30 m out: 8 of 8 walks at u 0.0 stopped on it 183 to 188 mm short. On the left the freezer stands: free down to u -0.08 (wa_dbg2.py). -0.05 is between the two. A row for the walk itself (verb base, stands.walk): the automatic walk to this station ends here"},
+  {"verbs": ["base"], "places": ["rigaku_miniflex600_external_cooling"], "tasks": ["l6_lab3_*"], "env": "HOST2_XRD_STAND", "right": [-0.3, 0.06], "left": [-0.3, 0.06], "evidence": "calcination k 225: from this stand the door leaf (0.544 m, hinge on the right) swung to 1.2 rad and met nothing, the plate stayed in the hand, the hand got over the stage; at the middle of the line the open leaf stands where the body arrives (17 of 18 walks there ended with the torso on the leaf). A row for the walk itself (verb base, stands.walk, host_side.r_walk): the automatic walk to this station ends here"},
+  {"verbs": ["pick", "place"], "items": ["xrd_holder_*"], "places": ["rigaku_miniflex600_external_cooling:sample"], "tasks": ["l6_lab3_*"], "env": "HOST2_XRD_STAGE", "if_free": true, "first": "left", "left": [-0.09, 0.04], "evidence": "calcination k 225 and k 336, code copy ccacf413028768ac (12): from here the left hand, lying across, slid the plate into the lengthwise stage (0.2 mm from its seat, flat) and pulled it out again, both judged OK; the body had come here by its own base control. Free only with the door leaf at about 1.4 rad or wider (proofs at 1.5708): if_free asks the lab's shapes, else the verb begins at the walk's place u -0.30, from where the hand does not reach the channel (0 of 2). The right hand was not tried"},
+  {"verbs": ["pick", "place"], "items": ["xrd_holder_*"], "places": ["rigaku_miniflex600_external_cooling:sample"], "tasks": ["l6_lab3_*"], "env": "HOST2_XRD_STAND", "first": "right", "right": [-0.3, 0.06], "left": [-0.3, 0.06], "evidence": "calcination k 225: from this stand the door leaf (0.544 m, hinge on the right) swung to 1.2 rad and met nothing, the plate stayed in the hand, the hand got over the stage; at the middle of the line the open leaf stands where the body arrives (17 of 18 walks there ended with the torso on the leaf). NOT YET a place or a pick judged OK from here (the row behind its switch, default 0)"},
+  {"verbs": ["pick"], "items": ["boat_*"], "places": ["bench_pad:P3"], "tasks": ["l6_lab3_cuo_reduction*"], "env": "HOST2_BOAT_FACT", "first": "left", "left": [0.02, 0.02], "evidence": "(93, slot 66, solid hands): the 87 mm boat points away from the robot there, the left hand comes from the left (yaw -90, nip, pitch 20): 2 of 2 judged OK from here, driven there in the verb; from the walk's place (u 0, v 0.06) that hand is 21 mm short. 12-22 lab3: OK from the same stand"},
+  {"verbs": ["connect", "disconnect"], "places": ["parr_4591_vessel:gas_in"], "tasks": ["l6_lab5_parr_hydrogenation"], "env": "HOST2_TUBE_STAND", "of_port": true, "first": "right", "right": [0.075, 0.06], "evidence": "(d90.py) and 12-23 (k91.py, k103.py), solid hands: every connect and disconnect of the Parr's gas line judged OK by hand began with base('parr_4591', 0.42), the right hand from the front; from the middle of the line (u 0) the model's hands found no way in 21 of 24 connects of run2 and run3 (IK_UNREACHABLE)"},
+  {"verbs": ["place"], "items": ["hs_vial_20ml_*"], "places": ["radleys_mya4:zone_2"], "tasks": ["l6_lab1_gc_monitored_ester"], "env": "HOST2_MYA_STAND", "first": "left", "left": [-0.3, 0.02], "evidence": "(mya_place_given_4.json .. _6.json; slot 85, solid hands): zone_2 lies 0.53 m ahead of the chassis front behind the hood's sash; from here, the column at 0.10, the left hand first raised to z 1.33, then yaw 15 and down: the vial set into zone_2 judged OK 4 of 4, driven here inside the verb; from the walk's place (u 0 / -0.15, v 0.062) 1 OK of 4, 3 stopped with the head 17 to 35 mm inside the hood. The row itself (the body put here by the walk) not seen at work yet"},
+  {"verbs": ["place"], "items": ["rbf_50ml_*"], "places": ["radleys_mya4:zone_3"], "tasks": ["l6_lab1_acetanilide_campaign"], "env": "HOST2_CAMPAIGN_STAND", "first": "left", "left": [-0.15, 0.04], "evidence": "k 88, the 50 mL flask with its reflux tube back into the Mya 4. From the walk's place (u 0, v 0.062) the first message says the left hand is out of the arm's reach by 22 mm; from here (slot 74) it names the pose that seats the flask (yaw 69). By hand from this place 13 of 18 (records of the project and the others beside it); from the row itself 0 of 2 by an earlier check (lost at the seat: between the rim and the head above it the flask has about half a millimetre of height)"},
+  {"verbs": ["place"], "items": ["buchner_*"], "places": ["filter_flask_*:top"], "tasks": ["l6_lab1_acetanilide_campaign"], "env": "HOST2_CAMPAIGN_STAND", "first": "right", "right": [-0.3, 0.06], "evidence": "k 154, 250, the funnel onto the filter flask at the pump (both flasks stand in the same slot). From the walk's place (u 0) the right wrist is 23 mm inside the pump at every turn asked; by hand from here 12-24 (slot 74, with HOST2_ON_CARRIER): OK 1 of 1 driven here inside the verb, from the row itself OK 1 of 1 in 4 turns, 0.6 mm off"},
+  {"verbs": ["recap"], "items": ["hs_vial_20ml_*"], "places": ["radleys_mya4:zone_2"], "tasks": ["l6_lab1_gc_monitored_ester"], "env": "HOST2_MYA_RECAP", "first": "right", "right": [-0.4, 0.02], "left": [-0.4, 0.02], "evidence": "(two/e168c, slot 6, cap true size and real thread): from here the right hand (nip, yaw 0, pitch 15, roll 16; trunk turned 60 deg, lean 21, before the sash) goes straight down on the cap and up again; 21 grips of 32 deg, 360 of 360, judge OK 02:47:00; the ester's four recaps 5 of 7 (168 twice, 192, 216, 240). From the walk's place (u 0) no hold is clear; from u -0.24 the shoulder or the head meets the sash's lower edge (z 1.40) in 9 of 14 moves"},
+  {"verbs": ["uncap", "pick"], "items": ["hs_vial_20ml_*"], "places": ["radleys_mya4:zone_2"], "tasks": ["l6_lab1_gc_monitored_ester"], "env": "HOST2_MYA_HANDS", "first": "left", "left": [-0.3, 0.02], "evidence": "(radl4.out, scan2.py; slot 92): the same standing place as the row above, for the hand at the vial already there. From the walk's place (u 0, v 0.062) 1 of 96 poses of the left hand (yaw -45 to 60, pitch 15 and 25, nip and tip, three heights) stands clear at its cap, from here 96 of 96. Uncap by hand, the base driven here inside the verb: OK 3 of 3 (yaw 0, 30, -15; 7, 12, 6 grips); pick 1 of 1 (tip, z 1.192). Not the recap: the helper lays the cap at the hood's floor right before the Mya, from here the hand has no room at it (0 of 1); the model from the walk's place in run3 and run4: see the row in next/rows"},
+ {"verbs": ["valve"], "items": ["cyl_h2_1"], "places": ["gas_cabinet_flammable"], "tasks": ["l6_lab1_gc_monitored_ester"], "env": "HOST2_VALVE_STAND", "first": "right", "right": [-0.2, -0.06], "left": [-0.2, -0.06], "evidence": "(a record of the project = an earlier version): right hand, power, palm down turned 60 deg, one turn call shut the wheel from 66 deg, judged OK; clear and round the asked way 30 to 80 deg: 8 of 28 ways (both hands) at v -0.06, 1 at 0.0, none at 0.06; u -0.3 is inside the open left leaf (the room set the body 0.54 m back). With a thing in a hand the body goes no nearer than 0.02: not in reach."},
+  {"verbs": ["place"], "items": ["pd_c_10", "waste_pdc_spent"], "places": ["hood_pad:P2"], "stations": ["parr_4591"], "tasks": ["l6_lab5_parr*"], "first": "right", "right": [0.4, 0.06], "left": [0.4, 0.06], "evidence": "Parr's reactor room, layout S2, judge OK: Pd/C onto P2 by the policy 3 of 3 (0 of 2 without the row), by hand 1 of 2 (stood 16 mm off, leaning 21 deg); spent-catalyst jar by hand 1 of 1"},
+  {"verbs": ["recap"], "items": ["pd_c_10"], "places": ["hood_pad:P2"], "stations": ["parr_4591"], "tasks": ["l6_lab5_parr*"], "first": "left", "left": [0.7, 0.06], "right": [0.7, 0.06], "evidence": "room S2, one hand (left, nip) on the free vial, whole step from its own beginning: judge OK 04:28 on an earlier version with this row read from this file, 1 of 5 plays; OK 03:15 on an earlier version, 1 of 3. From 0.4 the right hand has 28 deg a grip, its middle finger meets the tweezers in the rack (24 N): 0 of 8; from here 128 to 136 deg a grip"},
+  {"verbs": ["uncap", "recap"], "items": ["vial_2ml_*"], "places": ["hood_pad:P4", "hood_pad:P5"], "stations": ["parr_4591"], "tasks": ["l6_lab5_parr*"], "first": "left", "left": [-0.5, 0.06], "right": [-0.5, 0.06], "evidence": "room S2: k 37 uncap judge OK 04:20 on an earlier version + the VIAL_2ML values, left hand on the cap from the left side (yaw -80), right hand below on the glass. From the middle of the line the right shoulder meets the reactor (25 N) before the hand is at the cap; from here the right wrist meets the styrene bottle beside the vial, the left hand has room"},
+  {"verbs": ["uncap", "recap", "pick"], "items": ["pd_c_10", "waste_pdc_spent"], "places": ["hood_pad:P2"], "stations": ["parr_4591"], "tasks": ["l6_lab5_parr*"], "first": "right", "right": [0.4, 0.06], "left": [0.4, 0.06], "evidence": "S2, by hand, judge OK, each from one start (repeats of the same start replay and count once): uncap of the spent-catalyst jar with the cap laid at the finder's place (HOST2_CAP_FROM_STAND=1); its recap with the hand 5 mm lower than the thread's start (without: 0 of 3, with 3 mm: 0 of 1, the jar turns along); its pick; Pd/C picked from above (palm down, pitch 15, tip)"},
+  {"verbs": ["scrape"], "items": ["pd_c_10"], "places": ["hood_pad:P2"], "stations": ["parr_4591"], "tasks": ["l6_lab5_parr*"], "first": "left", "left": [0.4, 0.06], "right": [0.4, 0.06], "evidence": "12-24: new k 32 by an earlier check by hand in S2, judge OK: left hand 4 of 5, right hand 2 of 2, tries that really differ (a record of the project.md 17:24); the right one hangs the light spatula 3 to 5 deg askew and is at the end of its reach at the rack"},
+  {"verbs": ["scrape"], "items": ["parr_4591_vessel"], "places": ["hood_pad:P2"], "stations": ["parr_4591"], "tasks": ["l6_lab5_parr*"], "first": "left", "left": [0.4, 0.06], "evidence": "12-24: new k 189 (old 210) by an earlier check by hand in S2, left hand, driven to this place first, judge OK: 3 of 5 different tries (a record of the project.md 17:24); the place is that of the target, waste_pdc_spent (stands._target_here)"},
+  {"verbs": ["pick"], "items": ["pd_c_10"], "places": ["hood_pad:P2"], "stations": ["parr_4591"], "tasks": ["l6_lab5_parr*"], "first": "right", "right": [0.4, 0.06], "evidence": "(room variant reactor of HOST2_ROOM_INVENTORY, an earlier version's code, solid hands): right hand, one move to 60 mm before the vial, closed, 100 mm up: judged OK 2 of 2; from the middle of the line no hand pose is free (offline)"},
+  {"verbs": ["pick"], "items": ["vial_2ml_*"], "places": ["hood_pad:P4"], "stations": ["parr_4591"], "tasks": ["l6_lab5_parr*"], "first": "right", "right": [-0.2, 0.06], "evidence": "(room variant reactor, an earlier version's code, solid hands): right hand at the 2 mL vial, judged OK 1 of 1"},
+  {"verbs": ["pipette"], "items": ["hs_vial_20ml_*"], "places": ["radleys_mya4:zone_2"], "into": ["vial_2ml_*"], "tasks": ["l6_lab1_gc_monitored_ester"], "env": "HOST2_MYA_PIPETTE", "first": "right", "right": [-0.16, 0.02], "evidence": "(asked in the robot's own model): along this line the right hand gets to all three places, the pipette in its stand, its end in the 20 mL vial, its end in the 2 mL vial on hood_pad:P2, only from u -0.20 to -0.05, and over the 20 mL vial clear of the hood's sash with the trunk leaning under 45 deg and turned under 70 only from -0.20 to -0.15 (at -0.10: none). The left hand has no room at the pipette's handle. The start before this stood at u -0.25, v 0.06: the 2 mL vial out of reach at every turn asked. Played from here on an earlier version, from the step's own beginning: 166 judge OK 12-25 14:56:12, one play before it lost by knocking the 2 mL vial over (s166b)."},
+  {"verbs": ["pipette"], "items": ["tube_15ml_*", "water_type1_1l_*"], "places": ["characterization_pad:*"], "into": ["cuvette_dls_*"], "tasks": ["l6_lab4_plga*"], "env": "HOST2_DLS_STAND", "first": "left", "left": [0.19, 0.06], "evidence": "(172_1326*; an earlier version's code, solid hands): from the middle of the line the left hand over the cuvette stands in the head or the torso (k 280 spilled, k 172 had to drive in between and the pipette slid); from u 0.19 taken, drawn, given and put back with the left hand without driving: k 280 1 of 1, k 163 (0.9 mL) 1 of 2 (the other: a way chosen round the Litesizer brought the pipette against the chest)"},
+  {"verbs": ["uncap", "recap"], "items": ["std_zn_1000"], "places": ["bench_pad:P4"], "tasks": ["l6_lab2_icp*"], "env": "HOST2_ZINC_STAND", "first": "left", "left": [-0.3, 0.06], "right": [-0.3, 0.06], "evidence": "OFFLINE ONLY so far (replay.jsonl: next_h's looks, whole robot, the room's own collision shapes): the bottle stands left of and behind the balance; from the middle of the line a move brings a hand onto the cap in 5 of 132 turns (the copper bottle at bench_pad:P3: 58), from here in 59; the policy's own hand goals of run5 and run6 at that cap, each once: 23 of 156 stand clear from the middle of the line (80 out of reach, 33 the head in the balance), 134 from here"},
+  {"verbs": ["pour"], "items": ["cuvette_qs_*", "tube_15ml_*"], "places": ["analysis_pad:P6"], "tasks": ["l6_lab4_sensitiser*"], "env": "HOST2_WASTE_STAND", "first": "right", "right": [0.1, 0.06], "evidence": "(slot 68, run6's code, solid hands): from the middle of the line the right hand gets over the waste bottle's mouth only turned 30 deg about the upright (12 to 62 mm out of the arm's reach as it comes); 3 of run6's 4 lost pours named that turn with the words of an empty hand and laid the vessel flat. From 0.10 it fits turned as it comes: k 104, 107, 110, 113, 117 by a reader of the text 5 of 5. From 0.30 no more (offline)"},
+  {"verbs": ["scrape"], "items": ["plga_75_25_5g"], "places": ["bench_pad:P1"], "stations": ["pads_bench"], "tasks": ["l6_lab4_plga*"], "env": "HOST2_PLGA_SPOON_STAND", "first": "right", "right": [0.15, 0.06], "evidence": "from the middle of the line the spatula's tip hold (right hand, fingers forward, palm left) has no room: the trunk would be 60 mm in the bench, at u 0.05 56 mm; from u 0.15 closed and lifted out of its stand 2 of 2; the whole scrape by hand 1 of 2 (the other lost the tool after one load; the wheels go on to the jar and the balance afterwards)"},
+    {"verbs": ["uncap", "recap", "pick"], "items": ["waste_org_1"], "places": ["hood_pad:P6"], "stations": ["parr_4591"], "tasks": ["l6_lab5_parr*"], "first": "left", "left": [-0.35, 0.06], "right": [-0.35, 0.06], "evidence": "Parr's reactor room S2, by hand, judge OK, starts that differ (as written, seed 21): uncap (new k 191) from here 2 of 2 on an earlier version and once on an earlier version; recap (198) 1 of 2 and once (the lost one pressed 5 mm down before turning, the bottle went over; the others pressed by turn's push_n=20); from the middle of the line both failed. Pick (204) from here 0 of 3 so far: the litre bottle stays behind"},
+    {"verbs": ["uncap", "recap", "pick"], "items": ["methanol_hplc_500ml"], "places": ["hood_pad:P3"], "stations": ["parr_4591"], "tasks": ["l6_lab5_parr*"], "first": "left", "left": [-0.35, 0.06], "right": [-0.35, 0.06], "evidence": "S2, by hand, judge OK: uncap (new k 192), recap (197), pick (212) from here from two starts that differ (as written, seed 21) on an earlier version and once on an earlier version, which also did 29, 41, 157 from here; from the middle of the line 192, 197 and 212 failed"},
+    {"verbs": ["pick"], "items": ["hs_vial_20ml_*"], "places": ["hood_pad:P1"], "stations": ["parr_4591"], "tasks": ["l6_lab5_parr*"], "first": "left", "left": [-0.35, 0.06], "right": [-0.35, 0.06], "evidence": "S2, by hand, judge OK: pick (new k 219) from here, from above (tip), two starts that differ on an earlier version, once on an earlier version; from the middle of the line failed"},
+    {"verbs": ["uncap", "recap"], "items": ["hs_vial_20ml_*"], "places": ["hood_pad:P1"], "stations": ["parr_4591"], "tasks": ["l6_lab5_parr*"], "first": "left", "left": [-0.35, 0.06], "right": [-0.35, 0.06], "evidence": "S2, by hand, one hand, judge OK, on an earlier version with HOST2_CAP_FIT=2: uncap (new k 172) 03:17, recap (175) 03:14, the left hand palm down, nip; from the middle of the line the reactor stands 64 mm beside the vial: uncap 1 of 14, recap 0 of 8, the hand or its wrist meets the reactor"}
+ ]
+}

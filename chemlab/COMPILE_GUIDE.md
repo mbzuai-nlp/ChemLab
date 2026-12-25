@@ -174,7 +174,7 @@ days, %), and one unit is spelled several ways (m^3 / m3, °C / degC, 1/s / s^-1
 - `units.fmt` never shows a non-zero value as 0: it moves to a smaller unit (1 Pa -> `1 Pa`, 5e-12 N -> `5 pN`, 2e-6 -> `2 ppm`;
   durations under 0.05 s -> ms / µs; pressures below 1 mbar keep mbar with 3 significant digits, 5 Pa -> `0.05 mbar`;
   kg/m³ below 100 shows as g/L, mg/L or µg/L, above as g/cm³; X-ray energies in keV / eV). `read` never shows a K slot that
-  holds a temperature difference (id or description says diff / delta / tdiff / 温差) in °C. Keep 15 significant digits when you round a native argument (`units.sig(x)`), never
+  holds a temperature difference (id or description says diff / delta / tdiff / the Chinese word for it) in °C. Keep 15 significant digits when you round a native argument (`units.sig(x)`), never
   `round(x, n)` (0.02° is 3.49e-4 rad; `round(.., 8)` breaks the runtime's grid check).
 - Handlers convert SI into the argument's declared unit with `self.arg_value(cap, arg, si)` (or `units.parse_for(text, schema)`
   in one step), and check ranges in SI with `self.arg_range_si(cap, arg)`. Never assume an argument is SI.
@@ -383,7 +383,7 @@ gold triggers the error, reads `--json` `.error.code`, and recovers as the fix s
 ## 8. Tests (all must pass before reporting)
 
 ```bash
-cd Chemistry-Sim/chemlab/tests_compile
+cd chemlab/tests_compile
 PY=python3                       # Python 3.10+ with the runtime requirements (numpy < 2.4, scipy, pillow, ...)
 $PY -m unittest test_units test_framework test_shared test_visibility   # framework + visibility of every adapter output
 $PY -m unittest test_class_<class>                                 # mapping fits every contract, lowering, acceptance

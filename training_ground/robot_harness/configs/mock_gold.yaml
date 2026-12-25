@@ -1,0 +1,7 @@
+name: mock__gold__shell
+tasks: [l6_lab1_gc_monitored_ester]
+executor: mock
+executor_cfg: {rate: 0.15, seed: 3, frames_per_verb: true}
+agent: gold
+profile: shell
+workers: 2

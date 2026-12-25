@@ -1,0 +1,2139 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.1.3"
+    }
+    defaultPrim = "H2"
+    doc = """Generated from Composed Stage of root layer /path/to/tmp/tmpqu3k9tcn/H2.usdc
+
+
+Generated from Composed Stage of root layer /path/to/tmp/urdf_import_H2_Plus_u4jiuro7/usdex_H2_Plus/H2.usdc
+
+
+Generated from Composed Stage of root layer /path/to/tmp/urdf_import_H2_Plus_u4jiuro7/temp_H2_Plus/H2_Plus.usd
+
+
+Generated from Composed Stage of root layer /path/to/code/rua/bodies/unitree_h2plus/model/usd/H2_Plus/payloads/base.usd
+"""
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    subLayers = [
+        @./physics.usda@
+    ]
+    upAxis = "Z"
+)
+
+over "H2"
+{
+    over "Physics"
+    {
+        def MjcActuator "left_hip_pitch_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 360
+            uniform double mjc:forceRange:min = -360
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_hip_pitch_joint>
+        }
+
+        def MjcActuator "left_hip_roll_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 360
+            uniform double mjc:forceRange:min = -360
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_hip_roll_joint>
+        }
+
+        def MjcActuator "left_hip_yaw_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 360
+            uniform double mjc:forceRange:min = -360
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_hip_yaw_joint>
+        }
+
+        def MjcActuator "left_knee_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 360
+            uniform double mjc:forceRange:min = -360
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_knee_joint>
+        }
+
+        def MjcActuator "left_ankle_roll_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 19
+            uniform double mjc:forceRange:min = -19
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_ankle_roll_joint>
+        }
+
+        def MjcActuator "left_ankle_pitch_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 66.87999725341797
+            uniform double mjc:forceRange:min = -66.87999725341797
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_ankle_pitch_joint>
+        }
+
+        def MjcActuator "right_hip_pitch_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 360
+            uniform double mjc:forceRange:min = -360
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_hip_pitch_joint>
+        }
+
+        def MjcActuator "right_hip_roll_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 360
+            uniform double mjc:forceRange:min = -360
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_hip_roll_joint>
+        }
+
+        def MjcActuator "right_hip_yaw_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 360
+            uniform double mjc:forceRange:min = -360
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_hip_yaw_joint>
+        }
+
+        def MjcActuator "right_knee_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 360
+            uniform double mjc:forceRange:min = -360
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_knee_joint>
+        }
+
+        def MjcActuator "right_ankle_roll_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 19
+            uniform double mjc:forceRange:min = -19
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_ankle_roll_joint>
+        }
+
+        def MjcActuator "right_ankle_pitch_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 66.87999725341797
+            uniform double mjc:forceRange:min = -66.87999725341797
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_ankle_pitch_joint>
+        }
+
+        def MjcActuator "waist_yaw_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 120
+            uniform double mjc:forceRange:min = -120
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/waist_yaw_joint>
+        }
+
+        def MjcActuator "waist_roll_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 180
+            uniform double mjc:forceRange:min = -180
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/waist_roll_joint>
+        }
+
+        def MjcActuator "waist_pitch_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 180
+            uniform double mjc:forceRange:min = -180
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/waist_pitch_joint>
+        }
+
+        def MjcActuator "head_pitch_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 50
+            uniform double mjc:forceRange:min = -50
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/head_pitch_joint>
+        }
+
+        def MjcActuator "head_yaw_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 50
+            uniform double mjc:forceRange:min = -50
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/head_yaw_joint>
+        }
+
+        def MjcActuator "left_shoulder_pitch_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 130
+            uniform double mjc:forceRange:min = -130
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_shoulder_pitch_joint>
+        }
+
+        def MjcActuator "left_shoulder_roll_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 60
+            uniform double mjc:forceRange:min = -60
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_shoulder_roll_joint>
+        }
+
+        def MjcActuator "left_shoulder_yaw_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 60
+            uniform double mjc:forceRange:min = -60
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_shoulder_yaw_joint>
+        }
+
+        def MjcActuator "left_elbow_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 60
+            uniform double mjc:forceRange:min = -60
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_elbow_joint>
+        }
+
+        def MjcActuator "left_wrist_roll_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 60
+            uniform double mjc:forceRange:min = -60
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_wrist_roll_joint>
+        }
+
+        def MjcActuator "left_wrist_pitch_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 10
+            uniform double mjc:forceRange:min = -10
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_wrist_pitch_joint>
+        }
+
+        def MjcActuator "left_wrist_yaw_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 10
+            uniform double mjc:forceRange:min = -10
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_wrist_yaw_joint>
+        }
+
+        def MjcActuator "left_thumb_CMC_FE_actuator"
+        {
+            uniform double mjc:forceRange:max = 3.299999952316284
+            uniform double mjc:forceRange:min = -3.299999952316284
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_thumb_CMC_FE>
+        }
+
+        def MjcActuator "left_thumb_CMC_AA_actuator"
+        {
+            uniform double mjc:forceRange:max = 3.299999952316284
+            uniform double mjc:forceRange:min = -3.299999952316284
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_thumb_CMC_AA>
+        }
+
+        def MjcActuator "left_thumb_MCP_FE_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_thumb_MCP_FE>
+        }
+
+        def MjcActuator "left_thumb_MCP_AA_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_thumb_MCP_AA>
+        }
+
+        def MjcActuator "left_thumb_IP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.6380000114440918
+            uniform double mjc:forceRange:min = -0.6380000114440918
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_thumb_IP>
+        }
+
+        def MjcActuator "left_index_MCP_FE_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_index_MCP_FE>
+        }
+
+        def MjcActuator "left_index_MCP_AA_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_index_MCP_AA>
+        }
+
+        def MjcActuator "left_index_PIP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.6380000114440918
+            uniform double mjc:forceRange:min = -0.6380000114440918
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_index_PIP>
+        }
+
+        def MjcActuator "left_index_DIP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.18936899304389954
+            uniform double mjc:forceRange:min = -0.18936899304389954
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_index_DIP>
+        }
+
+        def MjcActuator "left_middle_MCP_FE_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_middle_MCP_FE>
+        }
+
+        def MjcActuator "left_middle_MCP_AA_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_middle_MCP_AA>
+        }
+
+        def MjcActuator "left_middle_PIP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.6380000114440918
+            uniform double mjc:forceRange:min = -0.6380000114440918
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_middle_PIP>
+        }
+
+        def MjcActuator "left_middle_DIP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.18936899304389954
+            uniform double mjc:forceRange:min = -0.18936899304389954
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_middle_DIP>
+        }
+
+        def MjcActuator "left_ring_MCP_FE_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_ring_MCP_FE>
+        }
+
+        def MjcActuator "left_ring_MCP_AA_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_ring_MCP_AA>
+        }
+
+        def MjcActuator "left_ring_PIP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.6380000114440918
+            uniform double mjc:forceRange:min = -0.6380000114440918
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_ring_PIP>
+        }
+
+        def MjcActuator "left_ring_DIP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.18936899304389954
+            uniform double mjc:forceRange:min = -0.18936899304389954
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_ring_DIP>
+        }
+
+        def MjcActuator "left_pinky_CMC_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.5285000205039978
+            uniform double mjc:forceRange:min = -0.5285000205039978
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_pinky_CMC>
+        }
+
+        def MjcActuator "left_pinky_MCP_FE_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_pinky_MCP_FE>
+        }
+
+        def MjcActuator "left_pinky_MCP_AA_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_pinky_MCP_AA>
+        }
+
+        def MjcActuator "left_pinky_PIP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.6380000114440918
+            uniform double mjc:forceRange:min = -0.6380000114440918
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_pinky_PIP>
+        }
+
+        def MjcActuator "left_pinky_DIP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.18936899304389954
+            uniform double mjc:forceRange:min = -0.18936899304389954
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/left_pinky_DIP>
+        }
+
+        def MjcActuator "right_shoulder_pitch_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 130
+            uniform double mjc:forceRange:min = -130
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_shoulder_pitch_joint>
+        }
+
+        def MjcActuator "right_shoulder_roll_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 60
+            uniform double mjc:forceRange:min = -60
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_shoulder_roll_joint>
+        }
+
+        def MjcActuator "right_shoulder_yaw_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 60
+            uniform double mjc:forceRange:min = -60
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_shoulder_yaw_joint>
+        }
+
+        def MjcActuator "right_elbow_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 60
+            uniform double mjc:forceRange:min = -60
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_elbow_joint>
+        }
+
+        def MjcActuator "right_wrist_roll_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 60
+            uniform double mjc:forceRange:min = -60
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_wrist_roll_joint>
+        }
+
+        def MjcActuator "right_wrist_pitch_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 10
+            uniform double mjc:forceRange:min = -10
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_wrist_pitch_joint>
+        }
+
+        def MjcActuator "right_wrist_yaw_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 10
+            uniform double mjc:forceRange:min = -10
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_wrist_yaw_joint>
+        }
+
+        def MjcActuator "right_thumb_CMC_FE_actuator"
+        {
+            uniform double mjc:forceRange:max = 3.299999952316284
+            uniform double mjc:forceRange:min = -3.299999952316284
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_thumb_CMC_FE>
+        }
+
+        def MjcActuator "right_thumb_CMC_AA_actuator"
+        {
+            uniform double mjc:forceRange:max = 3.299999952316284
+            uniform double mjc:forceRange:min = -3.299999952316284
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_thumb_CMC_AA>
+        }
+
+        def MjcActuator "right_thumb_MCP_FE_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_thumb_MCP_FE>
+        }
+
+        def MjcActuator "right_thumb_MCP_AA_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_thumb_MCP_AA>
+        }
+
+        def MjcActuator "right_thumb_IP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.6380000114440918
+            uniform double mjc:forceRange:min = -0.6380000114440918
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_thumb_IP>
+        }
+
+        def MjcActuator "right_index_MCP_FE_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_index_MCP_FE>
+        }
+
+        def MjcActuator "right_index_MCP_AA_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_index_MCP_AA>
+        }
+
+        def MjcActuator "right_index_PIP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.6380000114440918
+            uniform double mjc:forceRange:min = -0.6380000114440918
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_index_PIP>
+        }
+
+        def MjcActuator "right_index_DIP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.18936899304389954
+            uniform double mjc:forceRange:min = -0.18936899304389954
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_index_DIP>
+        }
+
+        def MjcActuator "right_middle_MCP_FE_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_middle_MCP_FE>
+        }
+
+        def MjcActuator "right_middle_MCP_AA_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_middle_MCP_AA>
+        }
+
+        def MjcActuator "right_middle_PIP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.6380000114440918
+            uniform double mjc:forceRange:min = -0.6380000114440918
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_middle_PIP>
+        }
+
+        def MjcActuator "right_middle_DIP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.18936899304389954
+            uniform double mjc:forceRange:min = -0.18936899304389954
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_middle_DIP>
+        }
+
+        def MjcActuator "right_ring_MCP_FE_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_ring_MCP_FE>
+        }
+
+        def MjcActuator "right_ring_MCP_AA_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_ring_MCP_AA>
+        }
+
+        def MjcActuator "right_ring_PIP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.6380000114440918
+            uniform double mjc:forceRange:min = -0.6380000114440918
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_ring_PIP>
+        }
+
+        def MjcActuator "right_ring_DIP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.18936899304389954
+            uniform double mjc:forceRange:min = -0.18936899304389954
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_ring_DIP>
+        }
+
+        def MjcActuator "right_pinky_CMC_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.5285000205039978
+            uniform double mjc:forceRange:min = -0.5285000205039978
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_pinky_CMC>
+        }
+
+        def MjcActuator "right_pinky_MCP_FE_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_pinky_MCP_FE>
+        }
+
+        def MjcActuator "right_pinky_MCP_AA_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.8639999628067017
+            uniform double mjc:forceRange:min = -1.8639999628067017
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_pinky_MCP_AA>
+        }
+
+        def MjcActuator "right_pinky_PIP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.6380000114440918
+            uniform double mjc:forceRange:min = -0.6380000114440918
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_pinky_PIP>
+        }
+
+        def MjcActuator "right_pinky_DIP_actuator"
+        {
+            uniform double mjc:forceRange:max = 0.18936899304389954
+            uniform double mjc:forceRange:min = -0.18936899304389954
+            custom rel mjc:target
+            prepend rel mjc:target = </H2/Physics/right_pinky_DIP>
+        }
+
+        over "left_hip_pitch_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_hip_pitch_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "waist_yaw_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_hip_roll_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_hip_yaw_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_knee_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_ankle_roll_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_ankle_pitch_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_hip_roll_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_hip_yaw_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_knee_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_ankle_roll_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_ankle_pitch_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "waist_roll_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "waist_pitch_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "head_pitch_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_shoulder_pitch_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_shoulder_pitch_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "head_yaw_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_shoulder_roll_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_shoulder_yaw_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_elbow_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_wrist_roll_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_wrist_pitch_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_wrist_yaw_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_hand_joint"
+        {
+        }
+
+        over "left_thumb_CMC_FE" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_index_MCP_FE" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_middle_MCP_FE" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_ring_MCP_FE" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_pinky_CMC" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_thumb_CMC_AA" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_thumb_MCP_FE" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_thumb_MCP_AA" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_thumb_IP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_thumb_elastomer_fix_joint"
+        {
+        }
+
+        over "left_thumb_fingertip_fix_joint"
+        {
+        }
+
+        over "left_index_MCP_AA" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_index_PIP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_index_DIP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_index_elastomer_fix_joint"
+        {
+        }
+
+        over "left_index_fingertip_fix_joint"
+        {
+        }
+
+        over "left_middle_MCP_AA" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_middle_PIP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_middle_DIP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_middle_elastomer_fix_joint"
+        {
+        }
+
+        over "left_middle_fingertip_fix_joint"
+        {
+        }
+
+        over "left_ring_MCP_AA" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_ring_PIP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_ring_DIP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_ring_elastomer_fix_joint"
+        {
+        }
+
+        over "left_ring_fingertip_fix_joint"
+        {
+        }
+
+        over "left_pinky_MCP_FE" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_pinky_MCP_AA" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_pinky_PIP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_pinky_DIP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_pinky_elastomer_fix_joint"
+        {
+        }
+
+        over "left_pinky_fingertip_fix_joint"
+        {
+        }
+
+        over "right_shoulder_roll_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_shoulder_yaw_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_elbow_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_wrist_roll_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_wrist_pitch_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_wrist_yaw_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_hand_joint"
+        {
+        }
+
+        over "right_thumb_CMC_FE" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_index_MCP_FE" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_middle_MCP_FE" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_ring_MCP_FE" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_pinky_CMC" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_thumb_CMC_AA" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_thumb_MCP_FE" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_thumb_MCP_AA" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_thumb_IP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_thumb_elastomer_fix_joint"
+        {
+        }
+
+        over "right_thumb_fingertip_fix_joint"
+        {
+        }
+
+        over "right_index_MCP_AA" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_index_PIP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_index_DIP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_index_elastomer_fix_joint"
+        {
+        }
+
+        over "right_index_fingertip_fix_joint"
+        {
+        }
+
+        over "right_middle_MCP_AA" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_middle_PIP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_middle_DIP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_middle_elastomer_fix_joint"
+        {
+        }
+
+        over "right_middle_fingertip_fix_joint"
+        {
+        }
+
+        over "right_ring_MCP_AA" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_ring_PIP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_ring_DIP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_ring_elastomer_fix_joint"
+        {
+        }
+
+        over "right_ring_fingertip_fix_joint"
+        {
+        }
+
+        over "right_pinky_MCP_FE" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_pinky_MCP_AA" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_pinky_PIP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_pinky_DIP" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_pinky_elastomer_fix_joint"
+        {
+        }
+
+        over "right_pinky_fingertip_fix_joint"
+        {
+        }
+    }
+
+    over "Geometry"
+    {
+        over "pelvis"
+        {
+            over "left_hip_pitch_link"
+            {
+                over "left_hip_roll_link"
+                {
+                    over "left_hip_yaw_link"
+                    {
+                        over "left_knee_link"
+                        {
+                            over "left_ankle_roll_link"
+                            {
+                                over "left_ankle_pitch_link"
+                                {
+                                    over "left_ankle_pitch_link"
+                                    {
+                                    }
+
+                                    over "left_ankle_pitch_link_1"
+                                    {
+                                    }
+                                }
+
+                                over "left_ankle_roll_link"
+                                {
+                                }
+                            }
+
+                            over "left_knee_link"
+                            {
+                            }
+
+                            over "cylinder"
+                            {
+                            }
+                        }
+
+                        over "left_hip_yaw_link"
+                        {
+                        }
+
+                        over "left_hip_yaw_link_1"
+                        {
+                        }
+                    }
+
+                    over "left_hip_roll_link"
+                    {
+                    }
+
+                    over "sphere"
+                    {
+                    }
+                }
+
+                over "left_hip_pitch_link"
+                {
+                }
+            }
+
+            over "right_hip_pitch_link"
+            {
+                over "right_hip_roll_link"
+                {
+                    over "right_hip_yaw_link"
+                    {
+                        over "right_knee_link"
+                        {
+                            over "right_ankle_roll_link"
+                            {
+                                over "right_ankle_pitch_link"
+                                {
+                                    over "right_ankle_pitch_link"
+                                    {
+                                    }
+
+                                    over "right_ankle_pitch_link_1"
+                                    {
+                                    }
+                                }
+
+                                over "right_ankle_roll_link"
+                                {
+                                }
+                            }
+
+                            over "right_knee_link"
+                            {
+                            }
+
+                            over "cylinder"
+                            {
+                            }
+                        }
+
+                        over "right_hip_yaw_link"
+                        {
+                        }
+
+                        over "right_hip_yaw_link_1"
+                        {
+                        }
+                    }
+
+                    over "right_hip_roll_link"
+                    {
+                    }
+
+                    over "sphere"
+                    {
+                    }
+                }
+
+                over "right_hip_pitch_link"
+                {
+                }
+            }
+
+            over "waist_yaw_link"
+            {
+                over "waist_roll_link"
+                {
+                    over "torso_link"
+                    {
+                        over "head_pitch_link"
+                        {
+                            over "head_yaw_link"
+                            {
+                                over "head_yaw_link"
+                                {
+                                }
+
+                                over "head_yaw_link_1"
+                                {
+                                }
+                            }
+
+                            over "head_pitch_link"
+                            {
+                                over "tn__"
+                                {
+                                }
+
+                                over "_1"
+                                {
+                                }
+
+                                over "_2"
+                                {
+                                }
+                            }
+                        }
+
+                        over "left_shoulder_pitch_link"
+                        {
+                            over "left_shoulder_roll_link"
+                            {
+                                over "left_shoulder_yaw_link"
+                                {
+                                    over "left_elbow_link"
+                                    {
+                                        over "left_wrist_roll_link"
+                                        {
+                                            over "left_wrist_pitch_link"
+                                            {
+                                                over "left_wrist_yaw_link"
+                                                {
+                                                    over "left_hand_C_MC"
+                                                    {
+                                                        over "left_thumb_CMC_VL"
+                                                        {
+                                                            over "left_thumb_MC"
+                                                            {
+                                                                over "left_thumb_MCP_VL"
+                                                                {
+                                                                    over "left_thumb_PP"
+                                                                    {
+                                                                        over "left_thumb_DP"
+                                                                        {
+                                                                            over "left_thumb_elastomer"
+                                                                            {
+                                                                                over "left_thumb_fingertip"
+                                                                                {
+                                                                                }
+
+                                                                                over "elastomer_HB1_TH"
+                                                                                {
+                                                                                }
+
+                                                                                over "elastomer_HB1_TH_1"
+                                                                                {
+                                                                                }
+                                                                            }
+
+                                                                            over "DP_Visual_HB1_TH"
+                                                                            {
+                                                                            }
+
+                                                                            over "DP_HB1_TH"
+                                                                            {
+                                                                            }
+                                                                        }
+
+                                                                        over "left_thumb_PP_visual"
+                                                                        {
+                                                                        }
+
+                                                                        over "left_thumb_PP"
+                                                                        {
+                                                                        }
+                                                                    }
+
+                                                                    over "left_thumb_MCP_VL_visual"
+                                                                    {
+                                                                    }
+                                                                }
+
+                                                                over "left_thumb_MC_visual"
+                                                                {
+                                                                }
+
+                                                                over "left_thumb_MC"
+                                                                {
+                                                                }
+                                                            }
+
+                                                            over "left_thumb_CMC_VL"
+                                                            {
+                                                            }
+                                                        }
+
+                                                        over "left_index_MCP_VL"
+                                                        {
+                                                            over "left_index_PP"
+                                                            {
+                                                                over "left_index_MP"
+                                                                {
+                                                                    over "left_index_DP"
+                                                                    {
+                                                                        over "left_index_elastomer"
+                                                                        {
+                                                                            over "left_index_fingertip"
+                                                                            {
+                                                                            }
+
+                                                                            over "elastomer_HB1_4F"
+                                                                            {
+                                                                            }
+
+                                                                            over "elastomer_HB1_4F_1"
+                                                                            {
+                                                                            }
+                                                                        }
+
+                                                                        over "DP_visual_HB1_4F"
+                                                                        {
+                                                                        }
+
+                                                                        over "DP_HB1_4F"
+                                                                        {
+                                                                        }
+                                                                    }
+
+                                                                    over "left_MP_visual"
+                                                                    {
+                                                                    }
+
+                                                                    over "left_MP"
+                                                                    {
+                                                                    }
+                                                                }
+
+                                                                over "left_PP_visual"
+                                                                {
+                                                                }
+
+                                                                over "left_PP"
+                                                                {
+                                                                }
+                                                            }
+
+                                                            over "left_MCP_VL_visual"
+                                                            {
+                                                            }
+
+                                                            over "MCP_VL"
+                                                            {
+                                                            }
+                                                        }
+
+                                                        over "left_middle_MCP_VL"
+                                                        {
+                                                            over "left_middle_PP"
+                                                            {
+                                                                over "left_middle_MP"
+                                                                {
+                                                                    over "left_middle_DP"
+                                                                    {
+                                                                        over "left_middle_elastomer"
+                                                                        {
+                                                                            over "left_middle_fingertip"
+                                                                            {
+                                                                            }
+
+                                                                            over "elastomer_HB1_4F"
+                                                                            {
+                                                                            }
+
+                                                                            over "elastomer_HB1_4F_1"
+                                                                            {
+                                                                            }
+                                                                        }
+
+                                                                        over "DP_visual_HB1_4F"
+                                                                        {
+                                                                        }
+
+                                                                        over "DP_HB1_4F"
+                                                                        {
+                                                                        }
+                                                                    }
+
+                                                                    over "left_MP_visual"
+                                                                    {
+                                                                    }
+
+                                                                    over "left_MP"
+                                                                    {
+                                                                    }
+                                                                }
+
+                                                                over "left_PP_visual"
+                                                                {
+                                                                }
+
+                                                                over "left_PP"
+                                                                {
+                                                                }
+                                                            }
+
+                                                            over "left_MCP_VL_visual"
+                                                            {
+                                                            }
+
+                                                            over "MCP_VL"
+                                                            {
+                                                            }
+                                                        }
+
+                                                        over "left_ring_MCP_VL"
+                                                        {
+                                                            over "left_ring_PP"
+                                                            {
+                                                                over "left_ring_MP"
+                                                                {
+                                                                    over "left_ring_DP"
+                                                                    {
+                                                                        over "left_ring_elastomer"
+                                                                        {
+                                                                            over "left_ring_fingertip"
+                                                                            {
+                                                                            }
+
+                                                                            over "elastomer_HB1_4F"
+                                                                            {
+                                                                            }
+
+                                                                            over "elastomer_HB1_4F_1"
+                                                                            {
+                                                                            }
+                                                                        }
+
+                                                                        over "DP_visual_HB1_4F"
+                                                                        {
+                                                                        }
+
+                                                                        over "DP_HB1_4F"
+                                                                        {
+                                                                        }
+                                                                    }
+
+                                                                    over "left_MP_visual"
+                                                                    {
+                                                                    }
+
+                                                                    over "left_MP"
+                                                                    {
+                                                                    }
+                                                                }
+
+                                                                over "left_PP_visual"
+                                                                {
+                                                                }
+
+                                                                over "left_PP"
+                                                                {
+                                                                }
+                                                            }
+
+                                                            over "left_MCP_VL_visual"
+                                                            {
+                                                            }
+
+                                                            over "MCP_VL"
+                                                            {
+                                                            }
+                                                        }
+
+                                                        over "left_pinky_MC"
+                                                        {
+                                                            over "left_pinky_MCP_VL"
+                                                            {
+                                                                over "left_pinky_PP"
+                                                                {
+                                                                    over "left_pinky_MP"
+                                                                    {
+                                                                        over "left_pinky_DP"
+                                                                        {
+                                                                            over "left_pinky_elastomer"
+                                                                            {
+                                                                                over "left_pinky_fingertip"
+                                                                                {
+                                                                                }
+
+                                                                                over "elastomer_HB1_4F"
+                                                                                {
+                                                                                }
+
+                                                                                over "elastomer_HB1_4F_1"
+                                                                                {
+                                                                                }
+                                                                            }
+
+                                                                            over "DP_visual_HB1_4F"
+                                                                            {
+                                                                            }
+
+                                                                            over "DP_HB1_4F"
+                                                                            {
+                                                                            }
+                                                                        }
+
+                                                                        over "left_MP_visual"
+                                                                        {
+                                                                        }
+
+                                                                        over "left_MP"
+                                                                        {
+                                                                        }
+                                                                    }
+
+                                                                    over "left_PP_visual"
+                                                                    {
+                                                                    }
+
+                                                                    over "left_PP"
+                                                                    {
+                                                                    }
+                                                                }
+
+                                                                over "left_MCP_VL_visual"
+                                                                {
+                                                                }
+
+                                                                over "MCP_VL"
+                                                                {
+                                                                }
+                                                            }
+
+                                                            over "left_pinky_MC_visual"
+                                                            {
+                                                            }
+
+                                                            over "left_pinky_MC"
+                                                            {
+                                                            }
+                                                        }
+
+                                                        over "left_hand_C_MC_visual"
+                                                        {
+                                                        }
+
+                                                        over "left_hand_C_MC"
+                                                        {
+                                                        }
+                                                    }
+
+                                                    over "left_wrist_yaw_link"
+                                                    {
+                                                    }
+
+                                                    over "left_wrist_yaw_link_1"
+                                                    {
+                                                    }
+                                                }
+
+                                                over "left_wrist_pitch_link"
+                                                {
+                                                }
+                                            }
+
+                                            over "left_wrist_roll_link"
+                                            {
+                                            }
+                                        }
+
+                                        over "left_elbow_link"
+                                        {
+                                        }
+
+                                        over "left_elbow_link_1"
+                                        {
+                                        }
+                                    }
+
+                                    over "left_shoulder_yaw_link"
+                                    {
+                                    }
+
+                                    over "left_shoulder_yaw_link_1"
+                                    {
+                                    }
+                                }
+
+                                over "left_shoulder_roll_link"
+                                {
+                                }
+
+                                over "left_shoulder_roll_link_1"
+                                {
+                                }
+                            }
+
+                            over "left_shoulder_pitch_link"
+                            {
+                            }
+
+                            over "left_shoulder_pitch_link_1"
+                            {
+                            }
+                        }
+
+                        over "right_shoulder_pitch_link"
+                        {
+                            over "right_shoulder_roll_link"
+                            {
+                                over "right_shoulder_yaw_link"
+                                {
+                                    over "right_elbow_link"
+                                    {
+                                        over "right_wrist_roll_link"
+                                        {
+                                            over "right_wrist_pitch_link"
+                                            {
+                                                over "right_wrist_yaw_link"
+                                                {
+                                                    over "right_hand_C_MC"
+                                                    {
+                                                        over "right_thumb_CMC_VL"
+                                                        {
+                                                            over "right_thumb_MC"
+                                                            {
+                                                                over "right_thumb_MCP_VL"
+                                                                {
+                                                                    over "right_thumb_PP"
+                                                                    {
+                                                                        over "right_thumb_DP"
+                                                                        {
+                                                                            over "right_thumb_elastomer"
+                                                                            {
+                                                                                over "right_thumb_fingertip"
+                                                                                {
+                                                                                }
+
+                                                                                over "elastomer_HB1_TH"
+                                                                                {
+                                                                                }
+
+                                                                                over "elastomer_HB1_TH_1"
+                                                                                {
+                                                                                }
+                                                                            }
+
+                                                                            over "DP_Visual_HB1_TH"
+                                                                            {
+                                                                            }
+
+                                                                            over "DP_HB1_TH"
+                                                                            {
+                                                                            }
+                                                                        }
+
+                                                                        over "right_thumb_PP_visual"
+                                                                        {
+                                                                        }
+
+                                                                        over "right_thumb_PP"
+                                                                        {
+                                                                        }
+                                                                    }
+
+                                                                    over "right_thumb_MCP_VL_visual"
+                                                                    {
+                                                                    }
+                                                                }
+
+                                                                over "right_thumb_MC_visual"
+                                                                {
+                                                                }
+
+                                                                over "right_thumb_MC"
+                                                                {
+                                                                }
+                                                            }
+
+                                                            over "right_thumb_CMC_VL_visual"
+                                                            {
+                                                            }
+                                                        }
+
+                                                        over "right_index_MCP_VL"
+                                                        {
+                                                            over "right_index_PP"
+                                                            {
+                                                                over "right_index_MP"
+                                                                {
+                                                                    over "right_index_DP"
+                                                                    {
+                                                                        over "right_index_elastomer"
+                                                                        {
+                                                                            over "right_index_fingertip"
+                                                                            {
+                                                                            }
+
+                                                                            over "elastomer_HB1_4F"
+                                                                            {
+                                                                            }
+
+                                                                            over "elastomer_HB1_4F_1"
+                                                                            {
+                                                                            }
+                                                                        }
+
+                                                                        over "DP_visual_HB1_4F"
+                                                                        {
+                                                                        }
+
+                                                                        over "DP_HB1_4F"
+                                                                        {
+                                                                        }
+                                                                    }
+
+                                                                    over "right_MP_visual"
+                                                                    {
+                                                                    }
+
+                                                                    over "right_MP"
+                                                                    {
+                                                                    }
+                                                                }
+
+                                                                over "right_PP_visual"
+                                                                {
+                                                                }
+
+                                                                over "right_PP"
+                                                                {
+                                                                }
+                                                            }
+
+                                                            over "right_MCP_VL_visual"
+                                                            {
+                                                            }
+
+                                                            over "MCP_VL"
+                                                            {
+                                                            }
+                                                        }
+
+                                                        over "right_middle_MCP_VL"
+                                                        {
+                                                            over "right_middle_PP"
+                                                            {
+                                                                over "right_middle_MP"
+                                                                {
+                                                                    over "right_middle_DP"
+                                                                    {
+                                                                        over "right_middle_elastomer"
+                                                                        {
+                                                                            over "right_middle_fingertip"
+                                                                            {
+                                                                            }
+
+                                                                            over "elastomer_HB1_4F"
+                                                                            {
+                                                                            }
+
+                                                                            over "elastomer_HB1_4F_1"
+                                                                            {
+                                                                            }
+                                                                        }
+
+                                                                        over "DP_visual_HB1_4F"
+                                                                        {
+                                                                        }
+
+                                                                        over "DP_HB1_4F"
+                                                                        {
+                                                                        }
+                                                                    }
+
+                                                                    over "right_MP_visual"
+                                                                    {
+                                                                    }
+
+                                                                    over "right_MP"
+                                                                    {
+                                                                    }
+                                                                }
+
+                                                                over "right_PP_visual"
+                                                                {
+                                                                }
+
+                                                                over "right_PP"
+                                                                {
+                                                                }
+                                                            }
+
+                                                            over "right_MCP_VL_visual"
+                                                            {
+                                                            }
+
+                                                            over "MCP_VL"
+                                                            {
+                                                            }
+                                                        }
+
+                                                        over "right_ring_MCP_VL"
+                                                        {
+                                                            over "right_ring_PP"
+                                                            {
+                                                                over "right_ring_MP"
+                                                                {
+                                                                    over "right_ring_DP"
+                                                                    {
+                                                                        over "right_ring_elastomer"
+                                                                        {
+                                                                            over "right_ring_fingertip"
+                                                                            {
+                                                                            }
+
+                                                                            over "elastomer_HB1_4F"
+                                                                            {
+                                                                            }
+
+                                                                            over "elastomer_HB1_4F_1"
+                                                                            {
+                                                                            }
+                                                                        }
+
+                                                                        over "DP_visual_HB1_4F"
+                                                                        {
+                                                                        }
+
+                                                                        over "DP_HB1_4F"
+                                                                        {
+                                                                        }
+                                                                    }
+
+                                                                    over "right_MP_visual"
+                                                                    {
+                                                                    }
+
+                                                                    over "right_MP"
+                                                                    {
+                                                                    }
+                                                                }
+
+                                                                over "right_PP_visual"
+                                                                {
+                                                                }
+
+                                                                over "right_PP"
+                                                                {
+                                                                }
+                                                            }
+
+                                                            over "right_MCP_VL_visual"
+                                                            {
+                                                            }
+
+                                                            over "MCP_VL"
+                                                            {
+                                                            }
+                                                        }
+
+                                                        over "right_pinky_MC"
+                                                        {
+                                                            over "right_pinky_MCP_VL"
+                                                            {
+                                                                over "right_pinky_PP"
+                                                                {
+                                                                    over "right_pinky_MP"
+                                                                    {
+                                                                        over "right_pinky_DP"
+                                                                        {
+                                                                            over "right_pinky_elastomer"
+                                                                            {
+                                                                                over "right_pinky_fingertip"
+                                                                                {
+                                                                                }
+
+                                                                                over "elastomer_HB1_4F"
+                                                                                {
+                                                                                }
+
+                                                                                over "elastomer_HB1_4F_1"
+                                                                                {
+                                                                                }
+                                                                            }
+
+                                                                            over "DP_visual_HB1_4F"
+                                                                            {
+                                                                            }
+
+                                                                            over "DP_HB1_4F"
+                                                                            {
+                                                                            }
+                                                                        }
+
+                                                                        over "right_MP_visual"
+                                                                        {
+                                                                        }
+
+                                                                        over "right_MP"
+                                                                        {
+                                                                        }
+                                                                    }
+
+                                                                    over "right_PP_visual"
+                                                                    {
+                                                                    }
+
+                                                                    over "right_PP"
+                                                                    {
+                                                                    }
+                                                                }
+
+                                                                over "right_MCP_VL_visual"
+                                                                {
+                                                                }
+
+                                                                over "MCP_VL"
+                                                                {
+                                                                }
+                                                            }
+
+                                                            over "right_pinky_MC_visual"
+                                                            {
+                                                            }
+
+                                                            over "right_pinky_MC"
+                                                            {
+                                                            }
+                                                        }
+
+                                                        over "right_hand_C_MC_visual"
+                                                        {
+                                                        }
+
+                                                        over "right_hand_C_MC"
+                                                        {
+                                                        }
+                                                    }
+
+                                                    over "right_wrist_yaw_link"
+                                                    {
+                                                    }
+
+                                                    over "right_wrist_yaw_link_1"
+                                                    {
+                                                    }
+                                                }
+
+                                                over "right_wrist_pitch_link"
+                                                {
+                                                }
+                                            }
+
+                                            over "right_wrist_roll_link"
+                                            {
+                                            }
+                                        }
+
+                                        over "right_elbow_link"
+                                        {
+                                        }
+
+                                        over "right_elbow_link_1"
+                                        {
+                                        }
+                                    }
+
+                                    over "right_shoulder_yaw_link"
+                                    {
+                                    }
+
+                                    over "right_shoulder_yaw_link_1"
+                                    {
+                                    }
+                                }
+
+                                over "right_shoulder_roll_link"
+                                {
+                                }
+
+                                over "right_shoulder_roll_link_1"
+                                {
+                                }
+                            }
+
+                            over "right_shoulder_pitch_link"
+                            {
+                            }
+
+                            over "right_shoulder_pitch_link_1"
+                            {
+                            }
+                        }
+
+                        over "torso_link"
+                        {
+                        }
+
+                        over "torso_link_1"
+                        {
+                        }
+                    }
+
+                    over "waist_roll_link"
+                    {
+                    }
+                }
+
+                over "waist_yaw_link"
+                {
+                }
+            }
+
+            over "pelvis"
+            {
+            }
+
+            over "pelvis_1"
+            {
+            }
+        }
+    }
+
+    over "Materials"
+    {
+    }
+
+    over "VisualMaterials"
+    {
+    }
+}
+

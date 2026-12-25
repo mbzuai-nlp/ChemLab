@@ -1,0 +1,2752 @@
+{
+"l2g_b03_unit_kg": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l2g_b03_unit_kg_s800194441",
+"l2g_b03_unit_kg_s465455856",
+"l2g_b03_unit_kg_s414170086"
+]
+},
+"l2g_b04_close_and_zero": {
+"max_s": 3.0,
+"median_s": 3.0,
+"n": 3,
+"ids": [
+"l2g_b04_close_and_zero_s609292486",
+"l2g_b04_close_and_zero_s733875225",
+"l2g_b04_close_and_zero_s714329304"
+]
+},
+"l2g_b09_stable_after_load": {
+"max_s": 17.0,
+"median_s": 17.0,
+"n": 3,
+"ids": [
+"l2g_b09_stable_after_load_s890583957",
+"l2g_b09_stable_after_load_s957507280",
+"l2g_b09_stable_after_load_s262003628"
+]
+},
+"l2g_b10_prepare_px": {
+"max_s": 6.0,
+"median_s": 6.0,
+"n": 3,
+"ids": [
+"l2g_b10_prepare_px_s12689025",
+"l2g_b10_prepare_px_s366404565",
+"l2g_b10_prepare_px_s933965659"
+]
+},
+"l2g_c01_hplc_run": {
+"max_s": 240.0,
+"median_s": 180.0,
+"n": 3,
+"ids": [
+"l2g_c01_hplc_run_s247156518",
+"l2g_c01_hplc_run_s302749251",
+"l2g_c01_hplc_run_s512243382"
+]
+},
+"l2g_c02_gc_oven_program": {
+"max_s": 1490.0,
+"median_s": 1220.0,
+"n": 3,
+"ids": [
+"l2g_c02_gc_oven_program_s198397270",
+"l2g_c02_gc_oven_program_s554991692",
+"l2g_c02_gc_oven_program_s982261246"
+]
+},
+"l2g_c06_af4_job": {
+"max_s": 2160.0,
+"median_s": 2160.0,
+"n": 3,
+"ids": [
+"l2g_c06_af4_job_s421273713",
+"l2g_c06_af4_job_s315502772",
+"l2g_c06_af4_job_s652577431"
+]
+},
+"l2g_c08_gel_run": {
+"max_s": 2700.0,
+"median_s": 2700.0,
+"n": 3,
+"ids": [
+"l2g_c08_gel_run_s240982599",
+"l2g_c08_gel_run_s183213814",
+"l2g_c08_gel_run_s428536103"
+]
+},
+"l2g_c10_cpc_cancel_job": {
+"max_s": 300.0,
+"median_s": 180.0,
+"n": 3,
+"ids": [
+"l2g_c10_cpc_cancel_job_s106681386",
+"l2g_c10_cpc_cancel_job_s59264540",
+"l2g_c10_cpc_cancel_job_s987101946"
+]
+},
+"l2g_d01_dose_20mg": {
+"max_s": 15.0,
+"median_s": 1.0,
+"n": 3,
+"ids": [
+"l2g_d01_dose_20mg_s861775160",
+"l2g_d01_dose_20mg_s633941779",
+"l2g_d01_dose_20mg_s362097894"
+]
+},
+"l2g_d03_tolerance_sample_id": {
+"max_s": 2.0,
+"median_s": 2.0,
+"n": 3,
+"ids": [
+"l2g_d03_tolerance_sample_id_s278907610",
+"l2g_d03_tolerance_sample_id_s624093762",
+"l2g_d03_tolerance_sample_id_s163309384"
+]
+},
+"l2g_d04_abort_after_a_minute": {
+"max_s": 90.0,
+"median_s": 60.0,
+"n": 3,
+"ids": [
+"l2g_d04_abort_after_a_minute_s151803846",
+"l2g_d04_abort_after_a_minute_s282147362",
+"l2g_d04_abort_after_a_minute_s780402470"
+]
+},
+"l2g_d06_head_substance": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l2g_d06_head_substance_s674827748",
+"l2g_d06_head_substance_s544313431",
+"l2g_d06_head_substance_s269294361"
+]
+},
+"l2g_dg01_multiwave_epa_run": {
+"max_s": 3560.0,
+"median_s": 3560.0,
+"n": 3,
+"ids": [
+"l2g_dg01_multiwave_epa_run_s729136944",
+"l2g_dg01_multiwave_epa_run_s783741119",
+"l2g_dg01_multiwave_epa_run_s915128467"
+]
+},
+"l2g_dg02_multiwave_new_method": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l2g_dg02_multiwave_new_method_s796107610",
+"l2g_dg02_multiwave_new_method_s464355362",
+"l2g_dg02_multiwave_new_method_s672509142"
+]
+},
+"l2g_dg04_digiprep_programme": {
+"max_s": 5259.0,
+"median_s": 5094.0,
+"n": 3,
+"ids": [
+"l2g_dg04_digiprep_programme_s602917697",
+"l2g_dg04_digiprep_programme_s663082411",
+"l2g_dg04_digiprep_programme_s597434744"
+]
+},
+"l2g_ec01_gamry_cv": {
+"max_s": 130.0,
+"median_s": 110.0,
+"n": 3,
+"ids": [
+"l2g_ec01_gamry_cv_s128558878",
+"l2g_ec01_gamry_cv_s730797596",
+"l2g_ec01_gamry_cv_s143458441"
+]
+},
+"l2g_ec03_eqcm_plating": {
+"max_s": 15.0,
+"median_s": 8.0,
+"n": 3,
+"ids": [
+"l2g_ec03_eqcm_plating_s851962337",
+"l2g_ec03_eqcm_plating_s9774153",
+"l2g_ec03_eqcm_plating_s345304923"
+]
+},
+"l2g_ec04_secm_line": {
+"max_s": 7.0,
+"median_s": 7.0,
+"n": 3,
+"ids": [
+"l2g_ec04_secm_line_s944407888",
+"l2g_ec04_secm_line_s241437771",
+"l2g_ec04_secm_line_s246669629"
+]
+},
+"l2g_ec05_rrde_record": {
+"max_s": 13.0,
+"median_s": 11.0,
+"n": 3,
+"ids": [
+"l2g_ec05_rrde_record_s232871595",
+"l2g_ec05_rrde_record_s88978749",
+"l2g_ec05_rrde_record_s743476916"
+]
+},
+"l2g_en04_hood_night": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l2g_en04_hood_night_s191522731",
+"l2g_en04_hood_night_s667126550",
+"l2g_en04_hood_night_s948600844"
+]
+},
+"l2g_ev01_rotavap_setup": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l2g_ev01_rotavap_setup_s815052907",
+"l2g_ev01_rotavap_setup_s906072751",
+"l2g_ev01_rotavap_setup_s892585106"
+]
+},
+"l2g_ev06_pilodist_cut": {
+"max_s": 120.0,
+"median_s": 120.0,
+"n": 3,
+"ids": [
+"l2g_ev06_pilodist_cut_s772087702",
+"l2g_ev06_pilodist_cut_s790055915",
+"l2g_ev06_pilodist_cut_s311656586"
+]
+},
+"l2g_ev07_kdl_record": {
+"max_s": 180.0,
+"median_s": 120.0,
+"n": 3,
+"ids": [
+"l2g_ev07_kdl_record_s534301899",
+"l2g_ev07_kdl_record_s915113762",
+"l2g_ev07_kdl_record_s98328246"
+]
+},
+"l2g_ex01_sfe_run": {
+"max_s": 730.0,
+"median_s": 703.0,
+"n": 3,
+"ids": [
+"l2g_ex01_sfe_run_s939965909",
+"l2g_ex01_sfe_run_s352625767",
+"l2g_ex01_sfe_run_s614871684"
+]
+},
+"l2g_ex05_fllex_release": {
+"max_s": 187.0,
+"median_s": 187.0,
+"n": 3,
+"ids": [
+"l2g_ex05_fllex_release_s919365330",
+"l2g_ex05_fllex_release_s660638512",
+"l2g_ex05_fllex_release_s525406884"
+]
+},
+"l2g_ex06_ed_method": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l2g_ex06_ed_method_s765440132",
+"l2g_ex06_ed_method_s691074282",
+"l2g_ex06_ed_method_s200280028"
+]
+},
+"l2g_ex10_tff_concentrate": {
+"max_s": 600.0,
+"median_s": 480.0,
+"n": 3,
+"ids": [
+"l2g_ex10_tff_concentrate_s887606728",
+"l2g_ex10_tff_concentrate_s357931785",
+"l2g_ex10_tff_concentrate_s718130849"
+]
+},
+"l2g_fo02_barrel_profile_report": {
+"max_s": 40.0,
+"median_s": 40.0,
+"n": 3,
+"ids": [
+"l2g_fo02_barrel_profile_report_s939210559",
+"l2g_fo02_barrel_profile_report_s681270323",
+"l2g_fo02_barrel_profile_report_s389196141"
+]
+},
+"l2g_fo08_spinning_climate_report": {
+"max_s": 630.0,
+"median_s": 335.0,
+"n": 3,
+"ids": [
+"l2g_fo08_spinning_climate_report_s918344035",
+"l2g_fo08_spinning_climate_report_s719975678",
+"l2g_fo08_spinning_climate_report_s291529760"
+]
+},
+"l2g_gf03_backpressure": {
+"max_s": 998.0,
+"median_s": 796.0,
+"n": 3,
+"ids": [
+"l2g_gf03_backpressure_s875077387",
+"l2g_gf03_backpressure_s169610681",
+"l2g_gf03_backpressure_s544082357"
+]
+},
+"l2g_gf05_stream_select": {
+"max_s": 1.0,
+"median_s": 1.0,
+"n": 3,
+"ids": [
+"l2g_gf05_stream_select_s407954205",
+"l2g_gf05_stream_select_s914816134",
+"l2g_gf05_stream_select_s931701209"
+]
+},
+"l2g_gf06_hydrogen": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l2g_gf06_hydrogen_s732140553",
+"l2g_gf06_hydrogen_s230998561",
+"l2g_gf06_hydrogen_s105503382"
+]
+},
+"l2g_gf07_water_job": {
+"max_s": 61.0,
+"median_s": 46.0,
+"n": 3,
+"ids": [
+"l2g_gf07_water_job_s733975807",
+"l2g_gf07_water_job_s954533594",
+"l2g_gf07_water_job_s636955269"
+]
+},
+"l2g_gf09_leak_test": {
+"max_s": 207.0,
+"median_s": 152.0,
+"n": 3,
+"ids": [
+"l2g_gf09_leak_test_s896220328",
+"l2g_gf09_leak_test_s861507075",
+"l2g_gf09_leak_test_s345790877"
+]
+},
+"l2g_gf10_mfc_nitrogen": {
+"max_s": 4.0,
+"median_s": 4.0,
+"n": 3,
+"ids": [
+"l2g_gf10_mfc_nitrogen_s90860416",
+"l2g_gf10_mfc_nitrogen_s323341907",
+"l2g_gf10_mfc_nitrogen_s310397164"
+]
+},
+"l2g_im01_sem_image": {
+"max_s": 151.0,
+"median_s": 136.0,
+"n": 3,
+"ids": [
+"l2g_im01_sem_image_s779427611",
+"l2g_im01_sem_image_s703723934",
+"l2g_im01_sem_image_s33825295"
+]
+},
+"l2g_im03_tem_image": {
+"max_s": 198.0,
+"median_s": 197.0,
+"n": 3,
+"ids": [
+"l2g_im03_tem_image_s319944862",
+"l2g_im03_tem_image_s741199801",
+"l2g_im03_tem_image_s962333469"
+]
+},
+"l2g_im06_bx53_polarized": {
+"max_s": 1.0,
+"median_s": 1.0,
+"n": 3,
+"ids": [
+"l2g_im06_bx53_polarized_s137398329",
+"l2g_im06_bx53_polarized_s621542435",
+"l2g_im06_bx53_polarized_s843144212"
+]
+},
+"l2g_im07_afm_scan_job": {
+"max_s": 295.0,
+"median_s": 231.0,
+"n": 3,
+"ids": [
+"l2g_im07_afm_scan_job_s982926234",
+"l2g_im07_afm_scan_job_s117337953",
+"l2g_im07_afm_scan_job_s747904261"
+]
+},
+"l2g_im08_stm_report": {
+"max_s": 349.0,
+"median_s": 349.0,
+"n": 3,
+"ids": [
+"l2g_im08_stm_report_s175491961",
+"l2g_im08_stm_report_s700352856",
+"l2g_im08_stm_report_s810399670"
+]
+},
+"l2g_lw01_seal_with_protocol": {
+"max_s": 333.0,
+"median_s": 333.0,
+"n": 3,
+"ids": [
+"l2g_lw01_seal_with_protocol_s672196988",
+"l2g_lw01_seal_with_protocol_s287912075",
+"l2g_lw01_seal_with_protocol_s197819782"
+]
+},
+"l2g_lw03_decap_tube": {
+"max_s": 5.0,
+"median_s": 5.0,
+"n": 3,
+"ids": [
+"l2g_lw03_decap_tube_s689928549",
+"l2g_lw03_decap_tube_s148927578",
+"l2g_lw03_decap_tube_s314709251"
+]
+},
+"l2g_lw05_rack_audit": {
+"max_s": 2.0,
+"median_s": 2.0,
+"n": 3,
+"ids": [
+"l2g_lw05_rack_audit_s658550921",
+"l2g_lw05_rack_audit_s485775394",
+"l2g_lw05_rack_audit_s589383455"
+]
+},
+"l2g_lw07_arm_transfer": {
+"max_s": 5.0,
+"median_s": 5.0,
+"n": 3,
+"ids": [
+"l2g_lw07_arm_transfer_s895709487",
+"l2g_lw07_arm_transfer_s233501191",
+"l2g_lw07_arm_transfer_s488171888"
+]
+},
+"l2g_pm01_density": {
+"max_s": 195.0,
+"median_s": 185.0,
+"n": 3,
+"ids": [
+"l2g_pm01_density_s16240870",
+"l2g_pm01_density_s760419286",
+"l2g_pm01_density_s771074331"
+]
+},
+"l2g_pm02_refractometer_calibrate": {
+"max_s": 22.0,
+"median_s": 22.0,
+"n": 3,
+"ids": [
+"l2g_pm02_refractometer_calibrate_s556733687",
+"l2g_pm02_refractometer_calibrate_s906001769",
+"l2g_pm02_refractometer_calibrate_s813868063"
+]
+},
+"l2g_pm06_polarimeter_job": {
+"max_s": 4.0,
+"median_s": 4.0,
+"n": 3,
+"ids": [
+"l2g_pm06_polarimeter_job_s986193653",
+"l2g_pm06_polarimeter_job_s938952775",
+"l2g_pm06_polarimeter_job_s268066301"
+]
+},
+"l2g_pm07_ph_calibrate": {
+"max_s": 22.0,
+"median_s": 22.0,
+"n": 3,
+"ids": [
+"l2g_pm07_ph_calibrate_s803123131",
+"l2g_pm07_ph_calibrate_s952229327",
+"l2g_pm07_ph_calibrate_s142558599"
+]
+},
+"l2g_pm08_osmolality": {
+"max_s": 118.0,
+"median_s": 118.0,
+"n": 3,
+"ids": [
+"l2g_pm08_osmolality_s172850467",
+"l2g_pm08_osmolality_s912112546",
+"l2g_pm08_osmolality_s333253262"
+]
+},
+"l2g_pm09_moisture": {
+"max_s": 900.0,
+"median_s": 900.0,
+"n": 3,
+"ids": [
+"l2g_pm09_moisture_s421468558",
+"l2g_pm09_moisture_s580201383",
+"l2g_pm09_moisture_s649327615"
+]
+},
+"l2g_pm10_melting_point": {
+"max_s": 3710.0,
+"median_s": 1009.0,
+"n": 3,
+"ids": [
+"l2g_pm10_melting_point_s57297002",
+"l2g_pm10_melting_point_s751581900",
+"l2g_pm10_melting_point_s884821762"
+]
+},
+"l2g_ps02_turbiscan_tsi": {
+"max_s": 229.0,
+"median_s": 136.0,
+"n": 3,
+"ids": [
+"l2g_ps02_turbiscan_tsi_s490261933",
+"l2g_ps02_turbiscan_tsi_s999004787",
+"l2g_ps02_turbiscan_tsi_s11104246"
+]
+},
+"l2g_ps03_autosorb_bet": {
+"max_s": 660.0,
+"median_s": 660.0,
+"n": 3,
+"ids": [
+"l2g_ps03_autosorb_bet_s642927114",
+"l2g_ps03_autosorb_bet_s957919372",
+"l2g_ps03_autosorb_bet_s642829337"
+]
+},
+"l2g_ps06_dvs_sorption": {
+"max_s": 48.0,
+"median_s": 35.0,
+"n": 3,
+"ids": [
+"l2g_ps06_dvs_sorption_s575836587",
+"l2g_ps06_dvs_sorption_s774081198",
+"l2g_ps06_dvs_sorption_s385587043"
+]
+},
+"l2g_ps07_oxtran_otr": {
+"max_s": 57602.0,
+"median_s": 49202.0,
+"n": 3,
+"ids": [
+"l2g_ps07_oxtran_otr_s702118442",
+"l2g_ps07_oxtran_otr_s817534794",
+"l2g_ps07_oxtran_otr_s224245220"
+]
+},
+"l2g_ps09_theta_drop": {
+"max_s": 27.0,
+"median_s": 27.0,
+"n": 3,
+"ids": [
+"l2g_ps09_theta_drop_s171914635",
+"l2g_ps09_theta_drop_s617024461",
+"l2g_ps09_theta_drop_s975216246"
+]
+},
+"l2g_ps10_trough_isotherm": {
+"max_s": 47.0,
+"median_s": 43.0,
+"n": 3,
+"ids": [
+"l2g_ps10_trough_isotherm_s952641670",
+"l2g_ps10_trough_isotherm_s1266102",
+"l2g_ps10_trough_isotherm_s656497432"
+]
+},
+"l2g_rx02_electrolysis": {
+"max_s": 300.0,
+"median_s": 90.0,
+"n": 3,
+"ids": [
+"l2g_rx02_electrolysis_s70867989",
+"l2g_rx02_electrolysis_s386302699",
+"l2g_rx02_electrolysis_s930630819"
+]
+},
+"l2g_rx05_flow_run_report": {
+"max_s": 220.0,
+"median_s": 160.0,
+"n": 3,
+"ids": [
+"l2g_rx05_flow_run_report_s475162398",
+"l2g_rx05_flow_run_report_s511557793",
+"l2g_rx05_flow_run_report_s547159593"
+]
+},
+"l2g_rx07_mya4_two_zones": {
+"max_s": 985.0,
+"median_s": 935.0,
+"n": 3,
+"ids": [
+"l2g_rx07_mya4_two_zones_s884040079",
+"l2g_rx07_mya4_two_zones_s794941911",
+"l2g_rx07_mya4_two_zones_s850915767"
+]
+},
+"l2g_rx08_mya4_program_job": {
+"max_s": 1720.0,
+"median_s": 1530.0,
+"n": 3,
+"ids": [
+"l2g_rx08_mya4_program_job_s107223190",
+"l2g_rx08_mya4_program_job_s914929934",
+"l2g_rx08_mya4_program_job_s925193924"
+]
+},
+"l2g_rx10_rc1_dosing_record": {
+"max_s": 1450.0,
+"median_s": 1126.0,
+"n": 3,
+"ids": [
+"l2g_rx10_rc1_dosing_record_s919269936",
+"l2g_rx10_rc1_dosing_record_s787185484",
+"l2g_rx10_rc1_dosing_record_s546540479"
+]
+},
+"l2g_sp03_cd_structure": {
+"max_s": 3.0,
+"median_s": 3.0,
+"n": 3,
+"ids": [
+"l2g_sp03_cd_structure_s762569719",
+"l2g_sp03_cd_structure_s796831981",
+"l2g_sp03_cd_structure_s669287412"
+]
+},
+"l2g_sp07_raman_job": {
+"max_s": 1.0,
+"median_s": 1.0,
+"n": 3,
+"ids": [
+"l2g_sp07_raman_job_s482896527",
+"l2g_sp07_raman_job_s208335407",
+"l2g_sp07_raman_job_s319567401"
+]
+},
+"l2g_sp09_fluorescence_max": {
+"max_s": 1.0,
+"median_s": 1.0,
+"n": 3,
+"ids": [
+"l2g_sp09_fluorescence_max_s74322786",
+"l2g_sp09_fluorescence_max_s419490575",
+"l2g_sp09_fluorescence_max_s999425598"
+]
+},
+"l2g_sp10_tcspc_lifetime": {
+"max_s": 1.0,
+"median_s": 1.0,
+"n": 3,
+"ids": [
+"l2g_sp10_tcspc_lifetime_s839369789",
+"l2g_sp10_tcspc_lifetime_s369088239",
+"l2g_sp10_tcspc_lifetime_s351102634"
+]
+},
+"l2g_st01_pxrd_quartz": {
+"max_s": 1402.0,
+"median_s": 162.0,
+"n": 3,
+"ids": [
+"l2g_st01_pxrd_quartz_s59077512",
+"l2g_st01_pxrd_quartz_s323723356",
+"l2g_st01_pxrd_quartz_s837056778"
+]
+},
+"l2g_st03_scxrd_index": {
+"max_s": 767.0,
+"median_s": 407.0,
+"n": 3,
+"ids": [
+"l2g_st03_scxrd_index_s670252619",
+"l2g_st03_scxrd_index_s899382788",
+"l2g_st03_scxrd_index_s110806928"
+]
+},
+"l2g_st04_saxs_reduce": {
+"max_s": 621.0,
+"median_s": 621.0,
+"n": 3,
+"ids": [
+"l2g_st04_saxs_reduce_s336274833",
+"l2g_st04_saxs_reduce_s119209006",
+"l2g_st04_saxs_reduce_s293554908"
+]
+},
+"l2g_st06_xps_quantify": {
+"max_s": 353.0,
+"median_s": 322.0,
+"n": 3,
+"ids": [
+"l2g_st06_xps_quantify_s105043019",
+"l2g_st06_xps_quantify_s845119495",
+"l2g_st06_xps_quantify_s503162086"
+]
+},
+"l2g_st07_se_thickness": {
+"max_s": 22.0,
+"median_s": 22.0,
+"n": 3,
+"ids": [
+"l2g_st07_se_thickness_s130170660",
+"l2g_st07_se_thickness_s345058300",
+"l2g_st07_se_thickness_s329526591"
+]
+},
+"l2g_t01_power_home_lights": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l2g_t01_power_home_lights_s470898988",
+"l2g_t01_power_home_lights_s192824465",
+"l2g_t01_power_home_lights_s593323346"
+]
+},
+"l2g_t02_single_transfer": {
+"max_s": 2.865,
+"median_s": 2.769,
+"n": 3,
+"ids": [
+"l2g_t02_single_transfer_s908019345",
+"l2g_t02_single_transfer_s886002340",
+"l2g_t02_single_transfer_s36259588"
+]
+},
+"l2g_t03_small_volume": {
+"max_s": 2.626,
+"median_s": 2.526,
+"n": 3,
+"ids": [
+"l2g_t03_small_volume_s63129129",
+"l2g_t03_small_volume_s322121758",
+"l2g_t03_small_volume_s593285371"
+]
+},
+"l2g_t04_distribute_row": {
+"max_s": 5.11,
+"median_s": 4.669,
+"n": 3,
+"ids": [
+"l2g_t04_distribute_row_s255119949",
+"l2g_t04_distribute_row_s491328698",
+"l2g_t04_distribute_row_s425288694"
+]
+},
+"l2g_t05_serial_dilution": {
+"max_s": 9.139,
+"median_s": 3.658,
+"n": 3,
+"ids": [
+"l2g_t05_serial_dilution_s807911033",
+"l2g_t05_serial_dilution_s533176220",
+"l2g_t05_serial_dilution_s854099793"
+]
+},
+"l2g_t10_protocol_then_transfer": {
+"max_s": 332.44,
+"median_s": 332.433,
+"n": 3,
+"ids": [
+"l2g_t10_protocol_then_transfer_s541816910",
+"l2g_t10_protocol_then_transfer_s525953601",
+"l2g_t10_protocol_then_transfer_s533833139"
+]
+},
+"l2g_ta01_dsc_scan": {
+"max_s": 779.0,
+"median_s": 589.0,
+"n": 3,
+"ids": [
+"l2g_ta01_dsc_scan_s863239345",
+"l2g_ta01_dsc_scan_s189136193",
+"l2g_ta01_dsc_scan_s829194606"
+]
+},
+"l2g_ta04_tma_expansion": {
+"max_s": 1423.0,
+"median_s": 908.0,
+"n": 3,
+"ids": [
+"l2g_ta04_tma_expansion_s343582486",
+"l2g_ta04_tma_expansion_s89697509",
+"l2g_ta04_tma_expansion_s310792075"
+]
+},
+"l2g_ta07_tam_isothermal": {
+"max_s": 960.0,
+"median_s": 870.0,
+"n": 3,
+"ids": [
+"l2g_ta07_tam_isothermal_s344807777",
+"l2g_ta07_tam_isothermal_s939471482",
+"l2g_ta07_tam_isothermal_s842566494"
+]
+},
+"l2g_ta08_arc_hws_job": {
+"max_s": 45240.0,
+"median_s": 45240.0,
+"n": 3,
+"ids": [
+"l2g_ta08_arc_hws_job_s169061794",
+"l2g_ta08_arc_hws_job_s324302840",
+"l2g_ta08_arc_hws_job_s209104208"
+]
+},
+"l2g_th02_hotplate_stir": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l2g_th02_hotplate_stir_s445936926",
+"l2g_th02_hotplate_stir_s375890772",
+"l2g_th02_hotplate_stir_s854897870"
+]
+},
+"l2g_th03_oven_dry": {
+"max_s": 740.0,
+"median_s": 245.0,
+"n": 3,
+"ids": [
+"l2g_th03_oven_dry_s833197593",
+"l2g_th03_oven_dry_s517362909",
+"l2g_th03_oven_dry_s624454894"
+]
+},
+"l2g_th06_furnace_job": {
+"max_s": 3200.0,
+"median_s": 1615.0,
+"n": 3,
+"ids": [
+"l2g_th06_furnace_job_s725431754",
+"l2g_th06_furnace_job_s940736966",
+"l2g_th06_furnace_job_s992272312"
+]
+},
+"l2g_th07_incubator": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l2g_th07_incubator_s38577042",
+"l2g_th07_incubator_s758069488",
+"l2g_th07_incubator_s149934312"
+]
+},
+"l2g_th08_freezer": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l2g_th08_freezer_s667316847",
+"l2g_th08_freezer_s238384572",
+"l2g_th08_freezer_s312021061"
+]
+},
+"l2g_th09_chamber_report": {
+"max_s": 1200.0,
+"median_s": 665.0,
+"n": 3,
+"ids": [
+"l2g_th09_chamber_report_s203195882",
+"l2g_th09_chamber_report_s923496482",
+"l2g_th09_chamber_report_s156118942"
+]
+},
+"l2g_thin01_dmt152_dewpoint": {
+"max_s": 300.0,
+"median_s": 180.0,
+"n": 3,
+"ids": [
+"l2g_thin01_dmt152_dewpoint_s811310714",
+"l2g_thin01_dmt152_dewpoint_s918815718",
+"l2g_thin01_dmt152_dewpoint_s844103841"
+]
+},
+"l2g_thin03_oxitop_start_head": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l2g_thin03_oxitop_start_head_s788169349",
+"l2g_thin03_oxitop_start_head_s715866299",
+"l2g_thin03_oxitop_start_head_s581449637"
+]
+},
+"l2g_thin04_oxitop_door_platform": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l2g_thin04_oxitop_door_platform_s70913799",
+"l2g_thin04_oxitop_door_platform_s915527218",
+"l2g_thin04_oxitop_door_platform_s620660150"
+]
+},
+"l3g_b05_recover_unstable": {
+"max_s": 6.0,
+"median_s": 6.0,
+"n": 3,
+"ids": [
+"l3g_b05_recover_unstable_s851694947",
+"l3g_b05_recover_unstable_s543729937",
+"l3g_b05_recover_unstable_s927984228"
+]
+},
+"l3g_b06_recover_power_off": {
+"max_s": 6.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l3g_b06_recover_power_off_s632835588",
+"l3g_b06_recover_power_off_s940631669",
+"l3g_b06_recover_power_off_s608080434"
+]
+},
+"l3g_b07_recover_zero_range": {
+"max_s": 3.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l3g_b07_recover_zero_range_s394406775",
+"l3g_b07_recover_zero_range_s599959006",
+"l3g_b07_recover_zero_range_s340491123"
+]
+},
+"l3g_c03_sfc_recover_not_ready": {
+"max_s": 733.0,
+"median_s": 733.0,
+"n": 3,
+"ids": [
+"l3g_c03_sfc_recover_not_ready_s75008945",
+"l3g_c03_sfc_recover_not_ready_s802405192",
+"l3g_c03_sfc_recover_not_ready_s945107300"
+]
+},
+"l3g_c04_ic_recover_flow_off": {
+"max_s": 60.0,
+"median_s": 60.0,
+"n": 3,
+"ids": [
+"l3g_c04_ic_recover_flow_off_s950458935",
+"l3g_c04_ic_recover_flow_off_s413912123",
+"l3g_c04_ic_recover_flow_off_s474714559"
+]
+},
+"l3g_c05_gcims_recover_gas_on": {
+"max_s": 422.0,
+"median_s": 177.0,
+"n": 3,
+"ids": [
+"l3g_c05_gcims_recover_gas_on_s795790211",
+"l3g_c05_gcims_recover_gas_on_s17237309",
+"l3g_c05_gcims_recover_gas_on_s583614973"
+]
+},
+"l3g_c07_ce_recover_lamp": {
+"max_s": 1090.0,
+"median_s": 1090.0,
+"n": 3,
+"ids": [
+"l3g_c07_ce_recover_lamp_s966793274",
+"l3g_c07_ce_recover_lamp_s493415104",
+"l3g_c07_ce_recover_lamp_s706746674"
+]
+},
+"l3g_c09_gc7890_recover_no_program": {
+"max_s": 1555.0,
+"median_s": 1125.0,
+"n": 3,
+"ids": [
+"l3g_c09_gc7890_recover_no_program_s566753516",
+"l3g_c09_gc7890_recover_no_program_s636654800",
+"l3g_c09_gc7890_recover_no_program_s662135691"
+]
+},
+"l3g_d02_recover_power_off": {
+"max_s": 4.0,
+"median_s": 3.0,
+"n": 3,
+"ids": [
+"l3g_d02_recover_power_off_s752348438",
+"l3g_d02_recover_power_off_s450447671",
+"l3g_d02_recover_power_off_s484795785"
+]
+},
+"l3g_d05_recover_left_running": {
+"max_s": 62.0,
+"median_s": 32.0,
+"n": 3,
+"ids": [
+"l3g_d05_recover_left_running_s215996037",
+"l3g_d05_recover_left_running_s717491855",
+"l3g_d05_recover_left_running_s761699493"
+]
+},
+"l3g_dg03_recover_door": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l3g_dg03_recover_door_s400241311",
+"l3g_dg03_recover_door_s938200815",
+"l3g_dg03_recover_door_s599555894"
+]
+},
+"l3g_dg05_recover_power": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l3g_dg05_recover_power_s330939154",
+"l3g_dg05_recover_power_s950267950",
+"l3g_dg05_recover_power_s180643239"
+]
+},
+"l3g_dg06_uv_recover_shield": {
+"max_s": 7202.0,
+"median_s": 5402.0,
+"n": 3,
+"ids": [
+"l3g_dg06_uv_recover_shield_s92631159",
+"l3g_dg06_uv_recover_shield_s815609233",
+"l3g_dg06_uv_recover_shield_s25889773"
+]
+},
+"l3g_dg07_uv_whole_degree": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l3g_dg07_uv_whole_degree_s453169663",
+"l3g_dg07_uv_whole_degree_s163836866",
+"l3g_dg07_uv_whole_degree_s824468816"
+]
+},
+"l3g_ec02_recover_gamry_connections": {
+"max_s": 5.0,
+"median_s": 3.0,
+"n": 3,
+"ids": [
+"l3g_ec02_recover_gamry_connections_s967260404",
+"l3g_ec02_recover_gamry_connections_s606268336",
+"l3g_ec02_recover_gamry_connections_s688843440"
+]
+},
+"l3g_ec06_recover_rrde_enclosure": {
+"max_s": 11.0,
+"median_s": 8.0,
+"n": 3,
+"ids": [
+"l3g_ec06_recover_rrde_enclosure_s311096445",
+"l3g_ec06_recover_rrde_enclosure_s47739792",
+"l3g_ec06_recover_rrde_enclosure_s632832729"
+]
+},
+"l3g_en01_bsc_startup": {
+"max_s": 188.0,
+"median_s": 188.0,
+"n": 3,
+"ids": [
+"l3g_en01_bsc_startup_s913384320",
+"l3g_en01_bsc_startup_s256650874",
+"l3g_en01_bsc_startup_s123010364"
+]
+},
+"l3g_en02_bsc_uv": {
+"max_s": 13.0,
+"median_s": 5.0,
+"n": 3,
+"ids": [
+"l3g_en02_bsc_uv_s360276036",
+"l3g_en02_bsc_uv_s100388243",
+"l3g_en02_bsc_uv_s103092937"
+]
+},
+"l3g_en03_hood_load": {
+"max_s": 60.0,
+"median_s": 30.0,
+"n": 3,
+"ids": [
+"l3g_en03_hood_load_s585868526",
+"l3g_en03_hood_load_s982866141",
+"l3g_en03_hood_load_s991841041"
+]
+},
+"l3g_ev05_mivac_lid_report": {
+"max_s": 600.0,
+"median_s": 600.0,
+"n": 3,
+"ids": [
+"l3g_ev05_mivac_lid_report_s759986451",
+"l3g_ev05_mivac_lid_report_s741995794",
+"l3g_ev05_mivac_lid_report_s307267633"
+]
+},
+"l3g_ev08_cpd_recover": {
+"max_s": 3233.0,
+"median_s": 2933.0,
+"n": 3,
+"ids": [
+"l3g_ev08_cpd_recover_s362352825",
+"l3g_ev08_cpd_recover_s132516574",
+"l3g_ev08_cpd_recover_s867547280"
+]
+},
+"l3g_ex02_sfe_stop_vent": {
+"max_s": 600.0,
+"median_s": 431.0,
+"n": 3,
+"ids": [
+"l3g_ex02_sfe_stop_vent_s449850540",
+"l3g_ex02_sfe_stop_vent_s292409562",
+"l3g_ex02_sfe_stop_vent_s851601163"
+]
+},
+"l3g_ex03_spe_run": {
+"max_s": 720.0,
+"median_s": 240.0,
+"n": 3,
+"ids": [
+"l3g_ex03_spe_run_s974738882",
+"l3g_ex03_spe_run_s688443646",
+"l3g_ex03_spe_run_s282552443"
+]
+},
+"l3g_ex04_spe_prime": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l3g_ex04_spe_prime_s847619515",
+"l3g_ex04_spe_prime_s362721005",
+"l3g_ex04_spe_prime_s675053843"
+]
+},
+"l3g_ex07_ed_run": {
+"max_s": 120.0,
+"median_s": 120.0,
+"n": 3,
+"ids": [
+"l3g_ex07_ed_run_s861763785",
+"l3g_ex07_ed_run_s512902905",
+"l3g_ex07_ed_run_s953898146"
+]
+},
+"l3g_fo01_extrude_recover_cold": {
+"max_s": 60.0,
+"median_s": 55.0,
+"n": 3,
+"ids": [
+"l3g_fo01_extrude_recover_cold_s86853083",
+"l3g_fo01_extrude_recover_cold_s492546152",
+"l3g_fo01_extrude_recover_cold_s382798419"
+]
+},
+"l3g_fo03_electrospin_recover_hv": {
+"max_s": 40.0,
+"median_s": 35.0,
+"n": 3,
+"ids": [
+"l3g_fo03_electrospin_recover_hv_s272994748",
+"l3g_fo03_electrospin_recover_hv_s410817338",
+"l3g_fo03_electrospin_recover_hv_s458614691"
+]
+},
+"l3g_fo04_linari_clean_recover": {
+"max_s": 40.0,
+"median_s": 35.0,
+"n": 3,
+"ids": [
+"l3g_fo04_linari_clean_recover_s857234142",
+"l3g_fo04_linari_clean_recover_s957877639",
+"l3g_fo04_linari_clean_recover_s702956922"
+]
+},
+"l3g_fo06_lnp_recover_block": {
+"max_s": 99.0,
+"median_s": 77.0,
+"n": 3,
+"ids": [
+"l3g_fo06_lnp_recover_block_s565750938",
+"l3g_fo06_lnp_recover_block_s238341093",
+"l3g_fo06_lnp_recover_block_s280906672"
+]
+},
+"l3g_fo07_fluidbed_recover_power": {
+"max_s": 300.0,
+"median_s": 300.0,
+"n": 3,
+"ids": [
+"l3g_fo07_fluidbed_recover_power_s246308199",
+"l3g_fo07_fluidbed_recover_power_s499481941",
+"l3g_fo07_fluidbed_recover_power_s753772851"
+]
+},
+"l3g_gf01_vacuum_pumpdown": {
+"max_s": 14.0,
+"median_s": 12.0,
+"n": 3,
+"ids": [
+"l3g_gf01_vacuum_pumpdown_s904723920",
+"l3g_gf01_vacuum_pumpdown_s991503654",
+"l3g_gf01_vacuum_pumpdown_s573889011"
+]
+},
+"l3g_gf02_gauge_adjust": {
+"max_s": 300.0,
+"median_s": 300.0,
+"n": 3,
+"ids": [
+"l3g_gf02_gauge_adjust_s565378553",
+"l3g_gf02_gauge_adjust_s642521293",
+"l3g_gf02_gauge_adjust_s976683821"
+]
+},
+"l3g_gf04_evaporator": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l3g_gf04_evaporator_s928601438",
+"l3g_gf04_evaporator_s356038626",
+"l3g_gf04_evaporator_s562396387"
+]
+},
+"l3g_gf08_nox_zero_span": {
+"max_s": 210.0,
+"median_s": 210.0,
+"n": 3,
+"ids": [
+"l3g_gf08_nox_zero_span_s321112596",
+"l3g_gf08_nox_zero_span_s165317117",
+"l3g_gf08_nox_zero_span_s736823530"
+]
+},
+"l3g_im02_sem_recover_vacuum": {
+"max_s": 200.0,
+"median_s": 190.0,
+"n": 3,
+"ids": [
+"l3g_im02_sem_recover_vacuum_s830243939",
+"l3g_im02_sem_recover_vacuum_s421732977",
+"l3g_im02_sem_recover_vacuum_s201467377"
+]
+},
+"l3g_im04_tem_recover_beam": {
+"max_s": 55.0,
+"median_s": 55.0,
+"n": 3,
+"ids": [
+"l3g_im04_tem_recover_beam_s214800846",
+"l3g_im04_tem_recover_beam_s172150082",
+"l3g_im04_tem_recover_beam_s67050023"
+]
+},
+"l3g_im05_vk_recover_objective": {
+"max_s": 11.0,
+"median_s": 11.0,
+"n": 3,
+"ids": [
+"l3g_im05_vk_recover_objective_s462358175",
+"l3g_im05_vk_recover_objective_s937320830",
+"l3g_im05_vk_recover_objective_s972997727"
+]
+},
+"l3g_im10_gel_recover_mode": {
+"max_s": 11.0,
+"median_s": 11.0,
+"n": 3,
+"ids": [
+"l3g_im10_gel_recover_mode_s800942658",
+"l3g_im10_gel_recover_mode_s656131230",
+"l3g_im10_gel_recover_mode_s877639906"
+]
+},
+"l3g_lw02_recover_not_hot": {
+"max_s": 361.0,
+"median_s": 304.0,
+"n": 3,
+"ids": [
+"l3g_lw02_recover_not_hot_s998857940",
+"l3g_lw02_recover_not_hot_s90009164",
+"l3g_lw02_recover_not_hot_s926490674"
+]
+},
+"l3g_lw04_recover_stuck_cap": {
+"max_s": 5.0,
+"median_s": 5.0,
+"n": 3,
+"ids": [
+"l3g_lw04_recover_stuck_cap_s21995334",
+"l3g_lw04_recover_stuck_cap_s198328002",
+"l3g_lw04_recover_stuck_cap_s648595818"
+]
+},
+"l3g_lw06_recover_rack_raised": {
+"max_s": 2.0,
+"median_s": 2.0,
+"n": 3,
+"ids": [
+"l3g_lw06_recover_rack_raised_s687930083",
+"l3g_lw06_recover_rack_raised_s436737798",
+"l3g_lw06_recover_rack_raised_s433954299"
+]
+},
+"l3g_lw08_recover_already_holding": {
+"max_s": 2.0,
+"median_s": 2.0,
+"n": 3,
+"ids": [
+"l3g_lw08_recover_already_holding_s284546940",
+"l3g_lw08_recover_already_holding_s500166086",
+"l3g_lw08_recover_already_holding_s976482891"
+]
+},
+"l3g_pm03_recover_lid_open": {
+"max_s": 10.0,
+"median_s": 10.0,
+"n": 3,
+"ids": [
+"l3g_pm03_recover_lid_open_s100579243",
+"l3g_pm03_recover_lid_open_s598362006",
+"l3g_pm03_recover_lid_open_s360389541"
+]
+},
+"l3g_pm04_recover_aw_verify": {
+"max_s": 1170.0,
+"median_s": 1160.0,
+"n": 3,
+"ids": [
+"l3g_pm04_recover_aw_verify_s565233579",
+"l3g_pm04_recover_aw_verify_s268701850",
+"l3g_pm04_recover_aw_verify_s57077755"
+]
+},
+"l3g_ps01_dls_warmup": {
+"max_s": 367.0,
+"median_s": 367.0,
+"n": 3,
+"ids": [
+"l3g_ps01_dls_warmup_s266603002",
+"l3g_ps01_dls_warmup_s460611086",
+"l3g_ps01_dls_warmup_s61196270"
+]
+},
+"l3g_ps04_ultrapyc_mass": {
+"max_s": 61.0,
+"median_s": 59.0,
+"n": 3,
+"ids": [
+"l3g_ps04_ultrapyc_mass_s685715029",
+"l3g_ps04_ultrapyc_mass_s890566811",
+"l3g_ps04_ultrapyc_mass_s834386715"
+]
+},
+"l3g_ps05_sigma_tare": {
+"max_s": 30.0,
+"median_s": 30.0,
+"n": 3,
+"ids": [
+"l3g_ps05_sigma_tare_s863342130",
+"l3g_ps05_sigma_tare_s241252473",
+"l3g_ps05_sigma_tare_s930176766"
+]
+},
+"l3g_ps08_porolux_recover": {
+"max_s": 29.0,
+"median_s": 29.0,
+"n": 3,
+"ids": [
+"l3g_ps08_porolux_recover_s839463317",
+"l3g_ps08_porolux_recover_s891058414",
+"l3g_ps08_porolux_recover_s840299925"
+]
+},
+"l3g_rx01_microwave_recover_lock": {
+"max_s": 729.0,
+"median_s": 381.0,
+"n": 3,
+"ids": [
+"l3g_rx01_microwave_recover_lock_s822524636",
+"l3g_rx01_microwave_recover_lock_s212092828",
+"l3g_rx01_microwave_recover_lock_s771074325"
+]
+},
+"l3g_rx03_photoredox_recover_lid": {
+"max_s": 1200.0,
+"median_s": 300.0,
+"n": 3,
+"ids": [
+"l3g_rx03_photoredox_recover_lid_s144150126",
+"l3g_rx03_photoredox_recover_lid_s130003269",
+"l3g_rx03_photoredox_recover_lid_s544402499"
+]
+},
+"l3g_rx04_parr_heat_cool_open": {
+"max_s": 3370.0,
+"median_s": 3070.0,
+"n": 3,
+"ids": [
+"l3g_rx04_parr_heat_cool_open_s176729998",
+"l3g_rx04_parr_heat_cool_open_s193217406",
+"l3g_rx04_parr_heat_cool_open_s188064594"
+]
+},
+"l3g_rx06_hcube_recover_water_lid": {
+"max_s": 600.0,
+"median_s": 600.0,
+"n": 3,
+"ids": [
+"l3g_rx06_hcube_recover_water_lid_s212882583",
+"l3g_rx06_hcube_recover_water_lid_s445352010",
+"l3g_rx06_hcube_recover_water_lid_s757851434"
+]
+},
+"l3g_rx09_rc1_recover_limit": {
+"max_s": 1115.0,
+"median_s": 980.0,
+"n": 3,
+"ids": [
+"l3g_rx09_rc1_recover_limit_s467097230",
+"l3g_rx09_rc1_recover_limit_s751233163",
+"l3g_rx09_rc1_recover_limit_s67424843"
+]
+},
+"l3g_sp02_cd_blank_purge": {
+"max_s": 82.0,
+"median_s": 35.0,
+"n": 3,
+"ids": [
+"l3g_sp02_cd_blank_purge_s687476361",
+"l3g_sp02_cd_blank_purge_s133865320",
+"l3g_sp02_cd_blank_purge_s542020531"
+]
+},
+"l3g_sp04_ftir_atr": {
+"max_s": 160.0,
+"median_s": 160.0,
+"n": 3,
+"ids": [
+"l3g_sp04_ftir_atr_s403409765",
+"l3g_sp04_ftir_atr_s367721296",
+"l3g_sp04_ftir_atr_s34083220"
+]
+},
+"l3g_sp05_nmr_window": {
+"max_s": 48.0,
+"median_s": 4.0,
+"n": 3,
+"ids": [
+"l3g_sp05_nmr_window_s850091397",
+"l3g_sp05_nmr_window_s291192055",
+"l3g_sp05_nmr_window_s970224812"
+]
+},
+"l3g_sp06_press_recover_guard_valve": {
+"max_s": 51.5,
+"median_s": 47.0,
+"n": 3,
+"ids": [
+"l3g_sp06_press_recover_guard_valve_s409064702",
+"l3g_sp06_press_recover_guard_valve_s864379649",
+"l3g_sp06_press_recover_guard_valve_s323722951"
+]
+},
+"l3g_sp07_fusion_recover_door": {
+"max_s": 2281.0,
+"median_s": 2262.0,
+"n": 3,
+"ids": [
+"l3g_sp07_fusion_recover_door_s928086230",
+"l3g_sp07_fusion_recover_door_s486397658",
+"l3g_sp07_fusion_recover_door_s74501282"
+]
+},
+"l3g_st02_pxrd_recover": {
+"max_s": 602.0,
+"median_s": 176.0,
+"n": 3,
+"ids": [
+"l3g_st02_pxrd_recover_s679310636",
+"l3g_st02_pxrd_recover_s144636658",
+"l3g_st02_pxrd_recover_s968082061"
+]
+},
+"l3g_st05_saxs_recover_vacuum": {
+"max_s": 210.0,
+"median_s": 205.0,
+"n": 3,
+"ids": [
+"l3g_st05_saxs_recover_vacuum_s359153039",
+"l3g_st05_saxs_recover_vacuum_s31666017",
+"l3g_st05_saxs_recover_vacuum_s276569916"
+]
+},
+"l3g_st08_scxrd_recover_source": {
+"max_s": 670.0,
+"median_s": 430.0,
+"n": 3,
+"ids": [
+"l3g_st08_scxrd_recover_source_s4545102",
+"l3g_st08_scxrd_recover_source_s963679724",
+"l3g_st08_scxrd_recover_source_s546093859"
+]
+},
+"l3g_t06_tip_capacity_recovery": {
+"max_s": 9.088,
+"median_s": 7.686,
+"n": 3,
+"ids": [
+"l3g_t06_tip_capacity_recovery_s863123551",
+"l3g_t06_tip_capacity_recovery_s439803068",
+"l3g_t06_tip_capacity_recovery_s490905438"
+]
+},
+"l3g_t07_empty_source_recovery": {
+"max_s": 8.416,
+"median_s": 8.361,
+"n": 3,
+"ids": [
+"l3g_t07_empty_source_recovery_s153171584",
+"l3g_t07_empty_source_recovery_s236951300",
+"l3g_t07_empty_source_recovery_s452391729"
+]
+},
+"l3g_t08_tip_lost_recovery": {
+"max_s": 8.088,
+"median_s": 6.991,
+"n": 3,
+"ids": [
+"l3g_t08_tip_lost_recovery_s258827510",
+"l3g_t08_tip_lost_recovery_s952011959",
+"l3g_t08_tip_lost_recovery_s766962883"
+]
+},
+"l3g_t09_busy_wait": {
+"max_s": 152.399,
+"median_s": 92.349,
+"n": 3,
+"ids": [
+"l3g_t09_busy_wait_s103431475",
+"l3g_t09_busy_wait_s114295896",
+"l3g_t09_busy_wait_s527591922"
+]
+},
+"l3g_ta02_tga_recover_furnace": {
+"max_s": 3708.0,
+"median_s": 1438.0,
+"n": 3,
+"ids": [
+"l3g_ta02_tga_recover_furnace_s61431057",
+"l3g_ta02_tga_recover_furnace_s657242546",
+"l3g_ta02_tga_recover_furnace_s942793235"
+]
+},
+"l3g_ta03_dma_recover_air": {
+"max_s": 17.0,
+"median_s": 17.0,
+"n": 3,
+"ids": [
+"l3g_ta03_dma_recover_air_s927825999",
+"l3g_ta03_dma_recover_air_s954047847",
+"l3g_ta03_dma_recover_air_s28943559"
+]
+},
+"l3g_ta05_lfa_recover_detector": {
+"max_s": 1456.0,
+"median_s": 1056.0,
+"n": 3,
+"ids": [
+"l3g_ta05_lfa_recover_detector_s70469028",
+"l3g_ta05_lfa_recover_detector_s948885665",
+"l3g_ta05_lfa_recover_detector_s756014157"
+]
+},
+"l3g_ta06_tps_conductivity": {
+"max_s": 10.0,
+"median_s": 10.0,
+"n": 3,
+"ids": [
+"l3g_ta06_tps_conductivity_s115031656",
+"l3g_ta06_tps_conductivity_s286645957",
+"l3g_ta06_tps_conductivity_s125286982"
+]
+},
+"l3g_ta09_c6000_recover_mode": {
+"max_s": 910.0,
+"median_s": 910.0,
+"n": 3,
+"ids": [
+"l3g_ta09_c6000_recover_mode_s356550071",
+"l3g_ta09_c6000_recover_mode_s254591481",
+"l3g_ta09_c6000_recover_mode_s442257585"
+]
+},
+"l3g_ta10_dsc_recover_hot_cell": {
+"max_s": 494.0,
+"median_s": 494.0,
+"n": 3,
+"ids": [
+"l3g_ta10_dsc_recover_hot_cell_s723552170",
+"l3g_ta10_dsc_recover_hot_cell_s358078245",
+"l3g_ta10_dsc_recover_hot_cell_s269573276"
+]
+},
+"l3g_th01_circulator_remote": {
+"max_s": 780.0,
+"median_s": 500.0,
+"n": 3,
+"ids": [
+"l3g_th01_circulator_remote_s119887566",
+"l3g_th01_circulator_remote_s456619468",
+"l3g_th01_circulator_remote_s859984918"
+]
+},
+"l3g_th04_recover_safety_limit": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l3g_th04_recover_safety_limit_s33397633",
+"l3g_th04_recover_safety_limit_s622818091",
+"l3g_th04_recover_safety_limit_s899459077"
+]
+},
+"l3g_th05_recover_power_off": {
+"max_s": 0.0,
+"median_s": 0.0,
+"n": 3,
+"ids": [
+"l3g_th05_recover_power_off_s780850207",
+"l3g_th05_recover_power_off_s173277540",
+"l3g_th05_recover_power_off_s926334408"
+]
+},
+"l3g_thin02_dmt152_recover_off": {
+"max_s": 60.0,
+"median_s": 60.0,
+"n": 3,
+"ids": [
+"l3g_thin02_dmt152_recover_off_s692057942",
+"l3g_thin02_dmt152_recover_off_s794732279",
+"l3g_thin02_dmt152_recover_off_s687673922"
+]
+},
+"l3g_thin06_libertyblue_run": {
+"max_s": 128.0,
+"median_s": 128.0,
+"n": 3,
+"ids": [
+"l3g_thin06_libertyblue_run_s840629130",
+"l3g_thin06_libertyblue_run_s333179826",
+"l3g_thin06_libertyblue_run_s784431520"
+]
+},
+"l3g_thin07_oligosynt_run": {
+"max_s": 85.0,
+"median_s": 85.0,
+"n": 3,
+"ids": [
+"l3g_thin07_oligosynt_run_s36459942",
+"l3g_thin07_oligosynt_run_s662924109",
+"l3g_thin07_oligosynt_run_s972006765"
+]
+},
+"l4_acid_assay_ph": {
+"max_s": 877.174,
+"median_s": 797.174,
+"n": 3,
+"ids": [
+"l4_acid_assay_ph_s715328855",
+"l4_acid_assay_ph_s318999068",
+"l4_acid_assay_ph_s988763886"
+]
+},
+"l4_acid_base_extraction": {
+"max_s": 2822.896,
+"median_s": 2821.365,
+"n": 3,
+"ids": [
+"l4_acid_base_extraction_s713225300",
+"l4_acid_base_extraction_s860429545",
+"l4_acid_base_extraction_s271539402"
+]
+},
+"l4_acid_insoluble": {
+"max_s": 18361.934,
+"median_s": 18361.904,
+"n": 3,
+"ids": [
+"l4_acid_insoluble_s701535440",
+"l4_acid_insoluble_s94664948",
+"l4_acid_insoluble_s896045896"
+]
+},
+"l4_af4_peg_size": {
+"max_s": 4714.0,
+"median_s": 4714.0,
+"n": 3,
+"ids": [
+"l4_af4_peg_size_s140767534",
+"l4_af4_peg_size_s566061103",
+"l4_af4_peg_size_s443897433"
+]
+},
+"l4_air_stripping": {
+"max_s": 3297.0,
+"median_s": 3297.0,
+"n": 3,
+"ids": [
+"l4_air_stripping_s113622028",
+"l4_air_stripping_s264226636",
+"l4_air_stripping_s842948862"
+]
+},
+"l4_arc_screening": {
+"max_s": 47262.2,
+"median_s": 44862.2,
+"n": 3,
+"ids": [
+"l4_arc_screening_s393283405",
+"l4_arc_screening_s217332063",
+"l4_arc_screening_s59412622"
+]
+},
+"l4_ash_content": {
+"max_s": 12823.0,
+"median_s": 12823.0,
+"n": 3,
+"ids": [
+"l4_ash_content_s614694054",
+"l4_ash_content_s96772049",
+"l4_ash_content_s403130367"
+]
+},
+"l4_aw_target": {
+"max_s": 1313.499,
+"median_s": 1313.323,
+"n": 3,
+"ids": [
+"l4_aw_target_s148249840",
+"l4_aw_target_s357166167",
+"l4_aw_target_s578947392"
+]
+},
+"l4_blend_density": {
+"max_s": 359.0,
+"median_s": 359.0,
+"n": 3,
+"ids": [
+"l4_blend_density_s666606299",
+"l4_blend_density_s977138106",
+"l4_blend_density_s118989543"
+]
+},
+"l4_brine_conductometry": {
+"max_s": 880.0,
+"median_s": 880.0,
+"n": 3,
+"ids": [
+"l4_brine_conductometry_s902729345",
+"l4_brine_conductometry_s233006586",
+"l4_brine_conductometry_s47779062"
+]
+},
+"l4_bsc_aliquot": {
+"max_s": 1195.0,
+"median_s": 1195.0,
+"n": 3,
+"ids": [
+"l4_bsc_aliquot_s998698063",
+"l4_bsc_aliquot_s546589314",
+"l4_bsc_aliquot_s370236981"
+]
+},
+"l4_calcine_product": {
+"max_s": 10726.0,
+"median_s": 9876.0,
+"n": 3,
+"ids": [
+"l4_calcine_product_s838014735",
+"l4_calcine_product_s578853939",
+"l4_calcine_product_s124343659"
+]
+},
+"l4_cd_ee": {
+"max_s": 1347.031,
+"median_s": 1347.031,
+"n": 3,
+"ids": [
+"l4_cd_ee_s146128240",
+"l4_cd_ee_s197137368",
+"l4_cd_ee_s657005743"
+]
+},
+"l4_ce_benzoate_addition": {
+"max_s": 3168.0,
+"median_s": 3168.0,
+"n": 3,
+"ids": [
+"l4_ce_benzoate_addition_s96920627",
+"l4_ce_benzoate_addition_s939226919",
+"l4_ce_benzoate_addition_s167042977"
+]
+},
+"l4_cem_vapour_dose": {
+"max_s": 1849.0,
+"median_s": 1747.0,
+"n": 3,
+"ids": [
+"l4_cem_vapour_dose_s957402161",
+"l4_cem_vapour_dose_s396204978",
+"l4_cem_vapour_dose_s15929761"
+]
+},
+"l4_climate_uptake": {
+"max_s": 21224.0,
+"median_s": 17624.0,
+"n": 3,
+"ids": [
+"l4_climate_uptake_s708715902",
+"l4_climate_uptake_s45686003",
+"l4_climate_uptake_s966441203"
+]
+},
+"l4_combustion_dry": {
+"max_s": 4670.0,
+"median_s": 4640.0,
+"n": 3,
+"ids": [
+"l4_combustion_dry_s873518267",
+"l4_combustion_dry_s279619795",
+"l4_combustion_dry_s204619477"
+]
+},
+"l4_cpc_isolate": {
+"max_s": 11300.677,
+"median_s": 10600.684,
+"n": 3,
+"ids": [
+"l4_cpc_isolate_s906190091",
+"l4_cpc_isolate_s83895147",
+"l4_cpc_isolate_s529435949"
+]
+},
+"l4_crystal_identity": {
+"max_s": 3309.0,
+"median_s": 1719.0,
+"n": 3,
+"ids": [
+"l4_crystal_identity_s896424650",
+"l4_crystal_identity_s927829490",
+"l4_crystal_identity_s739993630"
+]
+},
+"l4_crystallization_temperature": {
+"max_s": 10889.156,
+"median_s": 10809.15,
+"n": 3,
+"ids": [
+"l4_crystallization_temperature_s577329750",
+"l4_crystallization_temperature_s784955474",
+"l4_crystallization_temperature_s709206907"
+]
+},
+"l4_cv_ferrocene": {
+"max_s": 1639.38,
+"median_s": 1212.668,
+"n": 3,
+"ids": [
+"l4_cv_ferrocene_s965708696",
+"l4_cv_ferrocene_s629726595",
+"l4_cv_ferrocene_s977092009"
+]
+},
+"l4_distill_azeotrope": {
+"max_s": 5824.897,
+"median_s": 5784.407,
+"n": 3,
+"ids": [
+"l4_distill_azeotrope_s176798526",
+"l4_distill_azeotrope_s884373059",
+"l4_distill_azeotrope_s448140074"
+]
+},
+"l4_distill_fractionate": {
+"max_s": 14813.0,
+"median_s": 10173.0,
+"n": 3,
+"ids": [
+"l4_distill_fractionate_s584531211",
+"l4_distill_fractionate_s922103939",
+"l4_distill_fractionate_s97298961"
+]
+},
+"l4_distill_kdl_purify": {
+"max_s": 3690.151,
+"median_s": 3690.008,
+"n": 3,
+"ids": [
+"l4_distill_kdl_purify_s906696067",
+"l4_distill_kdl_purify_s815979451",
+"l4_distill_kdl_purify_s264718625"
+]
+},
+"l4_dls_sol": {
+"max_s": 902.145,
+"median_s": 902.145,
+"n": 3,
+"ids": [
+"l4_dls_sol_s406439509",
+"l4_dls_sol_s437434414",
+"l4_dls_sol_s41484104"
+]
+},
+"l4_dry_and_melt": {
+"max_s": 12610.0,
+"median_s": 12610.0,
+"n": 3,
+"ids": [
+"l4_dry_and_melt_s645133063",
+"l4_dry_and_melt_s479298445",
+"l4_dry_and_melt_s688008353"
+]
+},
+"l4_dry_yield": {
+"max_s": 4116.0,
+"median_s": 4116.0,
+"n": 3,
+"ids": [
+"l4_dry_yield_s72444413",
+"l4_dry_yield_s886314518",
+"l4_dry_yield_s336358393"
+]
+},
+"l4_dsc_purity": {
+"max_s": 5908.0,
+"median_s": 5908.0,
+"n": 3,
+"ids": [
+"l4_dsc_purity_s236254972",
+"l4_dsc_purity_s257234877",
+"l4_dsc_purity_s881250561"
+]
+},
+"l4_ed_desalt": {
+"max_s": 758.0,
+"median_s": 695.0,
+"n": 3,
+"ids": [
+"l4_ed_desalt_s472436355",
+"l4_ed_desalt_s490339199",
+"l4_ed_desalt_s316028934"
+]
+},
+"l4_eqcm_plating": {
+"max_s": 623.003,
+"median_s": 525.003,
+"n": 3,
+"ids": [
+"l4_eqcm_plating_s866537153",
+"l4_eqcm_plating_s314401729",
+"l4_eqcm_plating_s437936750"
+]
+},
+"l4_esterification_monitor": {
+"max_s": 5020.0,
+"median_s": 4257.0,
+"n": 3,
+"ids": [
+"l4_esterification_monitor_s723945657",
+"l4_esterification_monitor_s37891907",
+"l4_esterification_monitor_s865979042"
+]
+},
+"l4_evaporation_loss": {
+"max_s": 3750.0,
+"median_s": 3750.0,
+"n": 3,
+"ids": [
+"l4_evaporation_loss_s534343098",
+"l4_evaporation_loss_s894760502",
+"l4_evaporation_loss_s773359721"
+]
+},
+"l4_filter_recovery": {
+"max_s": 6055.242,
+"median_s": 6055.236,
+"n": 3,
+"ids": [
+"l4_filter_recovery_s31467158",
+"l4_filter_recovery_s511731415",
+"l4_filter_recovery_s271716314"
+]
+},
+"l4_flash_isolate": {
+"max_s": 8272.195,
+"median_s": 8272.06,
+"n": 3,
+"ids": [
+"l4_flash_isolate_s847672138",
+"l4_flash_isolate_s586314154",
+"l4_flash_isolate_s391688519"
+]
+},
+"l4_flow_conversion": {
+"max_s": 2729.0,
+"median_s": 2654.0,
+"n": 3,
+"ids": [
+"l4_flow_conversion_s27272560",
+"l4_flow_conversion_s222451152",
+"l4_flow_conversion_s807884993"
+]
+},
+"l4_fusion_loi": {
+"max_s": 3865.0,
+"median_s": 3865.0,
+"n": 3,
+"ids": [
+"l4_fusion_loi_s132661067",
+"l4_fusion_loi_s652694673",
+"l4_fusion_loi_s650612168"
+]
+},
+"l4_gc_calibration_curve": {
+"max_s": 4301.0,
+"median_s": 4301.0,
+"n": 3,
+"ids": [
+"l4_gc_calibration_curve_s525754759",
+"l4_gc_calibration_curve_s977872539",
+"l4_gc_calibration_curve_s407915166"
+]
+},
+"l4_gc_rrf_assay": {
+"max_s": 2042.0,
+"median_s": 2042.0,
+"n": 3,
+"ids": [
+"l4_gc_rrf_assay_s153078991",
+"l4_gc_rrf_assay_s818345808",
+"l4_gc_rrf_assay_s51204352"
+]
+},
+"l4_gpc_mw": {
+"max_s": 1324.0,
+"median_s": 1324.0,
+"n": 3,
+"ids": [
+"l4_gpc_mw_s449370691",
+"l4_gpc_mw_s364065902",
+"l4_gpc_mw_s220333345"
+]
+},
+"l4_granulate_size": {
+"max_s": 6860.0,
+"median_s": 5600.0,
+"n": 3,
+"ids": [
+"l4_granulate_size_s362205980",
+"l4_granulate_size_s526750769",
+"l4_granulate_size_s266277556"
+]
+},
+"l4_hcube_hydrogenation": {
+"max_s": 6905.309,
+"median_s": 6824.309,
+"n": 3,
+"ids": [
+"l4_hcube_hydrogenation_s259596241",
+"l4_hcube_hydrogenation_s731474628",
+"l4_hcube_hydrogenation_s598054649"
+]
+},
+"l4_hme_blend": {
+"max_s": 2700.0,
+"median_s": 2700.0,
+"n": 3,
+"ids": [
+"l4_hme_blend_s697354730",
+"l4_hme_blend_s726255844",
+"l4_hme_blend_s584768538"
+]
+},
+"l4_hood_dilution": {
+"max_s": 331.026,
+"median_s": 331.026,
+"n": 3,
+"ids": [
+"l4_hood_dilution_s658556806",
+"l4_hood_dilution_s557759711",
+"l4_hood_dilution_s271460969"
+]
+},
+"l4_hot_filtration": {
+"max_s": 11272.569,
+"median_s": 11271.331,
+"n": 3,
+"ids": [
+"l4_hot_filtration_s173491507",
+"l4_hot_filtration_s8054512",
+"l4_hot_filtration_s819409763"
+]
+},
+"l4_hotplate_recrystallization": {
+"max_s": 10340.357,
+"median_s": 10332.945,
+"n": 3,
+"ids": [
+"l4_hotplate_recrystallization_s970973242",
+"l4_hotplate_recrystallization_s262622786",
+"l4_hotplate_recrystallization_s452131942"
+]
+},
+"l4_hplc_caffeine_assay": {
+"max_s": 4107.021,
+"median_s": 4107.021,
+"n": 3,
+"ids": [
+"l4_hplc_caffeine_assay_s157379102",
+"l4_hplc_caffeine_assay_s149107514",
+"l4_hplc_caffeine_assay_s388654836"
+]
+},
+"l4_hplc_hydrolysis_kinetics": {
+"max_s": 11154.0,
+"median_s": 5154.0,
+"n": 3,
+"ids": [
+"l4_hplc_hydrolysis_kinetics_s438354768",
+"l4_hplc_hydrolysis_kinetics_s258142720",
+"l4_hplc_hydrolysis_kinetics_s530345906"
+]
+},
+"l4_ic_water_anions": {
+"max_s": 3505.0,
+"median_s": 3505.0,
+"n": 3,
+"ids": [
+"l4_ic_water_anions_s216295769",
+"l4_ic_water_anions_s36187173",
+"l4_ic_water_anions_s595896556"
+]
+},
+"l4_identify_and_recrystallize": {
+"max_s": 12796.212,
+"median_s": 12795.388,
+"n": 3,
+"ids": [
+"l4_identify_and_recrystallize_s851060519",
+"l4_identify_and_recrystallize_s869062733",
+"l4_identify_and_recrystallize_s128494487"
+]
+},
+"l4_identify_liquid": {
+"max_s": 1937.0,
+"median_s": 1937.0,
+"n": 3,
+"ids": [
+"l4_identify_liquid_s565525656",
+"l4_identify_liquid_s553217900",
+"l4_identify_liquid_s904646055"
+]
+},
+"l4_identify_solid": {
+"max_s": 3979.0,
+"median_s": 2438.0,
+"n": 3,
+"ids": [
+"l4_identify_solid_s798616625",
+"l4_identify_solid_s215556644",
+"l4_identify_solid_s654965930"
+]
+},
+"l4_ims_ethyl_acetate": {
+"max_s": 2215.0,
+"median_s": 2215.0,
+"n": 3,
+"ids": [
+"l4_ims_ethyl_acetate_s591442997",
+"l4_ims_ethyl_acetate_s811535342",
+"l4_ims_ethyl_acetate_s251908050"
+]
+},
+"l4_isotonic_solution": {
+"max_s": 1588.157,
+"median_s": 1587.608,
+"n": 3,
+"ids": [
+"l4_isotonic_solution_s82537552",
+"l4_isotonic_solution_s790089185",
+"l4_isotonic_solution_s664114295"
+]
+},
+"l4_kbr_ir_identify": {
+"max_s": 730.0,
+"median_s": 730.0,
+"n": 3,
+"ids": [
+"l4_kbr_ir_identify_s73519331",
+"l4_kbr_ir_identify_s200926713",
+"l4_kbr_ir_identify_s376788507"
+]
+},
+"l4_leak_hunt": {
+"max_s": 140.0,
+"median_s": 140.0,
+"n": 3,
+"ids": [
+"l4_leak_hunt_s308769060",
+"l4_leak_hunt_s153638146",
+"l4_leak_hunt_s769242761"
+]
+},
+"l4_leak_vacuum": {
+"max_s": 660.0,
+"median_s": 660.0,
+"n": 3,
+"ids": [
+"l4_leak_vacuum_s667209986",
+"l4_leak_vacuum_s628873157",
+"l4_leak_vacuum_s841236617"
+]
+},
+"l4_levich_copper": {
+"max_s": 360.023,
+"median_s": 301.07,
+"n": 3,
+"ids": [
+"l4_levich_copper_s271148528",
+"l4_levich_copper_s325382903",
+"l4_levich_copper_s939521482"
+]
+},
+"l4_liquid_identity": {
+"max_s": 271.0,
+"median_s": 271.0,
+"n": 3,
+"ids": [
+"l4_liquid_identity_s761793799",
+"l4_liquid_identity_s211189264",
+"l4_liquid_identity_s137727950"
+]
+},
+"l4_lod_watch_glass": {
+"max_s": 8358.0,
+"median_s": 8358.0,
+"n": 3,
+"ids": [
+"l4_lod_watch_glass_s529565626",
+"l4_lod_watch_glass_s717426416",
+"l4_lod_watch_glass_s204236042"
+]
+},
+"l4_loss_on_drying": {
+"max_s": 47489.0,
+"median_s": 32723.0,
+"n": 3,
+"ids": [
+"l4_loss_on_drying_s267946656",
+"l4_loss_on_drying_s860771890",
+"l4_loss_on_drying_s398026273"
+]
+},
+"l4_min_solvent": {
+"max_s": 13015.717,
+"median_s": 11613.441,
+"n": 3,
+"ids": [
+"l4_min_solvent_s915406214",
+"l4_min_solvent_s580049536",
+"l4_min_solvent_s625208069"
+]
+},
+"l4_mivac_dry_fractions": {
+"max_s": 2598.0,
+"median_s": 2598.0,
+"n": 3,
+"ids": [
+"l4_mivac_dry_fractions_s324065088",
+"l4_mivac_dry_fractions_s988830220",
+"l4_mivac_dry_fractions_s916601210"
+]
+},
+"l4_moisture_qc": {
+"max_s": 5290.0,
+"median_s": 4630.0,
+"n": 3,
+"ids": [
+"l4_moisture_qc_s288881268",
+"l4_moisture_qc_s501228178",
+"l4_moisture_qc_s676941046"
+]
+},
+"l4_mp_standard_check": {
+"max_s": 7686.0,
+"median_s": 7686.0,
+"n": 3,
+"ids": [
+"l4_mp_standard_check_s728506701",
+"l4_mp_standard_check_s554566594",
+"l4_mp_standard_check_s882508623"
+]
+},
+"l4_mw_ester_target": {
+"max_s": 6213.0,
+"median_s": 4813.0,
+"n": 3,
+"ids": [
+"l4_mw_ester_target_s592838806",
+"l4_mw_ester_target_s128454788",
+"l4_mw_ester_target_s473307522"
+]
+},
+"l4_mw_solvent_limit": {
+"max_s": 1410.0,
+"median_s": 1394.0,
+"n": 3,
+"ids": [
+"l4_mw_solvent_limit_s771391002",
+"l4_mw_solvent_limit_s859514224",
+"l4_mw_solvent_limit_s104026309"
+]
+},
+"l4_mw_sulfur_ic": {
+"max_s": 5558.014,
+"median_s": 5558.014,
+"n": 3,
+"ids": [
+"l4_mw_sulfur_ic_s265334027",
+"l4_mw_sulfur_ic_s182707021",
+"l4_mw_sulfur_ic_s220803279"
+]
+},
+"l4_mw_suzuki_is": {
+"max_s": 7111.0,
+"median_s": 7111.0,
+"n": 3,
+"ids": [
+"l4_mw_suzuki_is_s854901831",
+"l4_mw_suzuki_is_s288490901",
+"l4_mw_suzuki_is_s374889941"
+]
+},
+"l4_nox_dilution": {
+"max_s": 575.0,
+"median_s": 575.0,
+"n": 3,
+"ids": [
+"l4_nox_dilution_s185058808",
+"l4_nox_dilution_s16944995",
+"l4_nox_dilution_s934836088"
+]
+},
+"l4_np_size_target": {
+"max_s": 1393.0,
+"median_s": 1393.0,
+"n": 3,
+"ids": [
+"l4_np_size_target_s207958997",
+"l4_np_size_target_s22579501",
+"l4_np_size_target_s325711864"
+]
+},
+"l4_oven_dry_constant": {
+"max_s": 9974.0,
+"median_s": 9974.0,
+"n": 3,
+"ids": [
+"l4_oven_dry_constant_s856230893",
+"l4_oven_dry_constant_s383594492",
+"l4_oven_dry_constant_s971101930"
+]
+},
+"l4_parr_h2_charge": {
+"max_s": 769.0,
+"median_s": 769.0,
+"n": 3,
+"ids": [
+"l4_parr_h2_charge_s847388241",
+"l4_parr_h2_charge_s521513875",
+"l4_parr_h2_charge_s536729417"
+]
+},
+"l4_parr_uptake": {
+"max_s": 12733.0,
+"median_s": 12733.0,
+"n": 3,
+"ids": [
+"l4_parr_uptake_s875160261",
+"l4_parr_uptake_s954097104",
+"l4_parr_uptake_s470777373"
+]
+},
+"l4_plating_charge": {
+"max_s": 1809.0,
+"median_s": 1306.0,
+"n": 3,
+"ids": [
+"l4_plating_charge_s682524752",
+"l4_plating_charge_s52047549",
+"l4_plating_charge_s109193871"
+]
+},
+"l4_quantitative_transfer": {
+"max_s": 7001.67,
+"median_s": 7001.498,
+"n": 3,
+"ids": [
+"l4_quantitative_transfer_s625070834",
+"l4_quantitative_transfer_s471920065",
+"l4_quantitative_transfer_s377836898"
+]
+},
+"l4_quantos_head_swap": {
+"max_s": 389.0,
+"median_s": 375.0,
+"n": 3,
+"ids": [
+"l4_quantos_head_swap_s870881394",
+"l4_quantos_head_swap_s359239292",
+"l4_quantos_head_swap_s832487123"
+]
+},
+"l4_quinine_fluorescence": {
+"max_s": 1287.024,
+"median_s": 1287.024,
+"n": 3,
+"ids": [
+"l4_quinine_fluorescence_s844800058",
+"l4_quinine_fluorescence_s370844835",
+"l4_quinine_fluorescence_s793304890"
+]
+},
+"l4_rack_aliquot": {
+"max_s": 481.0,
+"median_s": 481.0,
+"n": 3,
+"ids": [
+"l4_rack_aliquot_s88759068",
+"l4_rack_aliquot_s285287599",
+"l4_rack_aliquot_s661314227"
+]
+},
+"l4_raman_identity": {
+"max_s": 774.0,
+"median_s": 774.0,
+"n": 3,
+"ids": [
+"l4_raman_identity_s385378077",
+"l4_raman_identity_s90805755",
+"l4_raman_identity_s623727239"
+]
+},
+"l4_rc1_anhydride_assay": {
+"max_s": 12539.321,
+"median_s": 12539.321,
+"n": 3,
+"ids": [
+"l4_rc1_anhydride_assay_s666896093",
+"l4_rc1_anhydride_assay_s160170770",
+"l4_rc1_anhydride_assay_s33464654"
+]
+},
+"l4_rc1_dosing_time": {
+"max_s": 10637.13,
+"median_s": 10627.844,
+"n": 3,
+"ids": [
+"l4_rc1_dosing_time_s216252417",
+"l4_rc1_dosing_time_s313745725",
+"l4_rc1_dosing_time_s66503113"
+]
+},
+"l4_reaction_monitor_gc": {
+"max_s": 5438.0,
+"median_s": 5438.0,
+"n": 3,
+"ids": [
+"l4_reaction_monitor_gc_s213858023",
+"l4_reaction_monitor_gc_s369635497",
+"l4_reaction_monitor_gc_s650464226"
+]
+},
+"l4_reagent_qc": {
+"max_s": 1065.0,
+"median_s": 1065.0,
+"n": 3,
+"ids": [
+"l4_reagent_qc_s941129778",
+"l4_reagent_qc_s865032932",
+"l4_reagent_qc_s43938436"
+]
+},
+"l4_recrystallize_mp": {
+"max_s": 11323.096,
+"median_s": 11320.195,
+"n": 3,
+"ids": [
+"l4_recrystallize_mp_s940180794",
+"l4_recrystallize_mp_s250570158",
+"l4_recrystallize_mp_s537721756"
+]
+},
+"l4_rotavap_concentrate": {
+"max_s": 1629.0,
+"median_s": 1449.0,
+"n": 3,
+"ids": [
+"l4_rotavap_concentrate_s110606695",
+"l4_rotavap_concentrate_s77238634",
+"l4_rotavap_concentrate_s693779402"
+]
+},
+"l4_rotavap_gentle": {
+"max_s": 1277.0,
+"median_s": 1217.0,
+"n": 3,
+"ids": [
+"l4_rotavap_gentle_s12175832",
+"l4_rotavap_gentle_s138498926",
+"l4_rotavap_gentle_s886986074"
+]
+},
+"l4_rotavap_recover": {
+"max_s": 1602.077,
+"median_s": 1238.047,
+"n": 3,
+"ids": [
+"l4_rotavap_recover_s285548757",
+"l4_rotavap_recover_s75675859",
+"l4_rotavap_recover_s744458425"
+]
+},
+"l4_salt_storage": {
+"max_s": 6798.0,
+"median_s": 4323.0,
+"n": 3,
+"ids": [
+"l4_salt_storage_s732719251",
+"l4_salt_storage_s830079880",
+"l4_salt_storage_s515178426"
+]
+},
+"l4_saponification_rate": {
+"max_s": 2843.0,
+"median_s": 2843.0,
+"n": 3,
+"ids": [
+"l4_saponification_rate_s434342344",
+"l4_saponification_rate_s909043460",
+"l4_saponification_rate_s302637616"
+]
+},
+"l4_scintillator_identity": {
+"max_s": 298.0,
+"median_s": 298.0,
+"n": 3,
+"ids": [
+"l4_scintillator_identity_s206060142",
+"l4_scintillator_identity_s741907941",
+"l4_scintillator_identity_s594044954"
+]
+},
+"l4_sfc_vanillin": {
+"max_s": 3369.0,
+"median_s": 3369.0,
+"n": 3,
+"ids": [
+"l4_sfc_vanillin_s866938895",
+"l4_sfc_vanillin_s225117484",
+"l4_sfc_vanillin_s755606534"
+]
+},
+"l4_sfe_caffeine": {
+"max_s": 3966.0,
+"median_s": 3966.0,
+"n": 3,
+"ids": [
+"l4_sfe_caffeine_s577582435",
+"l4_sfe_caffeine_s662619428",
+"l4_sfe_caffeine_s232819613"
+]
+},
+"l4_size_bet": {
+"max_s": 489.0,
+"median_s": 464.0,
+"n": 3,
+"ids": [
+"l4_size_bet_s745175949",
+"l4_size_bet_s869349063",
+"l4_size_bet_s502959960"
+]
+},
+"l4_size_stokes": {
+"max_s": 1755.915,
+"median_s": 1437.605,
+"n": 3,
+"ids": [
+"l4_size_stokes_s220510883",
+"l4_size_stokes_s483755676",
+"l4_size_stokes_s668325624"
+]
+},
+"l4_solubility_gravimetric": {
+"max_s": 6494.0,
+"median_s": 6339.0,
+"n": 3,
+"ids": [
+"l4_solubility_gravimetric_s982605033",
+"l4_solubility_gravimetric_s804563363",
+"l4_solubility_gravimetric_s268450511"
+]
+},
+"l4_spe_cleanup_gc": {
+"max_s": 2542.0,
+"median_s": 2445.0,
+"n": 3,
+"ids": [
+"l4_spe_cleanup_gc_s432507327",
+"l4_spe_cleanup_gc_s438557705",
+"l4_spe_cleanup_gc_s903501983"
+]
+},
+"l4_sucrose_assay": {
+"max_s": 781.603,
+"median_s": 781.603,
+"n": 3,
+"ids": [
+"l4_sucrose_assay_s837034071",
+"l4_sucrose_assay_s182889507",
+"l4_sucrose_assay_s952993468"
+]
+},
+"l4_sx20_vitamin_c": {
+"max_s": 1251.0,
+"median_s": 1251.0,
+"n": 3,
+"ids": [
+"l4_sx20_vitamin_c_s24918348",
+"l4_sx20_vitamin_c_s834583611",
+"l4_sx20_vitamin_c_s609250909"
+]
+},
+"l4_tam_stability": {
+"max_s": 17805.0,
+"median_s": 17795.0,
+"n": 3,
+"ids": [
+"l4_tam_stability_s51124497",
+"l4_tam_stability_s800838942",
+"l4_tam_stability_s780488784"
+]
+},
+"l4_tff_concentrate": {
+"max_s": 5523.553,
+"median_s": 4996.553,
+"n": 3,
+"ids": [
+"l4_tff_concentrate_s938235182",
+"l4_tff_concentrate_s403664596",
+"l4_tff_concentrate_s173326903"
+]
+},
+"l4_thaw_assay": {
+"max_s": 689.0,
+"median_s": 689.0,
+"n": 3,
+"ids": [
+"l4_thaw_assay_s553143934",
+"l4_thaw_assay_s644757621",
+"l4_thaw_assay_s574593039"
+]
+},
+"l4_tlc_biphenyl": {
+"max_s": 2842.628,
+"median_s": 2842.628,
+"n": 3,
+"ids": [
+"l4_tlc_biphenyl_s812799667",
+"l4_tlc_biphenyl_s139939574",
+"l4_tlc_biphenyl_s381062482"
+]
+},
+"l4_trace_moisture": {
+"max_s": 1691.0,
+"median_s": 1691.0,
+"n": 3,
+"ids": [
+"l4_trace_moisture_s311620260",
+"l4_trace_moisture_s248117673",
+"l4_trace_moisture_s840375805"
+]
+},
+"l4_tube_reduction": {
+"max_s": 16439.0,
+"median_s": 16439.0,
+"n": 3,
+"ids": [
+"l4_tube_reduction_s589533342",
+"l4_tube_reduction_s187099657",
+"l4_tube_reduction_s848340980"
+]
+},
+"l4_uv_organic_sulfur": {
+"max_s": 7714.0,
+"median_s": 7714.0,
+"n": 3,
+"ids": [
+"l4_uv_organic_sulfur_s730067292",
+"l4_uv_organic_sulfur_s217234946",
+"l4_uv_organic_sulfur_s830134618"
+]
+},
+"l4_wet_standard": {
+"max_s": 13969.0,
+"median_s": 228.0,
+"n": 3,
+"ids": [
+"l4_wet_standard_s567917116",
+"l4_wet_standard_s877235510",
+"l4_wet_standard_s991940266"
+]
+},
+"l4_xrd_tga_identify": {
+"max_s": 5114.0,
+"median_s": 5114.0,
+"n": 3,
+"ids": [
+"l4_xrd_tga_identify_s660168680",
+"l4_xrd_tga_identify_s666494992",
+"l4_xrd_tga_identify_s944720312"
+]
+}
+}

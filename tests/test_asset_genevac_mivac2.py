@@ -113,4 +113,35 @@ class ControlPanelFunctions(unittest.TestCase):
   r.invoke('run.start',mode='auto');r.step(30.);self.assertEqual(r.phase,'succeeded');self.assertTrue(r.preheat)        # the latch keeps the chamber warm between runs
   r.invoke('preheat.set',on=False);self.assertFalse(r.preheat_latched);r.invoke('preheat.set',on=True,latched=True);r.invoke('power.set',enabled=False);self.assertFalse(r.preheat or r.preheat_latched)
   with self.assertRaisesRegex(ActionRejected,'PRECONDITION_FAILED'):r.invoke('preheat.set',on=True)
+ def test_fix_round_i_start_after_a_finished_run(self):
+  # fix (2026-10-27): 'succeeded' / 'failed' (no self-check code) do not block the next start; the new run counts from 0
+  r=prepared(method=dict(METHOD_EXAMPLE,duration_s=20.,timeout_s=1000.));r.invoke('run.start',mode='auto');r.step(30.);self.assertEqual(r.phase,'succeeded')
+  r.invoke('run.start',mode='auto');self.assertEqual((r.phase,r.elapsed_s),('running',0.));r.step(10.);self.assertEqual(r.phase,'running');r.step(15.);self.assertEqual(r.phase,'succeeded');MiVacTests.conserve(self,r)
+  r.invoke('fault.inject',code='Er04');MiVacTests.reject_unchanged(self,r,'run.start',dict(mode='auto'))      # a self-check code still needs the power cycle
+class FixRoundITubeRotor(unittest.TestCase):
+ # fix (2026-10-27, 1.3.0): JetRotor DRC-15CCT-012 (12 x 15 mL conical tubes, brochure 04-5524 PDF p.9) loaded by the host from the
+ # world's tubes (load_tubes); balance within 10 g (manual PDF p.5); the world evaporates, the runtime books the decrease to trap / exhaust
+ def rig(self):
+  r=GenevacMivac2Runtime('mivac_t');r.invoke('plant.configure',**PLANT_EXAMPLE);r.invoke('rotor.configure',configuration='jetrotor_15cct_012',accessory_compatibility_reviewed=True)
+  r.invoke('method.configure',**dict(METHOD_EXAMPLE,duration_s=600.,timeout_s=1000.));return r
+ def tubes(self,mol):
+  return [dict(position=1,tare_mass_kg=.0065,nonvolatile_mass_kg=.0001,species=[dict(substance_id='methanol',amount_mol=mol)]),
+          dict(position=7,tare_mass_kg=.0065,nonvolatile_mass_kg=0.,species=[dict(substance_id='methanol',amount_mol=.1)])]
+ def test_plate_samples_only_for_the_plate_rotor(self):
+  r=self.rig()
+  with self.assertRaisesRegex(ActionRejected,'PRECONDITION_FAILED'):r.invoke('sample.configure',**example_sample())
+  with self.assertRaises(ValueError):prepared().load_tubes(self.tubes(.1))                      # the plate rotor takes no tubes
+ def test_world_load_balance_and_trap(self):
+  r=self.rig();r.load_tubes(self.tubes(.1));v=r.read('evaluator')
+  self.assertTrue(v['sample.configured']);self.assertEqual(v['output.remaining_fraction'],1.)
+  r.load_tubes(self.tubes(.5));self.assertFalse(r._balanced())                                 # 0.4 mol = 12.8 g of methanol more in tube 1: > 10 g
+  r.load_tubes(self.tubes(.2));self.assertTrue(r._balanced())                                 # 3.2 g: within 10 g
+  r.invoke('lid.set_open',open=False);r.invoke('power.set',enabled=True);r.invoke('acquisition.start');r.step(30.)
+  before=r._mass('captured_mol')+r._mass('exhaust_mol');self.assertAlmostEqual(before,0.,places=15)   # no own evaporation of world tubes
+  r.load_tubes(self.tubes(.15))                                                                # the world evaporated 0.05 mol from tube 1
+  self.assertAlmostEqual(sum(x['captured_mol']+x['exhaust_mol'] for x in r.records),.05,places=12)
+  self.assertAlmostEqual(r._fraction(),.25/.3,places=12)
+  with self.assertRaises(ValueError):r.load_tubes(self.tubes(.15)[:1])                         # no tube taken out during a run
+  r.load_tubes([dict(t,species=[dict(substance_id='methanol',amount_mol=0.)]) for t in self.tubes(0.)])
+  r.step(1.);self.assertEqual(r.phase,'succeeded')                                             # dry (end point 1 %): the run ends
 if __name__=='__main__':unittest.main()

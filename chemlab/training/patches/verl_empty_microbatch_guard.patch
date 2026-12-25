@@ -1,0 +1,15 @@
+--- a/verl/trainer/ppo/core_algos.py
++++ b/verl/trainer/ppo/core_algos.py
+@@ -2500,6 +2500,12 @@
+     # In bypass mode: old_log_prob IS rollout_log_prob
+     rollout_log_prob = old_log_prob
+ 
++    # local guard (ChemLab): a micro-batch whose response_mask has no valid token
++    # (e.g. only degenerate / fully masked samples) would make the rollout-correction helper raise an error and end the training;
++    # contribute a zero loss that still touches the graph instead
++    if not bool(response_mask.any()):
++        return (log_prob * 0.0).sum(), {"actor/empty_micro_batch": 1.0}
++
+     # Compute IS weights and rejection mask
+     # Note: For PPO-clip, we still compute IS weights for metrics, but don't apply them
+     with torch.no_grad():

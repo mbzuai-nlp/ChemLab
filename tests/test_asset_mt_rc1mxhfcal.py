@@ -1085,5 +1085,36 @@ class FixRoundB(unittest.TestCase):
         e2 = call(h, 'experiment.start', name='y')['experiment_id']
         self.assertEqual((state(h)['experiment.id'], state(h)['experiment.running']), (e2, True))
 
+
+class FixRound5(unittest.TestCase):
+    """chemlab material world, 2026-10-28): trusted-host feed composition / temperature and feed-empty stop (1.2.2)."""
+    def test_host_feed_composition_is_what_is_dosed(self):
+        h = with_water(kg=0.8, T=298.15, **QUIET)
+        call(h, 'dosing.start', substance_id='acetic_anhydride', rate_kg_s=1e-3, total_mass_kg=0.05, feed_temperature_k=None)
+        h.host_set_dosing_feed({'acetic_anhydride': 0.9, 'acetic_acid': 0.1})       # technical lot: 90 % w/w
+        h.step(120.0)
+        n = state(h)['truth.composition_mol']
+        lib = rt.library()['substances']
+        self.assertAlmostEqual(n['acetic_anhydride'] * lib['acetic_anhydride']['M'], 0.045, delta=1e-4)   # no reactions configured
+        self.assertAlmostEqual(n['acetic_acid'] * lib['acetic_acid']['M'], 0.005, delta=2e-5)
+        self.assertFalse(state(h)['dosing.active'])                                     # 50 g at 1 g/s: done
+        self.assertEqual(h.dose_log[-1]['substance'], 'acetic_anhydride')               # the operator's entry stays the record
+        self.assertAlmostEqual(state(h)['dosing.indicated_mass_kg'], 0.05, places=6)
+        self.assertAlmostEqual(h.ledger()['mass_residual_kg'], 0.0, delta=1e-9)
+        with self.assertRaises(ActionRejected):
+            h.host_set_dosing_feed({'not_a_library_liquid': 1.0})
+
+    def test_host_feed_temperature_and_stop(self):
+        h = with_water(kg=0.8, T=298.15, **QUIET)
+        call(h, 'dosing.start', substance_id='water', rate_kg_s=2e-3, total_mass_kg=0.2, feed_temperature_k=None)
+        h.host_set_dosing_feed(None, temperature_k=338.15)                          # the feed is really at 65 C
+        h.step(10.0)
+        self.assertGreater(state(h)['truth.reactor_k'], 298.6)
+        rec = h.host_stop_dosing('FEED_EMPTY')
+        self.assertEqual((rec['phase'], rec['reason']), ('failed', 'FEED_EMPTY'))
+        self.assertFalse(state(h)['dosing.active'])
+        self.assertIsNone(h.host_stop_dosing())
+
+
 if __name__ == '__main__':
     unittest.main()

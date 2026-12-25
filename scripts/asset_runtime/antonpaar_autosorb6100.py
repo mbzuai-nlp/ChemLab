@@ -1,7 +1,7 @@
 """CHEM-115 finite volumetric N2 physisorption with explicit source-branch uncertainty."""
 from pathlib import Path
 import copy,math,json,importlib.util
-PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.1';SLUG='antonpaar_autosorb6100';CATALOG_ID='CHEM-115';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.4';SLUG='antonpaar_autosorb6100';CATALOG_ID='CHEM-115';ASSET_TYPE_ID='instrument.'+SLUG  # 1.0.4 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); 1.0.3 (2026-11-02): Dewar floor disc + shoulder rings, heater banks = their top bar (collision only)
 ROOT=Path(__file__).resolve().parents[2];ASSET=ROOT/'assets/expansion_batch03/t4_measure'/SLUG
 class ActionRejected(ValueError):pass
 def number(unit='1',lo=None,hi=None):
@@ -130,7 +130,7 @@ slot('degas.water_kg',number('kg',0),'kg','当前脱气水分真值','process_tr
 cap('sample.backfill',obj({'station':STATION}),obj({'started':BOOL}),['sample_0','sample_1','sample_2'],'杜瓦放下后用有限N2回填至环境压力，step完成后才能拆管；升温样品仍在脱附时超出环境压力的气体经放空阀排出，压力回到环境压力且样品余下的吸附量最多再使压力升高10 Pa时才结束',ex={'station':0})
 class AntonpaarAutosorb6100Runtime:
  def __init__(self,instance_id='autosorb6100_01'):
-  self.instance_id=instance_id;self.time_s=0.;self.pending=0.;self.revision=0;self.plant=None;self.powered=False;self.motion={k:0. for k,p,a,h,u in MOTIONS};self.temp=308.15;self.target=308.15;self.source=0.;self.source_initial=0.;self.n_initial=0.;self.pumped=0.;self.mass_loaded=0.;self.mass_returned=0.;self.ln2=0.;self.ln2_added=0.;self.boiled=0.;self.heat=0.;self.loss=0.;self.cold_energy=0.;self.phase='idle';self.stage='idle';self.failure='';self.elapsed=0.;self.active=[];self.serial=0;self.operation_id=None;self.records={};self.trace=[];self._principals={};self._owners={};self._requests={};self.stations=[dict(sample=None,method=None,pcal=None,vcal=None,n=0.,ads=0.,p=0.,phase='idle',stage='idle',time=0.,stable=0.,index=0,points=[],baseline=0.,admitted=0.,removed=0.,mass_run=None,bet=bet_fit([])) for _ in range(3)];self.degas=[None]*6;self.dtemps=[298.15]*2;self.dstart=[298.15]*2;self.dheat=[0.]*2;self.dloss=[0.]*2;self.degas_phase='idle';self.dprogram=None;self.dindex=0;self.dhold=0.;self.dtarget=298.15;self.water_loaded=0.;self.water_returned=0.;self.trap=0.
+  self.instance_id=instance_id;self.world_refs={};self.time_s=0.;self.pending=0.;self.revision=0;self.plant=None;self.powered=False;self.motion={k:0. for k,p,a,h,u in MOTIONS};self.temp=308.15;self.target=308.15;self.source=0.;self.source_initial=0.;self.n_initial=0.;self.pumped=0.;self.mass_loaded=0.;self.mass_returned=0.;self.ln2=0.;self.ln2_added=0.;self.boiled=0.;self.heat=0.;self.loss=0.;self.cold_energy=0.;self.phase='idle';self.stage='idle';self.failure='';self.elapsed=0.;self.active=[];self.serial=0;self.operation_id=None;self.records={};self.trace=[];self._principals={};self._owners={};self._requests={};self.stations=[dict(sample=None,method=None,pcal=None,vcal=None,n=0.,ads=0.,p=0.,phase='idle',stage='idle',time=0.,stable=0.,index=0,points=[],baseline=0.,admitted=0.,removed=0.,mass_run=None,bet=bet_fit([])) for _ in range(3)];self.degas=[None]*6;self.dtemps=[298.15]*2;self.dstart=[298.15]*2;self.dheat=[0.]*2;self.dloss=[0.]*2;self.degas_phase='idle';self.dprogram=None;self.dindex=0;self.dhold=0.;self.dtarget=298.15;self.water_loaded=0.;self.water_returned=0.;self.trap=0.
  def register_principal(self,principal_id,visibility='agent'):
   if visibility not in ['agent','debug','evaluator'] or principal_id in self._principals:raise ActionRejected('REQUEST_CONFLICT')
   self._principals[principal_id]=visibility
@@ -179,7 +179,7 @@ class AntonpaarAutosorb6100Runtime:
   if k=='ledger.read':return self._ledger()
   if k=='analysis.bjh':return bjh(a['points'],a['branch'])
   if k=='template.reference':
-   d=LIB['substances'].get(a['substance_id'])
+   d=self._ref(a['substance_id'])
    if d is None:raise ActionRejected('UNKNOWN_REFERENCE')
    return dict(name=d['name'],evidence=d['evidence'],source=d['source']['url'],branch=d['conditions']['branch'],point_count=len(d['value']))
   if k=='plant.configure':
@@ -223,7 +223,7 @@ class AntonpaarAutosorb6100Runtime:
    if self.phase=='running' or s['stage']=='backfill':raise ActionRejected('BUSY')
    if k=='sample.load':
     if s['sample'] or self.motion['sample'+str(i)]<.17 or not a['predegassed'] or not a['accept_branch_and_equilibrium_transfer']:raise ActionRejected('LOAD_PRECONDITION')
-    if a['reference_id'] not in LIB['substances']:raise ActionRejected('UNKNOWN_REFERENCE')
+    if self._ref(a['reference_id']) is None:raise ActionRejected('UNKNOWN_REFERENCE')
     s['sample']=copy.deepcopy(a);self.mass_loaded+=a['true_dry_mass_kg'];return {'loaded':True}
    if k=='sample.unload':
     if not s['sample'] or self.motion['sample'+str(i)]<.17 or abs(self.pressure(i)-101325)>30.:raise ActionRejected('LOAD_PRECONDITION')
@@ -252,7 +252,7 @@ class AntonpaarAutosorb6100Runtime:
    for i in ids:
     s=self.stations[i]
     if not s['sample'] or not s['method'] or not s['pcal'] or not s['vcal'] or self.motion['sample'+str(i)]>.001:raise ActionRejected('NOT_READY')
-    lo,hi=LIB['substances'][s['sample']['reference_id']]['runtime_equilibrium']['measured_pressure_support_pa'];points=s['method']['relative_pressures']
+    lo,hi=self._ref(s['sample']['reference_id'])['runtime_equilibrium']['measured_pressure_support_pa'];points=s['method']['relative_pressures']
     if points[0]*self.pzero()<lo or points[-1]*self.pzero()>hi:raise ActionRejected('TEMPLATE_RANGE')
    self.active=ids.copy();self.phase='running';self.stage='evacuate';self.elapsed=0.;self.failure='';self.trace=[];self.serial+=1;self.operation_id=self.instance_id+':'+str(self.serial)
    for i in ids:
@@ -294,7 +294,7 @@ class AntonpaarAutosorb6100Runtime:
   if not s['sample'] or self.cold_k()!=77.:
    s['ads']*=1-a;p=max(0.,(s['n']-s['ads'])/alpha)
   else:
-   d=LIB['substances'][s['sample']['reference_id']]['runtime_equilibrium'];x=d['pressure_pa'];y=d['loading_mol_kg'];m=s['sample']['true_dry_mass_kg'];b=max(0.,s['n']-(1-a)*old);lo=0;hi=len(x)-1
+   d=self._ref(s['sample']['reference_id'])['runtime_equilibrium'];x=d['pressure_pa'];y=d['loading_mol_kg'];m=s['sample']['true_dry_mass_kg'];b=max(0.,s['n']-(1-a)*old);lo=0;hi=len(x)-1
    while hi-lo>1:
     mid=(hi+lo)//2
     if alpha*x[mid]+a*m*y[mid]>b:hi=mid
@@ -354,6 +354,34 @@ class AntonpaarAutosorb6100Runtime:
    self.elapsed+=DT;self.stage=';'.join(str(i)+':'+self.stations[i]['stage'] for i in self.active)
    if round(self.elapsed/DT)%10==0:self.trace.append(dict(time_s=self.time_s,pressures_pa=[self.indicated(i) for i in range(3)],manifold_k=self.temp,ln2_m3=self.ln2/N2['liquid_density_kg_m3']))
    if all(self.stations[i]['phase']=='succeeded' for i in self.active):self.phase='succeeded';self.stage='complete';self.records[self.operation_id]=self._result()
+ # ---------------------------------------------------------------- material world (2026-10-28, asset 1.0.2): material-world samples
+ def _ref(self,rid):
+  """A library record, or a material-world sample's equilibrium registered by the host (load_world_sample); None if unknown."""
+  w=getattr(self,'world_refs',None) or {}
+  return w.get(rid) if rid in w else LIB['substances'].get(rid)
+ def load_world_sample(self,*,station,sample_id,true_dry_mass_kg,pressure_pa,loading_mol_kg,label='',source=''):
+  """Trusted host entry (2026-10-28, asset 1.0.2): put a degassed solid made in the material world into analysis station
+  ``station`` (the tube lowered into the station, as sample.load) with its TRUE N2 77 K adsorption equilibrium - pressure_pa
+  (ascending, from 0) and loading_mol_kg, the isotherm the host computes from the world's surface and pores - in place of a library
+  record.  The runtime then doses, equilibrates and evaluates (BET, pore volume) exactly as for a library sample; the mass the agent
+  enters in method.configure stays the agent's.  Same preconditions as sample.load (station empty, tube position, not running).
+  Refused calls change nothing."""
+  if not self.plant:raise ActionRejected('NOT_CONFIGURED')
+  validate(STATION,station);validate(TEXT,sample_id);validate(number('kg',1e-8,.1),true_dry_mass_kg);validate(TEXT,label);validate(TEXT,source)
+  try:x=[float(v) for v in pressure_pa];y=[float(v) for v in loading_mol_kg]
+  except (TypeError,ValueError):raise ActionRejected('INVALID_ARGUMENT')
+  if len(x)<3 or len(x)!=len(y) or x[0]!=0. or any(not math.isfinite(v) for v in x+y) or any(b<=a for a,b in zip(x,x[1:])) or any(b<a for a,b in zip(y,y[1:])) or min(y)<0:raise ActionRejected('INVALID_ARGUMENT')
+  s=self.stations[station]
+  if self.phase=='running' or s['stage']=='backfill':raise ActionRejected('BUSY')
+  if s['sample'] or self.motion['sample'+str(station)]<.17:raise ActionRejected('LOAD_PRECONDITION')
+  rid='world:%s'%sample_id
+  rec=dict(substance_id=rid,name=label or sample_id,value=[dict(pressure_pa=a,loading_mol_kg=b) for a,b in zip(x,y)],unit={'pressure':'Pa','loading':'mol/kg'},conditions=dict(gas='N2',temperature_k=77.,branch='adsorption',p0_in_original_pa=None,STP=None),
+           evidence='material world sample (trusted host load_world_sample)',source=dict(url=source or 'material world sample'),
+           runtime_equilibrium=dict(pressure_pa=x,loading_mol_kg=y,measured_pressure_support_pa=[x[1],x[-1]],evidence='material world model',method='host isotherm'))
+  if not hasattr(self,'world_refs') or self.world_refs is None:self.world_refs={}
+  self.world_refs[rid]=rec
+  s['sample']=dict(station=station,sample_id=sample_id,reference_id=rid,true_dry_mass_kg=float(true_dry_mass_kg),predegassed=True,accept_branch_and_equilibrium_transfer=True)
+  self.mass_loaded+=float(true_dry_mass_kg);self.revision+=1;return {'loaded':True,'reference_id':rid}
  def step(self,dt_s):
   if isinstance(dt_s,bool) or not isinstance(dt_s,(int,float)) or not math.isfinite(dt_s) or dt_s<0 or dt_s>86400:raise ActionRejected('INVALID_ARGUMENT')
   self.pending+=dt_s

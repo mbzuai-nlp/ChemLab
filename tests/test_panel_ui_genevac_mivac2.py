@@ -182,7 +182,7 @@ class KeyProcedures(unittest.TestCase):
         self.assertTrue(g.push(5.0))                                                        # hold SELECT 5 s in Heat Time
         self.assertEqual(g.state('controls.state')['auto_display'], 'heat')
         self.assertEqual(g.frame()['ui']['beeps'], 1)
-        g.step(31.0)
+        g.step(36.0)                                                                        # round H: the 30 s time-out counts from the release (5 s hold)
         self.assertEqual(g.screen(), 'home')
         g.press('key_auto')
         self.assertEqual((g.lcd()['time'], 'heat' in g.icons(), 'total' in g.icons()), ('00:05', True, False))
@@ -283,7 +283,7 @@ class CallerRules(unittest.TestCase):
         self.assertEqual(g.A.cancel(op, 'c1')['status'], 'cancelled')                   # the owner cancels its own panel-started run
 
     def test_hard_power_switch_is_never_refused(self):
-        """Lead rule 10-19: the rear power switch is a physical action; B switching it off cancels A's run as a power loss."""
+        """rule 10-19: the rear power switch is a physical action; B switching it off cancels A's run as a power loss."""
         g = Rig()
         g.h.register_principal('agent_b', 'agent')
         B = g.h.session('agent_b')
@@ -364,6 +364,56 @@ class FaultCodes(unittest.TestCase):
             g.call(g.E, 'fault.inject', code=code)
             self.assertEqual(g.lcd()['time'], code, code)
         self.assertNotIn('Er07', rt.FAULT_CODES)                                          # Er 07 comes from a rotor imbalance in a run
+
+
+
+class FixRoundI(unittest.TestCase):
+    """Fix (2026-10-27, pilotH / wbC): manual p.11 'rotate the knob to move to the desired position, the [ ] appearing at each position
+    in turn' - a multi-detent turn from the ready display moves the [ ] as many positions; the [ ] are corner marks outside the digits (the
+    manual's figures); the knob help says what turn and push do; a finished AUTO run does not block the next start (p.9 steps 10-13)."""
+
+    def item(self, g):
+        return (g.frame()['ui']['menu'] or {}).get('item')
+
+    def test_multi_detent_turn_from_the_ready_display(self):
+        g = Rig()
+        g.turn(3)
+        self.assertEqual((g.screen(), self.item(g)), ('select', 'total'))
+        self.assertTrue({'br_time_l', 'br_time_r'} <= g.icons())
+        g.push(); g.turn(-5); g.push()
+        self.assertEqual(g.h.method['duration_s'], 300.0)
+        g.turn(1)
+        self.assertEqual(self.item(g), 'temp')                                    # after accepting, the next turn starts at the temperature
+
+    def test_brackets_do_not_cover_the_digits(self):
+        lcd = SPEC['displays']['lcd']
+        for f, fd in lcd['fields'].items():
+            cells = (fd['x'], fd['x'] + fd['cells'] * fd['cell_w'] + (fd['cells'] - 1) * fd['gap'])
+            for side in ('l', 'r'):
+                ic = lcd['icons'][f'br_{f}_{side}']
+                self.assertEqual((ic['kind'], ic['side']), ('bracket', side))
+                self.assertTrue(ic['x'] + ic['w'] <= cells[0] or ic['x'] >= cells[1], (f, side))
+                self.assertTrue(0 <= ic['x'] and ic['x'] + ic['w'] <= lcd['size'][0])
+        g = Rig()
+        g.turn(3)
+        img = g.h.panel.render('lcd')
+        self.assertEqual(img.shape[:2], (130, 300))
+
+    def test_knob_help_names_turn_and_push(self):
+        self.assertIn('turn = move the [ ]', SPEC['inputs']['knob']['name'])
+        self.assertIn('push again to accept', SPEC['inputs']['knob_push']['name'])
+        self.assertIn('manual p.11', SPEC['inputs']['knob']['name'])
+
+    def test_a_finished_auto_run_does_not_block_the_next(self):
+        g = Rig()
+        g.select(2, value_turns=-8)                                               # TOTAL 0:02
+        self.assertTrue(g.press('key_auto'))
+        g.step(130.0)
+        self.assertEqual(g.state('cycle.phase'), 'succeeded')
+        self.assertTrue(g.press('key_auto'))                                      # a new run, counted from 0
+        self.assertEqual((g.state('cycle.phase'), g.lcd()['time']), ('running', '00:02'))
+        g.step(61.0)
+        self.assertEqual((g.state('cycle.phase'), g.lcd()['time']), ('running', '00:01'))
 
 
 class RenderAndContract(unittest.TestCase):

@@ -1097,5 +1097,31 @@ class IkaC6000RuntimeTests(unittest.TestCase):
         self.assertIn('manual_c_value', rec['quality_flags'])
         self.assertNotIn('rise_far_from_calibration', rec['quality_flags'])  # no calibrations behind the C-value it used
 
+class Round5WorldSample(unittest.TestCase):
+    """1.2.2: host_prepare_world_sample - a mixture burns with the sum of its combustible components; the rest
+    (water, salts) only adds mass."""
+
+    def test_world_mixture_burns_by_its_components(self):
+        h = powered()
+        calibrate(h, 3)
+        mid = h.invoke('measurement.create', name='world', sample_mass_kg=1.0e-3, kind='measurement', vessel_name=None, aids=THREAD)['measurement_id']
+        bal = h.host_prepare_world_sample(RFID, [dict(substance_id='naphthalene', mass_kg=0.6e-3), dict(substance_id='sucrose', mass_kg=0.3e-3)],
+                                          1.0e-3, form='pellet', label='test mix', evidence='test')
+        self.assertAlmostEqual(bal['balance_sample_kg'], 1.0e-3, places=7)
+        h.invoke('measurement.start', measurement_id=mid)
+        h.invoke('vessel.scan', rfid=RFID)
+        h.invoke('vessel.hang', rfid=RFID)
+        h.invoke('measurement.confirm')
+        finish(h)
+        take_out(h)
+        lib = rt._lib()['by_id']
+        want = (0.6 * lib['naphthalene']['gross_calorific_value_J_g'] + 0.3 * lib['sucrose']['gross_calorific_value_J_g']) * 1000.0  # J/kg of 1 g
+        self.assertLess(abs(h.records[mid]['gross_calorific_value_j_kg'] / want - 1.0), 0.002)
+        with self.assertRaises(rt.ActionRejected):              # the vessel was cleaned: a new world sample needs a known library id
+            h.host_prepare_world_sample(RFID, [dict(substance_id='no_such_thing', mass_kg=1e-4)], 1e-3)
+        with self.assertRaises(rt.ActionRejected):              # more combustible mass than the sample
+            h.host_prepare_world_sample(RFID, [dict(substance_id='sucrose', mass_kg=2e-3)], 1e-3)
+
+
 if __name__ == "__main__":
     unittest.main()

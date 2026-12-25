@@ -467,6 +467,10 @@ class ParticleSurfaceAdapter(ClassAdapter):
                 ok = finite(got) and got <= lim + 1e-9
             else:
                 ok = True
+            said = None if ok else self.world_requirement_detail(ctx, r['slot'])     # envfix 12-03c: as ClassAdapter.requirements (E1)
+            if said:                    # the lab world's bridge knows what is physically behind this slot (its requirement_detail)
+                ctx.check(ok, r.get('code', 'NOT_READY'), said[0], said[1], label=r.get('label', r['slot']))
+                continue
             fill = dict(inst=self.instrument_id, value=short(got, 40), cell=tv.get('cell_name', ''))
             ctx.check(ok, r.get('code', 'NOT_READY'), r['message'].format(**fill), r['fix'].format(**fill), label=r.get('label', r['slot']))
 
@@ -705,6 +709,11 @@ class ParticleSurfaceAdapter(ClassAdapter):
         return r
 
     # ------------------------------------------------------------------ verbs
+    def operator_wording(self):
+        """False on a member whose mapping says "params": {"operator_wording": false}: its sample is not put in by a lab operator
+        (TURBISCAN: the vial is placed by whoever works the lab), so its unload / load texts name nobody."""
+        return (self.map.get('params') or {}).get('operator_wording', True) is not False
+
     def build_verbs(self):
         cell = Opt('which cell / station (instruments with several measuring positions)', metavar='CELL')
         return {
@@ -715,7 +724,9 @@ class ParticleSurfaceAdapter(ClassAdapter):
                                         '(holder before lid, cup before locks)'],
                          errors=['ORDER, ACCESS_LOCKED, BUSY (refused)'], reference=REF, example='chemlab run INST load',
                          details='Steps already at their end position are skipped; the reply lists what moved.'),
-            'unload': Verb('unload', 'open the access / bring the holder out so the operator can put in or take out a sample', self.h_unload,
+            'unload': Verb('unload', 'open the access / bring the holder out so the operator can put in or take out a sample'
+                           if self.operator_wording() else 'open the access / bring the holder out so a sample can be put in or taken out',
+                           self.h_unload,
                            options={'cell': cell}, errors=['BUSY, HOT, DEWAR_UP (refused)'], reference=REF, example='chemlab run INST unload'),
             'prepare': Verb('prepare', 'the step this instrument needs before a measurement (background, degas, wetting, tare, leak check)',
                             self.h_prepare, long_action=True,
@@ -775,7 +786,8 @@ class ParticleSurfaceAdapter(ClassAdapter):
         self.requirements(ctx, 'load', tv)
         steps = self.step_list(m, tv)
         if p.get('volume') is not None and not m.get('deposit'):
-            ctx.fail(invalid('NO_VOLUME', '%s load takes no --volume (the operator places the sample).' % self.instrument_id, 'leave out --volume.'))
+            ctx.fail(invalid('NO_VOLUME', '%s load takes no --volume (%s).' % (
+                self.instrument_id, 'the operator places the sample' if self.operator_wording() else 'the sample is put in as it is'), 'leave out --volume.'))
         dep = m.get('deposit')
         vol = None
         if dep:                                                           # the volume is checked before anything moves
@@ -810,8 +822,8 @@ class ParticleSurfaceAdapter(ClassAdapter):
         done = self.run_steps(ctx, self.step_list(m, tv), tv, 'unload')
         if ctx.dry_run:
             return {'text': '', 'json': {}}
-        text = 'ok: %s open for the operator%s: %s\n' % (self.instrument_id, (' (cell %s)' % tv['cell_name']) if tv else '',
-                                                         '; '.join(done) if done else 'it was already open')
+        text = 'ok: %s open%s%s: %s\n' % (self.instrument_id, ' for the operator' if self.operator_wording() else '',
+                                         (' (cell %s)' % tv['cell_name']) if tv else '', '; '.join(done) if done else 'it was already open')
         return {'text': text, 'json': {'steps': done, 'cell': tv.get('cell_name')}}
 
     # ------------------------------------------------------------------ prepare

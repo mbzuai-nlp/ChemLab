@@ -1,0 +1,83 @@
+CREDITS: who made the parts of the labs (lab/) that we did not make
+
+The labs as a whole are licensed under CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/): no commercial use (our program files in them: MIT).  The parts below keep the licence of their makers.
+Changed in all of them: brought to metres and USD, scaled to a real size, materials made simple, collision shapes added.
+
+Instruments and labware
+- ChemLab, https://github.com/mbzuai-nlp/ChemLab, CC BY-NC 4.0.  They are models made after real products from published measures; the reference data in them
+  (spectra, patterns, properties) keep the terms of their sources: lab/licenses/ChemLab-Assets_NOTICE.md, and file by file lab/licenses/data_of_others.tsv.
+- The lab framework: Matterix (BSD-3-Clause), on Isaac Lab (BSD-3-Clause).
+- In the text world: CoolProp (MIT).  In the rooms' materials: the VRay shader modules of NVIDIA Isaac Sim (BSD-3-Clause).  Texts of all of them: lab/licenses/
+
+LabUtopia, https://github.com/Rui-li023/LabUtopia and https://huggingface.co/datasets/Ruinwalker/LabUtopia-Dataset, CC BY-NC 4.0 (its 3D assets): benches, doors, shelves, cabinets of the rooms and the beakers,
+the conical flask and the bench under snapshot/matterix_root/source/matterix_assets/data/labutopia; the rooms take their beakers from there (benches, sinks)
+NVIDIA SimReady, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), copyright NVIDIA Corporation, https://huggingface.co/datasets/nvidia/simready-assets and the asset server of Isaac Sim 6.0: safety equipment, sockets, boxes, cleaners,
+binders, office things and other parts of the rooms, one by one in lab/licenses/NVIDIA_pieces.tsv; licence text (for Sketchfab authors and Amazon Berkeley Objects too): lab/licenses/CC-BY-4.0.txt
+
+Sketchfab authors, through Objaverse (https://objaverse.allenai.org), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- bin_wire_mesh: ellieharrodine, https://sketchfab.com/3d-models/44c5af91288b4721a388c542f34f39bd
+- chair_office_mesh_grey: abhisina, https://sketchfab.com/3d-models/335cb5fab0814c968155650ca93f6fc1
+- door_double_metal: Maycho, https://sketchfab.com/3d-models/1e53c52b012b448aa937e4fe551896f0
+- emergency_shower_steel: brunojoelsilva, https://sketchfab.com/3d-models/e288a651bd7c4f2d9c84c4c21d1b441c
+- exit_sign: Ryoma - 凌雅, https://sketchfab.com/3d-models/a27e12a3051c4097bdd20f589949523c
+- fire_alarm_pull: Keaven, https://sketchfab.com/3d-models/6e69e33fff654cf896bf218e7c8325ac
+- fire_extinguisher_abc: HippoStance, https://sketchfab.com/3d-models/6ac0f5bd54574c2cbdead764045dfcb3
+- keyboard_black: oscarherry3d, https://sketchfab.com/3d-models/66f5ca31bf154c82ae5284a32a362a4e
+- lab_coat_hanging: Mhanimations, https://sketchfab.com/3d-models/20aef99255c447d0b55a4c073b447b33
+- light_highbay_caged: scorcho, https://sketchfab.com/3d-models/e03a1a714528414f93e8b55acc944427
+- locker_steel_grey: Zambur, https://sketchfab.com/3d-models/3ebc5746b7784253bb0ebd151022757b
+- pallet_euro_wood: Wittybacon, https://sketchfab.com/3d-models/4f38d1e992e94966b6ceb2754cc16a22
+- pipette_gilson_pipetman: tompat2552 (Sketchfab), via Objaverse 1.0 mirror on Hugging Face, https://sketchfab.com/3d-models/0d69f592da05417889167c3ac4d73565
+- table_trolley_stainless: wang2dog, https://sketchfab.com/3d-models/c5145783ca524e69a96d7868a004b508
+- tool_chest_red: Fredrik Johansen, https://sketchfab.com/3d-models/7bdb028ee24e473c9c44f0aefdf1641e
+- whiteboard_wall: game_travel, https://sketchfab.com/3d-models/1a6c9cd6166f46f998faf3a2b01031fa
+
+Amazon Berkeley Objects (https://amazon-berkeley-objects.s3.amazonaws.com), CC BY 4.0, copyright Amazon.com
+- bin_10gal_black: Amazon.com (ABO dataset), https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07YPRSX86
+- bin_23gal_slim: Amazon.com (ABO dataset), https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B07YPTDRLV
+- chair_office_mesh_black: Amazon.com (ABO dataset), https://amazon-berkeley-objects.s3.amazonaws.com/index.html#B00IIFW2L4
+- coat_hooks_wall: Amazon.com (ABO dataset: Guillaumin, Dideriksen, Deng, Arora, Collins, Malik), https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/L/B01N2PLWIL.glb
+- notebook_classic: Amazon.com (ABO dataset: Guillaumin, Dideriksen, Deng, Arora, Collins, Malik), https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/U/B01DN8TB5U.glb
+- notebook_planner: Amazon.com (ABO dataset: Guillaumin, Dideriksen, Deng, Arora, Collins, Malik), https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/F/B078GTTCCF.glb
+- pinboard_cork_90: Amazon.com (ABO dataset: Guillaumin, Dideriksen, Deng, Arora, Collins, Malik), https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/N/B075NHVPPN.glb
+- step_stool_2step: Amazon.com (ABO dataset: Guillaumin, Dideriksen, Deng, Arora, Collins, Malik), https://amazon-berkeley-objects.s3.amazonaws.com/3dmodels/original/G/B07WQ4P35G.glb
+
+Free of rights (CC0), named with thanks: Poly Haven (its sky pictures hdri_cambridge, hdri_empty_warehouse_01, hdri_potsdamer_platz too, https://polyhaven.com), ambientCG and others
+- aluminium_matte: ambientCG (Lennart Demes), https://ambientcg.com/a/Metal011
+- ceiling_tile_acoustic: ambientCG (Lennart Demes), https://ambientcg.com/a/OfficeCeiling001
+- clipboard: ProgrammerOnCoffee, https://polyhaven.com/a/clipboard
+- desk_metal_office: Ulan Cabanilla, https://polyhaven.com/a/metal_office_desk
+- door_rollershutter: MP, https://polyhaven.com/a/rollershutter_door
+- drum_plastic_blue_lid: Poly Haven, https://www.blenderkit.com/asset-gallery-detail/16aa90ae-ae78-409d-82d1-23a5d38a8278/
+- duct_rect_straight_180: James Ray Cock, https://polyhaven.com/a/modular_airduct_rectangular_01
+- floor_concrete_worn: Dimitrios Savva, Rico Cilliers, https://polyhaven.com/a/concrete_floor_worn_001
+- floor_epoxy_dark_painted: Rob Tuytel, https://polyhaven.com/a/painted_concrete_02
+- floor_epoxy_light_grey: ambientCG (Lennart Demes), https://ambientcg.com/a/Concrete016
+- floor_vinyl_speckled_bluegrey: ambientCG (Lennart Demes), https://ambientcg.com/a/Terrazzo004
+- floor_vinyl_speckled_grey: ambientCG (Lennart Demes), https://ambientcg.com/a/Terrazzo004
+- hand_truck_steel: Mutanzom3D, https://polyhaven.com/a/hand_truck
+- laptop_classic: Arrangemonk, https://polyhaven.com/a/classic_laptop
+- microscope_industrial: Lukas Walzer, https://polyhaven.com/a/industrial_microscope
+- pen_blue: Mateusz Sadek, https://polyhaven.com/a/stationery_supplies
+- pen_cup: Mateusz Sadek, https://polyhaven.com/a/stationery_supplies
+- pencil: Mateusz Sadek, https://polyhaven.com/a/stationery_supplies
+- plastic_crate_01: PierreB3D, https://polyhaven.com/a/plastic_crate_01
+- rubber_black_speckled: ambientCG (Lennart Demes), https://ambientcg.com/a/Rubber001
+- stainless_steel_brushed: ambientCG (Lennart Demes), https://ambientcg.com/a/Metal009
+- steel_powder_coat_black: ambientCG (Lennart Demes), https://ambientcg.com/a/Metal027
+- toolbox_metal_green: Poly Haven, https://www.blenderkit.com/asset-gallery-detail/b3e011a5-b5b1-4efd-9dab-4f3a4b6a4569/
+- tote_blue_industrial: Poly Haven , https://www.blenderkit.com/asset-gallery-detail/087f08a8-dbf1-4bc0-a243-971d28dac3a0/
+- wall_clock: PierreB3D, https://polyhaven.com/a/wall_clock
+
+RoboWild (xlangai, https://huggingface.co/datasets/xlangai/RoboWild), Apache-2.0 (lab/licenses/Apache-2.0.txt)
+- cabinet_duty_low: RoboWild authors (xlangai), https://huggingface.co/datasets/xlangai/RoboWild/tree/main/objects/misc/lab033v6_monitor_duty_cabinet
+- clipboard_job: RoboWild authors (xlangai), https://huggingface.co/datasets/xlangai/RoboWild/tree/main/objects/misc/repair_center_job_clipboard
+- desk_control_console: RoboWild authors (xlangai), https://huggingface.co/datasets/xlangai/RoboWild/tree/main/objects/misc/lab033v6_monitor_control_desk
+- monitor_desktop_rw: RoboWild authors (xlangai), https://huggingface.co/datasets/xlangai/RoboWild/tree/main/objects/misc/lab033v6_monitor_desktop_monitor
+- mouse_white: RoboWild authors (xlangai), https://huggingface.co/datasets/xlangai/RoboWild/tree/main/objects/misc/lab033v6_monitor_mouse
+- pen_ballpoint: RoboWild authors (xlangai), https://huggingface.co/datasets/xlangai/RoboWild/tree/main/objects/misc/lab033v6_medical_pen
+
+Names and marks on instruments, labels and screens belong to their owners.  They are drawn for recognition only; there is no connection with the owners.
+
+The picture rua/docs/robot_hand.webp
+- our own render; whose models can be seen in it: "The robot at the bench" at the end of docs/media/labs/CREDITS.md in this repository

@@ -3,6 +3,9 @@
 Three finite thermal nodes + one heat-flux sensor + explicitly assumed first-order
 extent are integrated together. Stopping acquisition never stops sealed chemistry.
 Public enthalpies are reaction data, not fifty invented TAM kinetic experiments.
+1.0.2 (2026-10-28, chemlab material world): trusted-host host_load_world_sample / host_set_world_rate - a sealed ampoule
+filled in the world, with the world's first-order process (rate constant at the cell temperature, enthalpy, products) in the
+runtime's own first-order pool; no library record, no reference-temperature window, no trigger.
 """
 from __future__ import annotations
 import copy,importlib.util,json,math
@@ -83,6 +86,7 @@ SAMPLE_EXAMPLE=dict(reference_id='halite_dissolution',amount_mol=1e-6,carrier_wa
 SAMPLE=obj({'reference_id':TEXT,'amount_mol':number('mol',1e-12,1),'carrier_water_kg':number('kg',1e-9,.1),'volume_m3':number('m^3',1e-10,20e-6),'added_heat_capacity_j_k':number('J/K',1e-4,1000),'initial_temperature_k':number('K',277.15,423.15),'first_order_rate_s_inv':number('1/s',1e-8,1000),'accept_ideal_solution_and_kinetics':BOOL})
 REFERENCE_EXAMPLE=dict(mass_kg=.0001,volume_m3=1e-7,added_heat_capacity_j_k=.418,initial_temperature_k=298.15,accept_inert_reference=True)
 REFERENCE=obj({'mass_kg':number('kg',1e-9,.1),'volume_m3':number('m^3',1e-10,20e-6),'added_heat_capacity_j_k':number('J/K',1e-4,1000),'initial_temperature_k':number('K',277.15,423.15),'accept_inert_reference':BOOL})
+ASSET_VERSION='1.0.3'   # 1.0.3 (2026-11-02): top platform / module flange plates with their openings and the front faces collide (collision only); 1.0.1 (2026-10-27): agent slot thermal.equilibrated = the acquisition.start equilibrium criterion; 1.0.2 (2026-10-28): trusted-host world ampoule (first-order process from the material world)
 METHOD_EXAMPLE=dict(duration_s=12.,sample_interval_s=.05,equilibrium_tolerance_k=.1)
 METHOD=obj({'duration_s':number('s',.001,86400),'sample_interval_s':number('s',1e-4,86400),'equilibrium_tolerance_k':number('K',1e-5,.5)})
 CALIBRATION_EXAMPLE=dict(gain_correction=1.,baseline_intercept_w=0.,baseline_drift_w_s=0.)
@@ -121,6 +125,7 @@ cap('ledger.read',obj({}),obj({k:number(u) for k,u in LEDGER_UNITS.items()}),['c
 UNSUPPORTED=['hardware.mixing_trigger','reaction.arrest','noise.empirical','accuracy.certification','measurement.flow_cell','measurement.micro_solution_accessory','measurement.nonideal_activities','robot.load','hardware.connect']
 for k in UNSUPPORTED:cap(k,obj({}),obj({}),['controller'],'未实现：'+k)
 for k,c in [('plant.configured','controller'),('sample.present','sample_ampoule'),('reference.present','reference_ampoule'),('sample.triggered','sample_ampoule'),('power.enabled','power_switch'),('thermal.enabled','bath'),('sample.moving','sample_lift')]:slot(k,BOOL,'1','实际配置或过程状态',component=c)
+slot('thermal.equilibrated',BOOL,'1','1.0.1：仪器开始实验前的平衡判据——恒温浴、样品与参比三处都在目标±方法equilibrium_tolerance_k内（未配置方法时按示例0.1 K）；acquisition.start按同一判据拒绝NOT_EQUILIBRATED',component='bath')
 for k in ['sample.lift_m','sample.target_lift_m']:slot(k,number('m',0,.48),'m','样品杆上提位移；0插入/.48取样；目标不代表实际位置','setpoint' if 'target' in k else 'scene',component='sample_lift')
 slot('power.angle_rad',number('rad',0,.28),'rad','电源开关工程姿态代理','scene',component='power_switch')
 slot('bath.target_k',number('K',277.15,423.15),'K','恒温浴目标值，只写目标不推进热过程','setpoint',component='bath')
@@ -153,15 +158,20 @@ class TaTamivRuntime:
         s=self.sample;converted=s['converted'];solid=(s['amount_mol']-converted)*s['molar_mass'];products=sum(p['stoichiometry']*converted*p['molar_mass_kg_mol'] for p in s['products'])
         return s['carrier_water_kg']+solid+products
     def _temperature(self,index):return self.plant['ambient_k']+float(self.x[index]) if self.plant else None
+    def _equilibrated(self):
+        """1.0.1 (round H): the start criterion as an agent-visible state (all three nodes within the method's equilibrium tolerance)."""
+        if not self.power or not self.plant:return False
+        tol=(self.method or METHOD_EXAMPLE)['equilibrium_tolerance_k']
+        return bool(max(abs(self._temperature(i)-self.target) for i in range(3))<=tol)
     def _observed(self):
         if not self.power or not self.plant:return None
-        if self.sample and self.sample['triggered'] and abs(self._temperature(1)-self.sample['reference_k'])>.1:return None
+        if self.sample and self.sample['triggered'] and self.sample.get('reference_k') is not None and abs(self._temperature(1)-self.sample['reference_k'])>.1:return None
         p=self.plant;c=self.calibration;value=(p['sensor_gain']*self.x[3]+p['baseline_offset_w']+p['baseline_drift_w_s']*self.time_s-c['baseline_intercept_w']-c['baseline_drift_w_s']*self.time_s)*c['gain_correction']
         if abs(value)>p['heatflow_limit_w']:return None
         return float(round(value/p['heatflow_resolution_w'])*p['heatflow_resolution_w'])
     def read(self,role='evaluator'):
         if role not in ('agent','debug','evaluator'):raise ActionRejected('ACCESS_DENIED')
-        d={'plant.configured':self.plant is not None,'sample.present':self.sample is not None,'reference.present':self.reference is not None,'sample.triggered':bool(self.sample and self.sample['triggered']),'power.enabled':self.power,'thermal.enabled':self.thermal_enabled,'sample.moving':self._moving(),'sample.lift_m':self.lift,'sample.target_lift_m':self.target_lift,'power.angle_rad':.28 if self.power else 0.,'bath.target_k':self.target,'bath.indicated_k':round(self._temperature(0),6) if self.power and self.plant else None,'calorimeter.indicated_w':self._observed(),'calibration.power_w':self.cal_power,'clock.time_s':self.time_s,'acquisition.phase':self.phase,'acquisition.elapsed_s':self.elapsed,'acquisition.points':len(self.rows),'truth.bath_k':self._temperature(0),'truth.sample_k':self._temperature(1),'truth.reference_k':self._temperature(2),'truth.sensor_w':float(self.x[3]),'truth.unreacted_mol':self.sample['amount_mol']-self.sample['converted'] if self.sample else None,'truth.converted_mol':self.sample['converted'] if self.sample else None,'truth.sample_mass_kg':self._mass() if self.sample else None}
+        d={'plant.configured':self.plant is not None,'sample.present':self.sample is not None,'reference.present':self.reference is not None,'sample.triggered':bool(self.sample and self.sample['triggered']),'power.enabled':self.power,'thermal.enabled':self.thermal_enabled,'sample.moving':self._moving(),'sample.lift_m':self.lift,'sample.target_lift_m':self.target_lift,'power.angle_rad':.28 if self.power else 0.,'bath.target_k':self.target,'bath.indicated_k':round(self._temperature(0),6) if self.power and self.plant else None,'calorimeter.indicated_w':self._observed(),'thermal.equilibrated':self._equilibrated(),'calibration.power_w':self.cal_power,'clock.time_s':self.time_s,'acquisition.phase':self.phase,'acquisition.elapsed_s':self.elapsed,'acquisition.points':len(self.rows),'truth.bath_k':self._temperature(0),'truth.sample_k':self._temperature(1),'truth.reference_k':self._temperature(2),'truth.sensor_w':float(self.x[3]),'truth.unreacted_mol':self.sample['amount_mol']-self.sample['converted'] if self.sample else None,'truth.converted_mol':self.sample['converted'] if self.sample else None,'truth.sample_mass_kg':self._mass() if self.sample else None}
         return {k:v for k,v in d.items() if role!='agent' or SLOTS[k]['visibility']=='agent'}
     def _propagate(self,ns):
         if not self.plant or ns==0:return
@@ -179,7 +189,10 @@ class TaTamivRuntime:
         before_n=float(self.x[4]);initial=self.x.copy();y=E@np.r_[initial,1.,np.zeros(5)];control_energy=None
         # A maximum-principle envelope decides whether bounded-power integration
         # is needed. False positives change only the numerical solver, not physics.
-        thermal_excursion=abs(enthalpy)*before_n/min(C)+P*dt/min(C)
+        # 1.0.2: the reaction heat and the calibration power enter the sample node only, so the excursion of any node is bounded by
+        # E/C_sample (the bath, C_bath >= C_sample, and the reference, fed only through the bath, rise less); min(C) - the reference
+        # cell - made every world-sample step take the stiff Radau path (same equations, ~50x the cost).
+        thermal_excursion=abs(enthalpy)*before_n/C[1]+P*dt/C[1] if C[0]>=C[1] else abs(enthalpy)*before_n/min(C)+P*dt/min(C)
         low=min(float(np.min(initial[:3])),0.,target_delta)-thermal_excursion
         high=max(float(np.max(initial[:3])),0.,target_delta)+thermal_excursion
         if K and ((K+Ga)*target_delta-K*low>p['controller_heating_limit_w'] or (K+Ga)*target_delta-K*high < -p['controller_cooling_limit_w']):
@@ -197,6 +210,37 @@ class TaTamivRuntime:
     def _ledger(self):
         stored=float(self._capacities()@self.x[:3]) if self.plant else 0.;remaining=self.sample['amount_mol']-self.sample['converted'] if self.sample else 0.;converted=self.sample['converted'] if self.sample else 0.;refmass=self.reference['mass_kg'] if self.reference else 0.
         return dict(sample_mass_loaded_kg=self.mass_loaded,sample_mass_present_kg=self._mass(),sample_mass_removed_kg=self.mass_removed,sample_mass_error_kg=self.mass_loaded-self._mass()-self.mass_removed,reference_mass_loaded_kg=self.ref_mass_loaded,reference_mass_present_kg=refmass,reference_mass_removed_kg=self.ref_mass_removed,reference_mass_error_kg=self.ref_mass_loaded-refmass-self.ref_mass_removed,reactant_loaded_mol=self.amount_loaded,reactant_remaining_mol=remaining,reactant_removed_mol=self.amount_removed,converted_present_mol=converted,converted_removed_mol=self.converted_removed,reaction_amount_error_mol=self.amount_loaded-remaining-self.amount_removed-converted-self.converted_removed,controller_input_j=self.controller_input,electrical_input_j=self.electrical_input,reaction_heat_j=self.reaction_heat,ambient_loss_j=self.ambient_loss,loaded_sensible_j=self.loaded_sensible,removed_sensible_j=self.removed_sensible,thermal_stored_j=stored,energy_error_j=self.controller_input+self.electrical_input+self.reaction_heat+self.loaded_sensible-self.ambient_loss-self.removed_sensible-stored)
+    def host_load_world_sample(self,sample_id,mass_kg,heat_capacity_j_k,initial_temperature_k,amount_mol=0.,molar_mass_kg_mol=None,enthalpy_J_mol=0.,rate_s_inv=0.,products=None,source=None):
+        """1.0.2 trusted host (chemlab material world): a sealed static ampoule the world filled goes into the raised sample position
+        (the same preconditions as sample.load).  Its contents are the world's: mass_kg in total with heat capacity heat_capacity_j_k
+        (contents + glass) at initial_temperature_k; an optional first-order process already running in it - amount_mol of a reactant
+        (molar_mass_kg_mol) converting at rate_s_inv (1/s, the world's rate constant at the cell temperature; host_set_world_rate when
+        the temperature changes) with enthalpy_J_mol (J per mol converted, positive = endothermic, the runtime's sign) into products
+        [{'id','stoichiometry','molar_mass_kg_mol'}] (they stay in the sealed ampoule; their masses must add up to the reactant's).
+        The process uses the runtime's own first-order pool, heat source and conservation ledger; it is not a library record, so there
+        is no reference-temperature window and no trigger (the world's chemistry ran before the ampoule went in)."""
+        if not self.plant or self.sample or self._moving() or self.lift<.46:raise ActionRejected('PRECONDITION_FAILED')
+        for v in (mass_kg,heat_capacity_j_k,initial_temperature_k,amount_mol,enthalpy_J_mol,rate_s_inv):
+            if isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v):raise ActionRejected('INVALID_ARGUMENT')
+        if mass_kg<=0 or heat_capacity_j_k<=0 or amount_mol<0 or rate_s_inv<0 or not 277.15<=initial_temperature_k<=423.15:raise ActionRejected('INVALID_ARGUMENT')
+        products=copy.deepcopy(products or [])
+        M=float(molar_mass_kg_mol) if amount_mol>0 else 0.
+        if amount_mol>0:
+            if M<=0 or not products or abs(sum(p['stoichiometry']*p['molar_mass_kg_mol'] for p in products)-M)>M*1e-6:raise ActionRejected('REFERENCE_MASS_BALANCE')
+            if amount_mol*M>mass_kg*(1+1e-9):raise ActionRejected('INVALID_ARGUMENT')
+        C=self._capacities()[1];delta=initial_temperature_k-self.plant['ambient_k'];self.x[1]=(C*self.x[1]+heat_capacity_j_k*delta)/(C+heat_capacity_j_k);self.loaded_sensible+=heat_capacity_j_k*delta
+        self.sample=dict(world=True,reference_id=str(sample_id),amount_mol=float(amount_mol),carrier_water_kg=float(mass_kg-amount_mol*M),volume_m3=None,
+                         added_heat_capacity_j_k=float(heat_capacity_j_k),initial_temperature_k=float(initial_temperature_k),first_order_rate_s_inv=float(rate_s_inv),
+                         accept_ideal_solution_and_kinetics=True,enthalpy=float(enthalpy_J_mol),molar_mass=M,products=products,reference_k=None,logK=None,
+                         triggered=True,converted=0.,convertible_mol=float(amount_mol))
+        self.record=None;self.mass_loaded+=self._mass();self.amount_loaded+=float(amount_mol);self.x[4]=float(amount_mol);self._reference_id=str(sample_id)
+        self._source=json.dumps(source if source is not None else 'chemlab material world (trusted host)',ensure_ascii=False,sort_keys=True)
+        self._evidence='material_world_sample; first_order_process_from_world_templates';self.revision+=1;return {'loaded':True}
+    def host_set_world_rate(self,rate_s_inv):
+        """1.0.2 trusted host: the world's first-order rate constant of a world ampoule at the cell temperature now (1/s)."""
+        if not self.sample or not self.sample.get('world'):raise ActionRejected('PRECONDITION_FAILED')
+        if isinstance(rate_s_inv,bool) or not isinstance(rate_s_inv,(int,float)) or not math.isfinite(rate_s_inv) or rate_s_inv<0:raise ActionRejected('INVALID_ARGUMENT')
+        self.sample['first_order_rate_s_inv']=float(rate_s_inv);self.revision+=1;return {'rate_s_inv':float(rate_s_inv)}
     def species_ledger(self):
         if not self.sample:return {}
         return dict(solid_mol=self.sample['amount_mol']-self.sample['converted'],carrier_water_kg=self.sample['carrier_water_kg'],products={p['id']:dict(amount_mol=p['stoichiometry']*self.sample['converted'],mass_kg=p['stoichiometry']*self.sample['converted']*p['molar_mass_kg_mol']) for p in self.sample['products']})
@@ -212,7 +256,7 @@ class TaTamivRuntime:
             if value is None or last['heat_flow_w'] is None or self.recorded_heat is None:self.recorded_heat=None
             else:self.recorded_heat+=(value+last['heat_flow_w'])/2*(t-last['time_s'])
         self.rows.append(dict(time_s=t,host_time_s=self.time_s,heat_flow_w=value,cumulative_heat_j=self.recorded_heat,bath_temperature_k=round(self._temperature(0),6) if self.power else None));self._next_sample+=1
-        if self.sample and self.sample['triggered'] and abs(self._temperature(1)-self.sample['reference_k'])>.1:self._finish('failed','REFERENCE_TEMPERATURE_RANGE')
+        if self.sample and self.sample['triggered'] and self.sample.get('reference_k') is not None and abs(self._temperature(1)-self.sample['reference_k'])>.1:self._finish('failed','REFERENCE_TEMPERATURE_RANGE')
     def invoke(self,capability,**a):
         if capability not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
         validate(CAPS[capability]['input_schema'],a)
@@ -277,7 +321,7 @@ class TaTamivRuntime:
             self.method=copy.deepcopy(a);out={'configured':True}
         elif capability=='acquisition.start':
             if not self.power or not self.plant or not self.sample or not self.reference or self._moving() or self.lift>1e-12:raise ActionRejected('PRECONDITION_FAILED')
-            if self.sample['triggered'] and abs(self._temperature(1)-self.sample['reference_k'])>.1:raise ActionRejected('REFERENCE_TEMPERATURE_RANGE')
+            if self.sample['triggered'] and self.sample.get('reference_k') is not None and abs(self._temperature(1)-self.sample['reference_k'])>.1:raise ActionRejected('REFERENCE_TEMPERATURE_RANGE')
             if max(abs(self._temperature(i)-self.target) for i in range(3))>self.method['equilibrium_tolerance_k']:raise ActionRejected('NOT_EQUILIBRATED')
             self._operation_source=self._source;self._operation_evidence=self._evidence;self._counter+=1;self.operation_id=f'{self.instance_id}:acquisition:{self._counter}';self._start_ns=self.time_ns;self._next_sample=0;self.phase='running';self.elapsed=0.;self.rows=[];self.recorded_heat=0.;self.error=None;out={'operation_id':self.operation_id}
         elif capability=='acquisition.stop':
@@ -315,7 +359,7 @@ class TaTamivSession:
         if instance_id is not None: self._target(instance_id)
         if asset_type_id is not None and asset_type_id != ASSET_TYPE_ID: raise ActionRejected('UNKNOWN_INSTANCE')
         meta = export_ta_tamiv_contract_metadata()
-        return dict(protocol_version=PROTOCOL_VERSION, asset_type_id=ASSET_TYPE_ID, asset_version='1.0.0', capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'}, state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+        return dict(protocol_version=PROTOCOL_VERSION, asset_type_id=ASSET_TYPE_ID, asset_version=ASSET_VERSION, capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'}, state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
     def read(self, *, instance_id, state_ids=None):
         self._target(instance_id); h=self._host; values=h.read(self._role); ids=list(values) if state_ids is None else state_ids
         if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids): raise ActionRejected('INVALID_ARGUMENT')
@@ -374,14 +418,14 @@ class TaTamivSession:
         return result
 
 EFFECTS={
- 'plant.configure':['plant.configured','bath.target_k','truth.bath_k','truth.sample_k','truth.reference_k'],
- 'sample.load':['sample.present','sample.triggered','truth.sample_k','truth.unreacted_mol','truth.converted_mol','truth.sample_mass_kg'],
+ 'plant.configure':['plant.configured','bath.target_k','truth.bath_k','truth.sample_k','truth.reference_k','thermal.equilibrated'],
+ 'sample.load':['sample.present','sample.triggered','truth.sample_k','thermal.equilibrated','truth.unreacted_mol','truth.converted_mol','truth.sample_mass_kg'],
  'sample.remove':['sample.present','sample.triggered','truth.unreacted_mol','truth.converted_mol','truth.sample_mass_kg'],
- 'reference.load':['reference.present','truth.reference_k'],'reference.remove':['reference.present'],
+ 'reference.load':['reference.present','truth.reference_k','thermal.equilibrated'],'reference.remove':['reference.present'],
  'sample.set_lift':['sample.target_lift_m','sample.moving'],'sample.trigger':['sample.triggered'],
- 'power.set':['power.enabled','power.angle_rad','thermal.enabled','calibration.power_w','bath.indicated_k','calorimeter.indicated_w','acquisition.phase'],
- 'thermal.set_temperature':['bath.target_k','thermal.enabled'],'thermal.disable':['thermal.enabled'],
- 'calibration.set_power':['calibration.power_w'],'sensor.calibrate':['calorimeter.indicated_w'],
+ 'power.set':['power.enabled','power.angle_rad','thermal.enabled','calibration.power_w','bath.indicated_k','calorimeter.indicated_w','acquisition.phase','thermal.equilibrated'],
+ 'thermal.set_temperature':['bath.target_k','thermal.enabled','thermal.equilibrated'],'thermal.disable':['thermal.enabled'],
+ 'calibration.set_power':['calibration.power_w'],'sensor.calibrate':['calorimeter.indicated_w'],'method.configure':['thermal.equilibrated'],
  'acquisition.start':['acquisition.phase','acquisition.elapsed_s','acquisition.points'],'acquisition.stop':['acquisition.phase'],
  'sim.step':list(SLOTS)}
 for k,v in EFFECTS.items():CAPS[k]['effects']=v

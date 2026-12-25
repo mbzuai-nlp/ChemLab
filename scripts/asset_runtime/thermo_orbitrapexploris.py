@@ -4,7 +4,7 @@ import ast,copy,csv,hashlib,importlib.util,io,json,math
 from pathlib import Path
 import numpy as np
 from scipy.signal import find_peaks
-ROOT=Path(__file__).resolve().parents[2];SLUG='thermo_orbitrapexploris';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-088';PROTOCOL_VERSION=ASSET_VERSION='1.0.0'
+ROOT=Path(__file__).resolve().parents[2];SLUG='thermo_orbitrapexploris';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-088';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.1'
 TEMPLATE_REL='assets/expansion_batch04/t3_analytical/thermo_orbitrapexploris/output_templates/library.json'
 U_KG=1.66053906892e-27;E_C=1.602176634e-19;NA=6.02214076e23
 RESOLUTIONS=[15000,22500,30000,45000,60000,90000,120000];RATE_CEILINGS={15000:22.,30000:12.,60000:7.,120000:3.}
@@ -109,6 +109,33 @@ class ThermoOrbitrapexplorisRuntime:
  def describe(self):return self.session().describe(instance_id=self.instance_id)
  def _idle(self):
   if self.phase=='running':raise ActionRejected('BUSY')
+ def register_compound(self,*,template_id,formula,element_counts,molar_mass_kg_mol,polarity,precursor_type,precursor_mz,pattern_mz,pattern_probability,evidence,name='host-registered compound',mass_reference_eligible=True):
+  """1.0.1 trusted host method (not a capability; material world): an ESI ion of a compound the lab has, from its formula: the
+  precursor (precursor_type '[M+H]+' or '[M-H]-', charge +-1), m/z and the natural isotope pattern (pattern_mz ascending, pattern_probability
+  summing to at most 1) computed by the host.  Usable in sample.load components and (mass_reference_eligible) as a single-compound mass
+  calibration standard (its m/z is the formula's).  No fragmentation reference: MS2 of a host compound shows no product ions.  Host
+  compounds are private (template.read: UNKNOWN_TEMPLATE); the profile sampling grid includes them."""
+  if not isinstance(template_id,str) or not template_id or not isinstance(evidence,str) or not evidence.strip() or not isinstance(name,str) or not isinstance(formula,str):raise ActionRejected('INVALID_ARGUMENT')
+  if template_id in self.templates and not self.templates[template_id].get('host_registered'):raise ActionRejected('REQUEST_CONFLICT')
+  if polarity not in ['positive','negative'] or precursor_type not in ['[M+H]+','[M-H]-'] or (polarity=='positive')!=(precursor_type=='[M+H]+'):raise ActionRejected('INVALID_ARGUMENT')
+  validate(number('kg/mol',1e-3,10),molar_mass_kg_mol);validate(number('1',40,3000),precursor_mz)
+  if not isinstance(element_counts,dict) or not element_counts:raise ActionRejected('INVALID_ARGUMENT')
+  for e,n in element_counts.items():validate(number('1',0,1e5),n)
+  x=[float(v) for v in pattern_mz];pr=[float(v) for v in pattern_probability]
+  if not x or len(x)!=len(pr) or any(b<=a for a,b in zip(x,x[1:])) or min(pr)<0 or sum(pr)>1+1e-9 or not all(math.isfinite(v) for v in x+pr):raise ActionRejected('INVALID_ARGUMENT')
+  if min(abs(v-precursor_mz) for v in x)>1e-6:raise ActionRejected('INVALID_ARGUMENT')
+  top=max(pr)
+  self.templates[template_id]=dict(substance_id=template_id,name_en=name,formula=formula,element_counts=dict(element_counts),molar_mass_kg_mol=float(molar_mass_kg_mol),polarity=polarity,precursor_charge=1 if polarity=='positive' else -1,precursor_type=precursor_type,derived_precursor_mz=float(precursor_mz),ionization='ESI',physical_input_eligible=True,mass_reference_eligible=bool(mass_reference_eligible),collision_energy={'single_energy_verified':False,'note':'no fragmentation reference'},derived_ms1=dict(mass_to_charge_relative=x,probability=pr,relative_intensity=[v/top for v in pr],evidence='host_registered'),ms2=dict(mass_to_charge_relative=[],relative_intensity=[],evidence='no fragmentation reference for a host compound'),host_registered=True,evidence='host_registered: '+evidence.strip())
+  self._grid_cache.clear();return {'registered':True,'template_id':template_id}
+ def supply_gas(self,*,source_nitrogen_mol=0.,collision_nitrogen_mol=0.,evidence):
+  """1.0.1 trusted host method: nitrogen the lab's supply (a nitrogen generator) delivers into the source and collision-cell
+  inventories (mol)."""
+  if not self.plant:raise ActionRejected('PLANT_REQUIRED')
+  if not isinstance(evidence,str) or not evidence.strip():raise ActionRejected('INVALID_ARGUMENT')
+  validate(number('mol',0,1e6),source_nitrogen_mol);validate(number('mol',0,1e6),collision_nitrogen_mol)
+  self.source_gas+=float(source_nitrogen_mol);self.collision_gas+=float(collision_nitrogen_mol)
+  self._n2_supplied=[getattr(self,'_n2_supplied',[0.,0.])[0]+float(source_nitrogen_mol),getattr(self,'_n2_supplied',[0.,0.])[1]+float(collision_nitrogen_mol)]
+  return {'source_nitrogen_mol':self.source_gas,'collision_nitrogen_mol':self.collision_gas}
  def _reference(self,i):
   r=self.templates.get(i)
   if not r:raise ActionRejected('UNKNOWN_TEMPLATE')
@@ -144,7 +171,7 @@ class ThermoOrbitrapexplorisRuntime:
   for i in sorted(self.registered):
    v=dict(registered_mol=self.registered[i],reservoir_mol=self.reservoir.get(i,0.),source_residue_mol=self.residue.get(i,0.),trapped_parent_equivalent_mol=self.trapped.get(i,0.),waste_mol=self.waste.get(i,0.),returned_mol=self.returned.get(i,0.));v['residual_mol']=v['registered_mol']-sum(v[k] for k in v if k!='registered_mol');v['molar_mass_kg_mol']=self.templates[i]['molar_mass_kg_mol'];massres+=v['residual_mol']*v['molar_mass_kg_mol'];rows[i]=v
   sums={k:sum(x[k] for x in rows.values()) for k in ['registered_mol','reservoir_mol','source_residue_mol','trapped_parent_equivalent_mol','waste_mol','returned_mol','residual_mol']};stored=(self.temperature+self.vaporizer_temperature-2*self.plant['ambient_temperature_k'])*self.plant['heat_capacity_j_k'] if self.plant else 0.;q=self._charge()*E_C
-  return dict(species_json=json.dumps(rows,sort_keys=True),**sums,mass_residual_kg=massres,registered_volume_m3=self.registered_volume,reservoir_volume_m3=self.volume,cleaning_solvent_remaining_m3=self._clean_remaining,waste_volume_m3=self.waste_volume,returned_volume_m3=self.returned_volume,volume_residual_m3=self.registered_volume-self.volume-self._clean_remaining-self.waste_volume-self.returned_volume,source_nitrogen_remaining_mol=self.source_gas,source_nitrogen_used_mol=self.source_gas_used,source_nitrogen_residual_mol=(self.plant['source_nitrogen_mol'] if self.plant else 0)-self.source_gas-self.source_gas_used,collision_nitrogen_remaining_mol=self.collision_gas,collision_nitrogen_used_mol=self.collision_gas_used,collision_nitrogen_residual_mol=(self.plant['collision_nitrogen_mol'] if self.plant else 0)-self.collision_gas-self.collision_gas_used,injected_charge_c=self.charge_in,stored_charge_c=q,neutralized_charge_c=self.charge_neutral,charge_residual_c=self.charge_in-q-self.charge_neutral,heating_energy_j=self.heating,thermal_stored_j=stored,thermal_lost_j=self.heat_lost,energy_residual_j=self.heating-stored-self.heat_lost)
+  return dict(species_json=json.dumps(rows,sort_keys=True),**sums,mass_residual_kg=massres,registered_volume_m3=self.registered_volume,reservoir_volume_m3=self.volume,cleaning_solvent_remaining_m3=self._clean_remaining,waste_volume_m3=self.waste_volume,returned_volume_m3=self.returned_volume,volume_residual_m3=self.registered_volume-self.volume-self._clean_remaining-self.waste_volume-self.returned_volume,source_nitrogen_remaining_mol=self.source_gas,source_nitrogen_used_mol=self.source_gas_used,source_nitrogen_residual_mol=(self.plant['source_nitrogen_mol'] if self.plant else 0)+getattr(self,'_n2_supplied',[0.,0.])[0]-self.source_gas-self.source_gas_used,collision_nitrogen_remaining_mol=self.collision_gas,collision_nitrogen_used_mol=self.collision_gas_used,collision_nitrogen_residual_mol=(self.plant['collision_nitrogen_mol'] if self.plant else 0)+getattr(self,'_n2_supplied',[0.,0.])[1]-self.collision_gas-self.collision_gas_used,injected_charge_c=self.charge_in,stored_charge_c=q,neutralized_charge_c=self.charge_neutral,charge_residual_c=self.charge_in-q-self.charge_neutral,heating_energy_j=self.heating,thermal_stored_j=stored,thermal_lost_j=self.heat_lost,energy_residual_j=self.heating-stored-self.heat_lost)
  def read(self,visibility='agent'):
   if visibility not in ['agent','debug','evaluator']:raise ActionRejected('ACCESS_DENIED')
   last=self._last_scan;peak=max(last['centroids'],key=lambda p:p['intensity_relative']) if last and last['centroids'] else None
@@ -160,7 +187,7 @@ class ThermoOrbitrapexplorisRuntime:
   return copy.deepcopy(result)
  def _invoke(self,k,a):
   if k=='template.read':
-   if a['substance_id'] not in self.templates:raise ActionRejected('UNKNOWN_TEMPLATE')
+   if a['substance_id'] not in self.templates or self.templates[a['substance_id']].get('host_registered'):raise ActionRejected('UNKNOWN_TEMPLATE')
    return {'template_json':json.dumps(self.templates[a['substance_id']],sort_keys=True,ensure_ascii=False,allow_nan=False)}
   if k=='plant.configure':
    if self.plant is not None or self.time_s!=0:raise ActionRejected('INITIALIZATION_ONLY')

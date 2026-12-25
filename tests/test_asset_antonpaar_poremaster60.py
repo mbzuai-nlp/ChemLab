@@ -206,4 +206,22 @@ class PorosimetryTests(unittest.TestCase):
   r=rt.AntonpaarPoremaster60Runtime()
   for ref,cls,axis in [('globugraphite_reference','carbon','measured'),('sdc_2_washburn','ceramic','washburn_assumed_params'),('hemp_shiv','plant_biomass','measured')]:
    out=call(r,'template.reference',substance_id=ref);self.assertEqual(out['material_class'],cls);self.assertEqual(out['pressure_axis'],axis);self.assertTrue(out['licence']);self.assertEqual(out['material_group'],rt.LIB['substances'][ref]['material_group'])
+class FixRound5WorldSample(unittest.TestCase):
+ """Material world (2026-10-28, asset 1.1.1): trusted host load_world_sample - a material-world solid with its true intrusion curve."""
+ X=[1000.*1.3**k for k in range(80) if 1000.*1.3**k<4.1e8]
+ def curve(self,v=4e-4,p50=2e5):
+  return [v/(1+(p50/x)**2) for x in self.X]
+ def test_world_sample_scanned_like_a_library_one(self):
+  r=setup();call(r,'guard0.set',angle_rad=1.4);r.sample=None;r.all_points=[]
+  r.load_world_sample(sample_id='w',true_dry_mass_kg=5e-4,true_bulk_volume_m3=1e-6,pressure_pa=self.X,volume_m3_kg=self.curve(),label='jar',source='world')
+  call(r,'guard0.set',angle_rad=0.);meth=copy.deepcopy(rt.METHOD_EXAMPLE);meth['entered_mass_kg']=5e-4;meth['pressures_pa']=[3*rt.PSI,10*rt.PSI,30*rt.PSI,50*rt.PSI];call(r,'method.configure',**meth)
+  out=run(r);self.assertEqual(out['phase'],'succeeded');self.assertIn('material_world',out['evidence'])
+  for pt in out['points']:self.assertLess(abs(pt['specific_volume_m3_kg']-rt.interp(self.X,self.curve(),pt['pressure_pa'])),5e-6)
+  m=copy.deepcopy(r.method);m['pressures_pa']=[3*rt.PSI,50*rt.PSI,10*rt.PSI]
+  with self.assertRaisesRegex(rt.ActionRejected,'EXTRUSION_UNAVAILABLE'):r.invoke('method.configure',**m)
+ def test_world_refusals_atomic(self):
+  r=setup();before=copy.deepcopy(r.__dict__)
+  with self.assertRaisesRegex(rt.ActionRejected,'LOAD_PRECONDITION'):r.load_world_sample(sample_id='w',true_dry_mass_kg=5e-4,true_bulk_volume_m3=1e-6,pressure_pa=self.X,volume_m3_kg=self.curve())
+  with self.assertRaisesRegex(rt.ActionRejected,'INVALID_ARGUMENT'):r.load_world_sample(sample_id='w',true_dry_mass_kg=5e-4,true_bulk_volume_m3=1e-6,pressure_pa=self.X[::-1],volume_m3_kg=self.curve())
+  self.assertEqual(before,r.__dict__)
 if __name__=='__main__':unittest.main()

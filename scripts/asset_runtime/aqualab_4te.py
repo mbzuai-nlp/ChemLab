@@ -26,7 +26,7 @@ CAPS={
  'latch.set_angle':(obj({'angle_rad':ANGLE}),obj({'angle_rad':ANGLE}),['lever_lock'],'闭盖后锁定READ；释放锁杆取消采集','device_command','agent',{'angle_rad':0.},['latch.angle_rad','cycle.phase']),
  'sample.configure':(obj({'substance_id':TEXT,'record_index':number('1',0),'mass_kg':number('kg',1e-5,.02),'volume_m3':number('m^3',1e-7,7e-6),'matrix_id':TEXT,'initial_temperature_k':TEMP,'equilibration_tau_s':number('s',5,600),'volatile_interference':BOOL}),obj({'configured':BOOL}),['sample_cup','cup_interface'],'宿主装样，选择实测溶液组成；质量和体积为独立输入，非隐含密度换算','configuration','evaluator',{'substance_id':'sodium_chloride','record_index':1,'mass_kg':.003,'volume_m3':3e-6,'matrix_id':'salt','initial_temperature_k':298.15,'equilibration_tau_s':35.,'volatile_interference':False},['sample.loaded','sample.input_kg','sample.retained_kg','water_activity.indicated']),
  'sample.unload':(obj({}),obj({'unloaded':BOOL}),['sample_cup','cup_interface'],'开盖后宿主移出样品，守恒账本保留实际水分交换','configuration','evaluator',{},['sample.loaded','sample.retained_kg','sample.removed_kg']),
- 'method.configure':(obj({'mode':MODE,'stability_delta':number('1',.0003,.02),'temperature_tolerance_k':number('K',.1,4.),'consecutive_readings':number('1',1,9)}),obj({'configured':BOOL}),['display_digits'],'单次、连续、自定义与低释放模式的平衡代理，非厂家完整算法','configuration','agent',{'mode':'single','stability_delta':.0005,'temperature_tolerance_k':.5,'consecutive_readings':1},['method.mode','equilibrium.stable']),
+ 'method.configure':(obj({'mode':MODE,'stability_delta':number('1',.0003,.02),'temperature_tolerance_k':number('K',.1,4.),'consecutive_readings':number('1',1,9)}),obj({'configured':BOOL}),['display_digits'],'单次、连续、自定义与低释放模式的平衡代理，非厂家完整算法','configuration','agent',{'mode':'single','stability_delta':.0005,'temperature_tolerance_k':.5,'consecutive_readings':1},['method.mode','method.stability_delta','method.consecutive_readings','method.temperature_tolerance_k','equilibrium.stable']),
  'calibration.configure':(obj({'offset_aw':number('1',-.03,.03),'source':TEXT}),obj({'offset_aw':number('1',-.03,.03)}),['chilled_mirror','display_digits'],'有来源的线性偏置代理，不宣称真实工厂校准','configuration','agent',{'offset_aw':0.,'source':'synthetic zero-offset example'},['calibration.offset_aw']),
  'calibration.verify':(obj({'reference_aw':AW}),obj({'deviation_aw':number('1',-1,1),'within_vendor_tolerance':BOOL}),['chilled_mirror'],'完成预热且最近平衡后对已知标准核查，不自动调参','query','agent',{'reference_aw':.92},[]),
  'isotherm.configure':(obj({'matrix_id':TEXT,'temperature_k':TEMP,'source':TEXT,'points':{'type':'array','minItems':2,'maxItems':128,'items':obj({'water_activity':AW,'moisture_dry_basis':number('1',0)})}}),obj({'configured':BOOL}),['display_digits'],'仅输入有来源的特定产品等温线，适用温度内插，不提供通用含水率','configuration','agent',{'matrix_id':'demo','temperature_k':298.15,'source':'synthetic test only','points':[{'water_activity':.1,'moisture_dry_basis':.01},{'water_activity':.99,'moisture_dry_basis':.4}]},['isotherm.configured']),
@@ -45,6 +45,9 @@ SLOTS={
  'warmup.elapsed_s':(number('s',0),'s','derived','agent',['electronics'],None),
  'warmup.ready':(BOOL,'1','derived','agent',['electronics'],None),
  'method.mode':(MODE,'1','setpoint','agent',['display_digits'],None),
+ 'method.stability_delta':(number('1',.0003,.02),'1','setpoint','agent',['display_digits'],None),          # round H: the stored method criteria
+ 'method.consecutive_readings':(number('1',1,9),'1','setpoint','agent',['display_digits'],None),
+ 'method.temperature_tolerance_k':(number('K',.1,4.),'K','setpoint','agent',['display_digits'],None),
  'cycle.phase':(PHASE,'1','derived','agent',['display_digits'],None),
  'cycle.elapsed_s':(number('s',0),'s','derived','agent',['display_digits'],None),
  'equilibrium.stable':(BOOL,'1','derived','agent',['display_digits'],None),
@@ -66,7 +69,7 @@ SLOTS={
 # ---------------------------------------------------------------- 1.1.0 device layer: settings, clock, data store, models, users (aq p.25-38)
 def _fmt_date(iso,fmt):
     d=datetime.datetime.fromisoformat(iso);return f"{d:%m/%d/%y}" if fmt=='mm/dd/yy' else f"{d:%d/%m/%y}"
-ASSET_VERSION='1.3.1'   # 1.3.1 (2026-10-22): sample example = the template's headline record; refusal messages
+ASSET_VERSION='1.3.6'   # 1.3.4 (2026-10-28): host_load_world_sample; 1.3.3 (2026-10-27, fix): method criteria (delta aw, consecutive readings, temperature tolerance) readable; 1.3.1 (2026-10-22): sample example = the template's headline record; refusal messages
 ASSET_DIR=ROOT/'assets/expansion_batch04/t4_measure/aqualab_4te'
 SERIAL='AL400000001'                                                    # assumption: serial number shown on About (format of aq p.37 Figure 44)
 LID_SERIAL='ALB00000001'
@@ -187,7 +190,7 @@ class Aqualab4teRuntime:
         return Aqualab4teSession(self,principal_id)
     def describe(self):return self.session().describe(instance_id=self.instance_id)
     def _values(self):
-        return {'power.enabled':self.powered,'thermal.target_k':self.target_k,'thermal.block_k':self.block_k,'thermal.sample_k':self.sample_k,'thermal.indicated_temperature_k':round(self.sample_k-273.15,2)+273.15,'lid.angle_rad':self.lid_angle,'latch.angle_rad':self.latch_angle,'warmup.elapsed_s':self.warmup_s,'warmup.ready':self.warmup_s>=900,'method.mode':self.mode,'cycle.phase':self.phase,'cycle.elapsed_s':self.elapsed_s,'equilibrium.stable':self.stable,'water_activity.indicated':self.indicated_aw,'dewpoint.indicated_k':self.indicated_dew,'calibration.offset_aw':self.offset,'isotherm.configured':self.isotherm is not None,'sample.loaded':self.sample is not None,'sample.input_kg':self.input_kg,'sample.retained_kg':self.sample_water+self.sample_dry,'sample.removed_kg':self.removed_kg,'water.input_kg':self.water_input,'water.sample_kg':self.sample_water,'water.headspace_kg':self.vapor,'water.removed_kg':self.water_removed,'water.ambient_in_kg':self.ambient_in,'water.ambient_out_kg':self.ambient_out,
+        return {'power.enabled':self.powered,'thermal.target_k':self.target_k,'thermal.block_k':self.block_k,'thermal.sample_k':self.sample_k,'thermal.indicated_temperature_k':round(self.sample_k-273.15,2)+273.15,'lid.angle_rad':self.lid_angle,'latch.angle_rad':self.latch_angle,'warmup.elapsed_s':self.warmup_s,'warmup.ready':self.warmup_s>=900,'method.mode':self.mode,'method.stability_delta':self.delta,'method.consecutive_readings':self.consecutive,'method.temperature_tolerance_k':self.temp_tolerance,'cycle.phase':self.phase,'cycle.elapsed_s':self.elapsed_s,'equilibrium.stable':self.stable,'water_activity.indicated':self.indicated_aw,'dewpoint.indicated_k':self.indicated_dew,'calibration.offset_aw':self.offset,'isotherm.configured':self.isotherm is not None,'sample.loaded':self.sample is not None,'sample.input_kg':self.input_kg,'sample.retained_kg':self.sample_water+self.sample_dry,'sample.removed_kg':self.removed_kg,'water.input_kg':self.water_input,'water.sample_kg':self.sample_water,'water.headspace_kg':self.vapor,'water.removed_kg':self.water_removed,'water.ambient_in_kg':self.ambient_in,'water.ambient_out_kg':self.ambient_out,
                 'device.settings':dict(self.settings),'device.datetime':self._now().isoformat(timespec='seconds'),'data.records':copy.deepcopy(self.records),
                 'data.last_reading':copy.deepcopy(self.last_reading),'beeper.on':self.time_s<self.beep_until,'serial.output':list(self.serial_out),
                 'isotherm.models':[dict(name=n,matrix_id=m['matrix_id'],temperature_k=m['temperature_k'],offset_dry_basis=m['offset']) for n,m in self.models.items()],
@@ -196,6 +199,34 @@ class Aqualab4teRuntime:
                 'device.fault':self.fault['code'] if self.fault and self.powered else None}
     def read(self,visibility='agent'):return copy.deepcopy({k:v for k,v in self._values().items() if SLOTS[k][3]=='agent' or visibility in ('evaluator','debug')})
     def debug_snapshot(self):return dict(state=self.read('evaluator'),sample=copy.deepcopy(self.sample))
+    # ---- 1.3.4 (world bridge): a sample from the trusted host's material model instead of a library record
+    WORLD_T_WINDOW_K=1.0      # a world sample's water activity is known within its data's temperature span plus this margin
+    def _sample_aw(self):
+        """Equilibrium water activity of the loaded sample at the sample temperature: the library record's value, or for a world sample its
+        (T, aw) points interpolated linearly in T (one point: that value) within WORLD_T_WINDOW_K of the data."""
+        s=self.sample
+        if not s.get('aw_points'):return s['reference']['value']
+        pts=s['aw_points'];T=self.sample_k
+        if len(pts)==1 or T<=pts[0][0]:return pts[0][1]
+        for (T0,a0),(T1,a1) in zip(pts,pts[1:]):
+            if T<=T1:return a0+(a1-a0)*(T-T0)/(T1-T0)
+        return pts[-1][1]
+    def host_load_world_sample(self,mass_kg,water_mass_fraction,aw_points,matrix_id='world',initial_temperature_k=298.15,equilibration_tau_s=35.,
+                               volatile_interference=False,label='world sample',evidence=''):
+        """Trusted host only (1.3.4, world bridge): a sample cup of the host's material model (lid open, cup empty, as
+        sample.configure): mass, water mass fraction (the water ledger) and the equilibrium water activity as (T_K, aw) points from the host's
+        cited data; acquisition.start needs the block set point within WORLD_T_WINDOW_K of the points' span (else the message names it)."""
+        pts=sorted((float(T),float(a)) for T,a in aw_points)
+        if not pts or any(not (math.isfinite(T) and 0<a<=1) for T,a in pts):raise ActionRejected('INVALID_ARGUMENT')
+        if not (1e-5<=mass_kg<=.02) or not (0<=water_mass_fraction<=1) or not (288.15<=initial_temperature_k<=323.15) or not (5<=equilibration_tau_s<=600):raise ActionRejected('INVALID_ARGUMENT')
+        if self.lid_angle<1.4 or self.sample:raise ActionRejected('PRECONDITION_FAILED')
+        ref=dict(value=pts[0][1],temperature_k=pts[0][0],unit='1',evidence='world',source=str(evidence),composition=None)
+        self.sample=dict(substance_id='world:'+str(label),record_index=0,mass_kg=float(mass_kg),volume_m3=float(mass_kg)/1000.,matrix_id=str(matrix_id),
+                         initial_temperature_k=float(initial_temperature_k),equilibration_tau_s=float(equilibration_tau_s),volatile_interference=bool(volatile_interference),
+                         reference=ref,aw_points=pts)
+        self.sample_water=mass_kg*water_mass_fraction;self.sample_dry=mass_kg-self.sample_water;self.input_kg+=mass_kg;self.water_input+=self.sample_water
+        self.sample_k=float(initial_temperature_k);self.indicated_aw=None;self.indicated_dew=None;self.stable=False;self.revision+=1
+        return {'configured':True}
     def _measure(self):
         moisture=None
         if self.sample and self.isotherm and self.indicated_aw is not None and self.isotherm['matrix_id']==self.sample['matrix_id'] and abs(self.sample_k-self.isotherm['temperature_k'])<.05:
@@ -209,6 +240,7 @@ class Aqualab4teRuntime:
         if capability in DEVICE_CAPS:return self._device(capability,a)
         if capability not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
         validate(CAPS[capability][0],a)
+        if capability in ('thermal.set_temperature',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (switched off its controller takes no input)
         if self.phase=='running' and capability not in ('power.set','latch.set_angle','acquisition.stop','water_activity.measure','calibration.verify'):raise ActionRejected('BUSY')
         if capability=='power.set':
             if not self.powered and a['enabled']:
@@ -258,6 +290,10 @@ class Aqualab4teRuntime:
         elif capability=='acquisition.start':
             why=('the instrument is switched off' if not self.powered else 'a fault is shown (%s)'%self.fault if self.fault else 'no sample cup is loaded' if not self.sample else
                  'the drawer lid is open' if self.lid_angle>1e-4 else 'the drawer is not latched' if self.latch_angle<1.4 else
+                 ('the block set point %.2f K is outside the temperatures the sample\'s water activity is known at (%.2f-%.2f K)'%(
+                     self.target_k,self.sample['aw_points'][0][0]-self.WORLD_T_WINDOW_K,self.sample['aw_points'][-1][0]+self.WORLD_T_WINDOW_K)
+                  if not self.sample['aw_points'][0][0]-self.WORLD_T_WINDOW_K-1e-9<=self.target_k<=self.sample['aw_points'][-1][0]+self.WORLD_T_WINDOW_K+1e-9 else None)
+                 if self.sample.get('aw_points') else
                  'the block set point %.2f K differs from the sample reference temperature %.2f K by more than 0.05 K'%(self.target_k,self.sample['reference']['temperature_k'])
                  if abs(self.target_k-self.sample['reference']['temperature_k'])>.050001 else None)
             if why:raise _rejected('PRECONDITION_FAILED',why)   # 1.3.1: the message names the cause
@@ -409,7 +445,7 @@ class Aqualab4teRuntime:
             target=self.target_k if self.powered else 298.15;self.block_k=target+(self.block_k-target)*math.exp(-h/25.);self.sample_k=self.block_k+(self.sample_k-self.block_k)*math.exp(-h/35.)
             closed=self.lid_angle<1e-4 and self.latch_angle>=1.4
             if self.sample and closed:
-                aw=self.sample['reference']['value'];eq=aw*psat(self.sample_k)*20e-6*.01801528/(8.314462618*self.sample_k);transfer=(eq-self.vapor)*(1-math.exp(-h/self.sample['equilibration_tau_s']))
+                aw=self._sample_aw();eq=aw*psat(self.sample_k)*20e-6*.01801528/(8.314462618*self.sample_k);transfer=(eq-self.vapor)*(1-math.exp(-h/self.sample['equilibration_tau_s']))
                 transfer=max(-self.vapor,min(self.sample_water,transfer));self.sample_water-=transfer;self.vapor+=transfer
             elif not closed:
                 eq=.5*psat(self.sample_k)*20e-6*.01801528/(8.314462618*self.sample_k);transfer=(eq-self.vapor)*(1-math.exp(-h/5.));self.vapor+=transfer
@@ -484,7 +520,7 @@ class Aqualab4teSession:
 
     def _guard(self,capability_id,arguments):
         """An agent may not stop another agent's running reading (direct call, or the panel CANCEL key); unowned readings and the evaluator
-        are not restricted; the chamber lever is mechanical and the rear power switch is a hard switch (lead clarification 10-19): neither is
+        are not restricted; the chamber lever is mechanical and the rear power switch is a hard switch (clarification 10-19): neither is
         guarded, switching off cancels the reading as on a power loss."""
         h=self._host
         if self._role!='agent' or capability_id not in _CONTROL_GUARDED or h.phase!='running': return
@@ -508,6 +544,7 @@ class Aqualab4teSession:
 
 _CONTROL_GUARDED={'acquisition.stop'}                                    # commands that end another agent's reading (power switch: physical)
 
+F6_POWER={'thermal.set_temperature': '供电：温度在仪器Configuration页设定，关机时不接受（AQUALAB 4说明书18280-6 p.27后面板电源开关、开机预热15 min；p.41温度在Configuration页设定）'}   # fix (2026-10-26): set points that need the instrument switched on (manual locators)
 def export_aqualab_4te_contract_metadata():
     caps={}; slots={}
     for key,(schema,unit,origin,visibility,components,write) in SLOTS.items():
@@ -530,6 +567,7 @@ def export_aqualab_4te_contract_metadata():
             pre=[dict(description_zh=description,state_ids=states,enforced_by='runtime',check=check)]
         if key in DEVICE_PRE:
             pre=[dict(description_zh=DEVICE_PRE[key][0],state_ids=DEVICE_PRE[key][1],enforced_by='runtime',check='Aqualab4teRuntime._device')]
+        if key in F6_POWER:pre=pre+[dict(description_zh=F6_POWER[key],state_ids=['power.enabled'],enforced_by='runtime',check='powered')]   # fix
         caps[key]=dict(function_zh=meaning,kind=kind,visibility=vis,component_ids=components,availability='implemented',
           input_schema=copy.deepcopy(inp),output_schema=copy.deepcopy(out),
           implementation=dict(process='implemented',scene='absent',robot='absent',hardware='absent',host='implemented'),

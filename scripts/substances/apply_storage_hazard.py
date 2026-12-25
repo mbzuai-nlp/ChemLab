@@ -26,11 +26,16 @@ Storage-class rule (first match wins), from the H codes and the substance's iden
   8 otherwise general
 Every other matching group is kept in storage.flags (segregation), e.g. triethylamine: flammable + flags corrosive_base, toxic.
 Idempotent: re-run it after any script that rebuilds substances.json (build_reactions.py keeps these keys since 2026-10-22).
+Hand-made blocks (2026-11-24): ghs_overrides.json next to this script gives the ghs (and, where written by hand, the storage) of
+entries whose PubChem record was wrong or missing (substances audit, showcase_labs/l6/substances_audit_1123) and of the entries
+added by hand for the L6 lab inventories; parse_ghs / storage_for return those as they are, and "keep_physical" entries keep
+their boiling point / viscosity; "identity" fields are set on the existing entry by main().
 Usage: python scripts/substances/apply_storage_hazard.py [--dry-run]
 """
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import re
 import sys
@@ -40,6 +45,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 from new_substances import NEW_MIXTURES, NEW_PURE  # noqa: E402
+from new_substances import ADDED_FOR, DENSITY_FILL  # noqa: E402  (2026-10-26)
+from new_substances import PHASE_FIX  # noqa: E402  (physics, 2026-10-27)
 
 SUBSTANCES = ROOT / "assets" / "reactions" / "substances.json"
 RAW = ROOT / "references" / "substance_safety_raw"
@@ -56,6 +63,8 @@ GAS_ONLY = {"H220", "H221", "H280", "H281"}
 TOXIC = {"H300", "H301", "H310", "H311", "H330", "H331", "H340", "H350", "H350i", "H360", "H360D", "H360F", "H360FD", "H360Fd", "H360Df"}
 STOT = {"H370", "H372"}                       # target-organ toxicity: a segregation flag, not a storage class
 TRANSIENT_GAS = {"water_vapor", "ethanol_vapor", "methanol_vapor", "acetone_vapor", "ethyl_acetate_vapor", "formaldehyde"}
+OVERRIDES_FILE = HERE / "ghs_overrides.json"     # 2026-11-24 substances audit (see the module docstring)
+OVERRIDES = json.loads(OVERRIDES_FILE.read_text(encoding="utf-8"))["substances"] if OVERRIDES_FILE.exists() else {}
 COLD_RE = re.compile(r"(?:recommended storage temperature|store[sd]? (?:at|between)|storage temperature)\s*:?\s*(2\s*[-–]\s*8|-\s?20|−\s?20)\s*°?\s*C", re.I)
 
 
@@ -90,6 +99,8 @@ def _text(inf) -> str:
 
 
 def parse_ghs(sid: str, phase: str, name_hint: str) -> dict:
+    if sid in OVERRIDES:                      # hand-made block (wrong / missing PubChem record, L6 additions): ghs_overrides.json
+        return copy.deepcopy(OVERRIDES[sid]["ghs"])
     rec = _load(sid, "ghs.json")
     if rec is None:
         return {"hazard_codes": [], "basis": "no_data", "note": "PubChem has no GHS classification record for this CAS"}
@@ -268,6 +279,8 @@ def cold_hint(sid: str):
 
 # ------------------------------------------------------------------------------------------------ storage class
 def storage_for(sid: str, rec: dict, ghs: dict, cold: dict | None) -> dict:
+    if "storage" in OVERRIDES.get(sid, {}):  # storage block written by hand (L6 additions): ghs_overrides.json
+        return copy.deepcopy(OVERRIDES[sid]["storage"])
     codes = set(ghs.get("hazard_codes") or [])
     phase = rec.get("phase")
     flags = []
@@ -330,7 +343,7 @@ def new_entries() -> dict:
         e = {"name_zh": name_zh, "formula": props["MolecularFormula"], "molar_mass_kg_mol": round(float(props["MolecularWeight"]) / 1000.0, 6),
              "phase": phase, "density_kg_m3": dens_val, "fid_visible": fid, "evidence": "documented",
              "source": f"PubChem CID {props['CID']} (molecular formula / weight" + (", density: " + dens["source"]["depositor"] if dens_val else "") + ")",
-             "cas": cas, "added_for": "default-lab inventory (2026-10-22)", "use_note": note}
+             "cas": cas, "added_for": ADDED_FOR.get(sid, "default-lab inventory (2026-10-22)"), "use_note": note}
         if dens_val:
             e["density_source"] = dens["source"]
         out[sid] = e
@@ -340,9 +353,13 @@ def new_entries() -> dict:
                        "source": "CAS 9004-77-7 (formazin polymer); PubChem resolves this CAS to an unrelated compound, so no PubChem properties are used",
                        "cas": cas_f, "kind": "mixture", "added_for": "default-lab inventory (2026-10-22)", "use_note": note_f}
     for sid, m in NEW_MIXTURES.items():
-        out[sid] = {"name_zh": m["name_zh"], "formula": m["formula"], "molar_mass_kg_mol": None, "phase": m["phase"], "density_kg_m3": m["density_kg_m3"],
-                    "fid_visible": False, "evidence": "assumption", "source": "product-type description (composition typical of the product class)",
-                    "kind": "mixture", "composition": m["composition"], "added_for": "default-lab inventory (2026-10-22)", "use_note": m["note"]}
+        out[sid] = {"name_zh": m["name_zh"], "formula": m["formula"], "molar_mass_kg_mol": m.get("molar_mass_kg_mol"), "phase": m["phase"], "density_kg_m3": m["density_kg_m3"],
+                    "fid_visible": False, "evidence": "documented" if m.get("source") else "assumption",
+                    "source": m.get("source") or "product-type description (composition typical of the product class)",
+                    "kind": "mixture", "composition": m["composition"], "added_for": m.get("added_for") or "default-lab inventory (2026-10-22)",
+                    "use_note": m["note"]}
+        if m.get("cas"):                                    # material world: a branded product with a CAS number
+            out[sid]["cas"] = m["cas"]
     return out
 
 
@@ -352,6 +369,8 @@ MIXTURE_STORAGE = {
     "calibration_beads_fluorescent": ("cold", ["toxic_trace_azide"], [2, 8], "bead standards are stored at 2-8 C in the dark (assumption: typical supplier practice)"),
     "protein_ladder_prestained": ("cold", [], [-20, -20], "prestained ladders are stored at -20 C (assumption: typical supplier practice)"),
     "hbs_ep_plus_10x": ("cold", [], [2, 8], "HBS-EP+ concentrate is stored at 2-8 C (assumption: typical supplier practice)"),
+    "celite_545": ("general", ["stot_re_dust"], None, "dry powder kept closed at room temperature; handle the dust in the fume hood "
+                   "(supplier H335 / H373: respiratory irritation, organ damage by repeated inhalation)"),
 }
 
 
@@ -366,14 +385,40 @@ def main() -> int:
         if sid not in subs:
             subs[sid] = e
             added.append(sid)
+    for sid, ov in OVERRIDES.items():                     # 2026-11-24: identity fields of hand-corrected entries (ghs_overrides.json)
+        if ov.get("identity") and sid in subs:
+            subs[sid].update(copy.deepcopy(ov["identity"]))
+    filled = []
+    for sid, (rho, src) in DENSITY_FILL.items():          # material world: fill a null density only, never override
+        if sid in subs and subs[sid].get("density_kg_m3") is None:
+            subs[sid]["density_kg_m3"] = rho
+            subs[sid]["density_source"] = src
+            filled.append(sid)
+    phase_fixed = []
+    for sid, (phase, rho, src) in PHASE_FIX.items():        # physics: stocked salts filed as "aqueous" -> solid + density
+        if sid in subs and subs[sid].get("phase") == "aqueous":
+            subs[sid]["phase"] = phase
+            subs[sid]["density_kg_m3"] = rho
+            subs[sid]["density_source"] = src
+            subs[sid]["phase_note"] = ('material world (2026-10-27): was "aqueous" (solute mass, volume from the water); the lab stocks it as a '
+                                       'solid - a solution of it is a record with water whose salt is dissolved')
+            phase_fixed.append(sid)
     report = {"storage": {}, "liquids_missing_bp": [], "liquids_missing_visc": [], "no_ghs": []}
     for sid, rec in subs.items():
         if rec.get("kind") == "mixture":
-            cls, flags, temp, why = MIXTURE_STORAGE[sid]
-            rec["ghs"] = {"hazard_codes": [], "basis": "no_data", "note": "mixture / product: classification depends on the supplier's SDS (not in PubChem)"}
+            cls, flags, temp, why = MIXTURE_STORAGE.get(sid) or NEW_MIXTURES[sid]["storage"]   # material world: polymer grades carry their own
+            rec["ghs"] = (NEW_MIXTURES.get(sid) or {}).get("ghs") or {"hazard_codes": [], "basis": "no_data",
+                                                                    "note": "mixture / product: classification depends on the supplier's SDS (not in PubChem)"}
             rec["storage_class"] = cls
             rec["storage"] = {"class": cls, "flags": flags, "rule": "mixture: supplier storage condition", "temperature_c": temp, "evidence": "assumption", "source": why}
             report["storage"].setdefault(cls, []).append(sid)
+            if rec.get("phase") == "liquid":            # material world: a liquid mixture (olive oil) - its own notes, no PubChem values
+                m = NEW_MIXTURES.get(sid) or {}
+                rec["boiling_point_K"] = None
+                rec["boiling_point_note"] = m.get("boiling_point_note") or "mixture: no single normal boiling point"
+                rec["viscosity_Pa_s"] = None
+                rec["viscosity_T_K"] = None
+                rec["viscosity_note"] = m.get("viscosity_note") or "mixture: no sourced viscosity"
             continue
         ghs = parse_ghs(sid, rec.get("phase"), rec.get("name_zh", ""))
         if ghs.get("basis") == "no_data":
@@ -388,7 +433,7 @@ def main() -> int:
         rec["storage_class"] = st["class"]
         rec["storage"] = st
         report["storage"].setdefault(st["class"], []).append(sid)
-        if rec.get("phase") == "liquid":
+        if rec.get("phase") == "liquid" and not OVERRIDES.get(sid, {}).get("keep_physical"):   # hand-sourced bp / viscosity kept
             bp = _pick(sid, "bp.json", parse_bp)
             if bp:
                 rec["boiling_point_K"] = round(bp["value"]["T_C"] + 273.15, 2)
@@ -415,7 +460,7 @@ def main() -> int:
     data["storage_classes"] = ["flammable", "acid", "base", "oxidizer", "toxic", "cold", "compressed_gas", "general"]
     if not a.dry_run:
         SUBSTANCES.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps({"added": added, "classes": {k: len(v) for k, v in report["storage"].items()}, "no_ghs": report["no_ghs"],
+    print(json.dumps({"added": added, "density_filled": filled, "phase_fixed": phase_fixed, "classes": {k: len(v) for k, v in report["storage"].items()}, "no_ghs": report["no_ghs"],
                       "liquids_missing_bp": report["liquids_missing_bp"], "liquids_missing_visc": report["liquids_missing_visc"]}, ensure_ascii=False, indent=1))
     return 0
 

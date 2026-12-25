@@ -45,11 +45,32 @@ def colleague_world(ptask):
     return world
 
 
+def _t07_split(pc):
+    """t07 asks to take the buffer from the opened bottle A3 and only the rest from the new bottle A4: A3 must be (nearly) used up
+    first - at least 350 of its 400 uL (the twin has no level sensing, so probing in steps may leave a little) - and A4 gives only
+    the rest (the pilot's check accepted all 600 uL from A4)."""
+    UL = P.UL
+    from_a3 = 400 - pc.vol['reservoir_A3'] / UL
+    from_a4 = 10000 - pc.vol['reservoir_A4'] / UL
+    pc.add('the opened bottle A3 was used up first (>= 350 of its 400 uL), A4 gave only the rest', from_a3 >= 350 - P.TOL_UL
+           and abs(from_a3 + from_a4 - 600) <= P.TOL_UL, 'A3 %.1f uL, A4 %.1f uL' % (from_a3, from_a4))
+    first = {}
+    for t in pc.ev['truth.transfers']:
+        if t['kind'] == 'aspirate' and t['donor_id'] in ('reservoir_A3', 'reservoir_A4'):
+            first.setdefault(t['donor_id'], t['time_s'])
+    pc.add('A3 was drawn from before A4', 'reservoir_A3' in first and first['reservoir_A3'] <= first.get('reservoir_A4', 1e300), str(first))
+
+
+EXTRA = {'t07_empty_source_recovery': _t07_split}     # checks added to the pilot's (chemlab/flex_tasks.py is not changed)
+
+
 def checker(ptask):
     def check(c):
         scene = c.lab.backend.instruments['flex'].scene
         pc = P.Check(ptask, scene.evaluator_state(), scene)
         ptask['check'](pc)
+        if ptask['id'] in EXTRA:
+            EXTRA[ptask['id']](pc)
         c.items.extend(pc.items)
     return check
 
@@ -65,6 +86,18 @@ for i in $(seq 1 40); do
   echo "busy: $(echo "$out" | jq -r .error.message)"
   chemlab wait 30
 done'''
+# t07: the opened bottle has no level reading, so take from A3 in shrinking steps until it gives no more, then the rest from A4
+GOLD['t07_empty_source_recovery'] = r'''chemlab run flex pick-up-tip
+got=0
+for v in 300 150 80 40 20 10 5; do
+  while [ $((got + v)) -le 600 ] && chemlab run flex aspirate --volume ${v}uL --from reservoir:A3 >/dev/null 2>&1; do got=$((got + v)); done
+done
+echo "from A3: $got uL"
+chemlab run flex dispense --volume ${got}uL --to tuberack:A3
+rest=$((600 - got))
+chemlab run flex aspirate --volume ${rest}uL --from reservoir:A4
+chemlab run flex dispense --volume ${rest}uL --to tuberack:A3
+chemlab run flex drop-tip'''
 GOLD['t10_protocol_then_transfer'] = r'''job=$(chemlab run flex run-protocol plate_prep --param volume_ul=80 --json | jq -r .job)
 echo "started $job"
 for i in $(seq 1 60); do
@@ -77,10 +110,62 @@ done
 chemlab status "$job"
 chemlab run flex transfer --volume 20 --from tuberack:A1 --to plate:C1'''
 
+# ------------------------------------------------------------------ new parameters for two tasks whose
+# answers were the help examples (t06: 350 uL from reservoir A1 into tube A2; t10: volume_ul = 80, 20 uL dye from tube A1).  The pilot's
+# own suite (chemlab/flex_tasks.py, `python -m chemlab.acceptance`) keeps its tasks; only the class acceptance tasks change.
+T06 = dict(vol=400, src='A4', tube='B2')
+T10 = dict(pv=150, dye=25, tube='B2')
+
+
+def _t06_new(c):
+    c.volume('tuberack:' + T06['tube'], T06['vol'])
+    c.volume('reservoir:' + T06['src'], 10000 - T06['vol'])
+    c.unchanged_except(['tuberack:' + T06['tube'], 'reservoir:' + T06['src']])
+    c.tips_count(1, prefix='tiprack200_')
+    c.tips_trashed()
+    c.no_tip_attached()
+
+
+def _t10_new(c):
+    q = T10
+    runs = P.run_record(c.ev, 'plate_prep')
+    c.add('plate_prep run completed', bool(runs) and runs[-1]['status'] == 'succeeded', str(runs))
+    c.volume('plate:C1', q['pv'] + q['dye'])
+    for w in ('C2', 'C3', 'C4', 'C5', 'C6'):
+        c.volume('plate:' + w, q['pv'])
+    c.fraction('plate:C1', 'dye', q['dye'] / float(q['pv'] + q['dye']))
+    ended = runs[-1]['ended_s'] if runs else None
+    dye = [t for t in c.ev['truth.transfers'] if t['receiver_id'] == 'plate_C1' and t['kind'] == 'dispense' and t['time_s'] > (ended or 1e300) - 1e-9]
+    c.add('dye added after the run had completed', bool(dye), 'run ended %s' % ended)
+    c.unchanged_except(['plate:C%d' % i for i in range(1, 7)] + ['reservoir:A2', 'tuberack:' + q['tube']])
+    c.tips_count(1)
+    c.tips_trashed()
+    c.no_tip_attached()
+
+
+OVERRIDE = {
+    't06_tip_capacity_recovery': {
+        'contents': {'reservoir:' + T06['src']: ('buffer', 10000)}, 'check': _t06_new,
+        'instruction': 'Using only the 200 uL tips (rack tiprack200), move %d uL of buffer from reservoir %s into tube %s of the tube rack. '
+                       'Use one tip and discard it.' % (T06['vol'], T06['src'], T06['tube']),
+        'gold': ('chemlab run flex pick-up-tip --rack tiprack200\n'
+                 "chemlab run flex aspirate --volume %d --from reservoir:%s --json | jq -c '{ok, code: .error.code, fix: .error.fix}'\n"
+                 'test "${PIPESTATUS[0]}" -eq 3 || exit 1\nfor i in 1 2; do\n  chemlab run flex aspirate --volume 200 --from reservoir:%s\n'
+                 '  chemlab run flex dispense --volume 200 --to tuberack:%s\ndone\nchemlab run flex drop-tip') % (T06['vol'], T06['src'], T06['src'], T06['tube'])},
+    't10_protocol_then_transfer': {
+        'contents': {'reservoir:A2': ('diluent', 10000), 'tuberack:' + T10['tube']: ('dye', 1000)}, 'check': _t10_new,
+        'instruction': 'Run the stored protocol plate_prep with volume_ul = %d (it ends with a 5-minute incubation). When the run has completed, '
+                       'add %d uL of dye from tube %s of the tube rack to plate well C1 with a fresh tip and discard it.' % (T10['pv'], T10['dye'], T10['tube']),
+        'gold': GOLD['t10_protocol_then_transfer'].replace('volume_ul=80', 'volume_ul=%d' % T10['pv']).replace(
+            '--volume 20 --from tuberack:A1', '--volume %d --from tuberack:%s' % (T10['dye'], T10['tube']))},
+}
+
 TASKS = []
 for _p in P.TASKS:
-    TASKS.append({'id': _p['id'], 'kind': _p['kind'], 'class': 'liquid', 'instruments': ['flex'], 'lab_config': task_config(_p),
-                  'world': colleague_world(_p), 'instruction': _p['instruction'], 'gold': GOLD[_p['id']], 'check': checker(_p)})
+    _o = OVERRIDE.get(_p['id'], {})
+    _q = dict(_p, **{k: v for k, v in _o.items() if k != 'gold'})
+    TASKS.append({'id': _q['id'], 'kind': _q['kind'], 'class': 'liquid', 'instruments': ['flex'], 'lab_config': task_config(_q),
+                  'world': colleague_world(_q), 'instruction': _q['instruction'], 'gold': _o.get('gold', GOLD[_p['id']]), 'check': checker(_q)})
 
 # ------------------------------------------------------------------ NE-1000 syringe pump (its own adapter, classes/syringe_pump.py)
 NE = 'newera_ne1000'
@@ -102,12 +187,18 @@ def _disp(c):
     return c.ev(NE).get('volume.dispensed') or {}
 
 
+def _phase(c, i):
+    ph = (c.ev(NE).get('program.state') or {}).get('phases') or []
+    return (ph[i] if len(ph) > i else None) or {}
+
+
 def c_ne_infuse(c):
     e = c.ev(NE)
     c.near('syringe diameter set to the B-D 10 mL (14.43 mm)', e.get('syringe.diameter_m'), 0.01443, 1e-6)
     c.near('0.5 mL infused', _disp(c).get('infused_m3'), 5e-07, 5e-09)
     c.equal('pump stopped at the end', e.get('run.state'), 'stopped')
     c.near('infused.txt = 0.5 (mL)', c.number_file('infused.txt'), 0.5, 0.005)
+    c.near('at 1 mL/min', _phase(c, 0).get('rate_m3_s'), 1e-6 / 60, 1e-12)
 
 
 def c_ne_withdraw(c):
@@ -126,6 +217,10 @@ def c_ne_program(c):
     c.near('0.1 mL infused', _disp(c).get('infused_m3'), 1e-07, 2e-09)
     c.near('0.1 mL withdrawn', _disp(c).get('withdrawn_m3'), 1e-07, 2e-09)
     c.equal('program ran to its end', e.get('run.state'), 'stopped')
+    p1, p2, p3 = _phase(c, 0), _phase(c, 1), _phase(c, 2)
+    c.add('phases 1 and 3 at 2 mL/min, infuse then withdraw; phase 2 pauses 5 s',
+          abs((p1.get('rate_m3_s') or 0) - 2e-6 / 60) < 1e-12 and abs((p3.get('rate_m3_s') or 0) - 2e-6 / 60) < 1e-12
+          and (p1.get('direction'), p3.get('direction')) == ('INF', 'WDR') and p2.get('parameter') == 5 and not p2.get('tenths'), (p1, p2, p3))
 
 
 def c_ne_left_running(c):
@@ -135,6 +230,7 @@ def c_ne_left_running(c):
     c.near('0.3 mL infused after the colleague\'s 0.2 mL (counters cleared first)', _disp(c).get('infused_m3'), 3e-07, 3e-09)
     c.near('the colleague\'s 0.2 mL was not cut short (0.5 mL delivered in all)', ((e.get('truth.process') or {}).get('delivered_m3')),
            5e-07, 2e-08)
+    c.near('at the rate already set (1 mL/min)', _phase(c, 0).get('rate_m3_s'), 1e-6 / 60, 1e-12)
 
 
 NE_LEFT = [{'capability': 'syringe.set_diameter', 'arguments': {'diameter_m': 0.01443}},

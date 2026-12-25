@@ -12,6 +12,7 @@ Classes take the factories they need (``self.table.update(shared.base_verbs(self
     "open":   {"parts": {"door": {"cap": "door.set", "arg": "angle_rad", "open": 1.57, "close": 0.0},
                          "lid":  {"open_cap": "lid.open", "close_cap": "lid.close"}}}      (close uses the same table)
     "ack":    {"cap": "alarm.acknowledge"}           "estop": {"cap": "emergency.stop"}
+    "lower":  {"parts": {"stage": {"lower_cap": "stage.lower", "raise_cap": "stage.raise"}}}   (raise uses the same table)
     "method": {"cap": "method.configure", "args": {fixed}, "keys": {"temp": {"arg": "temperature_k", "kind": "temperature"}},
                "passthrough": true}               (canonical key dictionary of the class + native argument names)
     "start":  {"cap": "acquisition.start", "args": {}, "job": "operation" | "state" | "none",
@@ -87,6 +88,33 @@ def open_close_verbs(ad):
     pos = [Arg('PART', 'which part (door, lid, cover, sash, ...); optional when there is only one', required=False)]
     return {'open': Verb('open', 'open a door, lid, cover, sash or hood', make('open'), positionals=pos, example='chemlab run INST open door'),
             'close': Verb('close', 'close a door, lid, cover, sash or hood', make('close'), positionals=pos, example='chemlab run INST close door')}
+
+
+def lower_raise_verbs(ad):
+    """``lower PART`` / ``raise PART`` for a part that is lowered and raised by hand (the JASCO
+    NRS-5500's manual Z stage), from a ``<part>.lower`` / ``<part>.raise`` capability pair.  Only a member whose mapping has "lower" gets
+    these verbs (SharedAdapter.build_verbs), so no other instrument's verb list changes."""
+    def make(action):
+        def h(ctx, p):
+            parts = (ad.vmap('lower') or {}).get('parts') or {}
+            name = p.pos[0] if p.pos else None
+            if name is None:
+                if len(parts) != 1:
+                    ctx.fail(invalid('WHICH_PART', '%s has several parts: %s.' % (ad.instrument_id, ', '.join(parts)),
+                                     'name one, e.g. `%s %s`.' % (action, next(iter(parts), 'stage'))))
+                name = next(iter(parts))
+            if name not in parts:
+                ctx.fail(invalid('UNKNOWN_PART', '%s has no part %r to lower or raise.' % (ad.instrument_id, name), 'parts: %s.' % ', '.join(parts)))
+            spec = parts[name]
+            ctx.call(spec['%s_cap' % action], dict(spec.get('args') or {}), '%s the %s' % (action, name))
+            return {'text': 'ok: %s %s %s\n' % (ad.instrument_id, name, 'lowered' if action == 'lower' else 'raised'),
+                    'json': {'part': name, 'action': action}}
+        return h
+    pos = [Arg('PART', 'which part (e.g. stage); optional when there is only one', required=False)]
+    return {'lower': Verb('lower', 'lower a part that goes down and up by hand (e.g. a manual sample stage)', make('lower'), positionals=pos,
+                          example='chemlab run INST lower stage'),
+            'raise': Verb('raise', 'raise it back up (e.g. a manual sample stage to its measuring height)', make('raise'), positionals=pos,
+                          example='chemlab run INST raise stage')}
 
 
 def simple_verb(ad, name, summary, done_text):
@@ -361,11 +389,14 @@ class SharedAdapter(ClassAdapter):
     STANDARDS = 'SiLA 2 core (power, abort), OPC UA LADS (FunctionalUnit Start/Stop, controller set points)'
     PATH_GROUPS = (('start', 'stop', 'result'),)
     ALWAYS = ('status', 'wait')
+    MAP_ALIASES = dict(ClassAdapter.MAP_ALIASES, **{'raise': 'lower'})   # raise reads lower's parts table
 
     def build_verbs(self):
         out = base_verbs(self)
         out['method'] = method_verb(self)
         out.update(run_verbs(self))
+        if (self.map.get('verbs') or {}).get('lower'):                   # only members that map it
+            out.update(lower_raise_verbs(self))
         return out
 
     def summary(self, values):

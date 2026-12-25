@@ -13,7 +13,7 @@ from asset_runtime.mt_hx204 import ActionRejected, number, obj, BOOL, TEXT
 def _rejected(code,detail):
     e=ActionRejected(code);e.detail=detail;return e   # 1.0.1: a refusal whose message names the cause
 from asset_runtime.pccell_ed64002 import validate
-ROOT=Path(__file__).resolve().parents[2]; SLUG='pilodist_pilodist104'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-037'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.0.1'
+ROOT=Path(__file__).resolve().parents[2]; SLUG='pilodist_pilodist104'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-037'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.0.2'   # 1.0.2 (2026-10-28): trusted-host world coupling (world_attach / world_update / world_status)
 TEMPLATE_REL='assets/reactions/pilodist_pilodist104_vle_library/templates.json'
 PHASE=dict(type='string',enum=['idle','running','succeeded','cancelled','failed'])
 def integer(lo,hi):return dict(type='integer',minimum=lo,maximum=hi,**{'x-unit':'1'})
@@ -66,7 +66,7 @@ slot('truth.boiler_mol',number('mol',0),'mol','釜中总物质的量','process_t
 
 class PilodistPilodist104Runtime:
  def __init__(self,instance_id='pilodist_01'):
-  self.instance_id=instance_id;self.time_s=0.;self.revision=0;self.plant=None;self.column=None;self.method=None;self.sample=None;self.powered=False;self.engaged=False;self.lift=0.;self.phase='idle';self.fault='';self.elapsed_s=0.;self.bath_t=303.15;self.boiler_t=303.15;self.top_t=303.15;self.pressure=101325.;self.reflux=0.;self.boilup=0.;self.receiver=0;self.angle=0.;self.inventory=np.zeros((0,0));self.fractions=np.zeros((6,0));self.initial=np.zeros(0);self.vm=np.zeros(0);self.history=[];self.operation_id=None;self._operation_count=0;self._principals={'__public_agent__':'agent'};self._requests={};self._owners={};self.templates={r['substance_id']:r for r in json.loads((ROOT/TEMPLATE_REL).read_text())['templates']}
+  self.instance_id=instance_id;self.time_s=0.;self.revision=0;self.plant=None;self.column=None;self.method=None;self.sample=None;self.powered=False;self.engaged=False;self.lift=0.;self.phase='idle';self.fault='';self.elapsed_s=0.;self.bath_t=303.15;self.boiler_t=303.15;self.top_t=303.15;self.pressure=101325.;self.reflux=0.;self.boilup=0.;self.receiver=0;self.angle=0.;self.inventory=np.zeros((0,0));self.fractions=np.zeros((6,0));self.initial=np.zeros(0);self.vm=np.zeros(0);self.history=[];self.operation_id=None;self._operation_count=0;self._principals={'__public_agent__':'agent'};self._requests={};self._owners={};self.templates={r['substance_id']:r for r in json.loads((ROOT/TEMPLATE_REL).read_text())['templates']};self.world=None;self._conditioned=False
  def register_principal(self,principal_id,visibility='agent'):
   if visibility not in ['agent','evaluator','debug']:raise ActionRejected('INVALID_ARGUMENT')
   if principal_id in self._principals:raise ActionRejected('REQUEST_CONFLICT')
@@ -75,6 +75,43 @@ class PilodistPilodist104Runtime:
   if principal_id not in self._principals:raise ActionRejected('ACCESS_DENIED')
   return PilodistPilodist104Session(self,principal_id)
  def describe(self):return self.session().describe(instance_id=self.instance_id)
+ # 1.0.2: world coupling.  A trusted host that owns the matter (chemlab's material world: still pot, column holdup, condensate, receivers)
+ # attaches once; from then on this runtime is the DCD4001 controller and display: bath, vacuum conditioning, reflux divider, collector
+ # selector, run state and end conditions as before, while the pot/head temperatures, the boil-up, the charge and the volumes in the boiler
+ # and the six receivers come from the host each clock step (world_update) instead of the built-in ideal stage model, which is not run.
+ # The recipe (method.configure) may then change whenever no run is running (the built-in model fixed it to the charge's fit domain);
+ # a new recipe after a finished, failed or cancelled run makes the collector ready for a new run (phase idle, elapsed 0).
+ def world_attach(self,instance_id,evidence='',bath_tau_s=None):
+  if instance_id!=self.instance_id:raise ActionRejected('UNKNOWN_INSTANCE')
+  if self.phase=='running':raise _rejected('BUSY','a run is running')
+  if bath_tau_s is not None:
+   validate(number('s',.1,10000),bath_tau_s)
+   if self.plant:self.plant['bath_tau_s']=float(bath_tau_s)
+  self.sample=None;self.initial=np.zeros(0);self.vm=np.zeros(0);self.inventory=np.zeros((0,0));self.fractions=np.zeros((6,0))
+  self.world=dict(charged=False,boiler_volume_m3=0.,fraction_volumes_m3=[0.]*6,boiler_mol=0.,fractions_mol=0.,evidence=str(evidence))
+  self.boilup=0.;self.revision+=1;return dict(attached=True,bath_tau_s=(self.plant or {}).get('bath_tau_s'))
+ def world_update(self,instance_id,charged,boiler_volume_m3,fraction_volumes_m3,boiler_temperature_k,top_temperature_k,boilup_mol_s,boiler_mol=0.,fractions_mol=0.):
+  if instance_id!=self.instance_id:raise ActionRejected('UNKNOWN_INSTANCE')
+  if not self.world:raise _rejected('PRECONDITION_FAILED','no world attached (world_attach)')
+  vols=[float(v) for v in fraction_volumes_m3]
+  if len(vols)!=6 or not all(math.isfinite(v) and v>=0 for v in vols+[float(boiler_volume_m3),float(boilup_mol_s),float(boiler_mol),float(fractions_mol)]):raise ActionRejected('INVALID_ARGUMENT')
+  clamp=lambda v,old:min(523.15,max(293.15,float(v))) if v is not None and math.isfinite(float(v)) else old
+  self.world.update(charged=bool(charged),boiler_volume_m3=float(boiler_volume_m3),fraction_volumes_m3=vols,boiler_mol=float(boiler_mol),fractions_mol=float(fractions_mol))
+  self.boiler_t=clamp(boiler_temperature_k,self.boiler_t);self.top_t=clamp(top_temperature_k,self.top_t);self.boilup=float(boilup_mol_s)
+  return dict(updated=True)
+ def world_status(self,instance_id):
+  if instance_id!=self.instance_id:raise ActionRejected('UNKNOWN_INSTANCE')
+  target=self.receiver*math.pi/3
+  return copy.deepcopy(dict(phase=self.phase,running=self.phase=='running',powered=self.powered,conditioned=bool(self._conditioned and self.phase=='running'),pressure_pa=self.pressure,bath_temperature_k=self.bath_t,lift_m=self.lift,engaged=self.engaged,reflux_fraction=self.reflux,receiver_index=self.receiver,selector_moving=abs(self.angle-target)>1e-9,method=self.method,column=self.column,plant=self.plant,elapsed_s=self.elapsed_s,time_s=self.time_s))
+ def _charged(self):return bool(self.world['charged']) if self.world else bool(self.sample)
+ def _boiler_volume(self):return float(self.world['boiler_volume_m3']) if self.world else float(self.inventory[0]@self.vm)
+ def _fraction_volume(self,i):return float(self.world['fraction_volumes_m3'][i]) if self.world else float(self.fractions[i]@self.vm)
+ def _world_collector(self):
+  m=self.method
+  if self._fraction_volume(self.receiver)>=m['cut_volume_m3']-1e-12:
+   candidates=[i for i in range(self.receiver+1,6) if self._fraction_volume(i)<m['cut_volume_m3']-1e-12]
+   if candidates:self.receiver=candidates[0]
+   else:self.phase='succeeded'
  def _fit(self,sid,fid):
   if sid not in self.templates:raise ActionRejected('UNKNOWN_REFERENCE')
   for f in self.templates[sid]['fits']:
@@ -85,7 +122,7 @@ class PilodistPilodist104Runtime:
   if not lo<=t<=hi:raise ActionRejected('REFERENCE_RANGE')
   return 1e5*10**(f['A']-f['B_k']/(t+f['C_k']))
  def _values(self):
-  return {**{n+'.configured':bool(getattr(self,n)) for n in ['plant','column','method','sample']},'power.enabled':self.powered,'cycle.phase':self.phase,'cycle.fault':self.fault,'cycle.elapsed_s':self.elapsed_s,'thermal.target_k':self.method['bath_target_k'] if self.method else 303.15,'thermal.bath_temperature_k':self.bath_t,'thermal.boiler_temperature_k':self.boiler_t,'thermal.top_temperature_k':self.top_t,'vacuum.pressure_pa':self.pressure,'reflux.target_ratio':self.method['reflux_ratio'] if self.method else 0.,'reflux.total_reflux':self.method['total_reflux'] if self.method else False,'reflux.fraction':self.reflux,'reflux.stroke_m':.006*self.reflux,'bath.lift_m':self.lift,'bath.engaged':self.engaged,'fraction.index':self.receiver,'fraction.angle_rad':self.angle,'column.boilup_mol_s':self.boilup,'truth.boiler_mol':float(self.inventory[0].sum()) if self.sample else 0.,'truth.fractions_mol':float(self.fractions.sum())}
+  return {**{n+'.configured':bool(getattr(self,n)) for n in ['plant','column','method']},'sample.configured':self._charged(),'power.enabled':self.powered,'cycle.phase':self.phase,'cycle.fault':self.fault,'cycle.elapsed_s':self.elapsed_s,'thermal.target_k':self.method['bath_target_k'] if self.method else 303.15,'thermal.bath_temperature_k':self.bath_t,'thermal.boiler_temperature_k':self.boiler_t,'thermal.top_temperature_k':self.top_t,'vacuum.pressure_pa':self.pressure,'reflux.target_ratio':self.method['reflux_ratio'] if self.method else 0.,'reflux.total_reflux':self.method['total_reflux'] if self.method else False,'reflux.fraction':self.reflux,'reflux.stroke_m':.006*self.reflux,'bath.lift_m':self.lift,'bath.engaged':self.engaged,'fraction.index':self.receiver,'fraction.angle_rad':self.angle,'column.boilup_mol_s':self.boilup,'truth.boiler_mol':(float(self.world['boiler_mol']) if self.world else float(self.inventory[0].sum()) if self.sample else 0.),'truth.fractions_mol':(float(self.world['fractions_mol']) if self.world else float(self.fractions.sum()))}
  def read(self,visibility='agent'):return copy.deepcopy({k:v for k,v in self._values().items() if SLOTS[k][3]=='agent' or visibility in ['debug','evaluator']})
  def debug_snapshot(self):return copy.deepcopy(dict(values=self._values(),plant=self.plant,column=self.column,method=self.method,sample=self.sample,inventory=self.inventory.tolist(),fractions=self.fractions.tolist(),history=self.history,time=self.time_s,revision=self.revision,operation=self.operation_id))
  def _equilibrium(self):
@@ -102,12 +139,14 @@ class PilodistPilodist104Runtime:
    if self.plant or not all(a[k] for k in ['external_vacuum_confirmed','external_cooling_confirmed','vent_boundary_confirmed','ideal_mixture_reviewed']):raise ActionRejected('PRECONDITION_FAILED')
    self.plant=copy.deepcopy(a);self.bath_t=self.boiler_t=self.top_t=a['initial_temperature_k'];out=dict(configured=True)
   elif capability=='column.configure':
-   if self.sample or not a['configuration_reviewed']:raise ActionRejected('PRECONDITION_FAILED')
+   if (self.phase=='running' if self.world else self.sample) or not a['configuration_reviewed']:raise ActionRejected('PRECONDITION_FAILED')
    self.column=copy.deepcopy(a);out=dict(configured=True)
   elif capability=='method.configure':
-   if not self.plant or self.sample:raise ActionRejected('PRECONDITION_FAILED')
+   if not self.plant or (self.phase=='running' if self.world else self.sample):raise _rejected('PRECONDITION_FAILED','the recipe is locked: %s'%('a run is running' if self.world else 'the boiler is charged (sample.configured)'))
    self.method=copy.deepcopy(a);out=dict(configured=True)
+   if self.world and self.phase in ['succeeded','failed','cancelled']:self.phase='idle';self.elapsed_s=0.;self.fault=''
   elif capability=='sample.configure':
+   if self.world:raise _rejected('PRECONDITION_FAILED','the boiler is charged by the world host (world_attach), not by sample.configure')
    if self.sample or not self.column or not self.method or not a['prewetted_initialization_confirmed']:raise ActionRejected('PRECONDITION_FAILED')
    ss=a['species'];n=np.array([s['amount_mol'] for s in ss]);vm=np.array([s['reference_molar_volume_m3_mol'] for s in ss]);volume=float(n@vm);c=self.column;hold=c['effective_stages']*c['stage_holdup_mol']+c['condenser_holdup_mol']
    if len({s['substance_id'] for s in ss})!=len(ss) or not .0001<=volume<=.004 or n.sum()<=hold or (n.sum()-hold)*(n@vm/n.sum())<=self.method['min_boiler_volume_m3']:raise ActionRejected('CHARGE_OR_HOLDUP')
@@ -129,11 +168,11 @@ class PilodistPilodist104Runtime:
    if not self.method:raise ActionRejected('PRECONDITION_FAILED')
    self.method.update(reflux_ratio=a['ratio'],total_reflux=a['total_reflux']);out=a
   elif capability=='fraction.select':
-   if not self.sample:raise _rejected('PRECONDITION_FAILED','no charge is in the boiler yet (sample.configure)')   # 1.0.1: was RECEIVER_FULL
-   if float(self.fractions[a['index']]@self.vm)>=self.method['cut_volume_m3']-1e-12:raise _rejected('RECEIVER_FULL','receiver %d already holds the cut volume'%a['index'])
+   if not self._charged():raise _rejected('PRECONDITION_FAILED','no charge is in the boiler yet (sample.configure)')   # 1.0.1: was RECEIVER_FULL
+   if self._fraction_volume(a['index'])>=self.method['cut_volume_m3']-1e-12:raise _rejected('RECEIVER_FULL','receiver %d already holds the cut volume'%a['index'])
    self.receiver=a['index'];out=a
   elif capability=='acquisition.start':
-   if not self.powered or not self.sample or self.lift<.15-1e-9 or not self.engaged or self.phase not in ['idle','cancelled']:raise ActionRejected('PRECONDITION_FAILED')
+   if not self.powered or not self._charged() or self.lift<.15-1e-9 or not self.engaged or self.phase not in ['idle','cancelled']:raise ActionRejected('PRECONDITION_FAILED')
    if self.elapsed_s>=min(self.method['duration_s'],self.method['timeout_s']):raise ActionRejected('PRECONDITION_FAILED')
    self.phase='running';self.fault='';self._operation_count+=1;self.operation_id=self.instance_id+':'+str(self._operation_count);out=dict(phase=self.phase,operation_id=self.operation_id)
   elif capability=='acquisition.stop':
@@ -149,20 +188,22 @@ class PilodistPilodist104Runtime:
  def step(self,dt_s):
   validate(number('s',0,86400),dt_s);remaining=float(dt_s)
   while remaining>1e-12:
-   h=min(remaining,.1);p=self.plant;m=self.method;running=self.phase=='running';self.boilup=0.
+   h=min(remaining,.1);p=self.plant;m=self.method;running=self.phase=='running';self.boilup=self.boilup if self.world else 0.
    if running:
     if self.elapsed_s>=m['duration_s']-1e-9:self.phase='succeeded';running=False
     elif self.elapsed_s>=m['timeout_s']-1e-9:self.phase='failed';self.fault='TIMEOUT';running=False
-    elif float(self.inventory[0]@self.vm)<=m['min_boiler_volume_m3']+1e-12:self.phase='succeeded';running=False
+    elif self._boiler_volume()<=m['min_boiler_volume_m3']+1e-12:self.phase='succeeded';running=False
     else:h=min(h,m['duration_s']-self.elapsed_s,m['timeout_s']-self.elapsed_s)
    if p:
     lift_target=.15 if self.engaged else 0.;self.lift+=max(-.03*h,min(.03*h,lift_target-self.lift));target_angle=self.receiver*math.pi/3;self.angle+=max(-p['selector_speed_rad_s']*h,min(p['selector_speed_rad_s']*h,target_angle-self.angle))
     pressure_target=m['pressure_pa'] if running else 101325.;self.pressure=pressure_target+(self.pressure-pressure_target)*math.exp(-h/p['pressure_tau_s'])
     conditioned=running and abs(self.pressure-pressure_target)<=max(.01,.001*pressure_target)
     if conditioned:self.pressure=pressure_target # ideal regulated plateau after explicit conditioning tolerance
+    self._conditioned=conditioned
     bath_target=m['bath_target_k'] if conditioned else p['initial_temperature_k'];self.bath_t=bath_target+(self.bath_t-bath_target)*math.exp(-h/p['bath_tau_s'])
     target_reflux=(1. if m['total_reflux'] else m['reflux_ratio']/(1+m['reflux_ratio'])) if running else 0.;self.reflux=target_reflux+(self.reflux-target_reflux)*math.exp(-h/p['reflux_tau_s'])
-    if conditioned:
+    if conditioned and self.world:self._world_collector()   # 1.0.2: matter, temperatures and boil-up come from the world host
+    elif conditioned:
      temps,x,y=self._equilibrium();self.boiler_t=float(min(self.bath_t,temps[0]));self.top_t=float(temps[-1]) if self.bath_t>=temps[0] else self.boiler_t
      v=min(p['max_boilup_mol_s'],p['boilup_coefficient_mol_s_k']*max(0.,self.bath_t-temps[0]));fraction=1. if abs(self.angle-target_angle)>1e-9 else self.reflux;l=v*fraction;d=v-l
      # Paired transfers: boiler vapor -> stages -> total condenser; liquid flows down.
@@ -179,7 +220,7 @@ class PilodistPilodist104Runtime:
       else:self.phase='succeeded'
     if running:self.elapsed_s+=h
    self.time_s+=h;self.revision+=1;remaining-=h
-   if self.sample:self.history.append(dict(time_s=self.time_s,boiler_temperature_k=self.boiler_t,top_temperature_k=self.top_t,pressure_pa=self.pressure,receiver_index=self.receiver))
+   if self.sample or self.world:self.history.append(dict(time_s=self.time_s,boiler_temperature_k=self.boiler_t,top_temperature_k=self.top_t,pressure_pa=self.pressure,receiver_index=self.receiver))
   if self.phase=='running':
    if self.elapsed_s>=self.method['duration_s']-1e-9:self.phase='succeeded'
    elif self.elapsed_s>=self.method['timeout_s']-1e-9:self.phase='failed';self.fault='TIMEOUT'

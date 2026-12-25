@@ -163,4 +163,37 @@ class TamTests(unittest.TestCase):
     def test_40_equilibrium_trigger_and_electrical_lift_guards(self):
         h=make();h.invoke('calibration.set_power',power_w=.001);self.reject(h,'sample.set_lift',lift_m=.48);h.invoke('calibration.set_power',power_w=0.);h.invoke('thermal.set_temperature',temperature_k=310.15);self.reject(h,'acquisition.start');h.invoke('sample.set_lift',lift_m=.48);h.step(.2);self.reject(h,'sample.trigger');self.reject(h,'sample.remove');self.reject(h,'reference.remove')
 
+    def test_fix_round_h_equilibrated_is_the_start_criterion(self):
+        # round H (2026-10-27): thermal.equilibrated (agent) = the acquisition.start criterion; waiting on it, start is accepted
+        h=make();self.assertIn('thermal.equilibrated',h.read('agent'))
+        h.invoke('thermal.set_temperature',temperature_k=310.15);self.assertFalse(h.read('agent')['thermal.equilibrated']);self.reject(h,'acquisition.start')
+        t=0.
+        while not h.read('agent')['thermal.equilibrated'] and t<20000:h.step(10.);t+=10.
+        self.assertTrue(h.read('agent')['thermal.equilibrated']);self.assertLess(abs(h.read('agent')['bath.indicated_k']-310.15),.1)
+        h.invoke('acquisition.start');self.assertEqual(h.phase,'running')
+        self.assertEqual(h.describe()['asset_version'] if isinstance(h.describe(),dict) and 'asset_version' in h.describe() else r.ASSET_VERSION,r.ASSET_VERSION)
+
+    def test_fix_round5_world_ampoule_first_order_heat(self):
+        # material world (2026-10-28, chemlab material world): a world ampoule with a first-order process - heat = -dH x conversion, the
+        # recorded heat flow is that process seen through the sensor, mass and energy close, the rate follows the host
+        h=Checked();h.invoke('plant.configure',**r.PLANT_EXAMPLE);h.invoke('reference.load',**r.REFERENCE_EXAMPLE);h.invoke('power.set',enabled=True)
+        h.invoke('thermal.set_temperature',temperature_k=298.15)
+        n0,M,k,dH=2e-3,.14623,2e-5,201800.         # 2 mmol DTBP-like reactant, exothermic 201.8 kJ/mol (runtime sign +endo)
+        prods=[{'id':'acetone','stoichiometry':2.,'molar_mass_kg_mol':.058079},{'id':'ethane','stoichiometry':1.,'molar_mass_kg_mol':.03007}]
+        prods[1]['molar_mass_kg_mol']=M-2*.058079                                       # mass-balanced by construction
+        self.assertEqual(h.host_load_world_sample(sample_id='amp1',mass_kg=.004,heat_capacity_j_k=8.,initial_temperature_k=298.15,amount_mol=n0,
+                         molar_mass_kg_mol=M,enthalpy_J_mol=-dH,rate_s_inv=k,products=prods,source={'test':True}),{'loaded':True})
+        with self.assertRaises(r.ActionRejected):h.invoke('sample.trigger')                # already running (no trigger for a world sample)
+        h.invoke('sample.set_lift',lift_m=0.);h.step(3600.)
+        conv=h.sample['converted'];self.assertAlmostEqual(conv,n0*(1-math.exp(-k*3600.)),12)
+        self.assertAlmostEqual(h.reaction_heat,dH*conv,6)
+        self.assertIsNotNone(h.read('agent')['calorimeter.indicated_w'])                 # no reference-temperature window for world samples
+        self.assertAlmostEqual(h.read('agent')['calorimeter.indicated_w'],dH*k*n0*math.exp(-k*3600.),delta=2e-5)
+        h.host_set_world_rate(rate_s_inv=0.);c1=h.sample['converted'];h.step(600.);self.assertAlmostEqual(h.sample['converted'],c1,15)
+        self.budget(h,1e-9)
+        h.invoke('sample.set_lift',lift_m=.48);h.step(1.);h.invoke('sample.remove');self.budget(h,1e-9)
+        h2=Checked();h2.invoke('plant.configure',**r.PLANT_EXAMPLE)
+        with self.assertRaises(r.ActionRejected):h2.host_load_world_sample(sample_id='x',mass_kg=.001,heat_capacity_j_k=1.,initial_temperature_k=298.15,amount_mol=1e-3,
+                                                                             molar_mass_kg_mol=.1,enthalpy_J_mol=-1.,rate_s_inv=1e-4,products=[{'id':'p','stoichiometry':1.,'molar_mass_kg_mol':.05}])
+
 if __name__=='__main__':unittest.main(verbosity=2)

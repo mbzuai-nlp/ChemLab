@@ -41,11 +41,11 @@ def _names():
 
 # Set-ups that need more than the default.  Each entry cites the contract precondition that asks for it.
 SETUP_OVERRIDES = {
-    # plant.configure precondition (contract): "首次打开罩和夹具" - cover and clamp open first (runtime: cover >= 0.079 m, clamp >= 0.039 m)
+    # plant.configure precondition (contract): cover and clamp open first (runtime: cover >= 0.079 m, clamp >= 0.039 m)
     'cem_libertyblue': [{'capability': 'cover.set_lift', 'arguments': 'contract_example'},
                         {'capability': 'clamp.set_lift', 'arguments': 'contract_example'},
                         {'capability': 'plant.configure', 'arguments': 'contract_example', 'evaluator': True}],
-    # plant.configure precondition (contract): "首次开夹" - clamp open first (runtime: clamp >= 0.039 m)
+    # plant.configure precondition (contract): clamp open first (runtime: clamp >= 0.039 m)
     'cytiva_ktaoligosynt': [{'capability': 'clamp.set_lift', 'arguments': 'contract_example'},
                             {'capability': 'plant.configure', 'arguments': 'contract_example', 'evaluator': True}],
 }

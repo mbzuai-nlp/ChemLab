@@ -590,7 +590,7 @@ for k,s,u,o,c,w in [('positions.active',nullable(POS6),'1','setpoint','heater_li
 NEW_SLOTS=list(NEW_SLOT_ZH)
 
 # ---------------------------------------------------------------- front panel (panel_ui.json beside the contract, generic engine _panel_ui.py)
-ASSET_VERSION='1.2.0';ASSET_DIR=ROOT/'assets/expansion_batch03/t2_vacuum/buchi_speedextractore'
+ASSET_VERSION='1.2.2';ASSET_DIR=ROOT/'assets/expansion_batch03/t2_vacuum/buchi_speedextractore'
 NOTICE_TEXT={'solvent_supply_empty':('Error 66',['Pressure not reached. Pump timeout.','Please check solvent reservoir.','Please refer to user manual.']),
              'nitrogen_supply_empty':('Error 59',['Nitrogen inlet pressure out of range.','Please check nitrogen supply.','']),
              'collection_vial_full':('Error 4',['Change vials.','','']),'change_vials':('Error 4',['Change vials.','Press START to continue.','']),
@@ -825,6 +825,7 @@ class BuchiSpeedextractoreRuntime(_E916Device,_E916Panel):
  def invoke(self,capability,**a):
   if capability not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
   validate(CAPS[capability][0],a)
+  if capability in ('service.reset_current_max',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (switched off its controller takes no input)
   if capability in PANEL_CAPS:
    out=self._panel_cmd(capability,a)
    if CAPS[capability][4]!='query':self.revision+=1
@@ -905,7 +906,7 @@ class BuchiSpeedextractoreRuntime(_E916Device,_E916Panel):
  def _foreign_process(self,k,a):
   """An agent may not stop, skip, resume or change (heater, fan, EcoMode, service valves / pump / lifts / sensor zero) another agent's
   extraction (in progress, also while paused) or its leak test / flush / flow test: direct calls and the same commands from the panel keys (the
-  session sets _caller around the call); unowned processes and evaluators are not restricted.  1.2.0 (lead rule 10-19): the green mains rocker
+  session sets _caller around the call); unowned processes and evaluators are not restricted.  1.2.0 (rule 10-19): the green mains rocker
   switch (and power.set, which models it) is a hard switch - a physical action that is never refused; switching off acts as a power loss."""
   c=self.__dict__.get('_caller')
   if c is None or self._principals.get(c)!='agent':return False
@@ -1003,6 +1004,17 @@ class BuchiSpeedextractoreRuntime(_E916Device,_E916Panel):
  def _run_end(self):
   if self.eco:self.preheat=False;self.eco=False                                 # EcoMode: heater off after the run (om p.45)
   if self.settings['beep_end']:self.end_beeps+=1
+ def host_new_batch(self,discard_unstarted=False):
+  """1.2.2 (2026-10-28): trusted host - after an extraction (complete, halted or never started) with every sample cell
+  taken out (sample.unload) the instrument is ready for the next batch: the sample records of the unloaded cells are handed back and
+  cleared, the process returns to standby / idle so a method can be set and new cells loaded.  The method, preheat, reservoirs and
+  empty cells stay.  Refused while a process runs or a sample cell is still in the heating block; discard_unstarted=True lets the host
+  take out cells of a batch that never started (its own set-up: the lab cleared the heating block before the day)."""
+  if self.phase=='running' or self.aux or self.stage not in ('standby','complete','halted'):raise ActionRejected('PRECONDITION_FAILED')
+  if any(not c['removed'] for c in self.cells.values()) and not (discard_unstarted and not self._operation_count):raise ActionRejected('PRECONDITION_FAILED')
+  out=dict(cells={str(i):dict(sample_id=c['spec']['sample_id'],substance_id=c['spec']['substance_id'],extract_target_kg=c['extract']+c['collected'],residual_target_kg=c['sorbed']+c['dissolved'],degraded_target_kg=c['degraded'],vial_solvent_m3=list(c['vial']),residual_solvent_m3=list(c['liquid'])) for i,c in self.cells.items()},stage=self.stage)
+  self.cells={};self._operation_count=0;self.phase='idle';self.fault='';self.cycle=0;self.elapsed_s=0.;self.stage_elapsed=0.;self.aborting=False;self._next('standby');self.revision+=1
+  return out
  def step(self,dt):
   if isinstance(dt,bool) or not isinstance(dt,(int,float)) or not math.isfinite(dt) or not 0<dt<=3600:raise ActionRejected('INVALID_ARGUMENT')
   n=math.ceil(dt/.25);h=dt/n
@@ -1080,6 +1092,7 @@ class BuchiSpeedextractoreSession:
         response=self.invoke(instance_id=self._host.instance_id,capability_id='acquisition.stop',arguments={},request_id=request_id)
         return dict(operation_id=operation_id,status=self._host.phase,result=response['result'])
 
+F6_POWER={'service.reset_current_max': '供电：Reset在显示屏运行时间服务页上，关机时不可操作（SpeedExtractor说明书093218 p.23主电源开关与LCD/薄膜键盘；p.88运行时间页Reset）'}   # fix (2026-10-26): set points that need the instrument switched on (manual locators)
 def export_buchi_speedextractore_contract_metadata():
     caps={}; slots={}
     for key,(schema,unit,origin,visibility,components,write) in SLOTS.items():
@@ -1099,6 +1112,7 @@ def export_buchi_speedextractore_contract_metadata():
         if key in conditions:
             description,states,check=conditions[key]
             pre=[dict(description_zh=description,state_ids=states,enforced_by='runtime',check=check)]
+        if key in F6_POWER:pre=pre+[dict(description_zh=F6_POWER[key],state_ids=['power.enabled'],enforced_by='runtime',check='powered')]   # fix
         caps[key]=dict(function_zh=meaning,kind=kind,visibility=vis,component_ids=components,availability='implemented',
           input_schema=copy.deepcopy(inp),output_schema=copy.deepcopy(out),
           implementation=dict(process='implemented',scene='absent',robot='absent',hardware='absent',host='implemented'),

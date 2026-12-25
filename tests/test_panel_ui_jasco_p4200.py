@@ -1023,8 +1023,8 @@ class RefusalsAndTimeouts(unittest.TestCase):
         self.assertEqual(g.frame()['ui']['last_gesture']['rejection'], 'OPTICS_NOT_READY')
         g.ov('OK')
         g.call(g.A, 'lid.set', opened=False)
-        self.assertFalse(g.tap('m_start'))                                       # a sample needs the blank first ... (blank cell: wrong kind)
-        self.assertEqual(g.dialog(), 'err_sample_kind_mismatch')
+        self.assertFalse(g.tap('m_start'))                                       # a sample needs the blank first (fix, J2: a solvent cell
+        self.assertEqual(g.dialog(), 'err_blank_required')                      # measured as a sample is a valid run; the blank is what is missing)
 
     def test_start_without_blank_and_correction(self):
         g = Rig()

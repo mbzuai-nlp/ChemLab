@@ -8,7 +8,7 @@ import copy,importlib.util,json,math
 from pathlib import Path
 from asset_runtime.mt_hx204 import ActionRejected,number,obj,BOOL,TEXT
 from asset_runtime.pccell_ed64002 import validate
-ROOT=Path(__file__).resolve().parents[2];SLUG='scp_digiprepms';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-039';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.1';TEMPLATE_REL='assets/reactions/scp_digiprepms_digestion_library/templates.json'
+ROOT=Path(__file__).resolve().parents[2];SLUG='scp_digiprepms';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-039';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.2';TEMPLATE_REL='assets/reactions/scp_digiprepms_digestion_library/templates.json'
 def integer(lo,hi):return dict(type='integer',minimum=lo,maximum=hi,**{'x-unit':'1'})
 PHASE=dict(type='string',enum=['idle','running','succeeded','cancelled','failed'])
 SIDE=dict(type='string',enum=['left','right'])
@@ -91,6 +91,7 @@ class ScpDigiprepmsRuntime:
  def invoke(self,capability,**a):
   if capability not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
   validate(CAPS[capability][0],a)
+  if capability in ('thermal.set_temperature',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (contract precondition power.enabled)
   if self.phase=='running' and capability in ['plant.configure','method.configure','sample.configure','probe.configure','thermal.set_temperature','rack.set']:raise ActionRejected('BUSY')
   if capability=='plant.configure':
    if self.plant or not all(a[k] for k in ['controller_confirmed','fume_extraction_reviewed','tube_compatibility_reviewed']) or a['tube_limit_k']<a['ambient_k']:raise ActionRejected('PRECONDITION_FAILED')

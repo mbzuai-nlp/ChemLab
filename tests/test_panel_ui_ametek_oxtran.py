@@ -526,13 +526,28 @@ class Screens(unittest.TestCase):
         self.assertEqual(r.page(), 'help')
         w = r.widgets()['help_topics']
         x, y, ww, hh = w['rect']
-        r.touch(x + 10, y + 5 * 40 + 20)                                        # topic 6
+        rh = hh // len(w['rows'])                                               # the rows are drawn spread over the list height
+        r.touch(x + 10, y + 5 * rh + rh // 2)                                   # topic 6, where it is drawn
         self.assertTrue(r.text('help_text').startswith('Troubleshooting:'))
         r.tap('tb_help')
         r.ov('About')
         self.assertEqual((r.text('about_model'), r.text('about_id')), ('OX-TRAN Model 2/22 L', f'Instrument: {INST}'))
         self.assertTrue(r.tap('tb_close'))                                      # Close: back to Home
         self.assertEqual(r.page(), 'home')
+
+    def test_fix_round_h_list_touch_hits_the_drawn_row(self):
+        """Round H (2026-10-27): a classic list draws its visible rows spread over the widget height; a tap hits the row drawn there
+        (it used to hit rows of row_h = 40 px, so on the 7-topic help list the picture and the touch disagreed)."""
+        r = film_ready()
+        r.h.panel.ui['page'] = 'help'
+        w = r.widgets()['help_topics']
+        x, y, ww, hh = w['rect']
+        rh = hh // len(w['rows'])
+        self.assertGreater(rh, 40)
+        for j, title in enumerate(w['rows']):
+            for dy in (2, rh // 2, rh - 2):                                     # top, middle and bottom of the drawn row
+                r.touch(x + 10, y + j * rh + dy)
+                self.assertEqual(r.h.panel.ui['vars']['help_topic'], j, (title, dy))
 
     def test_every_page_renders(self):
         r = film_ready()
@@ -667,7 +682,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(r.text('cs_a_state'), 'State: Aborted')
 
     def test_power_switch_is_physical_for_everyone(self):
-        """Lead clarification 10-19: the I/O power switch is a hard switch: another agent may switch it off; the running test is cancelled
+        """clarification 10-19: the I/O power switch is a hard switch: another agent may switch it off; the running test is cancelled
         (POWER_OFF) as on a power loss."""
         r = film_ready()
         r.h.register_principal('agent_b', 'agent')

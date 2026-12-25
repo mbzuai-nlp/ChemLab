@@ -3,7 +3,7 @@ from __future__ import annotations
 import ast,copy,csv,hashlib,importlib.util,io,json,math
 from pathlib import Path
 import numpy as np
-ROOT=Path(__file__).resolve().parents[2];SLUG='stanford_rga100';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-087';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.1'
+ROOT=Path(__file__).resolve().parents[2];SLUG='stanford_rga100';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-087';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.2'
 TEMPLATE_REL='assets/expansion_batch04/t3_analytical/stanford_rga100/output_templates/library.json'
 R_GAS=8.31446261815324;TORR_PA=101325./760.;U_KG=1.66053906892e-27;E_C=1.602176634e-19
 OPERATING_MAX_PA=1e-4*TORR_PA;LINEAR_MAX_PA=1e-5*TORR_PA;FC_MIN_PA=5e-11*TORR_PA;N2_REFERENCE_A_PA=2e-4/TORR_PA
@@ -292,7 +292,7 @@ class StanfordRga100Runtime:
   grid=self._make_grid(self.method)
   if len(grid)>MAX_WINDOWS:raise ActionRejected('WINDOW_CAPACITY')
   # All physical gases contribute; candidates only determine the public inference matrix.
-  basis={s:self._shape(s,[g[0] for g in grid])*self._gain(s) for s in set(self.gases)|set(self.adsorbed)}
+  basis={s:self._shape(s,[g[0] for g in grid])*self._gain(s) for s in sorted(set(self.gases)|set(self.adsorbed))}   # 1.0.2: sorted (hash-seed independent)
   self.points=[];self.peaks=[];self._last_point=None;self._result_cache=None;self._pending=self._pending_dt=0.;self._point_index=0;self._grid=grid;self._basis_cache=basis;self._run_key=self._key();self._run_method=copy.deepcopy(self.method);self._run_blank=copy.deepcopy(self._blank());self._run_curves=copy.deepcopy(self._curves_now());self._run_emission=self.filament;self._quality=[];self._run_kind=self.sample_kind;self._run_standard=copy.deepcopy(self.standard);
   if self.standard and not math.isclose(self._pressure(),self.standard['assigned_pressure_pa'],rel_tol=self.plant['stability_fraction'],abs_tol=1e-20):self._quality.append('standard_preparation_pressure_changed')
   self._run_pressure_min=self._run_pressure_max=self._pressure();self._scan_duration=self.plant['prelude_s']+sum(g[1] for g in grid);self.elapsed_s=0.;self._prelude_remaining=self.plant['prelude_s'];self.phase='running';self.stage='preparing';self.warning='';self.overpressure=False;self._operation_counter+=1;self.operation_id=f'{self.instance_id}_operation_{self._operation_counter}';self._scan_start=self.time_s
@@ -307,7 +307,7 @@ class StanfordRga100Runtime:
    equilibrium=p['temperature_k']+power/loss;self.temperature=equilibrium+(old-equilibrium)*math.exp(-loss*dt/cap)
   else:self.temperature=old+energy/cap
   self.electrical+=energy;self.thermal_lost+=energy-cap*(self.temperature-old)
-  k=p['pump_speed_m3_s']/p['chamber_volume_m3']*(oldvalve+self.valve)/.08 if self.pump else 0.;mean={};ids=set(self.gases)|set(self.adsorbed)
+  k=p['pump_speed_m3_s']/p['chamber_volume_m3']*(oldvalve+self.valve)/.08 if self.pump else 0.;mean={};ids=sorted(set(self.gases)|set(self.adsorbed))   # 1.0.2: sorted, so the current sums do not depend on the hash seed
   for s in ids:
    released=min(self.adsorbed.get(s,0.),p['desorption_rate_mol_j']*energy) if dg else 0.;self.adsorbed[s]=self.adsorbed.get(s,0.)-released;n=self.gases.get(s,0.);r=released/dt
    if k>0:

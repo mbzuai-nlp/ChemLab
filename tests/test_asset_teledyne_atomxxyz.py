@@ -93,4 +93,24 @@ class Tests(unittest.TestCase):
   self.assertEqual(before,r.__dict__)
  def test_18_multispecies_conservation(self):
   r=ready(sample=dict(m.SAMPLE_EXAMPLE,components=[dict(substance_id=sid,moles=1e-8,soil_kd_m3_kg=0.) for sid in ['benzene','toluene','acetone']]));call(r,'acquisition.start',vial_index=0);finish(r);self.assertLedger(r);self.assertEqual(len(r.gc),3);self.assertGreater(r.gc['benzene'],r.gc['acetone'])
+class FixRoundR5DesorbReady(unittest.TestCase):
+ """1.0.1 (fixR5): Desorb Ready (manual Table 4-1 p.4-1, sec. 4.3.3 p.4-10) - with the GC ready line false the loaded trap waits
+ static (no flow, no heating) after purge / dry purge; desorb follows only when the GC is ready."""
+ def test_holds_static_until_gc_ready(self):
+  r=ready();self.assertTrue(r.gc_ready);self.assertEqual(r.host_set_gc_ready(False)['gc_ready'],False);call(r,'acquisition.start',vial_index=0);stage(r,'desorb_ready')
+  trap=dict(r.trap);gas=r.gas;temp=r.temp;r.step(120.)
+  self.assertEqual(r.stage,'desorb_ready');self.assertEqual(r.phase,'running');self.assertEqual(r.flow,0.);self.assertEqual(r.trap,trap);self.assertEqual(r.gc,{})
+  self.assertEqual(r.gas,gas);self.assertLess(abs(r.temp-temp),1.);self.assertFalse(r.read()['gc.start']);self.assertEqual(r.read()['acquisition.stage'],'desorb_ready')
+  self.assertIn('desorb_ready',{x['stage'] for x in call(r,'process.measure')['points']})
+  r.host_set_gc_ready(True);finish(r);self.assertEqual(r.phase,'succeeded');self.assertGreater(sum(r.gc.values()),0);Tests.assertLedger(self,r)
+ def test_ready_gc_never_waits_and_same_timing(self):
+  a=ready();call(a,'acquisition.start',vial_index=0);finish(a)
+  self.assertNotIn('desorb_ready',{x['stage'] for x in a.points});self.assertEqual(a.phase,'succeeded')
+  b=ready();b.host_set_gc_ready(False);call(b,'acquisition.start',vial_index=0);stage(b,'desorb_ready');b.step(30.);b.host_set_gc_ready(True);finish(b)
+  self.assertAlmostEqual(b.elapsed-a.elapsed,30.,delta=1.1);self.assertAlmostEqual(sum(b.gc.values()),sum(a.gc.values()),delta=1e-6*sum(a.gc.values()))
+ def test_no_dry_purge_and_stop_while_waiting(self):
+  r=ready(dict(m.METHOD_EXAMPLE,purge_s=10.,dry_purge_s=0.,desorb_s=10.,bake_s=5.));r.host_set_gc_ready(False);call(r,'acquisition.start',vial_index=0);stage(r,'desorb_ready')
+  loaded=sum(r.trap.values());self.assertGreater(loaded,0);call(r,'acquisition.stop');self.assertEqual(r.phase,'cancelled');self.assertAlmostEqual(sum(r.trap.values()),loaded);Tests.assertLedger(self,r)
+  with self.assertRaises(m.ActionRejected):r.host_set_gc_ready(1)
+  self.assertEqual(m.TeledyneAtomxxyzRuntime().describe()['capabilities']['acquisition.start']['function_zh'].count('Desorb Ready'),1)
 if __name__=='__main__':unittest.main()

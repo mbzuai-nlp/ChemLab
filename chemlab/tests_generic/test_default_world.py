@@ -10,7 +10,7 @@ the default config, then a check command:
 Steps: "VERB ..." is `chemlab run INST VERB ...`; "#wait N" is `chemlab wait N` (lab time); "!CMD" is a generic command
 (`chemlab CMD`, e.g. `call INST cap ...`, `read INST slot`).  Also checks the default lab's inventory and load time.
 
-    cd chemlab/tests_generic && <matterix python> -m unittest test_default_world      (about 4 minutes)
+    cd chemlab/tests_generic && python -m unittest test_default_world      (about 4 minutes)
 """
 import json
 import os

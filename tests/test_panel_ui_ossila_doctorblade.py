@@ -291,7 +291,7 @@ class CallerRules(unittest.TestCase):
     """Keys pressed through a session act as that session's caller (1.3.0): a run, homing or jog started with a key belongs to the caller, and another
     agent can stop or switch off the operation neither through the keys nor directly; the emergency stop works for everyone."""
     def test_hard_power_switch_is_never_refused(self):
-        """Lead rule 10-19 (1.3.1): the rear power switch is a physical action; another agent switching it off stops the run as a power loss, and
+        """rule 10-19 (1.3.1): the rear power switch is a physical action; another agent switching it off stops the run as a power loss, and
         power.set / power.toggle, which model that switch, follow it."""
         g = Rig()
         self.assertTrue(g.press('start'))
@@ -582,7 +582,7 @@ class PanelRules(unittest.TestCase):
             self.assertIn(sid, c['state_slots'])
         for k in rt.FAULT_CAPS:
             self.assertEqual(c['capabilities'][k]['visibility'], 'evaluator')
-        self.assertEqual(sorted(f['id'] for f in c['extensions']['chemistry_lab.fixes']), ['crash_warning_fault', 'older_operations_pollable', 'panel_caller_rules',
+        self.assertEqual(sorted(f['id'] for f in c['extensions']['chemistry_lab.fixes']), ['crash_warning_fault', 'e2_switch_kind', 'older_operations_pollable', 'panel_caller_rules',
                                                                                              'schema_grids', 'sweep_hard_power_switch'])
         for cid in ('led_coating', 'gauge_keys_left', 'gauge_keys_right'):
             self.assertEqual(c['components'][cid]['geometry_status'], 'absent')

@@ -90,7 +90,7 @@ class KeyProcedures(unittest.TestCase):
         g.push(duration_s=3.5)                                                   # p.35: knob kept pushed for several seconds
         self.assertEqual(g.show()[:2], ('firmware', '01.01'))
         DONE_TASKS.add(SURVEY_TASKS[4])
-        g.h.step(3.5)
+        g.h.step(7.0)                                                            # round H: the hold (3.5 s) passes, the time-out counts from the release
         self.assertEqual(g.show()[0], 'actual')
         g.to_main_set()
         g.push()

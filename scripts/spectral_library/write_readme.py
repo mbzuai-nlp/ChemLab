@@ -24,8 +24,8 @@ cov = [
     ("GC-MS / 未来质谱", "NIST/EPA/NIH 电子轰击质谱峰表", count("ms"), "ms_ei.json"),
     ("紫外可见 DR6000", "NIST 紫外谱曲线", count("uv_spectra"), "uv_vis.json → spectra"),
     ("紫外可见 DR6000", "λmax 文献记录（PubChem）", count("uv_lambda_max_records"), "uv_vis.json → lambda_max_records"),
-    ("核磁 Spinsolve 80", "¹H 峰表（HMDB，经 PubChem）", count("nmr_1h_spectra"), "nmr.json → 1H"),
-    ("核磁 Spinsolve 80", "¹³C 峰表（HMDB，经 PubChem）", count("nmr_13c_spectra"), "nmr.json → 13C"),
+    ("核磁 Spinsolve 80", "¹H 峰表（HMDB 经 PubChem；另有开放文献 / 应用说明 / nmrshiftdb2）", count("nmr_1h_spectra"), "nmr.json → 1H"),
+    ("核磁 Spinsolve 80", "¹³C 峰表（HMDB 经 PubChem；另有开放文献 / nmrshiftdb2）", count("nmr_13c_spectra"), "nmr.json → 13C"),
     ("液相 HPLC-1260", "反相 C18 模板（XLogP 推算保留 + 检测波长）", count("hplc_template"), "hplc_uv.json"),
 ]
 lines = [
@@ -46,13 +46,19 @@ lines += [
     "",
     "- **NIST Chemistry WebBook**（https://webbook.nist.gov）：保留指数表、红外 / 紫外 JCAMP-DX 谱、质谱峰表、沸点与汽化焓。NIST 标准参考数据条款：可自由查询与用于研究，批量再分发需注明来源。",
     "- **PubChem**（https://pubchem.ncbi.nlm.nih.gov）：CID、分子式、SMILES、XLogP；¹H/¹³C 峰表来自 HMDB（经 PubChem 转载，HMDB 对学术使用免费）。",
+    "- **HMDB 没有的核磁谱（2026-10-26 起，`literature_nmr.py`）**：开放获取论文（CC BY 4.0，表征数据原文存为 `literature_nmr.json` 的 verbatim，信号由程序从原文解析，"
+    "不手抄）；仪器厂商应用说明里的实测位移（Thermo Fisher picoSpin 80、Magritek Spinsolve 的乙酸酐水解说明，只引用数值）；nmrshiftdb2 开放数据（NMReDATA 转储中该分子的记录，"
+    "`nmrshiftdb2.nmredata.sd`，引用 nmrshiftdb2 与 Kuhn & Schlörer 2015）。每条谱带 `source_kind`、出处、许可和定位；检查后弃用的记录及原因在 `nmr.json → excluded_spectra`。",
     "- 原始下载缓存在 `references/spectral_raw/<id>/`，可离线重建。",
     "",
     "## 由实测值到模型参数的换算（GC）",
     "",
     "- 保留指数 I 按柱类分组取中位数（先剔除与中位数相差 > 60 的离群值；优先毛细管柱）。柱类：`standard_nonpolar`（100 % 甲基硅氧烷）、`semi_standard_nonpolar`（5 % 苯基）、`standard_polar`（聚乙二醇 / WAX）。",
     "- 模型柱（30 m × 0.25 mm × 0.25 µm，1 mL/min，80 °C 参考温度）的 k_ref 由正构烷烃标定得到：log₁₀ k = log₁₀ k(己烷) + s·(I/100 − 6)。标定常数（非极性 k(己烷)=0.45, s=0.332；极性 0.10, 0.28）是**假设**，写在 `gc_retention.json → gc_model.calibration`。",
-    "- ΔH 取 −ΔvapH（NIST 汽化焓，优先 300–480 K 区间内最接近 373 K 的值；缺失时用 Trouton 规则 88 J/(mol·K) × 沸点）。",
+    "- ΔH（2026-10-26 起）按保留指数取：ΔH = −(C8–C20 正构烷烃汽化焓同系列拟合在 n = I/100 处的值)。保留指数不随温度变化，就意味着化合物的 ln k 在任何柱温下都落在相邻两个正构烷烃之间同样的位置，"
+    "所以它的吸附焓就是烷烃系列在 I/100 处的插值；这样任何柱温（非极性柱约 450 °C 以下）出峰顺序都等于保留指数顺序。之前用纯液体的汽化焓 −ΔvapH，对会自缔合的化合物（羧酸、酰胺、酚）偏大很多"
+    "（苯甲酸 67.8 kJ/mol vs 苯甲酸甲酯 50.7 kJ/mol），180 °C 时苯甲酸反而先于苯甲酸甲酯出峰，与真实非极性柱不符。化合物自己的 NIST 汽化焓（优先 300–480 K 内最接近 373 K；缺失时 Trouton）仍保存在 `delta_vap_H_J_mol`。"
+    "假设：保留指数与温度无关、两种模型柱共用一条烷烃系列；80 °C 下的 k_ref 不变。",
     "- FID 响应 response_C_kg = 15 C/kg(C) × 12.011 × ECN / M，ECN 用 Scanlon & Willis (1985) 规则从 SMILES 计算（`ecn.py`）。",
     "- `retention_index` 里的 I 是实测数据；`model_fingerprint` 是换算结果，evidence=derived。",
     "",
@@ -65,7 +71,8 @@ lines += [
     f"修复前后的逐条对比与证明见 `outputs/spectral_library_expansion/rebuild_diff.json`（`scripts/spectral_library/verify_rebuild.py`）。原 FT/IR-4700 纠错覆盖层已退役，FT/IR-4700 直接读本库。",
     "- 质谱：NIST 电子轰击（70 eV）峰表，m/z 与相对强度（基峰 = 100）。",
     "- 紫外可见：NIST 曲线（多数为气相，波长 nm 对 log ε）以及 PubChem 文献 λmax；DR6000 的比色方法（Hach 方法号）不在本库范围。",
-    "- 核磁：HMDB 实测峰表（含仪器频率、溶剂、pH），并按 0.08 ppm（¹H）/ 0.6 ppm（¹³C）间距聚成多重峰质心与积分，便于在 80 MHz 台式机上按谱线位置重新合成。",
+    "- 核磁：HMDB 实测峰表（含仪器频率、溶剂、pH），并按 0.08 ppm（¹H）/ 0.6 ppm（¹³C）间距聚成多重峰质心与积分，便于在 80 MHz 台式机上按谱线位置重新合成。"
+    "文献 / 应用说明 / nmrshiftdb2 记录给出 `signals`（位移、多重性、J、积分或归属原子数），`peaks_ppm_intensity` 是按报告 J 在源场强下展开的一级谱线（derived）。",
     "- 液相：反相保留与方法强相关，只提供 XLogP 推算的洗脱顺序估计（evidence=derived_assumption）和可用的检测波长候选。",
     "",
     "## 扩充与共享 id 交叉索引（2026-10-14）",
@@ -77,6 +84,13 @@ lines += [
     "- 交叉索引 `assets/reactions/shared_id_crosswalk.json`（`scripts/spectral_library/build_crosswalk.py`）：把每个带 CAS / InChIKey / PubChem CID 的库记录映射到本库 id 与 substances.json id，"
     "含逐库覆盖统计和“化合物 → 有真实模板的仪器与记录”反查。代码里用 `scripts/template_library.py` 的 `crosswalk()`、`shared_id_for_record(库路径, 记录 id)`、`libraries_for_compound(化合物 id)`。",
     "- `apply_to_substances.py` 只给缺少 `gc_7890b_fid` 的物种补指纹，从不改动已有值。",
+    "",
+    "## 第四轮补充（2026-10-26）：世界任务与计划合成用到的物种",
+    "",
+    "- 新增 13 种（id 与 substances.json 一致，CAS 取自 substances.json）：乙酰苯胺、联苯、碘苯、苯硼酸、α-松油烯、驱蛔素、对伞花烃、肉桂醇、3-苯基-1-丙醇、亚甲基蓝、孟加拉玫瑰红、碳酸钾、碳酸氢钠；"
+    "NIST / PubChem 数据照原流程抓取；乙酸酐补上 ¹H（应用说明实测）与 ¹³C（nmrshiftdb2），溴苯补上 ¹³C（nmrshiftdb2）。原 209 种的其它记录逐条不变（`verify_rebuild.py`）。",
+    "- 仍缺：溴苯、苯硼酸、碘苯的 ¹H（HMDB 无；nmrshiftdb2 的碘苯 ¹H 归属把邻位/对位 H 弄反，弃用）；两种染料与两种盐没有核磁 / GC（染料的可见吸收见 FP-8350 库的 PhotochemCAD 记录：玫瑰红 pcad_084）；"
+    "驱蛔素无 NIST 汽化焓与红外（GC 指纹的 ΔH 用 60 kJ/mol 假设，且未模拟其在进样口的热分解）；α-松油烯 ΔH 为 Trouton 估算。",
     "",
     "## 重建",
     "",

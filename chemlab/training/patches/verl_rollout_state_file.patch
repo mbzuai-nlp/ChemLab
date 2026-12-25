@@ -1,0 +1,55 @@
+diff --git a/verl/trainer/ppo/v1/trainer_colocate_async.py b/verl/trainer/ppo/v1/trainer_colocate_async.py
+index 400de9f..8744918 100644
+--- a/verl/trainer/ppo/v1/trainer_colocate_async.py
++++ b/verl/trainer/ppo/v1/trainer_colocate_async.py
+@@ -11,11 +11,30 @@
+ # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
++import os
++import time
++
+ from verl.trainer.ppo.v1.trainer_base import PPOTrainer, register_trainer
+ from verl.utils.debug import marked_timer
+ from verl.workers.rollout.llm_server import FullyAsyncLLMServerClient
+ 
+ 
++def _chemlab_rollout_state(state: str) -> None:
++    """local change (ChemLab, verl_rollout_state_file.patch): CHEMLAB_ROLLOUT_STATE_FILE gets "awake <t>" / "asleep <t>"
++    when the colocated rollout resumes / is paused for the actor update, so the agent loop's per-call generation timeout
++    does not count the time a request sits parked behind a sleeping engine (training/chemlab_agent_loop.py)."""
++    path = os.environ.get("CHEMLAB_ROLLOUT_STATE_FILE")
++    if not path:
++        return
++    try:
++        tmp = path + ".tmp"
++        with open(tmp, "w") as f:
++            f.write("%s %.3f\n" % (state, time.time()))
++        os.replace(tmp, path)
++    except OSError:
++        pass
++
++
+ @register_trainer("colocate_async")
+ class PPOTrainerColocateAsync(PPOTrainer):
+     """Asynchronous PPO trainer
+@@ -30,6 +49,7 @@ class PPOTrainerColocateAsync(PPOTrainer):
+     def on_init_end(self):
+         # update weights after loading checkpoint
+         self.checkpoint_manager.update_weights(self.global_steps)
++        _chemlab_rollout_state("awake")
+ 
+     def on_train_begin(self):
+         self._add_async_warmup_batches(self.config.trainer.v1.colocate_async.num_warmup_batches)
+@@ -40,9 +60,11 @@ class PPOTrainerColocateAsync(PPOTrainer):
+             self.checkpoint_manager.update_weights(self.global_steps)
+             # resume generation
+             self.checkpoint_manager.resume_generation_replicas()
++        _chemlab_rollout_state("awake")
+ 
+     def on_sample_end(self):
+         # abort all unfinished requests and pause generation
++        _chemlab_rollout_state("asleep")
+         self.checkpoint_manager.abort_replicas()
+         # sleep all replicas to discard weights and kv cache
+         self.checkpoint_manager.sleep_replicas()

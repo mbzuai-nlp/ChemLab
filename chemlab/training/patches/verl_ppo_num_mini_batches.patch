@@ -1,0 +1,33 @@
+--- a/verl/trainer/ppo/v1/trainer_base.py
++++ b/verl/trainer/ppo/v1/trainer_base.py
+@@ -1763,6 +1763,11 @@
+         if self.config.trainer.critic_warmup <= self.global_steps:
+             actor_global_mini_batch_size = self.config.actor_rollout_ref.actor.ppo_mini_batch_size
+             actor_global_mini_batch_size *= self.config.actor_rollout_ref.rollout.n
++            # local change (ChemLab): CHEMLAB_PPO_NUM_MINI_BATCHES=K splits the step's rows into K equal mini-batches
++            # (K optimizer steps whatever the row count); the batch only needs dp_size * K rows (< dp_size * K padding rows)
++            _k = int(os.environ.get("CHEMLAB_PPO_NUM_MINI_BATCHES", "0") or 0)
++            if _k > 0:
++                actor_global_mini_batch_size = dp_size * _k
+             required_multiple = math.lcm(required_multiple, actor_global_mini_batch_size)
+ 
+         # Notice lcm(a, b, c) == lcm(lcm(a, b), c), so it is optimal.
+@@ -2024,6 +2029,18 @@
+             "dataloader_kwargs": {"shuffle": self.config.actor_rollout_ref.actor.shuffle},
+             "temperature": self.config.actor_rollout_ref.rollout.temperature,
+         }
++        # local change (ChemLab): K equal mini-batches over the rows of this step (the batch is padded to a multiple of
++        # dp_size * K by _balance_batch); with actor.shuffle the rows of each dp rank are permuted with a per-step seed, so a
++        # mini-batch mixes task groups instead of holding a few consecutive ones
++        _k = int(os.environ.get("CHEMLAB_PPO_NUM_MINI_BATCHES", "0") or 0)
++        if _k > 0:
++            assert len(batch) % _k == 0, f"{len(batch)} rows not divisible by CHEMLAB_PPO_NUM_MINI_BATCHES={_k}"
++            extra_info["global_batch_size"] = len(batch) // _k
++            extra_info["mini_batch_size"] = len(batch) // _k
++            extra_info["seed"] = int(self.config.actor_rollout_ref.actor.data_loader_seed or 0) + int(self.global_steps)
++            n_pad = sum(1 for tag in batch.tags if tag.get("is_padding", False))
++            metrics.update({"actor/num_mini_batches": float(_k), "actor/rows_per_mini_batch": float(len(batch) // _k),
++                            "actor/padding_rows": float(n_pad), "actor/real_rows": float(len(batch) - n_pad)})
+         batch.extra_info.update(extra_info)
+ 
+         output: TensorDict = self.actor_rollout_wg.update_actor(batch)

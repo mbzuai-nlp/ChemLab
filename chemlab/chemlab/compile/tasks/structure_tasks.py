@@ -6,6 +6,11 @@ import math
 
 from .common import run_suite
 from .structure_world import config as world_config
+from .strict_checks import calls, last_args, near
+
+import itertools as _itertools
+_CHECK_SEQ = _itertools.count(1)     # a fresh request id per checker call (a repeated id
+                                     # with other arguments would replay the first reply)
 
 MF, XT, SX, XPS, SE = ('rigaku_miniflex600_external_cooling', 'rigaku_xtalabsynergy', 'antonpaar_saxspace', 'kratos_axissupra', 'ja_alphase')
 DEG = math.pi / 180.0
@@ -26,7 +31,7 @@ def op(cap, args):
 
 
 def ev_record(c, iid, cap, args):
-    r = c.lab.backend.evaluator_invoke(iid, cap, args, 'check-%s-%s' % (iid, cap))
+    r = c.lab.backend.evaluator_invoke(iid, cap, args, 'check-%s-%s-%d' % (iid, cap, next(_CHECK_SEQ)))
     return r.get('result') if r.get('status') == 'succeeded' else None
 
 
@@ -44,15 +49,20 @@ def c_pxrd_quartz(c):
     e = c.ev(MF)
     c.equal('quartz holder in the sample slot', e.get('slot.sample.connection_id'), 'quartz_holder')
     c.equal('scan completed', e.get('scan.status'), 'completed')
-    c.near('scan from 20 deg', e.get('scan.start_rad'), 20 * DEG, 1e-6)
-    c.near('scan to 30 deg', e.get('scan.stop_rad'), 30 * DEG, 1e-6)
-    c.near('0.05 deg steps', e.get('scan.step_rad'), 0.05 * DEG, 1e-9)
-    t = c.work_file('xrd.json')
+    # 21-31 deg in 0.02 deg steps, 2 s, 40 kV / 10 mA, xrd_quartz.json (was 20-30 / 0.05 / 0.5 s / 40 kV 15 mA - the
+    # help example's tube setting - / xrd.json)
+    c.near('scan from 21 deg', e.get('scan.start_rad'), 21 * DEG, 1e-6)
+    c.near('scan to 31 deg', e.get('scan.stop_rad'), 31 * DEG, 1e-6)
+    c.near('0.02 deg steps', e.get('scan.step_rad'), 0.02 * DEG, 1e-9)
+    t = c.work_file('xrd_quartz.json')
     rec = json.loads(t) if t else {}
     pts = ((rec.get('result') or {}).get('samples')) or []
-    c.equal('xrd.json holds the 201 measured points', len(pts), 201)
+    c.equal('xrd_quartz.json holds the 501 measured points', len(pts), 501)
     peak = pattern_peak(pts)
     c.add('the strongest quartz line (101) near 26.6 deg', peak is not None and abs(peak - 26.64) < 0.3, peak)
+    c.near('2 s per step', e.get('scan.integration_time_s'), 2.0, 1e-9)
+    c.add('tube at 40 kV / 10 mA', near(e.get('xray.voltage_v'), 40000.0, 1e-6) and near(e.get('xray.current_a'), 0.010, 1e-9),
+          (e.get('xray.voltage_v'), e.get('xray.current_a')))
 
 
 def c_pxrd_calcite(c):
@@ -61,6 +71,12 @@ def c_pxrd_calcite(c):
     c.equal('scan completed', e.get('scan.status'), 'completed')
     peak = pattern_peak(e.get('measurement.pattern'))
     c.add('the calcite (104) line near 29.4 deg was measured', peak is not None and abs(peak - 29.4) < 0.3, peak)
+    # 28.4-30.9 deg in 0.05 deg steps, 1 s, 30 kV / 10 mA (was 28-30 / 0.02 / 1 s / 40 kV 15 mA: the help example)
+    c.add('28.4 to 30.9 deg in 0.05 deg steps, 1 s per step', near(e.get('scan.start_rad'), 28.4 * DEG, 1e-6) and near(e.get('scan.stop_rad'), 30.9 * DEG, 1e-6)
+          and near(e.get('scan.step_rad'), 0.05 * DEG, 1e-9) and near(e.get('scan.integration_time_s'), 1.0, 1e-9),
+          (e.get('scan.start_rad'), e.get('scan.stop_rad'), e.get('scan.step_rad'), e.get('scan.integration_time_s')))
+    c.add('tube at 30 kV / 10 mA', near(e.get('xray.voltage_v'), 30000.0, 1e-6) and near(e.get('xray.current_a'), 0.010, 1e-9),
+          (e.get('xray.voltage_v'), e.get('xray.current_a')))
 
 
 def c_scxrd_index(c):
@@ -69,6 +85,12 @@ def c_scxrd_index(c):
     c.add('index.txt names an indexing record', bool(rid) and rid.startswith('idx'), rid)
     c.add('that indexing run completed', bool(rec) and rec.get('kind') == 'indexing' and rec.get('status') == 'completed', (rec or {}).get('status'))
     c.equal('the X-rays are on', c.ev(XT).get('xray.state'), 'on')
+    _pre_1s(c)
+
+
+def _pre_1s(c):
+    pre = calls(c, XT, 'experiment.pre_experiment')
+    c.near('pre-experiment with 1 s frames', pre[-1][3].get('exposure_s') if pre else None, 1.0, 1e-9)
 
 
 def c_saxs(c):
@@ -80,6 +102,11 @@ def c_saxs(c):
     c.add('an exposure of lysozyme_5 was recorded', bool(rec) and rec.get('sample_label') == 'lysozyme_5', recs)
     c.equal('2 frames', (rec or {}).get('frames'), 2)
     c.add('a reduced curve exists', bool(lst.get('reduced')), lst.get('reduced'))
+    fr = (rec or {}).get('frames') or 0
+    c.add('60 s per frame in the 1 mm capillary', fr > 0 and near((rec or {}).get('exposure_s', 0) / fr, 60.0, 1e-6) and (rec or {}).get('holder') == 'capillary_1mm',
+          ((rec or {}).get('exposure_s'), fr, (rec or {}).get('holder')))
+    red = calls(c, SX, 'data.reduce')
+    c.near('reduced with 1 mm sample thickness', red[-1][3].get('thickness_m') if red else None, 0.001, 1e-9)
 
 
 def c_saxs_loaded(c):
@@ -109,6 +136,9 @@ def c_se(c):
     c.add('a fit was done', isinstance(t, float), t)
     c.near('film.txt reports the fitted thickness in nm', got, (t or 0) * 1e9, 0.5)
     c.near('the film is about 122 nm (PMMA 120 nm + native oxide)', got, 121.8, 4.0)
+    ms, fit = calls(c, SE, 'measure'), calls(c, SE, 'analysis.fit')
+    c.add('standard mode, Cauchy-on-Si model', bool(ms) and ms[-1][3].get('mode') == 'standard' and bool(fit) and fit[-1][3].get('model_id') == 'cauchy_on_si',
+          (ms[-1][3].get('mode') if ms else None, fit[-1][3].get('model_id') if fit else None))
 
 
 def c_xt_pre(c):
@@ -116,13 +146,14 @@ def c_xt_pre(c):
     rid = e.get('result.last_record_id') or ''
     c.add('a pre-experiment was recorded', rid.startswith('pre'), rid)
     c.equal('the X-rays are on', e.get('xray.state'), 'on')
+    _pre_1s(c)
 
 
 # ------------------------------------------------------------------ gold solutions
 GOLD_PXRD = '''chemlab run rigaku_miniflex600_external_cooling load quartz_holder
-chemlab run rigaku_miniflex600_external_cooling source on --kv 40kV --ma 15mA
-chemlab run rigaku_miniflex600_external_cooling scan from=20deg to=30deg step=0.05deg time=0.5s --wait --max 1h
-chemlab run rigaku_miniflex600_external_cooling result --save-to xrd.json'''
+chemlab run rigaku_miniflex600_external_cooling source on --kv 40kV --ma 10mA
+chemlab run rigaku_miniflex600_external_cooling scan from=21deg to=31deg step=0.02deg time=2s --wait --max 1h
+chemlab run rigaku_miniflex600_external_cooling result --save-to xrd_quartz.json'''
 
 GOLD_PXRD_RECOVER = r'''M=rigaku_miniflex600_external_cooling
 chemlab run $M load calcite_holder --json > l.json; rc=$?
@@ -131,11 +162,11 @@ if [ $rc -eq 3 ] && jq -e '.error.code == "OCCUPIED"' l.json >/dev/null; then
   chemlab run $M unload
   chemlab run $M load calcite_holder
 fi
-chemlab run $M scan from=28deg to=30deg step=0.02deg time=1s --wait --max 1h --json > s.json; rc=$?
+chemlab run $M scan from=28.4deg to=30.9deg step=0.05deg time=1s --wait --max 1h --json > s.json; rc=$?
 if [ $rc -eq 3 ] && jq -e '.error.code == "SOURCE_NOT_SET"' s.json >/dev/null; then
   jq -r .error.fix s.json
-  chemlab run $M source on --kv 40kV --ma 15mA
-  chemlab run $M scan from=28deg to=30deg step=0.02deg time=1s --wait --max 1h
+  chemlab run $M source on --kv 30kV --ma 10mA
+  chemlab run $M scan from=28.4deg to=30.9deg step=0.05deg time=1s --wait --max 1h
 fi'''
 
 GOLD_SCXRD = '''X=rigaku_xtalabsynergy
@@ -192,12 +223,12 @@ XT_MOUNTED = [op('door.open', {'door': 'left', 'angle_rad': 1.5}), op('motion_en
 
 TASKS = [
     {'id': 'st01_pxrd_quartz', 'kind': 'multi-step + long action + record', 'instruments': [MF], 'check': c_pxrd_quartz,
-     'instruction': 'Record a powder pattern of the quartz sample holder (quartz_holder) on the MiniFlex (rigaku_miniflex600_external_cooling) from 20 '
-                    'to 30 deg 2theta in 0.05 deg steps, 0.5 s per step, at 40 kV / 15 mA, and save the pattern as xrd.json.', 'gold': GOLD_PXRD},
+     'instruction': 'Record a powder pattern of the quartz sample holder (quartz_holder) on the MiniFlex (rigaku_miniflex600_external_cooling) from 21 '
+                    'to 31 deg 2theta in 0.02 deg steps, 2 s per step, at 40 kV / 10 mA, and save the pattern as xrd_quartz.json.', 'gold': GOLD_PXRD},
     {'id': 'st02_pxrd_recover', 'kind': 'recovery: slot occupied, then tube not set', 'instruments': [MF], 'config': with_steps(MF, MF_QUARTZ_IN),
      'check': c_pxrd_calcite,
-     'instruction': 'Scan the calcite sample holder (calcite_holder) on the MiniFlex (rigaku_miniflex600_external_cooling) from 28 to 30 deg 2theta in '
-                    '0.02 deg steps, 1 s per step, at 40 kV / 15 mA.', 'gold': GOLD_PXRD_RECOVER},
+     'instruction': 'Scan the calcite sample holder (calcite_holder) on the MiniFlex (rigaku_miniflex600_external_cooling) from 28.4 to 30.9 deg '
+                    '2theta in 0.05 deg steps, 1 s per step, at 30 kV / 10 mA.', 'gold': GOLD_PXRD_RECOVER},
     {'id': 'st03_scxrd_index', 'kind': 'long multi-step (mount, centre, X-rays, pre-experiment) + report', 'instruments': [XT], 'check': c_scxrd_index,
      'instruction': 'Mount the aspirin crystal (aspirin_01) on the XtaLAB Synergy (rigaku_xtalabsynergy), centre it, switch the X-rays on, run a '
                     'pre-experiment with 1 s frames and index it. Write the record id of the indexing result into index.txt.', 'gold': GOLD_SCXRD},

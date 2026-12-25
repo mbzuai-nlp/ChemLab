@@ -1,0 +1,1339 @@
+{
+ "connections": [
+  {
+   "instrument": "buchi_speedextractore_01",
+   "port": "nitrogen_inlet",
+   "medium": "n2",
+   "what": "nitrogen 5.0",
+   "source": "cyl_n2_1 / cyl_n2_2",
+   "via": "wall trunk -> trunking row A -> header -> tee -> polyurethane tube 6 mm OD blue (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "biotage_extrahera_classic_01",
+   "port": "nitrogen",
+   "medium": "n2",
+   "what": "nitrogen 5.0",
+   "source": "cyl_n2_1 / cyl_n2_2",
+   "via": "wall trunk -> trunking row A -> header -> tee -> polyurethane tube 6 mm OD blue (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "biotage_extrahera_classic_01",
+   "port": "air",
+   "medium": "air",
+   "what": "synthetic air",
+   "source": "cyl_air_1",
+   "via": "wall trunk -> trunking row A -> header -> tee -> polyurethane tube 6 mm OD black (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "multiwave_7101_01",
+   "port": "pressurizing_gas",
+   "medium": "n2",
+   "what": "nitrogen 5.0",
+   "source": "cyl_n2_1 / cyl_n2_2",
+   "via": "wall trunk -> trunking row A -> header -> tee -> polyurethane tube 6 mm OD blue (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "thermo_orbitrapexploris_01",
+   "port": "source_nitrogen",
+   "medium": "n2",
+   "what": "nitrogen 5.0",
+   "source": "cyl_n2_1 / cyl_n2_2",
+   "via": "wall trunk -> trunking row B -> header -> tee -> polyurethane tube 6 mm OD blue (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "thermo_orbitrapexploris_01",
+   "port": "hcd_nitrogen",
+   "medium": "n2",
+   "what": "nitrogen 5.0",
+   "source": "cyl_n2_1 / cyl_n2_2",
+   "via": "wall trunk -> trunking row B -> header -> tee -> polyurethane tube 6 mm OD blue (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "agilent_1260infinity_01",
+   "port": "co2_inlet",
+   "medium": "co2",
+   "what": "carbon dioxide 4.5",
+   "source": "cyl_co2_1",
+   "via": "wall trunk -> trunking row B -> header -> tee -> 316 SS tube 1/8 in OD (CO2 at cylinder pressure, SFC)"
+  },
+  {
+   "instrument": "thermo_dionexintegrion_01",
+   "port": "eluent",
+   "medium": "n2",
+   "what": "nitrogen 5.0",
+   "source": "cyl_n2_1 / cyl_n2_2",
+   "via": "wall trunk -> trunking row B -> header -> tee -> polyurethane tube 6 mm OD blue (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "camag_tlcscanner_01",
+   "port": "nitrogen",
+   "medium": "n2",
+   "what": "nitrogen 5.0",
+   "source": "cyl_n2_1 / cyl_n2_2",
+   "via": "wall trunk -> trunking row B -> header -> tee -> polyurethane tube 6 mm OD blue (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "agilent_gc8890b_01",
+   "port": "carrier_port",
+   "medium": "he",
+   "what": "helium 6.0",
+   "source": "cyl_he_1 / cyl_he_2",
+   "via": "wall trunk -> trunking row C -> header -> tee -> pre-cleaned copper tube 1/8 in OD (GC grade)"
+  },
+  {
+   "instrument": "agilent_gc8890b_01",
+   "port": "hydrogen_port",
+   "medium": "h2",
+   "what": "hydrogen 5.0 / generator",
+   "source": "PEAK Precision Hydrogen generator (row C header; G90 cyl_h2_1 as backup)",
+   "via": "wall trunk -> trunking row C -> header -> tee -> 316 SS tube 1/8 in OD (hydrogen)"
+  },
+  {
+   "instrument": "agilent_gc8890b_01",
+   "port": "air_port",
+   "medium": "air",
+   "what": "synthetic air",
+   "source": "cyl_air_1",
+   "via": "wall trunk -> trunking row C -> header -> tee -> polyurethane tube 6 mm OD black (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "agilent_gc8890b_01",
+   "port": "makeup_port",
+   "medium": "n2",
+   "what": "nitrogen 5.0",
+   "source": "cyl_n2_1 / cyl_n2_2",
+   "via": "wall trunk -> trunking row C -> header -> tee -> polyurethane tube 6 mm OD blue (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "agilent_gc8890b_02",
+   "port": "carrier_port",
+   "medium": "he",
+   "what": "helium 6.0",
+   "source": "cyl_he_1 / cyl_he_2",
+   "via": "wall trunk -> trunking row C -> header -> tee -> pre-cleaned copper tube 1/8 in OD (GC grade)"
+  },
+  {
+   "instrument": "agilent_gc8890b_02",
+   "port": "hydrogen_port",
+   "medium": "h2",
+   "what": "hydrogen 5.0 / generator",
+   "source": "PEAK Precision Hydrogen generator (row C header; G90 cyl_h2_1 as backup)",
+   "via": "wall trunk -> trunking row C -> header -> tee -> 316 SS tube 1/8 in OD (hydrogen)"
+  },
+  {
+   "instrument": "agilent_gc8890b_02",
+   "port": "air_port",
+   "medium": "air",
+   "what": "synthetic air",
+   "source": "cyl_air_1",
+   "via": "wall trunk -> trunking row C -> header -> tee -> polyurethane tube 6 mm OD black (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "agilent_gc8890b_02",
+   "port": "makeup_port",
+   "medium": "n2",
+   "what": "nitrogen 5.0",
+   "source": "cyl_n2_1 / cyl_n2_2",
+   "via": "wall trunk -> trunking row C -> header -> tee -> polyurethane tube 6 mm OD blue (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "agilent_hs8697_01",
+   "port": "carrier_gas_in",
+   "medium": "he",
+   "what": "helium 6.0",
+   "source": "cyl_he_1 / cyl_he_2",
+   "via": "wall trunk -> trunking row C -> header -> tee -> pre-cleaned copper tube 1/8 in OD (GC grade)"
+  },
+  {
+   "instrument": "teledyne_atomxxyz_01",
+   "port": "gas",
+   "medium": "n2",
+   "what": "nitrogen 5.0",
+   "source": "cyl_n2_1 / cyl_n2_2",
+   "via": "wall trunk -> trunking row C -> header -> tee -> polyurethane tube 6 mm OD blue (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "agilent_7890b_ssl_fid_01",
+   "port": "carrier_in",
+   "medium": "he",
+   "what": "helium 6.0",
+   "source": "cyl_he_1 / cyl_he_2",
+   "via": "wall trunk -> trunking row C -> header -> tee -> pre-cleaned copper tube 1/8 in OD (GC grade)"
+  },
+  {
+   "instrument": "agilent_7890b_ssl_fid_01",
+   "port": "hydrogen_in",
+   "medium": "h2",
+   "what": "hydrogen 5.0 / generator",
+   "source": "PEAK Precision Hydrogen generator (row C header; G90 cyl_h2_1 as backup)",
+   "via": "wall trunk -> trunking row C -> header -> tee -> 316 SS tube 1/8 in OD (hydrogen)"
+  },
+  {
+   "instrument": "agilent_7890b_ssl_fid_01",
+   "port": "air_in",
+   "medium": "air",
+   "what": "synthetic air",
+   "source": "cyl_air_1",
+   "via": "wall trunk -> trunking row C -> header -> tee -> polyurethane tube 6 mm OD black (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "agilent_7890b_ssl_fid_01",
+   "port": "makeup_in",
+   "medium": "n2",
+   "what": "nitrogen 5.0",
+   "source": "cyl_n2_1 / cyl_n2_2",
+   "via": "wall trunk -> trunking row C -> header -> tee -> polyurethane tube 6 mm OD blue (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "markes_unityxr_01",
+   "port": "carrier",
+   "medium": "he",
+   "what": "helium 6.0",
+   "source": "cyl_he_1 / cyl_he_2",
+   "via": "wall trunk -> trunking row C -> header -> tee -> pre-cleaned copper tube 1/8 in OD (GC grade)"
+  },
+  {
+   "instrument": "markes_unityxr_01",
+   "port": "dry_gas",
+   "medium": "n2",
+   "what": "nitrogen 5.0",
+   "source": "cyl_n2_1 / cyl_n2_2",
+   "via": "wall trunk -> trunking row C -> header -> tee -> polyurethane tube 6 mm OD blue (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "frontier_egapy_01",
+   "port": "carrier",
+   "medium": "he",
+   "what": "helium 6.0",
+   "source": "cyl_he_1 / cyl_he_2",
+   "via": "wall trunk -> trunking row C -> header -> tee -> pre-cleaned copper tube 1/8 in OD (GC grade)"
+  },
+  {
+   "instrument": "frontier_egapy_01",
+   "port": "furnace_cool",
+   "medium": "air",
+   "what": "synthetic air",
+   "source": "cyl_air_1",
+   "via": "wall trunk -> trunking row C -> header -> tee -> polyurethane tube 6 mm OD black (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "gas_flavourspec25gc_01",
+   "port": "gas",
+   "medium": "n2",
+   "what": "nitrogen 5.0",
+   "source": "cyl_n2_1 / cyl_n2_2",
+   "via": "wall trunk -> trunking row C -> header -> tee -> polyurethane tube 6 mm OD blue (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "(row C hydrogen header)",
+   "port": "-",
+   "medium": "h2",
+   "what": "hydrogen from the generator",
+   "source": "peak_precisionhydrogen_01 h2_outlet",
+   "via": "1/8 in SS from the generator rear down through the worktop into the header (check valve at the tee, not modelled)"
+  },
+  {
+   "instrument": "shimadzu_icpe9800_01",
+   "port": "argon",
+   "medium": "ar",
+   "what": "argon 5.0",
+   "source": "cyl_ar_1 / cyl_ar_2",
+   "via": "wall trunk -> trunking row D -> header -> tee -> polyurethane tube 6 mm OD green (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "shimadzu_icpms2030_01",
+   "port": "argon",
+   "medium": "ar",
+   "what": "argon 5.0",
+   "source": "cyl_ar_1 / cyl_ar_2",
+   "via": "wall trunk -> trunking row D -> header -> tee -> polyurethane tube 6 mm OD green (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "shimadzu_icpms2030_01",
+   "port": "helium",
+   "medium": "he",
+   "what": "helium 6.0",
+   "source": "cyl_he_1 / cyl_he_2",
+   "via": "wall trunk -> trunking row D -> header -> tee -> pre-cleaned copper tube 1/8 in OD (GC grade)"
+  },
+  {
+   "instrument": "milestone_dma80_01",
+   "port": "carrier_gas",
+   "medium": "o2",
+   "what": "oxygen 5.0",
+   "source": "cyl_o2_1",
+   "via": "wall trunk -> trunking row D -> header -> tee -> copper tube 1/4 in OD, oxygen service (degreased)"
+  },
+  {
+   "instrument": "jena_contraa800_01",
+   "port": "argon",
+   "medium": "ar",
+   "what": "argon 5.0, graphite-furnace line: own regulator at 650 kPa (contrAA 800 manual s3.3.1: 600-700 kPa)",
+   "source": "cyl_ar_3",
+   "via": "own wall trunk line (2.86 m) -> trunking row D -> own header -> tee -> polyurethane tube 6 mm OD green (Festo PUN-6 type) (up through the worktop in Mockett TG3 grommet grommet_jena_contraa800_01_0)"
+  },
+  {
+   "instrument": "jena_contraa800_01",
+   "port": "air",
+   "medium": "air",
+   "what": "synthetic air",
+   "source": "cyl_air_1",
+   "via": "wall trunk -> trunking row D -> header -> tee -> polyurethane tube 6 mm OD black (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "jena_contraa800_01",
+   "port": "acetylene",
+   "medium": "c2h2",
+   "what": "acetylene 2.6",
+   "source": "G90 cyl_c2h2_1",
+   "via": "wall trunk -> trunking row D -> header -> tee -> red fuel-gas hose 6.3 mm ID, EN ISO 3821 / EN 559"
+  },
+  {
+   "instrument": "jena_multix_01",
+   "port": "oxygen",
+   "medium": "o2",
+   "what": "oxygen 5.0",
+   "source": "cyl_o2_1",
+   "via": "wall trunk -> trunking row D -> header -> tee -> copper tube 1/4 in OD, oxygen service (degreased)"
+  },
+  {
+   "instrument": "jena_multix_01",
+   "port": "argon",
+   "medium": "ar",
+   "what": "argon 5.0",
+   "source": "cyl_ar_1 / cyl_ar_2",
+   "via": "wall trunk -> trunking row D -> header -> tee -> polyurethane tube 6 mm OD green (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "elementar_varioel_01",
+   "port": "carrier",
+   "medium": "he",
+   "what": "helium 6.0",
+   "source": "cyl_he_1 / cyl_he_2",
+   "via": "wall trunk -> trunking row D -> header -> tee -> pre-cleaned copper tube 1/8 in OD (GC grade)"
+  },
+  {
+   "instrument": "elementar_varioel_01",
+   "port": "oxygen",
+   "medium": "o2",
+   "what": "oxygen 5.0",
+   "source": "cyl_o2_1",
+   "via": "wall trunk -> trunking row D -> header -> tee -> copper tube 1/4 in OD, oxygen service (degreased)"
+  },
+  {
+   "instrument": "elementar_isoprimeprecision_01",
+   "port": "helium_in",
+   "medium": "he",
+   "what": "helium 6.0",
+   "source": "cyl_he_1 / cyl_he_2",
+   "via": "wall trunk -> trunking row D -> header -> tee -> pre-cleaned copper tube 1/8 in OD (GC grade)"
+  },
+  {
+   "instrument": "elementar_isoprimeprecision_01",
+   "port": "reference_gas_1",
+   "medium": "co2",
+   "what": "carbon dioxide 4.5",
+   "source": "cyl_co2_1",
+   "via": "wall trunk -> trunking row D -> header -> tee -> 316 SS tube 1/8 in OD (CO2 at cylinder pressure, SFC)"
+  },
+  {
+   "instrument": "shimadzu_tocl_01",
+   "port": "carrier",
+   "medium": "air",
+   "what": "synthetic air",
+   "source": "cyl_air_1",
+   "via": "wall trunk -> trunking row E -> header -> tee -> polyurethane tube 6 mm OD black (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "jasco_ftir4700_01",
+   "port": "purge",
+   "medium": "n2",
+   "what": "nitrogen 5.0",
+   "source": "cyl_n2_1 / cyl_n2_2",
+   "via": "wall trunk -> trunking row E -> header -> tee -> polyurethane tube 6 mm OD blue (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "hach_tl2300epa_01",
+   "port": "purge_port",
+   "medium": "n2",
+   "what": "nitrogen 5.0",
+   "source": "cyl_n2_1 / cyl_n2_2",
+   "via": "wall trunk -> trunking row E -> header -> tee -> polyurethane tube 6 mm OD blue (Festo PUN-6 type)"
+  },
+  {
+   "instrument": "shimadzu_icpe9800_01",
+   "port": "cooling_in",
+   "medium": "cooling water supply",
+   "what": "closed loop, 5-30 C (manual)",
+   "source": "julabo_corio_cd200f_01",
+   "via": "12 x 16 mm PVC hose under the row D worktop, up behind the ICP"
+  },
+  {
+   "instrument": "shimadzu_icpe9800_01",
+   "port": "cooling_out",
+   "medium": "cooling water return",
+   "what": "closed loop, 5-30 C (manual)",
+   "source": "julabo_corio_cd200f_01",
+   "via": "12 x 16 mm PVC hose under the row D worktop, up behind the ICP"
+  },
+  {
+   "instrument": "shimadzu_icpms2030_01",
+   "port": "cooling_in",
+   "medium": "cooling water supply",
+   "what": "closed loop, 5-30 C (manual)",
+   "source": "julabo_corio_cd200f_02",
+   "via": "12 x 16 mm PVC hose under the row D worktop, up behind the ICP"
+  },
+  {
+   "instrument": "shimadzu_icpms2030_01",
+   "port": "cooling_out",
+   "medium": "cooling water return",
+   "what": "closed loop, 5-30 C (manual)",
+   "source": "julabo_corio_cd200f_02",
+   "via": "12 x 16 mm PVC hose under the row D worktop, up behind the ICP"
+  },
+  {
+   "instrument": "biotage_extrahera_classic_01",
+   "port": "vacuum",
+   "medium": "vacuum",
+   "what": "< 500 mbar (Extrahera) / suction (HydrolEx)",
+   "source": "vacuubrand_pc3001_vario_select_01 (VACUUBRAND PC 3001 VARIO select, 2 mbar, 2 m3/h)",
+   "via": "8 x 16 mm vacuum rubber hose on the worktop"
+  },
+  {
+   "instrument": "buchi_hydrolexh_01",
+   "port": "vacuum_port",
+   "medium": "vacuum",
+   "what": "< 500 mbar (Extrahera) / suction (HydrolEx)",
+   "source": "vacuubrand_pc3001_vario_select_02 (VACUUBRAND PC 3001 VARIO select, 2 mbar, 2 m3/h)",
+   "via": "8 x 16 mm vacuum rubber hose on the worktop"
+  },
+  {
+   "instrument": "shimadzu_icpe9800_01",
+   "port": "exhaust",
+   "medium": "exhaust",
+   "what": "plasma / flame / digestion exhaust",
+   "source": "house exhaust (ceiling)",
+   "via": "ceiling extraction arm arm_shimadzu_icpe9800_01 (LabUtopia lu060_extraction_arm_ceiling_c, from the lab 2 pilot) over the chimney"
+  },
+  {
+   "instrument": "shimadzu_icpms2030_01",
+   "port": "exhaust",
+   "medium": "exhaust",
+   "what": "plasma / flame / digestion exhaust",
+   "source": "house exhaust (ceiling)",
+   "via": "ceiling extraction arm arm_shimadzu_icpms2030_01 (LabUtopia lu060_extraction_arm_ceiling_c, from the lab 2 pilot) over the chimney"
+  },
+  {
+   "instrument": "jena_contraa800_01",
+   "port": "exhaust",
+   "medium": "exhaust",
+   "what": "plasma / flame / digestion exhaust",
+   "source": "house exhaust (ceiling)",
+   "via": "ceiling extraction arm arm_jena_contraa800_01 (LabUtopia lu060_extraction_arm_ceiling_c, from the lab 2 pilot) over the chimney"
+  },
+  {
+   "instrument": "multiwave_7101_01",
+   "port": "exhaust",
+   "medium": "exhaust",
+   "what": "plasma / flame / digestion exhaust",
+   "source": "house exhaust (ceiling)",
+   "via": "ceiling extraction arm arm_multiwave_7101_01 (LabUtopia lu060_extraction_arm_ceiling_c, from the lab 2 pilot) over the chimney"
+  }
+ ],
+ "lines": [
+  {
+   "unit": "buchi_speedextractore_01",
+   "port": "nitrogen_inlet",
+   "gas": "n2",
+   "face": "right",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.82,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    12.908,
+    3.104,
+    0.978
+   ]
+  },
+  {
+   "unit": "biotage_extrahera_classic_01",
+   "port": "nitrogen",
+   "gas": "n2",
+   "face": "rear",
+   "port_from": "rear panel (no port position in the contract or USD)",
+   "remark": "",
+   "length_m": 0.35,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    4.303,
+    3.629,
+    1.05
+   ]
+  },
+  {
+   "unit": "biotage_extrahera_classic_01",
+   "port": "air",
+   "gas": "air",
+   "face": "rear",
+   "port_from": "rear panel (no port position in the contract or USD)",
+   "remark": "",
+   "length_m": 0.44,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    4.406,
+    3.629,
+    1.05
+   ]
+  },
+  {
+   "unit": "multiwave_7101_01",
+   "port": "pressurizing_gas",
+   "gas": "n2",
+   "face": "rear",
+   "port_from": "rear panel (no port position in the contract or USD)",
+   "remark": "",
+   "length_m": 0.38,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    3.247,
+    3.801,
+    1.05
+   ]
+  },
+  {
+   "unit": "thermo_orbitrapexploris_01",
+   "port": "source_nitrogen",
+   "gas": "n2",
+   "face": "left",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.29,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    6.261,
+    7.072,
+    1.04
+   ]
+  },
+  {
+   "unit": "thermo_orbitrapexploris_01",
+   "port": "hcd_nitrogen",
+   "gas": "n2",
+   "face": "left",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.27,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    6.261,
+    7.072,
+    0.995
+   ]
+  },
+  {
+   "unit": "agilent_1260infinity_01",
+   "port": "co2_inlet",
+   "gas": "co2",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.46,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    8.164,
+    6.894,
+    1.02
+   ]
+  },
+  {
+   "unit": "thermo_dionexintegrion_01",
+   "port": "eluent",
+   "gas": "n2",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "side port 0.07 m inside the bounding box (stepped body); line taken to the rear panel at the same x / z",
+   "length_m": 0.78,
+   "clips": 3,
+   "route": "under worktop",
+   "port_world": [
+    10.28,
+    6.977,
+    1.515
+   ]
+  },
+  {
+   "unit": "camag_tlcscanner_01",
+   "port": "nitrogen",
+   "gas": "n2",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.5,
+   "clips": 1,
+   "route": "under worktop",
+   "port_world": [
+    14.271,
+    7.05,
+    1.1
+   ]
+  },
+  {
+   "unit": "agilent_gc8890b_01",
+   "port": "carrier_port",
+   "gas": "he",
+   "face": "rear",
+   "port_from": "USD port prim",
+   "remark": "",
+   "length_m": 0.66,
+   "clips": 1,
+   "route": "shifted grommet",
+   "port_world": [
+    4.047,
+    10.25,
+    1.246
+   ]
+  },
+  {
+   "unit": "agilent_gc8890b_01",
+   "port": "hydrogen_port",
+   "gas": "h2",
+   "face": "rear",
+   "port_from": "USD port prim",
+   "remark": "",
+   "length_m": 0.57,
+   "clips": 1,
+   "route": "shifted grommet",
+   "port_world": [
+    4.207,
+    10.25,
+    1.246
+   ]
+  },
+  {
+   "unit": "agilent_gc8890b_01",
+   "port": "air_port",
+   "gas": "air",
+   "face": "rear",
+   "port_from": "USD port prim",
+   "remark": "",
+   "length_m": 0.63,
+   "clips": 1,
+   "route": "under worktop",
+   "port_world": [
+    4.292,
+    10.25,
+    1.246
+   ]
+  },
+  {
+   "unit": "agilent_gc8890b_01",
+   "port": "makeup_port",
+   "gas": "n2",
+   "face": "rear",
+   "port_from": "USD port prim",
+   "remark": "",
+   "length_m": 0.6,
+   "clips": 1,
+   "route": "under worktop",
+   "port_world": [
+    4.377,
+    10.25,
+    1.246
+   ]
+  },
+  {
+   "unit": "agilent_gc8890b_02",
+   "port": "carrier_port",
+   "gas": "he",
+   "face": "rear",
+   "port_from": "USD port prim",
+   "remark": "",
+   "length_m": 0.66,
+   "clips": 1,
+   "route": "shifted grommet",
+   "port_world": [
+    8.607,
+    10.25,
+    1.246
+   ]
+  },
+  {
+   "unit": "agilent_gc8890b_02",
+   "port": "hydrogen_port",
+   "gas": "h2",
+   "face": "rear",
+   "port_from": "USD port prim",
+   "remark": "",
+   "length_m": 0.57,
+   "clips": 1,
+   "route": "shifted grommet",
+   "port_world": [
+    8.767,
+    10.25,
+    1.246
+   ]
+  },
+  {
+   "unit": "agilent_gc8890b_02",
+   "port": "air_port",
+   "gas": "air",
+   "face": "rear",
+   "port_from": "USD port prim",
+   "remark": "",
+   "length_m": 0.63,
+   "clips": 1,
+   "route": "under worktop",
+   "port_world": [
+    8.852,
+    10.25,
+    1.246
+   ]
+  },
+  {
+   "unit": "agilent_gc8890b_02",
+   "port": "makeup_port",
+   "gas": "n2",
+   "face": "rear",
+   "port_from": "USD port prim",
+   "remark": "",
+   "length_m": 0.6,
+   "clips": 1,
+   "route": "under worktop",
+   "port_world": [
+    8.937,
+    10.25,
+    1.246
+   ]
+  },
+  {
+   "unit": "agilent_hs8697_01",
+   "port": "carrier_gas_in",
+   "gas": "he",
+   "face": "rear",
+   "port_from": "rear panel (no port position in the contract or USD)",
+   "remark": "",
+   "length_m": 0.38,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    4.767,
+    10.431,
+    1.05
+   ]
+  },
+  {
+   "unit": "teledyne_atomxxyz_01",
+   "port": "gas",
+   "gas": "n2",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.33,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    9.765,
+    10.284,
+    1.01
+   ]
+  },
+  {
+   "unit": "agilent_7890b_ssl_fid_01",
+   "port": "carrier_in",
+   "gas": "he",
+   "face": "rear",
+   "port_from": "USD port prim of agilent_gc8890b (same body, the 7890B asset has no port prims)",
+   "remark": "",
+   "length_m": 0.66,
+   "clips": 1,
+   "route": "shifted grommet",
+   "port_world": [
+    13.167,
+    10.245,
+    1.246
+   ]
+  },
+  {
+   "unit": "agilent_7890b_ssl_fid_01",
+   "port": "hydrogen_in",
+   "gas": "h2",
+   "face": "rear",
+   "port_from": "USD port prim of agilent_gc8890b (same body, the 7890B asset has no port prims)",
+   "remark": "",
+   "length_m": 0.58,
+   "clips": 1,
+   "route": "shifted grommet",
+   "port_world": [
+    13.327,
+    10.245,
+    1.246
+   ]
+  },
+  {
+   "unit": "agilent_7890b_ssl_fid_01",
+   "port": "air_in",
+   "gas": "air",
+   "face": "rear",
+   "port_from": "USD port prim of agilent_gc8890b (same body, the 7890B asset has no port prims)",
+   "remark": "",
+   "length_m": 0.64,
+   "clips": 1,
+   "route": "under worktop",
+   "port_world": [
+    13.412,
+    10.245,
+    1.246
+   ]
+  },
+  {
+   "unit": "agilent_7890b_ssl_fid_01",
+   "port": "makeup_in",
+   "gas": "n2",
+   "face": "rear",
+   "port_from": "USD port prim of agilent_gc8890b (same body, the 7890B asset has no port prims)",
+   "remark": "",
+   "length_m": 0.61,
+   "clips": 1,
+   "route": "under worktop",
+   "port_world": [
+    13.497,
+    10.245,
+    1.246
+   ]
+  },
+  {
+   "unit": "markes_unityxr_01",
+   "port": "carrier",
+   "gas": "he",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.44,
+   "clips": 1,
+   "route": "under worktop",
+   "port_world": [
+    13.847,
+    10.24,
+    1.13
+   ]
+  },
+  {
+   "unit": "markes_unityxr_01",
+   "port": "dry_gas",
+   "gas": "n2",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.5,
+   "clips": 1,
+   "route": "under worktop",
+   "port_world": [
+    13.914,
+    10.24,
+    1.13
+   ]
+  },
+  {
+   "unit": "frontier_egapy_01",
+   "port": "carrier",
+   "gas": "he",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "side port 0.04 m inside the bounding box (stepped body); line taken to the rear panel at the same x / z",
+   "length_m": 0.63,
+   "clips": 1,
+   "route": "under worktop",
+   "port_world": [
+    14.315,
+    10.046,
+    1.129
+   ]
+  },
+  {
+   "unit": "frontier_egapy_01",
+   "port": "furnace_cool",
+   "gas": "air",
+   "face": "right",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.79,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    14.353,
+    9.944,
+    1.077
+   ]
+  },
+  {
+   "unit": "gas_flavourspec25gc_01",
+   "port": "gas",
+   "gas": "n2",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "port recessed 0.12 m; line ends at the rear panel",
+   "length_m": 0.34,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    15.052,
+    10.5,
+    1.005
+   ]
+  },
+  {
+   "unit": "peak_precisionhydrogen_01",
+   "port": "h2_outlet",
+   "gas": "h2",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.46,
+   "clips": 1,
+   "route": "under worktop",
+   "port_world": [
+    5.88,
+    10.266,
+    1.15
+   ]
+  },
+  {
+   "unit": "shimadzu_icpe9800_01",
+   "port": "argon",
+   "gas": "ar",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.32,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    4.21,
+    13.72,
+    1.02
+   ]
+  },
+  {
+   "unit": "shimadzu_icpms2030_01",
+   "port": "argon",
+   "gas": "ar",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.39,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    8.85,
+    13.646,
+    1.02
+   ]
+  },
+  {
+   "unit": "shimadzu_icpms2030_01",
+   "port": "helium",
+   "gas": "he",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.43,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    8.79,
+    13.646,
+    1.02
+   ]
+  },
+  {
+   "unit": "milestone_dma80_01",
+   "port": "carrier_gas",
+   "gas": "o2",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.45,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    11.106,
+    13.42,
+    0.975
+   ]
+  },
+  {
+   "unit": "jena_contraa800_01",
+   "port": "argon",
+   "gas": "ar",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "port recessed 0.24 m; line ends at the rear panel; own argon line from cyl_ar_3 (regulator 650 kPa), not the ICP manifold",
+   "length_m": 0.75,
+   "clips": 1,
+   "route": "shifted grommet",
+   "port_world": [
+    13.877,
+    13.982,
+    1.12
+   ]
+  },
+  {
+   "unit": "jena_contraa800_01",
+   "port": "air",
+   "gas": "air",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.56,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    13.421,
+    13.982,
+    1.0
+   ]
+  },
+  {
+   "unit": "jena_contraa800_01",
+   "port": "acetylene",
+   "gas": "c2h2",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.49,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    13.511,
+    13.982,
+    1.0
+   ]
+  },
+  {
+   "unit": "jena_multix_01",
+   "port": "oxygen",
+   "gas": "o2",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.39,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    5.482,
+    13.83,
+    1.06
+   ]
+  },
+  {
+   "unit": "jena_multix_01",
+   "port": "argon",
+   "gas": "ar",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.41,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    5.44,
+    13.83,
+    1.06
+   ]
+  },
+  {
+   "unit": "elementar_varioel_01",
+   "port": "carrier",
+   "gas": "he",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.67,
+   "clips": 2,
+   "route": "under worktop",
+   "port_world": [
+    10.065,
+    13.818,
+    1.3
+   ]
+  },
+  {
+   "unit": "elementar_varioel_01",
+   "port": "oxygen",
+   "gas": "o2",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.62,
+   "clips": 2,
+   "route": "under worktop",
+   "port_world": [
+    9.995,
+    13.818,
+    1.3
+   ]
+  },
+  {
+   "unit": "elementar_isoprimeprecision_01",
+   "port": "helium_in",
+   "gas": "he",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.66,
+   "clips": 1,
+   "route": "under worktop",
+   "port_world": [
+    10.272,
+    13.919,
+    1.19
+   ]
+  },
+  {
+   "unit": "elementar_isoprimeprecision_01",
+   "port": "reference_gas_1",
+   "gas": "co2",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.5,
+   "clips": 1,
+   "route": "under worktop",
+   "port_world": [
+    10.502,
+    13.919,
+    1.1
+   ]
+  },
+  {
+   "unit": "shimadzu_tocl_01",
+   "port": "carrier",
+   "gas": "air",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": 0.3,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    20.185,
+    7.716,
+    1.02
+   ]
+  },
+  {
+   "unit": "jasco_ftir4700_01",
+   "port": "purge",
+   "gas": "n2",
+   "face": "rear",
+   "port_from": "rear panel (no port position in the contract or USD)",
+   "remark": "",
+   "length_m": 0.41,
+   "clips": 0,
+   "route": "under worktop",
+   "port_world": [
+    20.155,
+    9.589,
+    1.045
+   ]
+  },
+  {
+   "unit": "hach_tl2300epa_01",
+   "port": "purge_port",
+   "gas": "n2",
+   "face": "rear",
+   "port_from": "rear panel (no port position in the contract or USD)",
+   "remark": "",
+   "length_m": 0.66,
+   "clips": 0,
+   "route": "shifted grommet",
+   "port_world": [
+    20.581,
+    3.984,
+    0.977
+   ]
+  },
+  {
+   "unit": "shimadzu_icpe9800_01",
+   "port": "cooling_in",
+   "gas": "water",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "from julabo_corio_cd200f_01 rear panel (no port position)",
+   "length_m": null,
+   "port_world": [
+    4.09,
+    13.72,
+    1.02
+   ]
+  },
+  {
+   "unit": "shimadzu_icpe9800_01",
+   "port": "cooling_out",
+   "gas": "water",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "from julabo_corio_cd200f_01 rear panel (no port position)",
+   "length_m": null,
+   "port_world": [
+    4.03,
+    13.72,
+    1.02
+   ]
+  },
+  {
+   "unit": "shimadzu_icpms2030_01",
+   "port": "cooling_in",
+   "gas": "water",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "from julabo_corio_cd200f_02 rear panel (no port position)",
+   "length_m": null,
+   "port_world": [
+    8.69,
+    13.646,
+    1.02
+   ]
+  },
+  {
+   "unit": "shimadzu_icpms2030_01",
+   "port": "cooling_out",
+   "gas": "water",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "from julabo_corio_cd200f_02 rear panel (no port position)",
+   "length_m": null,
+   "port_world": [
+    8.63,
+    13.646,
+    1.02
+   ]
+  },
+  {
+   "unit": "biotage_extrahera_classic_01",
+   "port": "vacuum",
+   "gas": "vacuum",
+   "face": "rear",
+   "port_from": "rear panel (no port position in the contract or USD)",
+   "remark": "",
+   "length_m": null,
+   "port_world": [
+    4.509,
+    3.629,
+    1.05
+   ]
+  },
+  {
+   "unit": "buchi_hydrolexh_01",
+   "port": "vacuum_port",
+   "gas": "vacuum",
+   "face": "rear",
+   "port_from": "contract slot",
+   "remark": "",
+   "length_m": null,
+   "port_world": [
+    12.878,
+    3.866,
+    1.04
+   ]
+  }
+ ],
+ "notes": [
+  "removed decor nalgene_nm_hdpe_500ml_02 (v4: bench space for the PC 3001 of biotage_extrahera_classic_01)",
+  "removed decor pipette_gilson_pipetman_01 (v4: bench space for the PC 3001 of biotage_extrahera_classic_01)",
+  "removed decor nalgene_unwire_rack_20mm_5970_0020_02 (v4: bench space for the PC 3001 of biotage_extrahera_classic_01)",
+  "removed decor nalgene_nm_hdpe_500ml_01 (v4: bench space for the PC 3001 of biotage_extrahera_classic_01)",
+  "removed decor notebook_classic_05 (v4: bench space for the PC 3001 of biotage_extrahera_classic_01)",
+  "removed decor pen_blue_04 (v4: bench space for the PC 3001 of biotage_extrahera_classic_01)",
+  "removed decor duran_beaker_150ml_09 (v4: bench space for the PC 3001 of biotage_extrahera_classic_01)",
+  "removed decor nalgene_nm_hdpe_500ml_02_cap (v4: bench space for the PC 3001 of biotage_extrahera_classic_01)",
+  "removed decor nalgene_nm_hdpe_500ml_01_cap (v4: bench space for the PC 3001 of biotage_extrahera_classic_01)",
+  "v6b (11-24): the contrAA 800 graphite-furnace argon (600-700 kPa, manual s3.3.1) has its own line from cyl_ar_3 with its own two-stage regulator at 650 kPa; the ICP argon manifold (cyl_ar_1 / cyl_ar_2) runs at 450 kPa.  Geometry: l6/lab2v6 (gas_lab2v6.py, line key ar_gf); this row and its line record are copied from l6/lab2v6/gas_lines.json (the file chemlab reads is this one, beside CHEMLAB_INVENTORY)"
+ ],
+ "rows": {
+  "A": [
+   "n2",
+   "air"
+  ],
+  "B": [
+   "n2",
+   "co2"
+  ],
+  "C": [
+   "he",
+   "h2",
+   "n2",
+   "air"
+  ],
+  "D": [
+   "he",
+   "air",
+   "ar",
+   "ar_gf",
+   "o2",
+   "co2",
+   "c2h2"
+  ],
+  "E": [
+   "n2",
+   "air"
+  ]
+ },
+ "not_connected": [
+  [
+   "vacuum: ICPE-9800 spectrometer, ICPMS-2030 rotary pump, Orbitrap Exploris forepumps, isoprime foreline",
+   "needs a rotary-vane / scroll pump; no such model in our library or the collected sets (the PC 3001 is a diaphragm pump, 2 mbar)"
+  ],
+  [
+   "Agilent 1290 Infinity II",
+   "no gas, vacuum or water need in its contract or manual (the LC-MS nitrogen goes to the Orbitrap source)"
+  ],
+  [
+   "contrAA 800 nitrous oxide / additive gas",
+   "no N2O cylinder in the inventory: air-acetylene flame and argon furnace only"
+  ],
+  [
+   "contrAA 800 cooling water",
+   "manual: included chiller / internal circuit; not a separate unit in our library"
+  ],
+  [
+   "Multiwave 7101 external cooler",
+   "manual names an external cooler (7301/7501 internal); no model of that cooler"
+  ],
+  [
+   "8697 cooling plate, KS 4000 ic cooling coil, UDK 159 condenser tap water, PA 800 coolant",
+   "optional or internal per manual; no tap / cooler model at those benches"
+  ],
+  [
+   "PC 3001 exhaust and condenser hoses, instrument vents / split vents / FID exhaust, ICP drains",
+   "not drawn (vent and waste routing not in this round)"
+  ],
+  [
+   "Orbitrap source N2 flow (max 45 L/min)",
+   "fed from the nitrogen cylinders over the trunk; a real lab would use an N2 generator (no model)"
+  ]
+ ],
+ "by_medium": {
+  "n2": 15,
+  "air": 7,
+  "co2": 2,
+  "he": 9,
+  "h2": 4,
+  "ar": 4,
+  "o2": 3,
+  "c2h2": 1,
+  "cooling water supply": 2,
+  "cooling water return": 2,
+  "vacuum": 2,
+  "exhaust": 4
+ }
+}

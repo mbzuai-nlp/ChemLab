@@ -73,4 +73,29 @@ class Tests(unittest.TestCase):
    with self.assertRaises(r.ActionRejected):h.step(dt)
   for cap in r.UNSUPPORTED:
    with self.assertRaisesRegex(r.ActionRejected,'UNSUPPORTED'):h.invoke(cap)
+class Round5A3poly(unittest.TestCase):
+ """1.0.1 (2026-10-28): host world polymers (register_world_polymer)."""
+ def test_world_polymer_loads_and_hands_over_its_products(self):
+  h=r.FrontierEgapyRuntime();call(h,'plant.configure',r.PLANT_EXAMPLE);call(h,'method.configure',dict(r.METHOD_EXAMPLE));h.register_world_polymer('PMMA',product_ids=['methyl_methacrylate'],evidence='test')
+  with self.assertRaises(r.ActionRejected):h.register_world_polymer('PS',product_ids=['styrene'],evidence='x')
+  with self.assertRaises(r.ActionRejected):call(h,'sample.load',dict(r.SAMPLE_EXAMPLE,polymer_id='PMMA'))
+  call(h,'sample.load',dict(sample_id='w',polymer_id='PMMA',cup_ul='50',density_kg_m3=1180.,channels=[dict(channel_id='PMMA',mass_kg=1e-7,a_s_inv=1.05139e17,ea_j_mol=242280.,char_fraction=.092,products=[dict(substance_id='methyl_methacrylate',mass_fraction=.908)])],accept_assumed_kinetics=True))
+  call(h,'power.set',{'enabled':True});call(h,'gas.set',{'enabled':True});call(h,'gc.ready',{'ready':True});dropped(h);h.step(6.);until(h,'cool');h.step(300.);self.assertEqual(h.phase,'succeeded')
+  v=call(h,'products.collect');mma=sum(x['mass_kg'] for x in v['species'] if x['substance_id']=='methyl_methacrylate');self.assertGreater(mma,.8*1e-7*.908)
+  with self.assertRaisesRegex(r.ActionRejected,'UNKNOWN_REFERENCE'):call(h,'template.reference',{'substance_id':'methyl_methacrylate'})
+ def test_describe_reports_asset_version(self):
+  h=r.FrontierEgapyRuntime();h.register_principal('a','agent');self.assertEqual(h.session('a').describe(instance_id='egapy_01')['asset_version'],r.ASSET_VERSION)
+class FixRoundR5LazyRecord(unittest.TestCase):
+ """1.0.2 (perf): the record of the operation is written when it can be seen - at the next invoke, before that invoke can change
+ the state or start a new operation - instead of on every tick (after a run: a deep copy of the whole, growing thermal trace each tick).
+ The record still equals what the tick wrote: the result as of the last tick (the phase only while running)."""
+ def test_idle_ticks_do_not_copy_and_the_record_is_the_last_tick(self):
+  h=dropped(setup());h.step(6.);until(h,'cool');h.step(300.);self.assertEqual(h.phase,'succeeded');op=h.operation_id;n=[0];orig=h._result
+  def counted():
+   n[0]+=1;return orig()
+  h._result=counted;h.step(120.);self.assertEqual(n[0],0)
+  h._result=orig;want=copy.deepcopy(h._result());call(h,'ledger.read');self.assertEqual(h.records[op],want)
+  h.step(30.);self.assertEqual(h.records[op],want);call(h,'process.measure');self.assertEqual(h.records[op],h._result())
+ def test_running_record_is_the_phase_only(self):
+  h=setup();call(h,'acquisition.start');op=h.operation_id;h.step(3.);self.assertEqual(h.phase,'running');call(h,'ledger.read');self.assertEqual(h.records[op],{'phase':'running'})
 if __name__=='__main__':unittest.main()

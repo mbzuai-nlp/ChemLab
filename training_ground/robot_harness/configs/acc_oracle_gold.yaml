@@ -1,0 +1,6 @@
+name: oracle__gold__shell
+tasks: robot_harness/acceptance/tasks_all.txt
+executor: oracle
+agent: gold
+profile: shell
+workers: 6

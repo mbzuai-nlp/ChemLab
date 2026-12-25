@@ -238,6 +238,15 @@ class AgitationAdapter(StepAdapter):
             self.check_range(ctx, cap, m['time_arg'], given[m['time_arg']], 'run time')
         args = self.build_args(ctx, m, given, 'speed')
         ctx.call(cap, args, 'set the speed to %s' % rpm(w))
+        sm = m.get('speed_mode')
+        if sm:                                                             # the speed shows in the unit it was given (rpm / rcf)
+            want = 'rcf' if p.get('rcf') is not None else 'rpm'
+            cur = self.sval(ctx, sm['slot'] + '#' + sm['key'])
+            if cur != want:
+                margs = {sm['arg']: {sm['mode_key']: want}}
+                if want == 'rcf':
+                    margs[sm['rcf_arg']] = g
+                ctx.call(sm['cap'], margs, 'show the speed as %s' % ('%g x g' % g if want == 'rcf' else 'rpm'))
         text = 'ok: %s speed %s' % (self.instrument_id, rpm(w))
         rcf = self.rcf_of(ctx, w) if m.get('rcf') else None
         if rcf is not None:

@@ -75,4 +75,8 @@ class TestAS200(unittest.TestCase):
   r.step(5);r.invoke('cycle.rearm');x=a.invoke(instance_id=r.instance_id,capability_id='acquisition.start',arguments={},request_id='s2');r.step(1)   # the main switch is a hard
   self.assertEqual(b.invoke(instance_id=r.instance_id,capability_id='power.set',arguments=dict(enabled=False),request_id='boff')['status'],'succeeded')   # switch (1.2.1)
   self.assertEqual((r.powered,r.phase),(False,'cancelled'))
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from mass_budget_r4_check import mass_budget_case
+class MassBudgetR4(mass_budget_case('assets/expansion_batch03/t1_thermal/retsch_as200','outputs/expansion_batch03/t1_thermal/retsch_as200',documented_kg=35.0)):
+ pass   # geometry (2026-10-27): URDF masses from the documented 35 kg (data sheet p.6) + accessory estimates
 if __name__=='__main__':unittest.main()

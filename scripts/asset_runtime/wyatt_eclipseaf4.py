@@ -36,6 +36,7 @@ import re
 from pathlib import Path
 
 PROTOCOL_VERSION = "1.0.0"
+ASSET_VERSION = "1.0.1"           # 1.0.1 (2026-10-28): trusted-host world templates
 ASSET_TYPE_ID = "instrument.wyatt_eclipseaf4"
 CATALOG_ID = "CHEM-095"
 ROOT = Path(__file__).resolve().parents[2]
@@ -435,6 +436,7 @@ class WyattEclipseaf4Runtime:
         self.method = None
         self.loaded = None                                                  # {sample_id, volume, injected_volume, components {tid: c}, blind}
         self.provided = {}
+        self.world_templates = {}                                           # 1.0.1: host-registered analytes of the material world
         self.run = None                                                     # {id, step, step_t, total_t, state, rows, ...}
         self.run_counter = 0
         self.last_run = None
@@ -450,6 +452,54 @@ class WyattEclipseaf4Runtime:
         self.revision = 0
         self.led = dict(loaded_kg=0.0, injected_kg=0.0, eluted_kg=0.0, permeated_kg=0.0, flushed_kg=0.0, unloaded_kg=0.0)
         self._principals, self._requests, self._caller = {}, {}, None
+
+    # ---- 1.0.1 (2026-10-28): trusted host, never agent capabilities
+    def _template(self, tid):
+        return template(tid) or self.world_templates.get(tid)
+
+    def register_world_template(self, template_id, *, hydrodynamic_radius_m, molar_mass_kg_mol, size_dispersion_ln, response_class, medium,
+                                evidence):
+        """An analyte of the material world (e.g. a polymer grade): R_h (m, at the reference temperature of the record, 25 C), molar
+        mass, the standard deviation of ln R_h of its size distribution, a detector response class of the library and its medium.  A
+        library id is refused (REQUEST_CONFLICT); the same id again replaces the record.  Not a calibration standard
+        (channel.calibrate_thickness takes library standards only)."""
+        if not isinstance(template_id, str) or not template_id or template(template_id) is not None:
+            raise ActionRejected('REQUEST_CONFLICT')
+        classes = library()['doc'].get('detector_response_classes') or {}
+        ok = (isinstance(evidence, str) and evidence and response_class in classes and medium in ('aqueous', 'organic')
+              and all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in (hydrodynamic_radius_m, size_dispersion_ln))
+              and 1e-10 <= hydrodynamic_radius_m <= 1e-5 and 0.0 <= size_dispersion_ln <= 2.0
+              and (molar_mass_kg_mol is None or (isinstance(molar_mass_kg_mol, (int, float)) and 0 < molar_mass_kg_mol < 1e7)))
+        if not ok:
+            raise ActionRejected('INVALID_ARGUMENT')
+        resp = classes[response_class]
+        self.world_templates[template_id] = dict(
+            substance_id=template_id, name=template_id, category='polymer', evidence='host_registered', source=evidence,
+            values=dict(hydrodynamic_radius_m=float(hydrodynamic_radius_m), diffusion_coefficient_m2_s=None,
+                        molar_mass_kg_mol=None if molar_mass_kg_mol is None else float(molar_mass_kg_mol), size_dispersion_ln=float(size_dispersion_ln)),
+            conditions=dict(medium=medium, temperature_k=298.15, method='host registered (material world)'),
+            detector_response=dict(response_class=response_class, dn_dc_m3_kg=resp['dn_dc_m3_kg'], uv280_m2_kg=resp['uv280_m2_kg'], evidence='assumption'))
+        return copy.deepcopy(self.world_templates[template_id])
+
+    def provide_world_sample(self, provided_id, *, components, medium=None):
+        """The lab provides a sample made of world templates (and/or library templates): {template id: concentration kg/m3}; the agent
+        loads it by provided_id (sample.load).  Same rules as the evaluator's sample.provide."""
+        self._need_plant()
+        if not isinstance(provided_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,32}', provided_id or ''):
+            raise ActionRejected('INVALID_ARGUMENT')
+        if not isinstance(components, dict) or not 1 <= len(components) <= 8:
+            raise ActionRejected('INVALID_ARGUMENT')
+        comps = {}
+        for tid, c in components.items():
+            if self._template(tid) is None:
+                raise ActionRejected('UNKNOWN_TEMPLATE')
+            if not isinstance(c, (int, float)) or isinstance(c, bool) or not 0.0 <= c <= 50.0:
+                raise ActionRejected('INVALID_ARGUMENT')
+            comps[tid] = float(c)
+        med = medium or ('organic' if any(self._template(t)['conditions']['medium'] != 'aqueous' for t in comps) else 'aqueous')
+        self.provided[provided_id] = dict(components=comps, medium=med)
+        self._event('truth', 'SAMPLE_PROVIDED', f'宿主提供样品{provided_id}')
+        return provided_id
 
     # ---- sessions
     @property
@@ -662,7 +712,7 @@ class WyattEclipseaf4Runtime:
         out = {}
         for c in components:
             tid = c['template_id']
-            if template(tid) is None:
+            if self._template(tid) is None:
                 raise ActionRejected('UNKNOWN_TEMPLATE')
             out[tid] = out.get(tid, 0.0) + float(c['concentration_kg_m3'])
         return out
@@ -670,7 +720,7 @@ class WyattEclipseaf4Runtime:
     def _cmd_sample_provide(self, provided_id, components, medium=None):
         self._need_plant()
         comps = self._components(components)
-        med = medium or ('organic' if any(template(t)['conditions']['medium'] != 'aqueous' for t in comps) else 'aqueous')
+        med = medium or ('organic' if any(self._template(t)['conditions']['medium'] != 'aqueous' for t in comps) else 'aqueous')
         self.provided[provided_id] = dict(components=comps, medium=med)
         self._event('truth', 'SAMPLE_PROVIDED', f'评测者提供盲样{provided_id}')
         return dict(provided_id=provided_id)
@@ -688,7 +738,7 @@ class WyattEclipseaf4Runtime:
             comps, blind, med = dict(self.provided[provided_id]['components']), True, self.provided[provided_id]['medium']
         else:
             comps, blind = self._components(components), False
-            med = 'organic' if any(template(t)['conditions']['medium'] != 'aqueous' for t in comps) else 'aqueous'
+            med = 'organic' if any(self._template(t)['conditions']['medium'] != 'aqueous' for t in comps) else 'aqueous'
         if med != self.plant['version']:
             raise ActionRejected('SOLVENT_INCOMPATIBLE')
         self.loaded = dict(sample_id=sample_id, volume_m3=float(volume_m3), injected_m3=0.0, components=comps, blind=blind, medium=med)
@@ -777,7 +827,7 @@ class WyattEclipseaf4Runtime:
         lib = library()
         blind = bool(r.get('blind'))
         tids = sorted(set(r.get('injected_kg', {})) | set(r.get('carry_over', [])))
-        recs = [lib['by_id'][t] for t in tids]
+        recs = [self._template(t) for t in tids]                            # 1.0.1: world templates too (provided samples are blind)
         return dict(library=LIBRARY_REL, sha256=lib['sha256'], records=None if blind else tids, carry_over=None if blind else list(r.get('carry_over', [])),
                     evidence=None if blind else (sorted({x['evidence'] for x in recs}) if recs else []),
                     note_zh='分离图由模板库的流体力学半径经AF4理论计算（检测器响应为类别假设），不是这台仪器的实测分离图'
@@ -1002,7 +1052,7 @@ class WyattEclipseaf4Runtime:
         s['injected_m3'] += dv
         g = self._geom()
         for tid, c in s['components'].items():
-            rec = template(tid)
+            rec = self._template(tid)
             dm = c * dv
             if dm <= 0.0:
                 continue
@@ -1193,7 +1243,7 @@ class WyattEclipseaf4Runtime:
         lam0 = ENG['laser_wavelength_m']
         q = 4.0 * math.pi * n0 * math.sin(math.radians(45.0)) / lam0
         for tid, dm in rows_c.items():
-            rec = template(tid)
+            rec = self._template(tid)
             c = dm / (self.vout * h)
             resp = rec['detector_response']
             uv += resp['uv280_m2_kg'] * c * ENG['uv_path_m']
@@ -1320,7 +1370,7 @@ class WyattEclipseaf4Session:
                 c['execution']['completion_state_ids'] = [x for x in c['execution']['completion_state_ids'] if x in slots]
             for m in meta['mechanisms'].values():
                 m['state_ids'] = [x for x in m['state_ids'] if x in slots]
-        return dict(protocol_version=PROTOCOL_VERSION, asset_type_id=ASSET_TYPE_ID, asset_version='1.0.0', capabilities=caps, state_slots=slots)
+        return dict(protocol_version=PROTOCOL_VERSION, asset_type_id=ASSET_TYPE_ID, asset_version=ASSET_VERSION, capabilities=caps, state_slots=slots)
 
     def read(self, *, instance_id, state_ids=None):
         self._target(instance_id)

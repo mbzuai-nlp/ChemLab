@@ -1,0 +1,3908 @@
+{
+ "task": "l6_lab5_spray_dried_mannitol",
+ "made": "2026-12-23 19:02:14",
+ "how": "the task's gold command list run through the chemlab terminal (robot_harness Session + gold agent) with rua.host2.labtask.executor.LabTaskExecutor and the record runner: every robot verb answered success, the text world goes on as in text mode; verbs from the executor tables (robot_harness/executors/rua.py VERB_CLASS_OF, index_gesture, instruction_for) and the frozen lab's offline gesture planner (rua.isaac.index._ops); base moves made explicit from the room's station table (chemlab world/lab_stations.plan)",
+ "gold_run": {
+  "passed": true,
+  "score": 1.0,
+  "ended": "submit",
+  "commands": 160,
+  "lab_time_s": 6988.167,
+  "world_seed": 101
+ },
+ "start_station": "pads_bench",
+ "totals": {
+  "commands": 160,
+  "commands_needing_robot": 98,
+  "commands_text_only": 62,
+  "robot_verbs": 178,
+  "verbs_by_class": {
+   "base": 55,
+   "press": 45,
+   "pick": 26,
+   "place": 26,
+   "uncap": 7,
+   "recap": 7,
+   "pour": 4,
+   "door": 3,
+   "scrape": 2,
+   "swirl": 2,
+   "pipette": 1
+  },
+  "base_moves": 55,
+  "verbs_spanning_two_stations": 3,
+  "stations_visited": [
+   "ws_prep",
+   "mt_xpr204e",
+   "pads_bench",
+   "ws_spray",
+   "pads_storage",
+   "buchi_minispray",
+   "desiccator_a2",
+   "mt_mp70",
+   "pads_analysis"
+  ],
+  "n_stations": 9,
+  "items": [
+   "feed_bottle_sd",
+   "hs_vial_20ml_1",
+   "mannitol_1kg",
+   "mannitol_sd_ref",
+   "minispray_collection_vessel",
+   "waste_aq_spray",
+   "water_purified_1l"
+  ],
+  "n_items": 7,
+  "instruments_gestured": [
+   "buchi_minispray",
+   "mt_xpr204e"
+  ],
+  "instruments_with_items_placed_in": [
+   "buchi_minispray",
+   "mt_mp70",
+   "mt_xpr204e"
+  ],
+  "instruments_touched": [
+   "buchi_minispray",
+   "mt_mp70",
+   "mt_xpr204e"
+  ],
+  "storage_units_with_doors": [],
+  "places_put_down_at": [
+   "analysis_pad:P1",
+   "analysis_pad:P2",
+   "bench_pad:P1",
+   "bench_pad:P2",
+   "bench_pad:P3",
+   "bench_pad:P4",
+   "buchi_minispray:collection_vessel",
+   "buchi_minispray:feed",
+   "desiccator_a2:P1-01",
+   "desiccator_a2:P1-03",
+   "mt_mp70:sample",
+   "mt_xpr204e:pan",
+   "ws_prep:P1",
+   "ws_prep:P6",
+   "ws_spray:P4",
+   "ws_spray:P5",
+   "ws_spray:P7"
+  ],
+  "instrument_verbs_by_source": {
+   "gesture planner": 47,
+   "asset gesture": 1
+  },
+  "asset_gesture_verbs": {
+   "buchi_minispray vessel.set_lower -> door": 1
+  },
+  "text_side_ops": 11,
+  "text_world_walks": 40,
+  "text_world_travel_m": 311.66
+ },
+ "symbolic_instrument_ops": [
+  {
+   "instrument": "buchi_minispray",
+   "capability": "power.set",
+   "count": 2,
+   "why": "power.set: class P, the power switch has no geometry in the model (symbolic; geometry round)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "buchi_minispray",
+   "capability": "heating.set",
+   "count": 1,
+   "why": "heating.set: class P, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "buchi_minispray",
+   "capability": "drying.prepare",
+   "count": 1,
+   "why": "drying.prepare: class P, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "buchi_minispray",
+   "capability": "pump.set",
+   "count": 1,
+   "why": "pump.set: class P, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "buchi_minispray",
+   "capability": "acquisition.start",
+   "count": 1,
+   "why": "acquisition.start: class P, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "buchi_minispray",
+   "capability": "drying.shutdown",
+   "count": 1,
+   "why": "drying.shutdown: class P, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "buchi_minispray",
+   "capability": "airflow.stop",
+   "count": 1,
+   "why": "airflow.stop: class P, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "mt_mp70",
+   "capability": "method.configure",
+   "count": 1,
+   "why": "method.configure: class P, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet'); the model's keys are start, stop, cool, power: none for this setting"
+  },
+  {
+   "instrument": "mt_mp70",
+   "capability": "method.select",
+   "count": 1,
+   "why": "method.select: class P, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet'); the model's keys are start, stop, cool, power: none for this setting"
+  },
+  {
+   "instrument": "mt_mp70",
+   "capability": "acquisition.start",
+   "count": 1,
+   "why": "acquisition.start: class P, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet'); the model HAS the hand part, so one table entry (labtask/expand.py ASSET_GESTURES, as for the GC's oven door) could make it a robot verb: btn_button_start (press)"
+  }
+ ],
+ "not_expanded_by_the_executor_tables": {
+  "robot_verbs": [],
+  "storage_door_verbs": "open-door / close-door: not in the executor's VERB_CLASS_OF; mapped here to the 'door' pack (the unit's hinged doors to the text world's angle) - source 'labtask door map'",
+  "instrument_ops_without_gesture": [
+   "buchi_minispray acquisition.start",
+   "buchi_minispray airflow.stop",
+   "buchi_minispray drying.prepare",
+   "buchi_minispray drying.shutdown",
+   "buchi_minispray heating.set",
+   "buchi_minispray power.set",
+   "buchi_minispray pump.set",
+   "mt_mp70 acquisition.start",
+   "mt_mp70 method.configure",
+   "mt_mp70 method.select"
+  ],
+  "why": {}
+ },
+ "commands": [
+  {
+   "i": 1,
+   "command": "r() { echo \"+ chemlab $*\"; chemlab \"$@\"; }",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 2,
+   "command": "rq() { echo \"+ chemlab $*\" >&2; chemlab \"$@\" >&2; }",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 3,
+   "command": "gross() { chemlab run mt_xpr204e weigh --stable --json | jq '.gross_kg * 1000'; }",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 4,
+   "command": "I=buchi_minispray; F=feed_bottle_sd; V=hs_vial_20ml_1; W=0.100; FEED=60",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 5,
+   "command": "# ---------------------------------------------------------------- 1. bulk mannitol, purified water and the feed bottle to the bench balance\nrq robot goto ws_prep",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 6,
+   "command": "rq robot pick mannitol_1kg",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 1,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_prep",
+     "station": "ws_prep",
+     "instruction": "Move the robot to ws_prep.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 2,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "mannitol_1kg",
+     "instrument": null,
+     "target": null,
+     "station": "ws_prep",
+     "instruction": "Pick up mannitol_1kg.",
+     "source": "executor table",
+     "from_place": "ws_prep:P1"
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "command": "rq robot goto mt_xpr204e",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 8,
+   "command": "rq robot place bench_pad:P1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 3,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "ws_prep"
+    },
+    {
+     "k": 4,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 5,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "mannitol_1kg",
+     "instrument": null,
+     "target": "bench_pad:P1",
+     "station": "pads_bench",
+     "instruction": "Place mannitol_1kg at bench_pad:P1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "command": "rq robot goto ws_prep",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 10,
+   "command": "rq robot pick water_purified_1l",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 6,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_prep",
+     "station": "ws_prep",
+     "instruction": "Move the robot to ws_prep.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 7,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "water_purified_1l",
+     "instrument": null,
+     "target": null,
+     "station": "ws_prep",
+     "instruction": "Pick up water_purified_1l.",
+     "source": "executor table",
+     "from_place": "ws_prep:P6"
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "command": "rq robot goto mt_xpr204e",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 12,
+   "command": "rq robot place bench_pad:P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 8,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "ws_prep"
+    },
+    {
+     "k": 9,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 10,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "water_purified_1l",
+     "instrument": null,
+     "target": "bench_pad:P2",
+     "station": "pads_bench",
+     "instruction": "Place water_purified_1l at bench_pad:P2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 13,
+   "command": "rq robot goto ws_spray",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 14,
+   "command": "rq robot pick $F",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 11,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_spray",
+     "station": "ws_spray",
+     "instruction": "Move the robot to ws_spray.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 12,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": null,
+     "station": "ws_spray",
+     "instruction": "Pick up feed_bottle_sd.",
+     "source": "executor table",
+     "from_place": "ws_spray:P4"
+    }
+   ]
+  },
+  {
+   "i": 15,
+   "command": "rq robot goto mt_xpr204e",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 16,
+   "command": "rq run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 13,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "ws_spray"
+    },
+    {
+     "k": 14,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 15,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 17,
+   "command": "rq robot place mt_xpr204e:pan",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 16,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place feed_bottle_sd at mt_xpr204e:pan.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 18,
+   "command": "rq robot uncap $F",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 17,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Uncap feed_bottle_sd.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 19,
+   "command": "rq run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 18,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 19,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 20,
+   "command": "G0=$(gross)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 21,
+   "command": "# ---------------------------------------------------------------- 2. the feed by weight: mannitol, then water to 10.0 % w/w\nrq run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 20,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 21,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 22,
+   "command": "rq robot uncap mannitol_1kg",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 22,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 23,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "mannitol_1kg",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Uncap mannitol_1kg.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 23,
+   "command": "rq robot scrape --from mannitol_1kg --to $F --mass 5g",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 24,
+     "verb_class": "scrape",
+     "verb": "scrape",
+     "item": "mannitol_1kg",
+     "instrument": null,
+     "target": "feed_bottle_sd",
+     "station": "pads_bench",
+     "instruction": "Scrape 5 g of the solid from mannitol_1kg into feed_bottle_sd.",
+     "source": "executor table",
+     "stations": [
+      "pads_bench",
+      "mt_xpr204e"
+     ]
+    }
+   ]
+  },
+  {
+   "i": 24,
+   "command": "rq run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 25,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 26,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 25,
+   "command": "G1=$(gross)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 26,
+   "command": "# a spatula portion is only about what was meant: top up towards 6 g\nfor k in 1 2 3; do\n  TOP=$(jq -n --argjson a $G0 --argjson b $G1 '6.0 - ($b - $a)')\n  if [ \"$(jq -n --argjson t $TOP '$t > 0.3')\" != true ]; then break; fi\n  rq run mt_xpr204e door open\n  rq robot scrape --from mannitol_1kg --to $F --mass \"$(jq -n --argjson t $TOP '$t * 100 | round / 100')g\"\n  rq run mt_xpr204e door close\n  G1=$(",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 27,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 28,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    },
+    {
+     "k": 29,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 30,
+     "verb_class": "scrape",
+     "verb": "scrape",
+     "item": "mannitol_1kg",
+     "instrument": null,
+     "target": "feed_bottle_sd",
+     "station": "pads_bench",
+     "instruction": "Scrape 1.32 g of the solid from mannitol_1kg into feed_bottle_sd.",
+     "source": "executor table",
+     "stations": [
+      "pads_bench",
+      "mt_xpr204e"
+     ]
+    },
+    {
+     "k": 31,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 32,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 27,
+   "command": "rq run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 33,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 34,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 28,
+   "command": "rq robot recap mannitol_1kg",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 35,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 36,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "mannitol_1kg",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Recap mannitol_1kg.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 29,
+   "command": "rq run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 37,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 38,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 39,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 30,
+   "command": "SOL=$(jq -n --argjson a $G0 --argjson b $G1 '$b - $a')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 31,
+   "command": "WATER=$(jq -n --argjson s $SOL --argjson w $W '$s * (1 - $w) / $w')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 32,
+   "command": "# water: most of it poured, the last ~3 g by pipette to the mass (a pour is only good to a few %)\nrq run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 40,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 41,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 33,
+   "command": "rq run mt_xpr204e door open --side top",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 42,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.109,
+     "station": "mt_xpr204e",
+     "instruction": "Open the door_top of mt_xpr204e to 0.109 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.109
+     }
+    }
+   ]
+  },
+  {
+   "i": 34,
+   "command": "rq robot pick $F",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 43,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up feed_bottle_sd.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    }
+   ]
+  },
+  {
+   "i": 35,
+   "command": "rq robot place bench_pad:P3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 44,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 45,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": "bench_pad:P3",
+     "station": "pads_bench",
+     "instruction": "Place feed_bottle_sd at bench_pad:P3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 36,
+   "command": "rq robot uncap water_purified_1l",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 46,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "water_purified_1l",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Uncap water_purified_1l.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 37,
+   "command": "rq robot pick water_purified_1l",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 47,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "water_purified_1l",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up water_purified_1l.",
+     "source": "executor table",
+     "from_place": "bench_pad:P2"
+    }
+   ]
+  },
+  {
+   "i": 38,
+   "command": "rq robot pour --to $F --volume \"$(jq -n --argjson x $WATER '($x - 3) / 0.997 * 1000 | round / 1000')mL\"",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 48,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "water_purified_1l",
+     "instrument": null,
+     "target": "feed_bottle_sd",
+     "station": "pads_bench",
+     "instruction": "Pour 49.97 mL from water_purified_1l (in the hand) into feed_bottle_sd.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 39,
+   "command": "rq robot place bench_pad:P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 49,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "water_purified_1l",
+     "instrument": null,
+     "target": "bench_pad:P2",
+     "station": "pads_bench",
+     "instruction": "Place water_purified_1l at bench_pad:P2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 40,
+   "command": "rq robot pick $F",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 50,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up feed_bottle_sd.",
+     "source": "executor table",
+     "from_place": "bench_pad:P3"
+    }
+   ]
+  },
+  {
+   "i": 41,
+   "command": "rq robot place mt_xpr204e:pan",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 51,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 52,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place feed_bottle_sd at mt_xpr204e:pan.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 42,
+   "command": "rq run mt_xpr204e door close --side top",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 53,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "door_top",
+     "instrument": "mt_xpr204e",
+     "target": 0.0,
+     "station": "mt_xpr204e",
+     "instruction": "Close the door_top of mt_xpr204e to 0.000 m.",
+     "source": "gesture planner",
+     "capability": "scene.set_door",
+     "gesture": {
+      "kind": "slide",
+      "part": "door_top",
+      "key": null,
+      "joint": "door_top_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 43,
+   "command": "rq run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 54,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 55,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 44,
+   "command": "GW=$(gross)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 45,
+   "command": "REST=$(jq -n --argjson a $G0 --argjson s $SOL --argjson x $WATER --argjson g $GW '$x - ($g - $a - $s)')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 46,
+   "command": "rq run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 56,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 57,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 47,
+   "command": "while [ \"$(jq -n --argjson r $REST '$r > 0.1')\" = true ]; do\n  P=$(jq -n --argjson r $REST '[$r, 10] | min | . / 0.997 * 1000 | round / 1000')\n  rq robot pipette --from water_purified_1l --to $F --volume \"${P}mL\"\n  REST=$(jq -n --argjson r $REST --argjson p $P '$r - $p * 0.997')\ndone",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 58,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 59,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "water_purified_1l",
+     "instrument": null,
+     "target": "feed_bottle_sd",
+     "station": "pads_bench",
+     "instruction": "Pipette 4.404 mL from water_purified_1l into feed_bottle_sd.",
+     "source": "executor table",
+     "stations": [
+      "pads_bench",
+      "mt_xpr204e"
+     ]
+    }
+   ]
+  },
+  {
+   "i": 48,
+   "command": "rq run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 60,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 61,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 49,
+   "command": "G2=$(gross)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 50,
+   "command": "FEEDG=$(jq -n --argjson a $G0 --argjson c $G2 '$c - $a')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 51,
+   "command": "echo \"mannitol $SOL g in $FEEDG g of feed\" >&2",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 52,
+   "command": "rq run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 62,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 63,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 53,
+   "command": "rq robot pick $F",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 64,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up feed_bottle_sd.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    }
+   ]
+  },
+  {
+   "i": 54,
+   "command": "rq run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 65,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 66,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 55,
+   "command": "rq robot place bench_pad:P3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 67,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 68,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": "bench_pad:P3",
+     "station": "pads_bench",
+     "instruction": "Place feed_bottle_sd at bench_pad:P3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 56,
+   "command": "rq robot swirl $F --time 60s",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 69,
+     "verb_class": "swirl",
+     "verb": "swirl",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Swirl feed_bottle_sd.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 57,
+   "command": "rq robot look $F",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 58,
+   "command": "# ---------------------------------------------------------------- 3. the empty product vial weighed\nrq robot goto glassware_cabinet",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 59,
+   "command": "rq robot pick $V",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 70,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 71,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Pick up hs_vial_20ml_1.",
+     "source": "executor table",
+     "from_place": "storage_pad:P1"
+    }
+   ]
+  },
+  {
+   "i": 60,
+   "command": "rq robot goto mt_xpr204e",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 61,
+   "command": "rq run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 72,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 73,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 74,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 62,
+   "command": "rq robot place mt_xpr204e:pan",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 75,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place hs_vial_20ml_1 at mt_xpr204e:pan.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 63,
+   "command": "rq run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 76,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 77,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 64,
+   "command": "V0=$(gross)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 65,
+   "command": "rq run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 78,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 79,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 66,
+   "command": "rq robot pick $V",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 80,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up hs_vial_20ml_1.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    }
+   ]
+  },
+  {
+   "i": 67,
+   "command": "rq run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 81,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 82,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 68,
+   "command": "rq robot place bench_pad:P4",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 83,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 84,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "bench_pad:P4",
+     "station": "pads_bench",
+     "instruction": "Place hs_vial_20ml_1 at bench_pad:P4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 69,
+   "command": "# ---------------------------------------------------------------- 4. spray drying: inlet 160 C, aspirator, prepare, then the pump at 5 mL/min\nrq robot pick $F",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 85,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up feed_bottle_sd.",
+     "source": "executor table",
+     "from_place": "bench_pad:P3"
+    }
+   ]
+  },
+  {
+   "i": 70,
+   "command": "rq robot goto $I",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 71,
+   "command": "rq robot place $I:feed",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 86,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "buchi_minispray",
+     "station": "buchi_minispray",
+     "instruction": "Move the robot to buchi_minispray.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 87,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": "buchi_minispray:feed",
+     "station": "buchi_minispray",
+     "instruction": "Place feed_bottle_sd at buchi_minispray:feed.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 72,
+   "command": "rq call $I power.set --enabled true",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "buchi_minispray",
+     "capability": "power.set",
+     "op": null,
+     "why": "power.set: class P, the power switch has no geometry in the model (symbolic; geometry round)"
+    }
+   ]
+  },
+  {
+   "i": 73,
+   "command": "rq call $I heating.set --inlet_target_k 433.15",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "buchi_minispray",
+     "capability": "heating.set",
+     "op": null,
+     "why": "heating.set: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 74,
+   "command": "rq call $I drying.prepare",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "buchi_minispray",
+     "capability": "drying.prepare",
+     "op": null,
+     "why": "drying.prepare: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 75,
+   "command": "rq wait 300",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 76,
+   "command": "rq call $I drying.measure",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 77,
+   "command": "rq call $I pump.set --feed_m3_s 8.3333e-08",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "buchi_minispray",
+     "capability": "pump.set",
+     "op": null,
+     "why": "pump.set: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 78,
+   "command": "rq call $I acquisition.start",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "buchi_minispray",
+     "capability": "acquisition.start",
+     "op": null,
+     "why": "acquisition.start: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 79,
+   "command": "# while it sprays: the bulk mannitol back to its bench\nrq robot goto mt_xpr204e",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 80,
+   "command": "rq robot pick mannitol_1kg",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 88,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "buchi_minispray"
+    },
+    {
+     "k": 89,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 90,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "mannitol_1kg",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up mannitol_1kg.",
+     "source": "executor table",
+     "from_place": "bench_pad:P1"
+    }
+   ]
+  },
+  {
+   "i": 81,
+   "command": "rq robot goto ws_prep",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 82,
+   "command": "rq robot place ws_prep:P1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 91,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_prep",
+     "station": "ws_prep",
+     "instruction": "Move the robot to ws_prep.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 92,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "mannitol_1kg",
+     "instrument": null,
+     "target": "ws_prep:P1",
+     "station": "ws_prep",
+     "instruction": "Place mannitol_1kg at ws_prep:P1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 83,
+   "command": "for k in $(seq 1 60); do\n  rq wait 60\n  PH=$(chemlab call $I drying.measure --json | jq -r '.result.phase')\n  if [ \"$PH\" != running ]; then break; fi\ndone",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 84,
+   "command": "OUTK=$(chemlab call $I drying.measure --json | jq '.result.outlet_k')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 85,
+   "command": "rq call $I drying.shutdown",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "buchi_minispray",
+     "capability": "drying.shutdown",
+     "op": null,
+     "why": "drying.shutdown: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 86,
+   "command": "# ---------------------------------------------------------------- 5. while it cools: MP70 capillary of the retained spray-dried reference\nrq robot goto desiccator_a2",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 87,
+   "command": "rq robot pick mannitol_sd_ref",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 93,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "desiccator_a2",
+     "station": "desiccator_a2",
+     "instruction": "Move the robot to desiccator_a2.",
+     "source": "room walk",
+     "from_station": "ws_prep"
+    },
+    {
+     "k": 94,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "mannitol_sd_ref",
+     "instrument": null,
+     "target": null,
+     "station": "desiccator_a2",
+     "instruction": "Pick up mannitol_sd_ref.",
+     "source": "executor table",
+     "from_place": "desiccator_a2:P1-01"
+    }
+   ]
+  },
+  {
+   "i": 88,
+   "command": "rq robot goto mt_mp70",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 89,
+   "command": "rq robot place analysis_pad:P1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 95,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_mp70",
+     "station": "mt_mp70",
+     "instruction": "Move the robot to mt_mp70.",
+     "source": "room walk",
+     "from_station": "desiccator_a2"
+    },
+    {
+     "k": 96,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "mt_mp70"
+    },
+    {
+     "k": 97,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "mannitol_sd_ref",
+     "instrument": null,
+     "target": "analysis_pad:P1",
+     "station": "pads_analysis",
+     "instruction": "Place mannitol_sd_ref at analysis_pad:P1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 90,
+   "command": "rq robot uncap mannitol_sd_ref",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 98,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "mannitol_sd_ref",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Uncap mannitol_sd_ref.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 91,
+   "command": "rq robot pick mannitol_sd_ref",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 99,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "mannitol_sd_ref",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up mannitol_sd_ref.",
+     "source": "executor table",
+     "from_place": "analysis_pad:P1"
+    }
+   ]
+  },
+  {
+   "i": 92,
+   "command": "PL=$(chemlab robot place mt_mp70:sample); echo \"$PL\" >&2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 100,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_mp70",
+     "station": "mt_mp70",
+     "instruction": "Move the robot to mt_mp70.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 101,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "mannitol_sd_ref",
+     "instrument": null,
+     "target": "mt_mp70:sample",
+     "station": "mt_mp70",
+     "instruction": "Place mannitol_sd_ref at mt_mp70:sample.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 93,
+   "command": "CHR=$(echo \"$PL\" | sed -n 's/.*into channel \\([0-9]\\).*/\\1/p')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 94,
+   "command": "rq robot pick mannitol_sd_ref",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 102,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "mannitol_sd_ref",
+     "instrument": null,
+     "target": null,
+     "station": "mt_mp70",
+     "instruction": "Pick up mannitol_sd_ref.",
+     "source": "executor table",
+     "from_place": "mt_mp70:sample"
+    }
+   ]
+  },
+  {
+   "i": 95,
+   "command": "rq robot place analysis_pad:P1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 103,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "mt_mp70"
+    },
+    {
+     "k": 104,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "mannitol_sd_ref",
+     "instrument": null,
+     "target": "analysis_pad:P1",
+     "station": "pads_analysis",
+     "instruction": "Place mannitol_sd_ref at analysis_pad:P1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 96,
+   "command": "rq robot recap mannitol_sd_ref",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 105,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "mannitol_sd_ref",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Recap mannitol_sd_ref.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 97,
+   "command": "for k in $(seq 1 60); do\n  IN=$(chemlab call $I drying.measure --json | jq '.result.inlet_k')\n  if [ \"$(jq -n --argjson t $IN '$t < 302')\" = true ]; then break; fi\n  rq wait 60\ndone",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 98,
+   "command": "rq call $I airflow.stop",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "buchi_minispray",
+     "capability": "airflow.stop",
+     "op": null,
+     "why": "airflow.stop: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 99,
+   "command": "rq call $I vessel.set_lower --lower_m 0.05",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 106,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "buchi_minispray",
+     "station": "buchi_minispray",
+     "instruction": "Move the robot to buchi_minispray.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 107,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "collection_vessel",
+     "instrument": "buchi_minispray",
+     "target": 0.05,
+     "station": "buchi_minispray",
+     "instruction": "Open the collection_vessel of buchi_minispray to 0.050 m.",
+     "source": "asset gesture",
+     "capability": "vessel.set_lower",
+     "gesture": {
+      "kind": "slide",
+      "part": "collection_vessel",
+      "key": null,
+      "joint": "collection_vessel_joint",
+      "target": 0.05
+     }
+    }
+   ]
+  },
+  {
+   "i": 100,
+   "command": "# ---------------------------------------------------------------- 6. the powder into the tared vial, weighed\nrq robot goto mt_xpr204e",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 101,
+   "command": "rq robot pick $V",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 108,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "buchi_minispray"
+    },
+    {
+     "k": 109,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 110,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up hs_vial_20ml_1.",
+     "source": "executor table",
+     "from_place": "bench_pad:P4"
+    }
+   ]
+  },
+  {
+   "i": 102,
+   "command": "rq robot goto $I",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 103,
+   "command": "rq robot place ws_spray:P5",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 111,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "buchi_minispray",
+     "station": "buchi_minispray",
+     "instruction": "Move the robot to buchi_minispray.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 112,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_spray",
+     "station": "ws_spray",
+     "instruction": "Move the robot to ws_spray.",
+     "source": "room walk",
+     "from_station": "buchi_minispray"
+    },
+    {
+     "k": 113,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "ws_spray:P5",
+     "station": "ws_spray",
+     "instruction": "Place hs_vial_20ml_1 at ws_spray:P5.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 104,
+   "command": "rq robot uncap $V",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 114,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "ws_spray",
+     "instruction": "Uncap hs_vial_20ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 105,
+   "command": "rq robot pick minispray_collection_vessel",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 115,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "buchi_minispray",
+     "station": "buchi_minispray",
+     "instruction": "Move the robot to buchi_minispray.",
+     "source": "room walk",
+     "from_station": "ws_spray"
+    },
+    {
+     "k": 116,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "minispray_collection_vessel",
+     "instrument": null,
+     "target": null,
+     "station": "buchi_minispray",
+     "instruction": "Pick up minispray_collection_vessel.",
+     "source": "executor table",
+     "from_place": "buchi_minispray:collection_vessel"
+    }
+   ]
+  },
+  {
+   "i": 106,
+   "command": "rq robot pour --to $V --all",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 117,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_spray",
+     "station": "ws_spray",
+     "instruction": "Move the robot to ws_spray.",
+     "source": "room walk",
+     "from_station": "buchi_minispray"
+    },
+    {
+     "k": 118,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "minispray_collection_vessel",
+     "instrument": null,
+     "target": "hs_vial_20ml_1",
+     "station": "ws_spray",
+     "instruction": "Pour all of the solid from minispray_collection_vessel (in the hand) into hs_vial_20ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 107,
+   "command": "rq robot place $I:collection_vessel",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 119,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "buchi_minispray",
+     "station": "buchi_minispray",
+     "instruction": "Move the robot to buchi_minispray.",
+     "source": "room walk",
+     "from_station": "ws_spray"
+    },
+    {
+     "k": 120,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "minispray_collection_vessel",
+     "instrument": null,
+     "target": "buchi_minispray:collection_vessel",
+     "station": "buchi_minispray",
+     "instruction": "Place minispray_collection_vessel at buchi_minispray:collection_vessel.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 108,
+   "command": "rq robot recap $V",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 121,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_spray",
+     "station": "ws_spray",
+     "instruction": "Move the robot to ws_spray.",
+     "source": "room walk",
+     "from_station": "buchi_minispray"
+    },
+    {
+     "k": 122,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "ws_spray",
+     "instruction": "Recap hs_vial_20ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 109,
+   "command": "rq robot pick $V",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 123,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "ws_spray",
+     "instruction": "Pick up hs_vial_20ml_1.",
+     "source": "executor table",
+     "from_place": "ws_spray:P5"
+    }
+   ]
+  },
+  {
+   "i": 110,
+   "command": "rq robot goto mt_xpr204e",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 111,
+   "command": "rq run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 124,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "ws_spray"
+    },
+    {
+     "k": 125,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_standby",
+     "instrument": "mt_xpr204e",
+     "target": "key_standby",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_standby key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "standby.set",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_standby",
+      "target": "key_standby"
+     }
+    },
+    {
+     "k": 126,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 127,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 112,
+   "command": "rq robot place mt_xpr204e:pan",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 128,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "mt_xpr204e:pan",
+     "station": "mt_xpr204e",
+     "instruction": "Place hs_vial_20ml_1 at mt_xpr204e:pan.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 113,
+   "command": "rq run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 129,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 130,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 114,
+   "command": "V1=$(gross)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 115,
+   "command": "rq run mt_xpr204e door open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 131,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 132,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 116,
+   "command": "rq robot pick $V",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 133,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "mt_xpr204e",
+     "instruction": "Pick up hs_vial_20ml_1.",
+     "source": "executor table",
+     "from_place": "mt_xpr204e:pan"
+    }
+   ]
+  },
+  {
+   "i": 117,
+   "command": "rq run mt_xpr204e door close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 134,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_left",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_left",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_left key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_left",
+      "target": "key_door_left"
+     }
+    },
+    {
+     "k": 135,
+     "verb_class": "press",
+     "verb": "instrument",
+     "item": "key_door_right",
+     "instrument": "mt_xpr204e",
+     "target": "key_door_right",
+     "station": "mt_xpr204e",
+     "instruction": "Press the key_door_right key of mt_xpr204e.",
+     "source": "gesture planner",
+     "capability": "door.operate",
+     "gesture": {
+      "kind": "press",
+      "part": null,
+      "key": "key_door_right",
+      "target": "key_door_right"
+     }
+    }
+   ]
+  },
+  {
+   "i": 118,
+   "command": "# ---------------------------------------------------------------- 7. MP70 capillary of the product; all capillaries measured, 110 -> 175 C at 1 K/min\nrq robot goto mt_mp70",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 119,
+   "command": "rq robot place analysis_pad:P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 136,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_mp70",
+     "station": "mt_mp70",
+     "instruction": "Move the robot to mt_mp70.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 137,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "mt_mp70"
+    },
+    {
+     "k": 138,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "analysis_pad:P2",
+     "station": "pads_analysis",
+     "instruction": "Place hs_vial_20ml_1 at analysis_pad:P2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 120,
+   "command": "rq robot uncap $V",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 139,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Uncap hs_vial_20ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 121,
+   "command": "rq robot pick $V",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 140,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up hs_vial_20ml_1.",
+     "source": "executor table",
+     "from_place": "analysis_pad:P2"
+    }
+   ]
+  },
+  {
+   "i": 122,
+   "command": "PL=$(chemlab robot place mt_mp70:sample); echo \"$PL\" >&2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 141,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_mp70",
+     "station": "mt_mp70",
+     "instruction": "Move the robot to mt_mp70.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 142,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "mt_mp70:sample",
+     "station": "mt_mp70",
+     "instruction": "Place hs_vial_20ml_1 at mt_mp70:sample.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 123,
+   "command": "CHP=$(echo \"$PL\" | sed -n 's/.*into channel \\([0-9]\\).*/\\1/p')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 124,
+   "command": "rq robot pick $V",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 143,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "mt_mp70",
+     "instruction": "Pick up hs_vial_20ml_1.",
+     "source": "executor table",
+     "from_place": "mt_mp70:sample"
+    }
+   ]
+  },
+  {
+   "i": 125,
+   "command": "rq robot place analysis_pad:P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 144,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "mt_mp70"
+    },
+    {
+     "k": 145,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "analysis_pad:P2",
+     "station": "pads_analysis",
+     "instruction": "Place hs_vial_20ml_1 at analysis_pad:P2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 126,
+   "command": "rq robot recap $V",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 146,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Recap hs_vial_20ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 127,
+   "command": "# the lab keeps two benzoic acid check capillaries (mp 122 C) in channels 1-2: the run starts below them (110 C) and goes on to 175 C\nrq call mt_mp70 method.configure --method_id mannitol --start_k 383.15 --end_k 448.15 --ramp_k_s 0.016667 --criterion transmission",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "mt_mp70",
+     "capability": "method.configure",
+     "op": null,
+     "why": "method.configure: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 128,
+   "command": "rq call mt_mp70 method.select --method_id mannitol",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "mt_mp70",
+     "capability": "method.select",
+     "op": null,
+     "why": "method.select: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 129,
+   "command": "rq run mt_mp70 measure --wait --max 2h",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "mt_mp70",
+     "capability": "acquisition.start",
+     "op": "measure",
+     "why": "acquisition.start: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 130,
+   "command": "ONR=$(chemlab run mt_mp70 result --channel $CHR --json | jq '.result.onset_k')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 131,
+   "command": "ONP=$(chemlab run mt_mp70 result --channel $CHP --json | jq '.result.onset_k')",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 132,
+   "command": "# ---------------------------------------------------------------- 8. feed bottle rinsed (10 mL purified water) into the spray dryer's aqueous waste\nrq robot goto mt_xpr204e",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 133,
+   "command": "rq robot pick water_purified_1l",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 147,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_xpr204e",
+     "station": "mt_xpr204e",
+     "instruction": "Move the robot to mt_xpr204e.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 148,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_bench",
+     "station": "pads_bench",
+     "instruction": "Move the robot to pads_bench.",
+     "source": "room walk",
+     "from_station": "mt_xpr204e"
+    },
+    {
+     "k": 149,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "water_purified_1l",
+     "instrument": null,
+     "target": null,
+     "station": "pads_bench",
+     "instruction": "Pick up water_purified_1l.",
+     "source": "executor table",
+     "from_place": "bench_pad:P2"
+    }
+   ]
+  },
+  {
+   "i": 134,
+   "command": "rq robot goto $I",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 135,
+   "command": "rq robot pour --to $F --volume 10mL",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 150,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "buchi_minispray",
+     "station": "buchi_minispray",
+     "instruction": "Move the robot to buchi_minispray.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 151,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "water_purified_1l",
+     "instrument": null,
+     "target": "feed_bottle_sd",
+     "station": "buchi_minispray",
+     "instruction": "Pour 10 mL from water_purified_1l (in the hand) into feed_bottle_sd.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 136,
+   "command": "rq robot place ws_spray:P7",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 152,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_spray",
+     "station": "ws_spray",
+     "instruction": "Move the robot to ws_spray.",
+     "source": "room walk",
+     "from_station": "buchi_minispray"
+    },
+    {
+     "k": 153,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "water_purified_1l",
+     "instrument": null,
+     "target": "ws_spray:P7",
+     "station": "ws_spray",
+     "instruction": "Place water_purified_1l at ws_spray:P7.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 137,
+   "command": "rq robot recap water_purified_1l",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 154,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "water_purified_1l",
+     "instrument": null,
+     "target": null,
+     "station": "ws_spray",
+     "instruction": "Recap water_purified_1l.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 138,
+   "command": "rq robot pick $F",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 155,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "buchi_minispray",
+     "station": "buchi_minispray",
+     "instruction": "Move the robot to buchi_minispray.",
+     "source": "room walk",
+     "from_station": "ws_spray"
+    },
+    {
+     "k": 156,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": null,
+     "station": "buchi_minispray",
+     "instruction": "Pick up feed_bottle_sd.",
+     "source": "executor table",
+     "from_place": "buchi_minispray:feed"
+    }
+   ]
+  },
+  {
+   "i": 139,
+   "command": "rq robot place ws_spray:P4",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 157,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_spray",
+     "station": "ws_spray",
+     "instruction": "Move the robot to ws_spray.",
+     "source": "room walk",
+     "from_station": "buchi_minispray"
+    },
+    {
+     "k": 158,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": "ws_spray:P4",
+     "station": "ws_spray",
+     "instruction": "Place feed_bottle_sd at ws_spray:P4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 140,
+   "command": "rq robot swirl $F --time 30s",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 159,
+     "verb_class": "swirl",
+     "verb": "swirl",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": null,
+     "station": "ws_spray",
+     "instruction": "Swirl feed_bottle_sd.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 141,
+   "command": "rq robot uncap waste_aq_spray",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 160,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "waste_aq_spray",
+     "instrument": null,
+     "target": null,
+     "station": "ws_spray",
+     "instruction": "Uncap waste_aq_spray.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 142,
+   "command": "rq robot pick $F",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 161,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": null,
+     "station": "ws_spray",
+     "instruction": "Pick up feed_bottle_sd.",
+     "source": "executor table",
+     "from_place": "ws_spray:P4"
+    }
+   ]
+  },
+  {
+   "i": 143,
+   "command": "rq robot pour --to waste_aq_spray --all",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 162,
+     "verb_class": "pour",
+     "verb": "pour",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": "waste_aq_spray",
+     "station": "ws_spray",
+     "instruction": "Pour all of the liquid from feed_bottle_sd (in the hand) into waste_aq_spray.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 144,
+   "command": "rq robot place ws_spray:P4",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 163,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": "ws_spray:P4",
+     "station": "ws_spray",
+     "instruction": "Place feed_bottle_sd at ws_spray:P4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 145,
+   "command": "rq robot recap $F",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 164,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "feed_bottle_sd",
+     "instrument": null,
+     "target": null,
+     "station": "ws_spray",
+     "instruction": "Recap feed_bottle_sd.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 146,
+   "command": "rq robot recap waste_aq_spray",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 165,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "waste_aq_spray",
+     "instrument": null,
+     "target": null,
+     "station": "ws_spray",
+     "instruction": "Recap waste_aq_spray.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 147,
+   "command": "rq call $I power.set --enabled false",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "buchi_minispray",
+     "capability": "power.set",
+     "op": null,
+     "why": "power.set: class P, the power switch has no geometry in the model (symbolic; geometry round)"
+    }
+   ]
+  },
+  {
+   "i": 148,
+   "command": "# ---------------------------------------------------------------- 9. returns: water to its bench, reference and product into the desiccator\nrq robot pick water_purified_1l",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 166,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "water_purified_1l",
+     "instrument": null,
+     "target": null,
+     "station": "ws_spray",
+     "instruction": "Pick up water_purified_1l.",
+     "source": "executor table",
+     "from_place": "ws_spray:P7"
+    }
+   ]
+  },
+  {
+   "i": 149,
+   "command": "rq robot goto ws_prep",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 150,
+   "command": "rq robot place ws_prep:P6",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 167,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "ws_prep",
+     "station": "ws_prep",
+     "instruction": "Move the robot to ws_prep.",
+     "source": "room walk",
+     "from_station": "ws_spray"
+    },
+    {
+     "k": 168,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "water_purified_1l",
+     "instrument": null,
+     "target": "ws_prep:P6",
+     "station": "ws_prep",
+     "instruction": "Place water_purified_1l at ws_prep:P6.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 151,
+   "command": "rq robot goto mt_mp70",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 152,
+   "command": "rq robot pick mannitol_sd_ref",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 169,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_mp70",
+     "station": "mt_mp70",
+     "instruction": "Move the robot to mt_mp70.",
+     "source": "room walk",
+     "from_station": "ws_prep"
+    },
+    {
+     "k": 170,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "mt_mp70"
+    },
+    {
+     "k": 171,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "mannitol_sd_ref",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up mannitol_sd_ref.",
+     "source": "executor table",
+     "from_place": "analysis_pad:P1"
+    }
+   ]
+  },
+  {
+   "i": 153,
+   "command": "rq robot goto desiccator_a2",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 154,
+   "command": "rq robot place desiccator_a2:P1-01",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 172,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "desiccator_a2",
+     "station": "desiccator_a2",
+     "instruction": "Move the robot to desiccator_a2.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 173,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "mannitol_sd_ref",
+     "instrument": null,
+     "target": "desiccator_a2:P1-01",
+     "station": "desiccator_a2",
+     "instruction": "Place mannitol_sd_ref at desiccator_a2:P1-01.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 155,
+   "command": "rq robot goto mt_mp70",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 156,
+   "command": "rq robot pick $V",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 174,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "mt_mp70",
+     "station": "mt_mp70",
+     "instruction": "Move the robot to mt_mp70.",
+     "source": "room walk",
+     "from_station": "desiccator_a2"
+    },
+    {
+     "k": 175,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "mt_mp70"
+    },
+    {
+     "k": 176,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_analysis",
+     "instruction": "Pick up hs_vial_20ml_1.",
+     "source": "executor table",
+     "from_place": "analysis_pad:P2"
+    }
+   ]
+  },
+  {
+   "i": 157,
+   "command": "rq robot goto desiccator_a2",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 158,
+   "command": "rq robot place desiccator_a2:P1-03",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 177,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "desiccator_a2",
+     "station": "desiccator_a2",
+     "instruction": "Move the robot to desiccator_a2.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 178,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "desiccator_a2:P1-03",
+     "station": "desiccator_a2",
+     "instruction": "Place hs_vial_20ml_1 at desiccator_a2:P1-03.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 159,
+   "command": "# ---------------------------------------------------------------- 10. report\njq -n --argjson s $SOL --argjson f $FEEDG --argjson v0 $V0 --argjson v1 $V1 --argjson onr $ONR --argjson onp $ONP --argjson o $OUTK \\\n  '{solid_g: $s, feed_g: $f, product_g: ($v1 - $v0), yield_pct: (($v1 - $v0) / $s * 100), product_container: \"hs_vial_20ml_1\",\n    outlet_C: ($o - 273.15), mp_product_onset_C: ($onp - 273.",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 160,
+   "command": "cat report.json",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  }
+ ],
+ "text_world_start": {
+  "hs_vial_20ml_1": [
+   {
+    "place": "glassware_cabinet",
+    "position": "G29"
+   },
+   {
+    "place": "storage_pad",
+    "position": "P1"
+   }
+  ]
+ },
+ "gold_changes": [
+  [
+   "rq run mt_xpr204e door open\nrq robot uncap water_purified_1l\nrq robot pick water_purified_1l\nrq robot pour --to $F --volume \"$(jq -n --argjson x $WATER '($x - 3) / 0.997 * 1000 | round / 1000')mL\"\nrq robot place bench_pad:P2\nrq run mt_xpr204e door close",
+   "rq run mt_xpr204e door open\nrq run mt_xpr204e door open --side top\nrq robot pick $F\nrq robot place bench_pad:P3\nrq robot uncap water_purified_1l\nrq robot pick water_purified_1l\nrq robot pour --to $F --volume \"$(jq -n --argjson x $WATER '($x - 3) / 0.997 * 1000 | round / 1000')mL\"\nrq robot place bench_pad:P2\nrq robot pick $F\nrq robot place mt_xpr204e:pan\nrq run mt_xpr204e door close --side top\nrq run mt_xpr204e door close",
+   "the litre bottle (101 mm wide) is not poured over the balance's pan: from the leaning a pour begins with it has no room between the balance's walls (6 of 24 headings, only with the lip 60 mm over the rim). As a person does it: the open feed bottle off the pan onto the bench pad it goes to afterwards anyway, the water poured there, the bottle back on the pan, weighed; the last 3 g by pipette on the pan as before. Amounts, order, readings and grading are unchanged"
+  ]
+ ],
+ "person_steps": []
+}

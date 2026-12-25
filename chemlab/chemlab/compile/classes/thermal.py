@@ -1,7 +1,7 @@
 """Temperature-control class ("thermal"): circulators, hot plates, ovens, furnaces, incubators, climate chambers, freezers.
 
 Verbs: power, set-temp T [--wait], heat on|off, temp, wait-temp [--within] [--max] [--hold] [--job], stir RATE|off,
-safety-limit T, remote on|off, status.  Members and mappings: configs/adapters/thermal.json.
+safety-limit T, remote on|off, door open|close [--which DOOR], status.  Members and mappings: configs/adapters/thermal.json.
 
 Vendor-neutral models followed: SiLA 2 TemperatureController (ControlTemperature / CurrentTemperature / StopTemperatureControl),
 PyLabRobot TemperatureController (set_temperature / get_temperature / wait_for_temperature / deactivate), the NAMUR command set
@@ -75,6 +75,8 @@ class ThermalAdapter(ClassAdapter):
 
     def explain_refusal(self, ctx, cap, args, response):
         code = (response.get('error') or {}).get('code')
+        if (self.map.get('codes') or {}).get('%s:%s' % (cap, code)):            # the member's own explanation of this capability's refusal
+            return ClassAdapter.explain_refusal(self, ctx, cap, args, response)
         if code == 'ABOVE_SAFETY_LIMIT' or (code in ('PRECONDITION_FAILED', 'INVALID_ARGUMENT') and self.over_limit(ctx, args, cap)):
             lim = self.t(ctx, 'limit')
             return refused('ABOVE_SAFETY_LIMIT', 'the set point is above the safety limit of %s (%s).' % (self.instrument_id, self.c(lim)),
@@ -162,6 +164,12 @@ class ThermalAdapter(ClassAdapter):
                                  example='chemlab run INST safety-limit 120C', reference=REF),
             'remote': Verb('remote', 'switch remote control (commands from the computer) on or off', self.h_remote,
                            positionals=[Arg('on|off', 'on or off', choices=ON_OFF)], example='chemlab run INST remote on', reference=REF),
+            'door': Verb('door', 'open or close the door of an oven, incubator, furnace or freezer', self.h_door,
+                         positionals=[Arg('open|close', 'open or close', choices=['open', 'close'])],
+                         options={'which': Opt('which door, on instruments with an outer and an inner door (default: the outer one)', metavar='DOOR')},
+                         preconditions=['the member\'s own conditions (e.g. a vacuum oven only at atmospheric pressure)'],
+                         errors=['member codes, e.g. UNDER_VACUUM (refused)', 'UNKNOWN_DOOR (usage)'], example='chemlab run INST door open',
+                         details='Several doors open outer first and close inner first; a door already in place is left as it is.', reference=REF),
         }
 
     def h_power(self, ctx, p):
@@ -354,6 +362,47 @@ class ThermalAdapter(ClassAdapter):
         ctx.call(m['cap'], args, 'set the safety limit to %s' % self.c(k))
         return {'text': 'ok: safety limit of %s %s (was %s); set point %s\n' % (self.instrument_id, self.c(k), self.c(before), self.c(self.t(ctx, 'set'))),
                 'json': {'safety_limit_k': k, 'was_k': before}}
+
+    # ------------------------------------------------------------------ doors
+    @staticmethod
+    def _is_open(v):
+        if isinstance(v, bool):
+            return v
+        if isinstance(v, (int, float)):
+            return v > 0.01
+        if isinstance(v, str):
+            return v.lower() in ('open', 'opened', 'opening')
+        return None
+
+    def h_door(self, ctx, p):
+        """Mapping "door": {"parts": {NAME: {"cap", "arg", "open", "close"} | {"open_cap", "close_cap"}, "slot"}}, "open": {DOOR: [parts in
+        order]}, "close": {DOOR: [parts in order]}, "default": DOOR}; member requirements "requires": {"door:open": [...], "door:close": [...]}."""
+        m = self.vmap('door')
+        inst = self.instrument_id
+        action = p.pos[0]
+        seqs = m.get(action) or {}
+        which = p.get('which') or m.get('default', 'door')
+        if which not in seqs:
+            ctx.fail(invalid('UNKNOWN_DOOR', '%s has no door %r.' % (inst, which), 'doors of %s: %s.' % (inst, ', '.join(seqs))))
+        self.requirements(ctx, 'door:' + action)
+        moved = []
+        for name in seqs[which]:
+            part = m['parts'][name]
+            if part.get('slot') and self._is_open(ctx.v(part['slot'])) == (action == 'open'):
+                continue                                                # already in place
+            if part.get('open_cap'):
+                cap, args = part['open_cap' if action == 'open' else 'close_cap'], {}
+            else:
+                cap, args = part['cap'], dict(part.get('args') or {}, **{part['arg']: part[action]})
+            ctx.call(cap, args, '%s the %s' % (action, name.replace('_', ' ')))
+            moved.append(name)
+        word = 'opened' if action == 'open' else 'closed'
+        if not moved:
+            return {'text': 'ok: the %s of %s is already %s\n' % (which.replace('_', ' '), inst, 'open' if action == 'open' else 'closed'),
+                    'json': {'door': which, 'action': action, 'changed': False}}
+        notes = list((self.map.get('door_notes') or {}).get(action, [])) if isinstance(self.map.get('door_notes'), dict) else []
+        return {'text': 'ok: %s of %s %s\n' % (', '.join(x.replace('_', ' ') for x in moved), inst, word),
+                'json': {'door': which, 'action': action, 'moved': moved, 'changed': True}, 'notes': [n.replace('INST', inst) for n in notes]}
 
     def h_remote(self, ctx, p):
         m = self.vmap('remote')

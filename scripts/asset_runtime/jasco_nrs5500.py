@@ -9,7 +9,10 @@ from functools import lru_cache
 ROOT=Path(__file__).resolve().parents[2];SLUG='jasco_nrs5500';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-073';PROTOCOL_VERSION='1.0.0'
 TEMPLATE_REL='assets/reactions/jasco_nrs5500_raman_library/templates.json'
 BOOL={'type':'boolean'};TEXT={'type':'string'}
-class ActionRejected(ValueError):pass
+class ActionRejected(ValueError):
+ """str(exc) is the stable code; detail (1.0.2, fix) an optional message for error.message."""
+ def __init__(self,code,detail=None):super().__init__(code);self.detail=detail
+ASSET_VERSION='1.0.3'   # (2026-11-08): stage.lower / stage.raise (the manual Z stage by hand, agent)   # 1.0.3 (2026-10-28): trusted-host add_world_templates (RRUFF organic solids of the lab)   # 1.0.2 (2026-10-27, fix, G9): SOURCE_COVERAGE names the covered range of the sample
 def number(unit,low=None,high=None):
  s={'type':'number','x-unit':unit}
  if low is not None:s['minimum']=low
@@ -76,6 +79,15 @@ cap('power.set',obj({'enabled':BOOL}),obj({'enabled':BOOL}),['power_face','power
 cap('door.set',obj({'opened':BOOL}),obj({'opened':BOOL}),['sample_door'],'电动门逻辑状态与工程旋转代理；开门取消和撤销激光许可',ex={'opened':False})
 cap('laser.set',obj({'enabled':BOOL}),obj({'enabled':BOOL}),['laser_532','shutter'],'关门激光许可；只在积分阶段发光，移动与空闲闭快门',ex={'enabled':True})
 cap('stage.manual_position',obj({'position_m':POS}),obj({'position_m':POS}),['stage_x','stage_y','stage_z'],'宿主已完成外部手动调节；不是自主执行器，开门无激光','device_command','evaluator',{'position_m':[.001,-.001,0.]})
+STAGE_Z_LOWERED_M=-.015
+"""(2026-11-08): the bottom of the standard manual stage's Z travel.  Manufacturer (NRS-5500/5600 specification
+page, references/manuals/jasco_nrs5500/datasheet__nrs_series_specifications.html): 'Standard Sample Stage: Manual XYZ stage (operable
+distance X: 75, Y: 50, Z: 30 mm)'; the asset's stage_z_joint spans -0.015..+0.015 m about the measuring height (same 30 mm)."""
+STAGE_Z_MEASURE_M=0.
+"""The measuring height: Z = 0, where a slide on the sample holder is at the asset's nominal focus (contract: objective tip to sample 24.5 mm
+at Z = 0, engineering illustration; the chemlab world registers its slides with focus_z_m 0)."""
+cap('stage.lower',obj({}),obj({'position_m':POS}),['stage_z','stage_y'],'手动Z台由调焦钮降到行程底端（-15 mm，标准手动台Z行程30 mm）以放入/取出载片；开门且无激光时的宿主外部手动动作，X/Y不变','device_command','agent')
+cap('stage.raise',obj({}),obj({'position_m':POS}),['stage_z','stage_y'],'手动Z台由调焦钮升回测量高度Z=0（样品夹上载片的名义焦面）；开门且无激光时的宿主外部手动动作，X/Y不变','device_command','agent')
 cap('stage.move',obj({'position_m':POS}),obj({'phase':PHASE,'operation_id':TEXT}),['stage_x','stage_y','stage_z'],'仅宿主声明安装自动台后可用；由step有限速度推进',ex={'position_m':[20e-6,0.,0.]})
 cap('acquisition.start',obj({}),obj({'phase':PHASE,'operation_id':TEXT}),['objective','notch_filter','grating','detector'],'当前位置采谱；CCD每窗最多1024pixel，宽带顺序拼窗')
 cap('mapping.start',obj({'positions_m':dict(arr(POS),minItems=1,maxItems=256)}),obj({'phase':PHASE,'operation_id':TEXT}),['stage_x','stage_y','stage_z','detector'],'仅选配自动台；逐点移动、稳定后顺序完整积分，不在运动中虚构观测',ex=MAPPING_EXAMPLE)
@@ -137,6 +149,26 @@ class JascoNrs5500Runtime:
  def describe(self):return self.session().describe(instance_id=self.instance_id)
  def debug_snapshot(self):
   return copy.deepcopy({k:(v.tolist() if isinstance(v,np.ndarray) else v) for k,v in self.__dict__.items() if k not in ['templates','_rng']})|{'_rng_state':copy.deepcopy(self._rng.bit_generator.state)}
+ # ------------------------------------------------------------------ material world (2026-10-28): the lab's organic solids
+ # The chemlab material world adds cited 532 nm reference spectra of the lab's pharmaceutical solids (RRUFF D-series processed spectra
+ # from the same bulk file as this library, transformed the same way: shared spectral_library/raman_solids.json) so that a powder on a
+ # slide can be registered with sample.register like a mineral; template.read lists them as public references too.
+ WORLD_TEMPLATE_KEYS=('substance_id','name','raman_shift_m_inv','normalized_shape','coverage_m_inv','excitation_wavelength_m','source','evidence')
+ def add_world_templates(self,records):
+  """Trusted host: add reference records (the library's schema); an id already present must carry the same spectrum."""
+  added=[]
+  if self.templates is _templates():self.templates=dict(self.templates)    # the library dict is shared (lru_cache): this runtime's own copy
+  for r in records:
+   if not all(k in r for k in self.WORLD_TEMPLATE_KEYS):raise ActionRejected('INVALID_ARGUMENT')
+   x=np.asarray(r['raman_shift_m_inv'],float);y=np.asarray(r['normalized_shape'],float)
+   if x.ndim!=1 or x.shape!=y.shape or len(x)<3 or np.any(np.diff(x)<=0) or np.any(y<0) or np.any(y>1) or abs(r['excitation_wavelength_m']-532e-9)>1e-12:raise ActionRejected('INVALID_ARGUMENT')
+   old=self.templates.get(r['substance_id'])
+   if old is not None:
+    if old['raman_shift_m_inv']!=list(r['raman_shift_m_inv']) or old['normalized_shape']!=list(r['normalized_shape']):raise ActionRejected('REQUEST_CONFLICT')
+    continue
+   self.templates[r['substance_id']]=dict({k:copy.deepcopy(r[k]) for k in self.WORLD_TEMPLATE_KEYS},phase=r.get('phase','solid_organic'),world_reference=True)
+   added.append(r['substance_id'])
+  return {'added':added}
  def _sample(self):return self.samples.get(self.active)
  def _ledger(self):
   mass=sum(s['mass_kg'] for s in self.samples.values());s=self._sample();inside=s['mass_kg'] if s else 0.
@@ -179,7 +211,11 @@ class JascoNrs5500Runtime:
   self._grid=m['start_m_inv']+100*np.arange(n)
   for r in self._sample()['regions']:
    t=self.templates[r['template_id']];lo,hi=t['coverage_m_inv']
-   if self._grid[0]<lo or self._grid[-1]>hi:raise ActionRejected('SOURCE_COVERAGE')
+   if self._grid[0]<lo or self._grid[-1]>hi:
+    # 1.0.2 (G9): the NRS-5500 measures 50-8000 cm-1 (JASCO NRS-5500/7500 specification: 532 nm, standard rejection filter), but the twin has
+    # spectra only where the sample's RRUFF reference data are (processed 532 nm spectra, mostly ~100-1300 cm-1): say which range that is
+    cov=[self.templates[x['template_id']]['coverage_m_inv'] for x in self._sample()['regions']];a,b=max(c[0] for c in cov),min(c[1] for c in cov)
+    raise ActionRejected('SOURCE_COVERAGE','the reference spectra of the loaded sample cover %d-%d cm-1 (RRUFF 532 nm data); the NRS-5500 itself measures 50-8000 cm-1, but the twin has no spectrum outside the reference data: keep the method inside %d-%d cm-1'%(math.ceil(a/100),math.floor(b/100),math.ceil(a/100),math.floor(b/100)))
  def _new_operation(self,kind,positions):
   self._archive_operation();self._result_method=copy.deepcopy(self.method)
   self.kind=kind;self.phase='running';self.stage='moving';self.elapsed_s=0.;self.points=[];self.windows=[];self._partial=[];self._point_index=0;self._window_index=0;self._positions=copy.deepcopy(positions);self.target=np.array(positions[0],dtype=float)
@@ -237,6 +273,12 @@ class JascoNrs5500Runtime:
    self._idle();self._check_position(a['position_m'])
    if not self.opened or self.laser:raise ActionRejected('SAMPLE_ACCESS_REQUIRED')
    self.position=np.array(a['position_m'],float);self.target=self.position.copy();return {'position_m':self.position.tolist()}
+  if k in ['stage.lower','stage.raise']:
+   self._idle()
+   if not self.plant:raise ActionRejected('PLANT_REQUIRED')
+   if not self.opened or self.laser:raise ActionRejected('SAMPLE_ACCESS_REQUIRED')
+   p=self.position.copy();p[2]=STAGE_Z_LOWERED_M if k=='stage.lower' else STAGE_Z_MEASURE_M
+   self.position=p;self.target=p.copy();return {'position_m':self.position.tolist()}
   if k=='stage.move':
    self._idle();self._check_position(a['position_m'])
    if not self.plant['autostage_installed']:raise ActionRejected('AUTOSTAGE_NOT_INSTALLED')
@@ -351,7 +393,7 @@ class JascoNrs5500Session:
         if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
         if instance_id is not None:self._target(instance_id)
         if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-        m=export_jasco_nrs5500_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.1',capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+        m=export_jasco_nrs5500_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
     def read(self,*,instance_id,state_ids=None):
         self._target(instance_id);h=self._host;v=h.read(self._role);ids=list(v) if state_ids is None else state_ids
         if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')
@@ -374,7 +416,7 @@ class JascoNrs5500Session:
             result=h.invoke(capability_id,**arguments);op=result.get('operation_id')
             if op:h._owners[op]=self._principal
             response=dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=op,status='accepted' if op else 'succeeded',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result=result,observations={},error=None);h._requests[key]=(digest,copy.deepcopy(response));return response
-        except ActionRejected as exc:return dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=None,status='unsupported' if str(exc)=='UNSUPPORTED' else 'rejected',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result={},observations={},error=dict(code=str(exc),message=str(exc),retryable=False,side_effects='none'))
+        except ActionRejected as exc:return dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=None,status='unsupported' if str(exc)=='UNSUPPORTED' else 'rejected',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result={},observations={},error=dict(code=str(exc),message=getattr(exc,'detail',None) or str(exc),retryable=False,side_effects='none'))
     def write(self,*,instance_id,state_id,value,request_id):
         self._target(instance_id)
         if state_id not in SLOTS or not SLOTS[state_id][5]:raise ActionRejected('ACCESS_DENIED')
@@ -427,6 +469,7 @@ def export_jasco_nrs5500_contract_metadata():
   'door.set':['door.opened','door.angle_rad','laser.enabled',*stop],
   'laser.set':['laser.enabled',*stop],
   'stage.manual_position':[*xyz,'stage.target_m'],
+  'stage.lower':[*xyz,'stage.target_m'],'stage.raise':[*xyz,'stage.target_m'],
   'stage.move':['stage.target_m',*reset],
   'acquisition.start':['stage.target_m',*reset],
   'mapping.start':['stage.target_m',*reset],
@@ -438,7 +481,7 @@ def export_jasco_nrs5500_contract_metadata():
  on_completion={'stage.move':['scan.phase','scan.stage'],'acquisition.start':['scan.phase','scan.stage','laser.emitting'],'mapping.start':['scan.phase','scan.stage','laser.emitting']}
  observed={
   'plant.configure':['plant.configured'],'method.configure':['method.configured'],'sample.load':['sample.loaded'],'sample.unload':['sample.loaded'],
-  'power.set':['power.enabled'],'door.set':['door.opened'],'laser.set':['laser.enabled'],'stage.manual_position':xyz,
+  'power.set':['power.enabled'],'door.set':['door.opened'],'laser.set':['laser.enabled'],'stage.manual_position':xyz,'stage.lower':xyz,'stage.raise':xyz,
   'stage.move':['scan.phase'],'acquisition.start':['scan.phase'],'mapping.start':['scan.phase'],'acquisition.stop':['scan.phase'],
   'calibration.axis':['calibration.axis_correction_m_inv'],
   'process.measure':['scan.phase','scan.stage','scan.elapsed_s','scan.completed_points','scan.completed_windows','scan.maximum_rate_s_inv','safety.warning'],

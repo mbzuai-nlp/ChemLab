@@ -172,6 +172,9 @@
       "gc.run"
      ],
      "peaks": "gc.last_run#peaks",
+     "trace_from": "gc.last_run#trace",
+     "x": "time_s",
+     "y": "signal_A",
      "complete": "gc.last_run#",
      "extra": [
       "gc.last_run#sample_id",
@@ -193,6 +196,35 @@
      "cap": "thermal.set_temperature",
      "arg": "temperature_K",
      "default_zone": "oven"
+    },
+    "unload": {
+     "cap": "sample.unload",
+     "before": [
+      {
+       "cap": "lid.set_angle",
+       "args": {
+        "angle_rad": "$max"
+       },
+       "if": {
+        "state": "lid.angle_rad",
+        "lt": "$max"
+       },
+       "step": "open the oven lid (vial position)"
+      }
+     ],
+     "after": [
+      {
+       "cap": "lid.set_angle",
+       "args": {
+        "angle_rad": "$min"
+       },
+       "if": {
+        "state": "lid.angle_rad",
+        "gt": "$min"
+       },
+       "step": "close the oven lid"
+      }
+     ]
     }
    },
    "targets": {
@@ -240,6 +272,13 @@
     "oven_ramps": 32,
     "poll_s": 5.0
    },
+   "world": {
+    "notes": {
+     "load": [
+      "the vial standing in the sample vial position is loaded with the oven lid open (>= 60 deg) - the class opens and closes the lid"
+     ]
+    }
+   },
    "notes": {
     "run": [
      "run sends Prep Run first when the GC is not READY yet (no Not-Ready reasons left), then Start; the run follows the oven program"
@@ -249,6 +288,9 @@
     ],
     "method": [
      "oven=... sets the oven start temperature (thermal.set_temperature) and the ramp table (method.configure oven); the ramp after the last one gets rate 0 so the program ends there"
+    ],
+    "unload": [
+     "the vial stays in the vial position after a run: `unload` opens the oven lid (>= 60 deg), unloads it from the instrument and closes the lid; in a lab with a robot the vial itself is still in its position afterwards: open the lid and pick it up (`chemlab robot pick VIAL`), which also unloads it (no `unload` needed)"
     ]
    }
   },
@@ -410,7 +452,8 @@
    "unsupported": {
     "load": "manual syringe injection: `run` draws the sample from the vial into the syringe and injects it after Start",
     "chromatogram": "the 7890B keeps no trace (the FID signal goes to a data system); read the live signal with `chemlab read agilent_7890b_ssl_fid detector.output_a run.state run.time_s`",
-    "quantify": "it has no calibration / quantification capability"
+    "quantify": "it has no calibration / quantification capability",
+    "unload": "it injects with its syringe from the vial the lab set up; there is no loaded-sample position to empty"
    },
    "alternatives": {
     "chromatogram": "`chemlab read agilent_7890b_ssl_fid detector.output_a run.state run.time_s` (live FID current), `chemlab call agilent_7890b_ssl_fid logs.read --log run` (run log)"
@@ -514,6 +557,7 @@
      "base": "chromatogram",
      "x": "time_s",
      "y": "signal",
+     "peaks": "peaks",
      "complete": "complete",
      "x_unit": "s",
      "y_unit": "1"
@@ -521,6 +565,35 @@
     "flow": {
      "cap": "mobile_phase.set_available",
      "arg": "available"
+    },
+    "unload": {
+     "cap": "sample.unload",
+     "before": [
+      {
+       "cap": "door.set_angle",
+       "args": {
+        "angle_rad": "$max"
+       },
+       "if": {
+        "state": "door.angle_rad",
+        "lt": "$max"
+       },
+       "step": "open the injector door"
+      }
+     ],
+     "after": [
+      {
+       "cap": "door.set_angle",
+       "args": {
+        "angle_rad": "$min"
+       },
+       "if": {
+        "state": "door.angle_rad",
+        "gt": "$min"
+       },
+       "step": "close the injector door"
+      }
+     ]
     }
    },
    "slots": {
@@ -595,6 +668,9 @@
     ],
     "method": [
      "chromatography.set_method needs every setting; settings you do not give keep their current value, or the default method (contract example) the first time"
+    ],
+    "unload": [
+     "the vial stays in the injector after a run: `unload` opens the injector door, unloads it from the instrument and closes the door; in a lab with a robot the vial itself is still there: open the door and pick it up (`chemlab robot pick VIAL`)"
     ]
    }
   },
@@ -719,7 +795,13 @@
    },
    "unsupported": {
     "load": "vials sit in the sampler drawers (placed by the lab); `run --pos DRAWER:POSITION` injects from one",
-    "set-temp": "it has no separate temperature command: the column temperature is part of the method (`method column-temp=40C`)"
+    "set-temp": "it has no separate temperature command: the column temperature is part of the method (`method column-temp=40C`)",
+    "unload": "it injects from its own tray / autosampler; nothing stays loaded in the instrument"
+   },
+   "world": {
+    "unsupported": {
+     "load": "vials stand in the positions of the sampler drawers; `run --pos DRAWER:POSITION` injects from the vial at that position"
+    }
    },
    "path": "run",
    "path_exceptions": [
@@ -846,7 +928,13 @@
    "unsupported": {
     "load": "the sample is placed by the lab (host), not by an agent capability (vial in the drawer)",
     "quantify": "GPC calibrates molar mass, not concentration: `chemlab call agilent_1290infinity calibration.fit` then `molecular_weight.analyze`",
-    "set-temp": "the two column zones are set by the method (`method column-temp=40C`)"
+    "set-temp": "the two column zones are set by the method (`method column-temp=40C`)",
+    "unload": "it injects from its own tray / autosampler; nothing stays loaded in the instrument"
+   },
+   "world": {
+    "unsupported": {
+     "load": "the sample is the vial standing in the sample position of the multisampler drawer (it goes in and comes out with the drawer open); a run injects from it"
+    }
    },
    "path": "acquisition",
    "path_exceptions": [
@@ -898,7 +986,15 @@
      ]
     },
     "run": {
-     "cap": "acquisition.start"
+     "cap": "acquisition.start",
+     "ready": {
+      "near": [
+       [
+        "column.indicated_k",
+        "column.target_k"
+       ]
+      ]
+     }
     },
     "stop": {
      "cap": "acquisition.stop"
@@ -969,8 +1065,8 @@
       "slot": "sample.loaded",
       "code": "NO_SAMPLE",
       "label": "sample loaded",
-      "message": "no sample is loaded in {inst}.",
-      "fix": "ask the lab operator to place the sample (this instrument takes samples from the lab, not from a chemlab verb).",
+      "message": "the sample loop of {inst} holds no sample (sample.loaded is false).",
+      "fix": "the loop is filled by hand through the manual injection port inside the column compartment (operator's manual p.55): in a lab with a robot see `chemlab robot look {inst}`; in a lab without a robot the sample is part of the lab's set-up.",
       "value": true
      },
      {
@@ -985,13 +1081,104 @@
    },
    "codes": {
     "method.configure:BUSY": {
-     "code": "SAMPLE_LOADED",
-     "message": "{inst} takes a full method (column temperature, injection, run time, mode) only before the sample is loaded, with the pump off and the column flushed.",
-     "fix": "change flow and eluent with `chemlab run {inst} method flow=... eluent=...` (method.update); the rest needs a new sample from the lab."
+     "code": "METHOD_LOCKED",
+     "message": "{inst} takes a new method (column-temp, inj, run, mode, rfic) only with the pump off, no sample waiting in the loop and no ions of an earlier injection left on the column.",
+     "fix": "pump: `chemlab run {inst} flow off` (state: `chemlab read {inst} pump.enabled sample.loaded`). Flow, eluent concentration and suppressor current can be changed with the pump running: `chemlab run {inst} method flow=... eluent=... suppression_current_a=...`."
+    },
+    "method.configure:PUMP_ON": {
+     "code": "PUMP_ON",
+     "message": "{detail}.",
+     "fix": "switch the pump off (`chemlab run {inst} flow off`), set the method, switch it on again; or change only flow / eluent / suppression_current_a now."
+    },
+    "method.configure:COLUMN_NOT_CLEAR": {
+     "code": "COLUMN_NOT_CLEAR",
+     "message": "{detail}.",
+     "fix": "pump: `chemlab run {inst} flow on`; eluent generator: `chemlab call {inst} electrolytics.set --device egc --enabled true`; the detector signal (`chemlab read {inst} detector.total_us`) is back at its baseline when they have left the column."
+    },
+    "acquisition.start:COLUMN_NOT_CLEAR": {
+     "code": "COLUMN_NOT_CLEAR",
+     "message": "{detail}.",
+     "fix": "pump: `chemlab run {inst} flow on`; eluent generator: `chemlab call {inst} electrolytics.set --device egc --enabled true`; the detector signal (`chemlab read {inst} detector.total_us`) is back at its baseline when they have left the column."
+    },
+    "acquisition.start:LOOP_EMPTY": {
+     "code": "LOOP_EMPTY",
+     "message": "{detail}.",
+     "fix": "the loop is filled again through the manual injection port (`chemlab robot look {inst}`)."
+    },
+    "acquisition.start:SAMPLE_OR_CARRYOVER": {
+     "code": "SAMPLE_OR_CARRYOVER",
+     "message": "{inst} did not inject: the sample loop holds less than one injection volume (its sample was already injected), or ions of an earlier injection have not eluted from the column yet.",
+     "fix": "a used loop has to be filled again; ions left on the column elute only while eluent flows through it (pump on and, with an RFIC method, the eluent generator on: `chemlab read {inst} pump.enabled electrolytics.egc_on`)."
+    },
+    "acquisition.start:NOT_READY": {
+     "code": "NOT_READY",
+     "message": "{inst} did not start the run: its Ready Check failed - the column is not within 0.5 °C of the method's column temperature, or an Abort error message has not been remedied.",
+     "fix": "see `chemlab read {inst} column.indicated_k column.target_k alerts`."
+    },
+    "acquisition.start:WASTE_FULL": {
+     "code": "WASTE_FULL",
+     "message": "the waste container of {inst} has no room for this injection.",
+     "fix": "nothing on the instrument clears this: the waste container has to be emptied."
+    },
+    "pump.set:DOOR_OPEN": {
+     "code": "DOOR_OPEN",
+     "message": "{detail}.",
+     "fix": "close it: `chemlab run {inst} close door` (the display door: `chemlab run {inst} close display_door`)."
+    },
+    "pump.set:NOT_READY": {
+     "code": "PUMP_NOT_STARTED",
+     "message": "the pump of {inst} did not start: it starts only with a method set, the column compartment door and the display door closed, eluent in the reservoir, room in the waste container and no pump error message left unremedied.",
+     "fix": "see `chemlab read {inst} method.configured door.angle_rad display_door.angle_rad alerts`."
+    },
+    "method.update:NOT_READY": {
+     "code": "POWER_OFF",
+     "message": "{inst} is switched off.",
+     "fix": "switch it on: `chemlab run {inst} power on`."
+    },
+    "temperature.set:NOT_READY": {
+     "code": "POWER_OFF",
+     "message": "{inst} is switched off.",
+     "fix": "switch it on: `chemlab run {inst} power on`."
+    },
+    "NO_METHOD": {
+     "code": "NO_METHOD",
+     "message": "{inst} has no method set.",
+     "fix": "set one: `chemlab run {inst} method KEY=VALUE ...` (see `chemlab help {inst} method`)."
+    },
+    "INSUFFICIENT_SUPPRESSION_CURRENT": {
+     "code": "INSUFFICIENT_SUPPRESSION_CURRENT",
+     "message": "the suppressor current of {inst} is too low for that eluent concentration and flow: the suppressor has to neutralise all the KOH that reaches it, at least 96485 C/mol x eluent concentration x flow (1.61 mA per mM at 1 mL/min, more for a suppressor below 100 % efficiency).",
+     "fix": "the three belong together: `chemlab run {inst} method flow=... eluent=... suppression_current_a=...` (now: `chemlab read {inst} suppressor.current_a eluent.target_mol_m3 pump.target_m3_s`)."
+    },
+    "COLUMN_RANGE": {
+     "code": "COLUMN_RANGE",
+     "message": "that column temperature is too low for {inst}: the column heater only heats, so the set point must be at least 5 °C above the room temperature (and within 30-80 °C).",
+     "fix": "give a higher column temperature."
+    },
+    "RFIC_FLOW_RANGE": {
+     "code": "RFIC_FLOW_RANGE",
+     "message": "that flow is outside what the eluent generator of {inst} supports: 0.1 to 3 mL/min with an RFIC method.",
+     "fix": "give a flow from 0.1 to 3 mL/min."
+    },
+    "PRESSURE_LIMIT": {
+     "code": "PRESSURE_LIMIT",
+     "message": "at that flow the column back pressure would be above the pressure limit of {inst} (5000 psi with the eluent generator, 6000 psi without).",
+     "fix": "give a lower flow."
+    },
+    "TEMPERATURE_RANGE": {
+     "code": "TEMPERATURE_RANGE",
+     "message": "that set point is outside the range of this zone of {inst}: column 30-80 °C; compartment 15-40 °C and not more than 20 °C below the room temperature; cell from 7 °C above the room temperature to 60 °C.",
+     "fix": "give a set point inside the zone's range."
+    },
+    "quantification.integrate:INVALID_WINDOW": {
+     "code": "BAD_WINDOW",
+     "message": "that window does not lie inside the chromatogram of {inst}: it must end after it starts and not after the last recorded point (no run recorded: no chromatogram).",
+     "fix": "see the recorded time range with `chemlab run {inst} chromatogram`."
     }
    },
    "unsupported": {
-    "load": "the sample loop is filled by the lab's autosampler (host); the run switches the injection valve itself"
+    "load": "the sample loop is filled by hand through the manual injection port inside the column compartment (a Luer syringe pushes the sample through the loop, operator's manual p.55), not by a verb; the run switches the injection valve itself",
+    "unload": "the sample is held in the sample loop, not in a vial: the next sample pushed through the injection port flushes it to the valve waste"
    },
    "path": "acquisition",
    "path_exceptions": [
@@ -1012,7 +1199,12 @@
      "the response factor (area per concentration) is fitted through the origin from the standards and passed to quantification.integrate with the window"
     ],
     "run": [
-     "the pump stops at the end of a run: switch the flow on again before the next one"
+     "a run that ends by itself leaves the pump and the electrolytic devices on; a run that is stopped or cancelled stops the pump, and with the pump the eluent generator (EGC), CR-TC and suppressor switch off (operator's manual p.114-115)",
+     "a run starts only when the ions of the injection before have left the column"
+    ],
+    "flow": [
+     "switches the pump; it starts only with a method set and both doors closed",
+     "with an RFIC method the pump delivers deionized water and the eluent generator makes the KOH eluent from it: `chemlab call INST electrolytics.set --device egc --enabled true|false` (also crtc, suppressor); a run start switches the three on, and they switch off whenever the pump stops (operator's manual p.59, p.114-115)"
     ]
    }
   },
@@ -1154,7 +1346,8 @@
    },
    "unsupported": {
     "load": "the sample is placed by the lab (host), not by an agent capability (headspace vial in the autosampler)",
-    "set-temp": "it has no separate temperature command: the GC, IMS, injector and incubator temperatures is part of the method (`method column-temp=40C`)"
+    "set-temp": "it has no separate temperature command: the GC, IMS, injector and incubator temperatures is part of the method (`method column-temp=40C`)",
+    "unload": "it injects from its own tray / autosampler; nothing stays loaded in the instrument"
    },
    "path": "acquisition",
    "path_exceptions": [
@@ -1216,6 +1409,9 @@
      "extra": [
       "run_id"
      ]
+    },
+    "unload": {
+     "cap": "sample.unload"
     }
    },
    "slots": {
@@ -1385,7 +1581,13 @@
    "unsupported": {
     "load": "vials sit in the buffer and sample trays (placed by the lab); the method's inject step names the vial, e.g. SI:A1",
     "quantify": "no calibration capability; corrected peak areas and area % are in `chromatogram`",
-    "flow": "rinse pressure and separation voltage are steps of the method, not a separate switch"
+    "flow": "rinse pressure and separation voltage are steps of the method, not a separate switch",
+    "unload": "it injects from its sample trays; nothing stays loaded in the instrument"
+   },
+   "world": {
+    "unsupported": {
+     "load": "sample vials stand in the positions of the sample tray (SI:A1 ...), the lab's buffer vials in the buffer trays; the method's inject step names the position it draws from, e.g. SI:A1"
+    }
    },
    "path": "run",
    "path_exceptions": [
@@ -1497,7 +1699,13 @@
     "load": "the developed plate is placed on the stage by the lab (host)",
     "quantify": "TLC quantifies by standard tracks and amounts (not concentration standards): `chemlab call camag_tlcscanner quantify.fit`",
     "flow": "a scanner has no mobile phase (the plate is already developed)",
-    "set-temp": "the scanner has no temperature control"
+    "set-temp": "the scanner has no temperature control",
+    "unload": "it injects from its own tray / autosampler; nothing stays loaded in the instrument"
+   },
+   "world": {
+    "unsupported": {
+     "load": "the developed plate lies on the scanner stage (it goes on and comes off with the door fully open and the stage at the load position); the scan reads the plate on the stage"
+    }
    },
    "path": "scan",
    "path_exceptions": [
@@ -1574,7 +1782,8 @@
     "load": "the cartridge and the sample are loaded by the lab (host)",
     "quantify": "a preparative system: it collects fractions instead of quantifying",
     "flow": "the pump runs only inside a gradient run",
-    "set-temp": "the system has no temperature control"
+    "set-temp": "the system has no temperature control",
+    "unload": "it injects from its own tray / autosampler; nothing stays loaded in the instrument"
    },
    "path": "acquisition",
    "path_exceptions": [
@@ -1667,7 +1876,8 @@
     "load": "the injection is configured by the lab (host)",
     "quantify": "a preparative system: it collects fractions instead of quantifying",
     "flow": "the pump runs only inside an acquisition; the rotor (rotor.start in local control) is not the mobile phase",
-    "set-temp": "the CPC has no temperature control"
+    "set-temp": "the CPC has no temperature control",
+    "unload": "it injects from its own tray / autosampler; nothing stays loaded in the instrument"
    },
    "path": "acquisition",
    "path_exceptions": [
@@ -1803,7 +2013,8 @@
    "unsupported": {
     "quantify": "bands are only observed here; quantify on a gel imager (imaging class)",
     "flow": "a gel has no flow",
-    "set-temp": "the buffer temperature is set when the tank is filled"
+    "set-temp": "the buffer temperature is set when the tank is filled",
+    "unload": "samples go into gel lanes; take the gel out instead (`chemlab call INST gel.remove`)"
    },
    "path": "psu",
    "path_exceptions": [

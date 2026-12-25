@@ -841,9 +841,13 @@ class TATester(ClassAdapter):
 
         ramp = self.slot('ramp') if p.get('to') is None else None          # the control's own ramp target must have arrived too
 
+        settled = self.slot('settled') if p.get('to') is None else None   # the instrument's own equilibrium criterion (TAM IV)
+
         def inside(view):
             tk = self.role_si(ctx, 'temp')
             if ramp and finite(ctx.v(ramp)) and abs(ctx.v(ramp) - target) > 1e-6:
+                return False
+            if settled and not ctx.v(settled):
                 return False
             return finite(tk) and abs(tk - target) <= within + 1e-9
         if not inside(ctx.view):

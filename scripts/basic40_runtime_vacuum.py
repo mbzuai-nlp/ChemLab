@@ -458,6 +458,8 @@ class VacuumSession:
                 return fail("INVALID_ARGUMENT")
         if cap == "vacuum.set_pressure" and args["pressure_pa"] > host.ambient_pressure_pa:
             return fail("INVALID_ARGUMENT")
+        if cap == "vacuum.set_pressure" and not inst.state["power.enabled"]:
+            return fail("PRECONDITION_FAILED")   # fix: switched off the VACUU-SELECT controller has no display and takes no set point (manual p.51, p.59)
         if cap == "vacuum.start" and (not inst.state["power.enabled"] or inst.chamber_id is None or inst.exhaust_pressure_pa > MAXIMUM_BACK_PRESSURE_PA):
             return fail("PRECONDITION_FAILED")
         key, slot = CAPABILITY_RESULT_SLOT[cap]
@@ -533,6 +535,11 @@ RV10_ASSET_TYPE_ID = "instrument.ika_rv10_digital_v"
 RV10_MINIMUM_SPEED_RAD_S = 5.0 * math.pi / 30.0
 RV10_MAXIMUM_SPEED_RAD_S = 280.0 * math.pi / 30.0
 RV10_MAXIMUM_LIFT_M = 0.140
+# fix (2026-10-26), operating instructions references/manuals/ika_rv10_digital_v/operating_manual__rv10_basic_digital_nist.pdf (2009):
+RV10_LIFT_SPEED_M_S = 0.050          # p.27 technical data: lifting speed 50 mm/s, stroke 140 mm
+RV10_SAFETY_LIFT_MAX_KG = 1.5        # p.17 / p.18: switched off or power cut -> the gas-spring safety lift takes the flask out of the bath; max load
+                                     # (evaporating flask and contents) 1.5 kg for a lift without power
+RV10_IMMERSED_TOL_M = 1e-3           # without a host immersion depth the flask counts as in the bath only within 1 mm of the lower end stop
 RV10_MAXIMUM_BATH_TEMPERATURE_K = 453.15
 RV10_RATED_HEATING_POWER_W = 1350.0
 _RV10_NULL_NUMBER = {"anyOf": [{"type": "number", "minimum": 0}, {"type": "null"}]}
@@ -583,7 +590,7 @@ RV10_CAPABILITY_RESULT_SLOT = {
 RV10_LIMITATIONS = [
     "Catalog constraints: 0..0.14 m lift; 5..280 rpm converted to rad/s; bath up to 453.15 K; rated maximum heater power 1350 W, not total electricity consumption.",
     "engineering_assumption: ideal independent lift/rotation/thermal controllers; no measured acceleration, motor torque, mechanical load, bath heat capacity, thermostat hysteresis or emergency lift behavior.",
-    "engineering_assumption: default ambient 293.15 K and lift travel speed 0.02 m/s are caller-configurable synthetic settings, not manufacturer specifications.",
+    "engineering_assumption: default ambient 293.15 K is a caller-configurable synthetic setting; the lift travels at the manual's 50 mm/s (operating instructions p.27, technical data; caller-configurable).",
     "Bath temperature and heating power remain null until a trusted host explicitly supplies effective heat capacity, initial temperature, linear heat-loss coefficient and evidence. Part mass is not inferred from whole-instrument mass.",
     "engineering_assumption: configured bath uses lumped C*dT/dt=P-H*(T-Tambient), an ideal thermostat and 0..1350 W heater; no active cooling or fluid-specific boiling thermodynamics.",
     "Evaporation remains null without explicit host-supplied charge mass, empirical mass rate, condensation efficiency and evidence. Configured constant-rate evaporation runs only with power, rotation, heating, a configured bath and an external pressure snapshot; it is not inferred from fluid constants, pressure or speed.",
@@ -644,7 +651,7 @@ def export_rv10_contract_metadata():
         "bath_maximum_temperature_k": {"value": 453.15, "unit": "K", "evidence": "catalog"},
         "rated_heating_power_w": {"value": 1350.0, "unit": "W", "evidence": "catalog"},
         "default_ambient_temperature_k": {"value": 293.15, "unit": "K", "evidence": "engineering_assumption"},
-        "default_lift_speed_m_s": {"value": .02, "unit": "m/s", "evidence": "engineering_assumption"},
+        "default_lift_speed_m_s": {"value": RV10_LIFT_SPEED_M_S, "unit": "m/s", "evidence": "manual", "source": "operating instructions p.27 (lifting speed 50 mm/s)"},
         "bath_effective_heat_capacity_j_k": {"value": None, "unit": "J/K", "evidence": "unknown", "source": "Must be supplied by trusted host; no inferred part mass or fluid constants"},
         "fluid_latent_heat_j_kg": {"value": None, "unit": "J/kg", "evidence": "unknown"},
         "fluid_density_kg_m3": {"value": None, "unit": "kg/m^3", "evidence": "unknown"},
@@ -670,7 +677,7 @@ class RV10SceneSynchronizationError(RuntimeError):
 
 class RV10Host:
     """Trusted RV10 world owner. External sources have no instance in this host."""
-    def __init__(self, *, ambient_temperature_k=293.15, lift_speed_m_s=.02, scene_adapter=None):
+    def __init__(self, *, ambient_temperature_k=293.15, lift_speed_m_s=RV10_LIFT_SPEED_M_S, scene_adapter=None):
         if not _number(ambient_temperature_k) or not 0 < ambient_temperature_k <= 453.15:
             raise ValueError("Ambient temperature must be positive and at most 453.15 K")
         if not _number(lift_speed_m_s) or not 0 < lift_speed_m_s <= 1:
@@ -685,7 +692,7 @@ class RV10Host:
     @staticmethod
     def describe_host():
         return {"sim.step": {"kind": "simulation", "visibility": "trusted_host_only", "scope": "All registered RV10 instances share one host clock", "binding": "basic40_runtime_vacuum.RV10Host.step(dt_s)", "input_schema": {"type": "object", "properties": {"dt_s": {"type": "number", "minimum": 0, "maximum": 3600, "x-unit": "s"}}, "required": ["dt_s"], "additionalProperties": False}},
-            **{f"host.{method}": {"kind": "configuration", "visibility": "trusted_host_only", "binding": f"basic40_runtime_vacuum.RV10Host.{method}"} for method in ("configure_bath", "configure_evaporation", "connect_vacuum_source", "set_external_pressure", "sync_scene")}}
+            **{f"host.{method}": {"kind": "configuration", "visibility": "trusted_host_only", "binding": f"basic40_runtime_vacuum.RV10Host.{method}"} for method in ("configure_bath", "configure_evaporation", "set_charge", "clear_charge", "connect_vacuum_source", "set_external_pressure", "sync_scene")}}
 
     def create_instance(self, instance_id, asset_type_id=RV10_ASSET_TYPE_ID):
         with self._lock:
@@ -742,6 +749,49 @@ class RV10Host:
         """Trusted evaluator view of the template charge (identity, boiling point, rate, provenance)."""
         with self._lock:
             return _vacuum_templates("ika_rv10").report(copy.deepcopy(self._instances[instance_id]))
+
+    def set_charge(self, instance_id, *, solvent_id, volume_m3, condensation_efficiency, heat_transfer_w_k, evidence, immersion_depth_m=None):
+        """Trusted host (fix): put a library-solvent charge in the flask at any time - also while the drive turns and the bath heats (a
+        new flask on the joint, liquid added or removed): the charge's integrals (evaporated, condensate, uncondensed) restart with it.
+        heat_transfer_w_k = UA of the bath -> charge with the flask immersed as at the lower end stop; immersion_depth_m (optional) = the
+        flask's depth in the bath at the lower end stop (the manual's 2/3 immersion, p.23): raising the lift by d leaves the wetted share
+        max(0, 1 - d / depth); without it the flask counts as in the bath only at the stop.  Returns the charge mass (kg).  Bad input: ValueError."""
+        if immersion_depth_m is not None and (not _number(immersion_depth_m) or not 0 < immersion_depth_m <= .3):
+            raise ValueError("immersion_depth_m: None or 0 < depth <= 0.3 m")
+        with self._lock:
+            mass = _vacuum_templates("ika_rv10").configure_charge(self, instance_id, solvent_id=solvent_id, volume_m3=volume_m3,
+                condensation_efficiency=condensation_efficiency, heat_transfer_w_k=heat_transfer_w_k, evidence=evidence, any_time=True)
+            inst = self._instances[instance_id]
+            inst.evaporation["immersion_depth_m"] = None if immersion_depth_m is None else float(immersion_depth_m)
+            self._refresh(inst)
+            return mass
+
+    def clear_charge(self, instance_id, *, evidence):
+        """Trusted host (fix): no charge any more (flask taken off or emptied) - at any time.  The evaporation and recovery readings
+        become null (unavailable) until the next charge, as before any charge was configured."""
+        with self._lock:
+            inst = self._instances[instance_id]
+            if not self._evidence(evidence):
+                raise ValueError("Evidence required")
+            inst.evaporation = None
+            inst.configuration_evidence["evaporation"] = evidence
+            inst.state.update({"evaporation.remaining_mass_kg": None, "evaporation.evaporated_mass_kg": None, "evaporation.uncondensed_mass_kg": None,
+                               "recovery.condensate_mass_kg": None})
+            self._refresh(inst)
+            inst.revision += 1
+
+    @staticmethod
+    def _immersion(inst):
+        """Wetted share of the flask in the bath (fix).  The lab sets the lower end stop so that the flask is 2/3 immersed there (operating
+        instructions p.23, "should be 2/3 immersed"); a lift raised d above the stop leaves the depth D - d, and the wetted area of the bulb
+        (a spherical cap, 2 pi R h) scales with the depth: share max(0, 1 - d / D) with the host's immersion depth D.  Without D the flask
+        counts as in the bath only within 1 mm of the stop (assumption: the runtime does not know the flask) and as lifted out above it."""
+        s = inst.state
+        d = max(0.0, s["lift.position_m"] - (s.get("lift.lower_stop_m") or 0.0))
+        depth = (inst.evaporation or {}).get("immersion_depth_m")
+        if depth:
+            return max(0.0, 1.0 - d / depth)
+        return 1.0 if d <= RV10_IMMERSED_TOL_M else 0.0
 
     def connect_vacuum_source(self, instance_id, source_instance_id, *, pressure_pa=None, source_asset_type_id=ASSET_TYPE_ID, evidence):
         """Register an external source reference, never create a pump."""
@@ -802,7 +852,8 @@ class RV10Host:
         s["vacuum.indicated_pressure_pa"] = None if p is None else float(round(p))
         if inst.evaporation and "template" in inst.evaporation:  # 2026-10 template charge: rate from real Antoine data
             inst.evaporation["evaporation_rate_kg_s"] = _vacuum_templates("ika_rv10").current_rate_kg_s(inst)
-        s["evaporation.running"] = bool(inst.evaporation and s["evaporation.remaining_mass_kg"] > 0 and inst.evaporation["evaporation_rate_kg_s"] > 0 and s["power.enabled"] and s["rotation.running"] and s["thermal.enabled"] and inst.bath and s["vacuum.source_instance_id"] is not None and p is not None)
+        s["evaporation.running"] = bool(inst.evaporation and s["evaporation.remaining_mass_kg"] > 0 and inst.evaporation["evaporation_rate_kg_s"] > 0 and s["power.enabled"] and s["rotation.running"] and s["thermal.enabled"] and inst.bath and s["vacuum.source_instance_id"] is not None and p is not None
+                                        and self._immersion(inst) > 0)   # fix: lifted out of the bath (p.23) -> no evaporation
         mass = s["recovery.condensate_mass_kg"]
         s["recovery.indicated_condensate_mass_kg"] = None if mass is None else round(mass, 6)
 
@@ -851,7 +902,7 @@ class RV10Host:
                     inst.evaporation["evaporation_rate_kg_s"] = _vacuum_templates("ika_rv10").current_rate_kg_s(inst)
                 self._advance_bath(inst, dt)
                 if s["evaporation.running"]:
-                    evaporated = min(s["evaporation.remaining_mass_kg"], inst.evaporation["evaporation_rate_kg_s"] * dt)
+                    evaporated = min(s["evaporation.remaining_mass_kg"], inst.evaporation["evaporation_rate_kg_s"] * dt * self._immersion(inst))
                     condensed = evaporated * inst.evaporation["condensation_efficiency"]
                     s["evaporation.remaining_mass_kg"] -= evaporated
                     s["evaporation.evaporated_mass_kg"] += evaporated
@@ -1010,6 +1061,8 @@ class RV10Session:
             return fail("INVALID_ARGUMENT")
         if cap in ("rotation.start", "thermal.start", "lift.set_position") and not inst.state["power.enabled"]:
             return fail("PRECONDITION_FAILED")
+        if cap == "rotation.set_speed" and not inst.state["power.enabled"]:
+            return fail("PRECONDITION_FAILED")   # fix: in stand-by / switched off the drive functions are deactivated (manual p.22)
         if cap == "thermal.start" and inst.bath is None:
             return fail("PRECONDITION_FAILED")
         key, sid = RV10_CAPABILITY_RESULT_SLOT[cap]
@@ -1634,6 +1687,8 @@ class LyovaporSession:
         if cap in routes:
             if active and cap != "power.set":
                 return fail("BUSY")
+            if cap in ("vacuum.set_pressure", "thermal.set_temperature") and not s["power.enabled"]:
+                return fail("PRECONDITION_FAILED")   # fix: switched off the control panel takes no set point (OM 11594477 p.32, p.34 §6.1)
             if cap == "chamber.set_open" and args["open"] and ((candidate.source is not None and s["vacuum.pressure_pa"] is None) or (s["vacuum.pressure_pa"] is not None and s["vacuum.pressure_pa"] < 90000)):
                 return fail("PRECONDITION_FAILED")
             sid, param = routes[cap]
@@ -2310,6 +2365,10 @@ def validate_purelab_runtime(output=None):
 # CHEM-189 PureLab HE 2GB extension: append-only, independent from other assets.
 INERT_PURELAB_ASSET_TYPE_ID = "instrument.inert_purelab_he_2gb"
 INERT_PURELAB_EXTERNAL_VACUUM_TYPE_ID = "instrument.vacuubrand_pc3001_vario_select"
+# 1.2.1 (fixR5): the antechamber floor of the box's own 10 cfm (17 m3/h) rotary vane pump (PureLab HE datasheet 2024 p.2; manual 9.1.4: the box pump
+# evacuates the antechambers).  Assumption 10 Pa (0.1 mbar): the pump ultimate is not documented; a comparable glovebox pump (MBraun UNIlab, dual-stage
+# 12 m3/h RV12) reaches < 3e-2 mbar (UNIlab datasheet p.2); the factory Auto Evacuate SP is 1.0 mbar (manual Fig. 23 p.33).  Was 200 Pa (a shared lab line).
+INERT_PURELAB_ANTECHAMBER_FLOOR_PA = 10.0
 INERT_PURELAB_BLOWER_MAXIMUM_M3_S = 0.028316846592
 
 
@@ -2380,8 +2439,8 @@ INERT_PURELAB_LIMITATIONS = [
     "Blower maximum 60 cfm converts to 0.028316846592 m3/s; reference temperature/pressure are unknown. Per-column oxygen capacity 0.043 m3 has unknown reference conditions; per-column water capacity is 1.8 kg. Neither capacity supplies a rate or a part mass.",
     "Task-required inner/outer door mutual exclusion is an explicit configured simulation interlock, not a claim of universally standard manufacturer equipment. Pressure-equalization door interlocks, seals, glove mechanics and robot/hardware operation are not modeled.",
     "Door closed=0 rad and open=pi/2 rad about each modeled local Z hinge is an engineering_assumption for geometric articulation, not a measured travel angle.",
-    "Antechamber cycle boundaries must be explicitly configured with evidence; no manufacturer evacuation endpoint, fill endpoint, chamber volume or timing is invented. Configured evacuation endpoints and supplied boundary pressures respect the shared source 200 Pa ultimate floor. One cycle is counted only after newly supplied evacuation and backfill pressure boundaries in that order, consumed by host.step.",
-    "Cycle simulation requires an externally supplied instrument.vacuubrand_pc3001_vario_select source ID, fresh pressure boundaries, source-running and inert-gas-ready flags. No internal pump is created. The task's shared 2 m3/h source is not asserted equivalent to an OEM pump or its cycle performance.",
+    "Antechamber cycle boundaries must be explicitly configured with evidence; no manufacturer evacuation endpoint, fill endpoint, chamber volume or timing is invented. Configured evacuation endpoints and supplied boundary pressures respect the 10 Pa antechamber floor of the box's own vacuum pump (1.2.1; was the 200 Pa floor of a shared lab line). One cycle is counted only after newly supplied evacuation and backfill pressure boundaries in that order, consumed by host.step.",
+    "Cycle simulation requires an externally supplied vacuum source ID (the source type identifier keeps its historical value instrument.vacuubrand_pc3001_vario_select), fresh pressure boundaries, source-running and inert-gas-ready flags. No pump-down model is created here: the host supplies the antechamber pressures. The real box evacuates its antechamber with its own 10 cfm (17 m3/h) rotary vane pump (datasheet 2024 p.2; manual 9.1.4); its antechamber floor is taken as 10 Pa (assumption: the pump ultimate is not documented; a comparable glovebox pump, the MBraun UNIlab dual-stage 12 m3/h RV12, reaches < 3e-2 mbar, UNIlab datasheet p.2; 0.1 mbar at the antechamber gauge is a conservative allowance for outgassing and line conductance, below the 1.0 mbar factory Auto Evacuate SP of manual Fig. 23 p.33).",
     "A boundary sample can cause at most one phase transition and cannot be reused; time alone cannot complete a cycle. Source/gas unavailability or stale data stalls the cycle. Stop/power-off retain completed cycles and current external pressure; restart explicitly starts a new counter.",
     "All instances in InertPureLabHost share only its trusted clock. The external vacuum-source solver is advanced separately by the world; this module never advances it or reads a hidden global source.",
     "Scene callbacks receive public states only. Command callback failure retains process state but external scene effects may be unknown; host-step callback failure retains committed time/process progress and raises InertPureLabSceneSynchronizationError.",
@@ -2559,8 +2618,8 @@ class InertPureLabHost:
         with self._lock:
             inst = self._instances[instance_id]
             self._evidence(evidence)
-            if inst.state["antechamber.cycle_active"] or not _number(evacuation_pressure_pa) or not _number(backfill_pressure_pa) or not 200 <= evacuation_pressure_pa < backfill_pressure_pa:
-                raise ValueError("Inactive cycle and finite ordered absolute endpoints at or above the shared-source 200 Pa ultimate limit required")
+            if inst.state["antechamber.cycle_active"] or not _number(evacuation_pressure_pa) or not _number(backfill_pressure_pa) or not INERT_PURELAB_ANTECHAMBER_FLOOR_PA <= evacuation_pressure_pa < backfill_pressure_pa:
+                raise ValueError("Inactive cycle and finite ordered absolute endpoints at or above the %g Pa antechamber floor of the box vacuum pump required" % INERT_PURELAB_ANTECHAMBER_FLOOR_PA)
             candidate = copy.deepcopy(inst)
             candidate.thresholds = {"evacuation_pressure_pa": float(evacuation_pressure_pa), "backfill_pressure_pa": float(backfill_pressure_pa), "evidence": evidence}
             self._commit(inst, candidate)
@@ -2569,8 +2628,8 @@ class InertPureLabHost:
         with self._lock:
             inst = self._instances[instance_id]
             self._evidence(evidence)
-            if not inst.state["vacuum.source_instance_id"] or not _number(pressure_pa) or pressure_pa < 200 or type(source_running) is not bool or type(gas_supply_ready) is not bool:
-                raise ValueError("Connected external source, finite absolute pressure >=200 Pa and Boolean boundary flags required")
+            if not inst.state["vacuum.source_instance_id"] or not _number(pressure_pa) or pressure_pa < INERT_PURELAB_ANTECHAMBER_FLOOR_PA or type(source_running) is not bool or type(gas_supply_ready) is not bool:
+                raise ValueError("Connected external source, finite absolute pressure >= %g Pa (antechamber floor of the box vacuum pump) and Boolean boundary flags required" % INERT_PURELAB_ANTECHAMBER_FLOOR_PA)
             candidate = copy.deepcopy(inst)
             candidate.boundary_serial += 1
             candidate.boundary = {"pressure_pa": float(pressure_pa), "source_running": source_running, "gas_supply_ready": gas_supply_ready, "sample_time_s": self.time_s, "serial": candidate.boundary_serial, "evidence": evidence}
@@ -3090,6 +3149,7 @@ class ExtraheraHost:
             inst.state["fluid.sources_m3"] = math.fsum(inst.sources.values())
         else: inst.state[f"fluid.{source}_m3"] = max(0.0, inst.state[f"fluid.{source}_m3"] - amount)
         inst.state[f"fluid.{destination}_m3"] += amount
+        if getattr(inst, "world_log", None) is not None and amount > 0: inst.world_log.append((source, destination, float(amount), inst.state.get("method.phase")))   # 1.3.2: world bridge record
 
     def _advance(self, inst, dt_s):
         active = inst.state["operation.active_id"]
@@ -3579,11 +3639,11 @@ def g03_device_capability(name, kind, description, inputs, outputs, example, com
             "observes": list(dict.fromkeys(effects))[:6], "preconditions_zh": preconditions, "binding": binding.format(name=name),
             "scene_backend_required": False, "completion_zh": completion}
 def g03_owner_refuses(g, runs, touched, principal, visibility, panel_principal):
-    """Run ownership of the instruments of this file (lead rule 2026-10-19, a simulation rule: the real instruments have no caller concept).
+    """Run ownership of the instruments of this file (rule 2026-10-19, a simulation rule: the real instruments have no caller concept).
     runs: {channel: active} of the instance; touched: the channels the command would stop, power off or change.  True when an agent other
     than the owner of an active channel calls such a command (refused with ACCESS_DENIED before anything changes, on the direct and the panel
     path alike: a panel gesture acts as its session).  Evaluator / debug sessions, the panel's own principal (time-outs) and unowned runs
-    are not restricted; physical actions (doors, levers, plugs and hard power switches, lead clarification 10-19: the device reacts as to a
+    are not restricted; physical actions (doors, levers, plugs and hard power switches, clarification 10-19: the device reacts as to a
     power loss) and navigation touch no channel; only soft power controls (stand-by keys, software shut-down) are guarded."""
     if g is None or visibility != "agent" or principal == panel_principal:
         return False
@@ -3617,7 +3677,7 @@ def g03_owner_note(g, before, after, principal, visibility, panel_principal):
 # lumped liquid balance above (pause / resume / abort / restore, scheduled pauses, out-of-tips pause, blue / red alarm), Maintenance settings,
 # Manual Control, pipette pump calibration (coefficient and offset applied to the run volumes), Flush Solvent Inlets, Re-Initialize, reports,
 # Shut Down, and the front panel.  The CHEM-031 commands keep their meaning; the pipette error model (evaluator only) is 0 by default.
-EXTRAHERA_ASSET_VERSION = "1.3.1"
+EXTRAHERA_ASSET_VERSION = "1.3.4"   # 1.3.4 (2026-11-02): plate_96 collides as an open-well plate, the 24 columns of rack_24_6ml collide (collision only); 1.3.3 (2026-11-02): the motorised front door (safety_shield) is a revolute URDF / Matterix joint coupled to manual.state.door (geometry / scene only); 1.3.2 (2026-10-28): trusted-host world entry points (world_attach / world_take_log / world_liquids / world_set_sources / world_empty) and the transfer record
 EXTRAHERA_ASSET_DIR = G03_ASSET_ROOT / "biotage_extrahera"
 EXTRAHERA_MANUAL = "references/manuals/biotage_extrahera_classic/operating_manual__extrahera_user_manual_414158.pdf"
 EXTRAHERA_INSTRUMENT_TYPES = {"24 Positions, Column Rack": (6, 4, 4, 3), "48 Positions, Column Rack": (12, 4, 4, 3), "48 Positions, Plate": (6, 8, 8, 7),
@@ -4533,7 +4593,72 @@ class ExtraheraHost(_g03_ExtraheraHostBase):
         else:
             inst.state[f"fluid.{dest}_m3"] += amount
         inst.state["fluid.sources_m3"] = math.fsum(inst.sources.values())
+        if getattr(inst, "world_log", None) is not None and amount > 0: inst.world_log.append((source, dest, float(amount), inst.state.get("method.phase")))   # 1.3.2: world bridge record
         return amount
+
+    # ---- 1.3.2 (2026-10-28): trusted-host entry points for a material world (chemlab world/bridges_sep.py).
+    # The host already owns the liquid inventories (initialize_liquids); these let it follow containers placed in, filled at or taken
+    # from the deck positions, and read back what the instrument moved.  None of them is an agent capability.
+    def world_attach(self, instance_id):
+        """Record every liquid transfer of this instance from now on, in order: (source, destination, m3, method.phase); sources are
+        'source:<position>' on the CHEM-031 path (method.start, sample.aspirate) and inventory names on the touch-screen run path."""
+        with self._lock:
+            inst = self._instances[instance_id]
+            if getattr(inst, "world_log", None) is None:
+                inst.world_log = []
+
+    def world_take_log(self, instance_id):
+        """The transfers recorded since the last call (oldest first); the record is emptied."""
+        with self._lock:
+            inst = self._instances[instance_id]
+            out = list(getattr(inst, "world_log", None) or [])
+            if getattr(inst, "world_log", None) is not None:
+                inst.world_log = []
+            return out
+
+    def world_liquids(self, instance_id):
+        """Copy of the liquid inventories: the named sources and the lumped pipette / extraction / waste / collection volumes (m3)."""
+        with self._lock:
+            inst = self._instances[instance_id]
+            return {"sources": dict(inst.sources or {}), **{k: inst.state[f"fluid.{k}_m3"] for k in ("pipette", "extraction", "waste", "collection")},
+                    "initialized": inst.sources is not None}
+
+    def world_set_sources(self, instance_id, sources_m3, *, evidence):
+        """The liquid that stands in named deck positions as the host's world sees it (a tube put in, filled or taken away): those
+        positions get the given volumes, the others keep theirs; the first call initializes the inventory (empty process vessels) as
+        initialize_liquids does.  Idle instrument only; the conservation total follows the change."""
+        with self._lock:
+            inst = self._instances[instance_id]
+            self._evidence(evidence)
+            if inst.state["operation.active_id"]: raise ValueError("Idle instrument required")
+            if not isinstance(sources_m3, dict) or any(not isinstance(k, str) or not k.strip() or not _extrahera_validate(v, _extrahera_number("m^3", minimum=0))
+                                                       for k, v in sources_m3.items()): raise ValueError("Named nonnegative finite SI liquid inventories required")
+            candidate = copy.deepcopy(inst)
+            if candidate.sources is None:
+                candidate.sources, candidate.source_evidence = {}, evidence
+                candidate.state.update({f"fluid.{name}_m3": 0.0 for name in ("pipette", "extraction", "waste", "collection")})
+                candidate.state["fluid.initial_total_m3"] = 0.0
+            delta = math.fsum(float(v) - candidate.sources.get(k, 0.0) for k, v in sources_m3.items())
+            candidate.sources.update({k: float(v) for k, v in sources_m3.items()})
+            candidate.state["fluid.sources_m3"] = math.fsum(candidate.sources.values())
+            candidate.state["fluid.initial_total_m3"] = (candidate.state["fluid.initial_total_m3"] or 0.0) + delta
+            self._commit(inst, candidate)
+
+    def world_empty(self, instance_id, names, *, evidence):
+        """Liquid the host's world took out of the instrument: 'collection' (the collection tube or plate taken from the carousel) and
+        'waste' (the waste emptied).  Idle instrument only; the conservation total follows the change.  Returns the volumes removed."""
+        with self._lock:
+            inst = self._instances[instance_id]
+            self._evidence(evidence)
+            if inst.state["operation.active_id"]: raise ValueError("Idle instrument required")
+            if inst.sources is None or not isinstance(names, (list, tuple)) or any(n not in ("collection", "waste") for n in names): raise ValueError("'collection' or 'waste' of an initialized inventory")
+            candidate, out = copy.deepcopy(inst), {}
+            for n in names:
+                out[n] = candidate.state[f"fluid.{n}_m3"]
+                candidate.state[f"fluid.{n}_m3"] = 0.0
+                candidate.state["fluid.initial_total_m3"] -= out[n]
+            self._commit(inst, candidate)
+            return out
 
     def _exh_run_advance(self, inst, dt_s):
         s, g = inst.state, inst.g03
@@ -4697,7 +4822,7 @@ class ExtraheraSession(_g03_ExtraheraSessionBase):
         """Ownership rules of agent sessions, the same for direct calls and panel gestures (a gesture acts as its session): while another
         principal's operation runs (a run started on the panel or by run.start / method.start / sample.*), it cannot be paused, resumed,
         aborted, restored or stopped and its (motorised) door cannot be opened; reports of another principal's runs cannot be deleted.  The
-        mains switch is a hard switch (lead clarification 10-19): anyone may switch it off, the run is aborted as on power loss.  Evaluator
+        mains switch is a hard switch (clarification 10-19): anyone may switch it off, the run is aborted as on power loss.  Evaluator
         sessions and the panel's own time-outs are not restricted."""
         me = self._ExtraheraSession__principal_id
         if self._visibility != "agent" or me == ExtraheraHost.PANEL_PRINCIPAL:
@@ -5315,12 +5440,35 @@ EXTRAHERA_G03_LIMITATIONS = [
 # parameters (changeable while running), methods (up to 35, up to 30 steps, phases, temperature difference end point) run on the CHEM-025
 # cycle, sample protection (P / T, UNPROT), skip, favourites, messages and journal, live graph, settings, vacuum and leak tests, optional
 # hot-gas defrost, shut down, and the front panel (touch screen, navigation control, master switch).  The CHEM-025 commands keep their meaning.
-LYOVAPOR_ASSET_VERSION = "1.3.0"
+LYOVAPOR_ASSET_VERSION = "1.3.5"   # 1.3.3 (2026-10-27: own plant (host.configure_plant), world samples; 1.3.2 (2026-10-27, fix): Method page count label above the list; 1.3.1 (2026-10-26, fix, F6): set points need the unit switched on
 LYOVAPOR_ASSET_DIR = G03_ASSET_ROOT / "buchi_lyovapor_l250"
 LYOVAPOR_MANUAL = "references/manuals/buchi_lyovapor_l250_pro/operating_manual__lyovapor_l250_om_11594477.pdf"
 LYOVAPOR_CONDITIONING_S = 30 * 60.0     # p.40: preparing the instrument, approx. 30 min
 LYOVAPOR_SHUTDOWN_S = 50 * 60.0         # p.54: shutting down, 50 min
 LYOVAPOR_AERATE_S = 60.0                # venting time (not given: assumption)
+# 1.3.3 (2026-10-27: the instrument's own plant (host.configure_plant), so that chamber pressure, condenser and shelf
+# temperature follow the controller instead of staying a host snapshot.  Values: OM 11594477 (05.2026) p.19 technical data, p.38 statuses,
+# p.40 conditioning, p.45 heating rate; the rest are stated assumptions.
+LYOVAPOR_PLANT_CONDENSER_MIN_K = 188.15  # p.19: lowest condenser temperature -85 C
+LYOVAPOR_PLANT_CONDENSER_TAU_S = 1800.0 / math.log(107.0)   # assumption calibrated to p.40: from 22 C to within 1 K of -85 C in the
+                                                            # approx. 30 min conditioning (first-order cool-down, tau = 385 s)
+LYOVAPOR_PLANT_WARM_TAU_S = 1000.0      # assumption: refrigeration off, the coil warms to the room in about 3 tau = the 50-min shutdown (p.54)
+LYOVAPOR_PLANT_DEFROST_K = 333.15       # p.19: condenser temperature during defrosting max. 60 C (hot gas, warms with the WARM tau)
+LYOVAPOR_PLANT_FLOOR_PA = 3.0           # p.19: lowest system vacuum 0.03 mbar (and never below the connected pump's floor)
+LYOVAPOR_PLANT_PUMPDOWN_TAU_S = 600.0 / math.log(101325.0 / 10.0)   # p.19 vacuum generation time to 0.1 mbar typically <= 10 min:
+                                                                   # first-order pump-down from 1 atm reaching 10 Pa in 600 s (tau 65 s)
+LYOVAPOR_PLANT_VENT_TAU_S = LYOVAPOR_AERATE_S / 5.0   # assumption: the aeration valve vents the chamber within the 60 s Aerating time
+LYOVAPOR_PLANT_LEAK_PA_S = 1000.0 / 36.46 / 3600.0   # p.19 volume-based leakage < 10 mbar L/h over the 36.46 L acrylic drying chamber
+                                                     # with 4 shelves (p.80): 0.27 mbar/h with every valve closed
+LYOVAPOR_PLANT_SHELF_MAX_K = 333.15     # p.19: shelf heating setting max. 60 C (+-1.0 C tolerance, held exactly here)
+LYOVAPOR_PLANT_SHELF_HEAT_K_S = 3.0 / 60.0   # p.45: the maximum heating rate is 3 C/min
+LYOVAPOR_PLANT_SHELF_COOL_K_S = 1.0 / 60.0   # assumption: below room temperature the heatable shelves are cooled only through the rack on the
+                                             # cold condenser's intermediate plate (p.56-57), at most 1 C/min, and only while the condenser runs
+LYOVAPOR_PLANT_SHELF_PASSIVE_TAU_S = 1800.0  # assumption: shelves without control relax to the room
+LYOVAPOR_PLANT_COLD = ("Conditioning", "Unload / Load", "Manual Drying", "Primary drying", "Secondary drying", "Hold", "Aerating", "Vacuum Test",
+                       "Leak Test", "Tempering shelves", "Stoppering")   # p.38-40: refrigerant compressor running
+LYOVAPOR_PLANT_EVACUATED = ("Manual Drying", "Primary drying", "Secondary drying", "Hold", "Vacuum Test", "Leak Test", "Stoppering")
+LYOVAPOR_PLANT_VENTED = ("Aerating", "Unload / Load", "Conditioning", "Defrosting")   # p.38: aeration valve open (defrosting) / vented
 LYOVAPOR_DEFROST_S = 60 * 60.0          # p.56: defrosting for 60 min, +/- 30 min, at most 300 min in total
 LYOVAPOR_DEFROST_MAX_S = 300 * 60.0
 LYOVAPOR_MANUAL_PHASE_S = 604800.0      # manual drying runs as one primary-drying phase of the CHEM-025 cycle (its 7-day maximum)
@@ -5483,6 +5631,7 @@ LYOVAPOR_DEVICE_ARGS = {   # name: (inputs, optional, outputs, example, descript
 }
 _LYO_BINDING = "basic40_runtime_vacuum.LyovaporSession.invoke(instance_id=..., capability_id='{name}', arguments=..., request_id=...)"
 LYOVAPOR_DEVICE_ERRORS = {"NOT_READY": "The instrument is not in the required status", "NOT_CONDITIONED": "Condition the instrument first",
+                          "CONDITIONING": "Conditioning is still running (approx. 30 min, p.40): the status bar counts down the time left; start when it shows Unload / Load",
                           "NO_METHOD": "No method is activated", "METHOD_ACTIVE": "The assigned method is active and cannot be changed",
                           "LIMIT": "The maximum number has been reached", "TEST_FAILED": "Test conditions not met", "NOT_RUNNING": "No process is running",
                           "FAULT": "An error is active: see Messages", "NO_FAULT": "This error is not active"}
@@ -5655,6 +5804,129 @@ class LyovaporHost(_g03_LyovaporHostBase):
         with self._lock:
             return (self._panel_caller or self._panel_session)._apply(self._instances[instance_id], capability_id, arguments, None)
 
+    # ---- 1.3.3 (2026-10-27: the instrument's own plant -------------------------------------------------------
+    @staticmethod
+    def describe_host():
+        out = _g03_LyovaporHostBase.describe_host()
+        for name in ("configure_plant", "world_sample"):
+            out[f"host.{name}"] = {"kind": "configuration", "visibility": "trusted_host_only", "binding": f"basic40_runtime_vacuum.LyovaporHost.{name}"}
+        return out
+
+    def configure_plant(self, instance_id, *, ambient_temperature_k=295.15, ambient_pressure_pa=101325.0, sample_temperature_k=None, evidence):
+        """Trusted host: the instance runs its own plant from now on (refrigeration of the ice condenser, vacuum pump with the regulation and
+        aeration valves, shelf heating; constants LYOVAPOR_PLANT_*): the chamber pressure, condenser and shelf temperatures follow the
+        status and the set points over time, starting from the present values (the room's where none is known).  The sample temperature is
+        the world's (world_sample) or a host-loaded sample's (sample_temperature_k: its measured temperature, kept - the plant has no
+        model of a synthetic sample) or, with nothing loaded, the shelf's (the probe lies on the shelf).  set_boundary hands the boundary
+        back to the host (plant off)."""
+        with self._lock:
+            self._evidence(evidence)
+            if not _number(ambient_temperature_k) or not 278.15 <= ambient_temperature_k <= 303.15 or not _number(ambient_pressure_pa) or \
+                    not 70000 <= ambient_pressure_pa <= 110000:
+                raise ValueError("Ambient outside the documented operating conditions (p.19: 5-30 C, up to 2000 m)")
+            inst = self._idle_copy(instance_id)
+            s, T, P = inst.state, float(ambient_temperature_k), float(ambient_pressure_pa)
+            inst.g03["plant"] = {"ambient_k": T, "ambient_pa": P, "evidence": evidence, "world_sample": False}
+            for sid, v in (("vacuum.pressure_pa", P), ("condenser.temperature_k", T), ("thermal.shelf_temperature_k", T)):
+                if s[sid] is None:
+                    s[sid] = v
+            if sample_temperature_k is not None:
+                if not _number(sample_temperature_k) or not 100 <= sample_temperature_k <= 400:
+                    raise ValueError("Temperature outside the model envelope")
+                s["thermal.sample_temperature_k"] = float(sample_temperature_k)
+            if s["thermal.sample_temperature_k"] is None or not s["sample.loaded"]:
+                s["thermal.sample_temperature_k"] = s["thermal.shelf_temperature_k"]
+            self._commit_host(inst)
+
+    def set_boundary(self, instance_id, **kw):
+        """The host sets (and from now on owns) the actual boundary: the plant stops (1.3.3)."""
+        super().set_boundary(instance_id, **kw)
+        with self._lock:
+            g = getattr(self._instances[instance_id], "g03", None)
+            if g is not None:
+                g.pop("plant", None)
+
+    def world_sample(self, instance_id, *, loaded, sample_temperature_k=None, dry_mass_kg=0.0, ice_mass_kg=0.0, bound_water_mass_kg=0.0,
+                     condensed_kg=0.0, collapse_temperature_k=None, evidence):
+        """Trusted host (a material world that owns the samples, plant on): what stands in the drying chamber now - the sample pools, the
+        sample probe temperature (None: the probe reads the shelf) - and the vapour that reached the ice condenser since the last call
+        (condensed_kg, kept within the 5 kg condenser capacity, p.19; returns the kg not taken).  Allowed during a run (the world's
+        sublimation is the process)."""
+        with self._lock:
+            self._evidence(evidence)
+            if any(not _number(x) or x < 0 for x in (dry_mass_kg, ice_mass_kg, bound_water_mass_kg, condensed_kg)) or type(loaded) is not bool:
+                raise ValueError("Finite nonnegative masses and an explicit loaded flag required")
+            for v in (sample_temperature_k, collapse_temperature_k):
+                if v is not None and (not _number(v) or not 100 <= v <= 400):
+                    raise ValueError("Temperature outside the model envelope")
+            inst = copy.deepcopy(self._instances[instance_id])
+            plant = (getattr(inst, "g03", None) or {}).get("plant")
+            if plant is None:
+                raise ValueError("configure_plant first: a world sample needs the instrument's own plant")
+            s = inst.state
+            plant["world_sample"] = bool(loaded)
+            if loaded:
+                s.update({"sample.loaded": True, "sample.pre_frozen": True, "sample.dry_mass_kg": float(dry_mass_kg),
+                          "sample.ice_mass_kg": float(ice_mass_kg), "sample.bound_water_mass_kg": float(bound_water_mass_kg),
+                          "sample.collapse_temperature_k": None if collapse_temperature_k is None else float(collapse_temperature_k)})
+                inst.sample_evidence, inst.kinetics, inst.template = evidence, None, None
+            else:
+                for sid in ("sample.dry_mass_kg", "sample.ice_mass_kg", "sample.bound_water_mass_kg", "sample.pre_frozen", "sample.collapse_temperature_k"):
+                    s[sid] = None
+                s["sample.loaded"] = False
+                inst.sample_evidence, inst.kinetics, inst.template = None, None, None
+            s["thermal.sample_temperature_k"] = float(sample_temperature_k) if (loaded and sample_temperature_k is not None) else s["thermal.shelf_temperature_k"]
+            take = min(float(condensed_kg), max(0.0, LYOVAPOR_MAX_ICE_KG - s["condenser.ice_mass_kg"]))
+            s["condenser.ice_mass_kg"] += take
+            self._commit_host(inst)
+            return float(condensed_kg) - take
+
+    @staticmethod
+    def _lyo_plant(inst, dt):
+        """Advance the plant over dt at the present status and set points (exact first-order steps; constants LYOVAPOR_PLANT_*)."""
+        plant = (getattr(inst, "g03", None) or {}).get("plant")
+        if plant is None or dt <= 0:
+            return
+        s, Ta, Pa = inst.state, plant["ambient_k"], plant["ambient_pa"]
+        status = s["system.status"] if s["power.enabled"] else "Off"
+
+        def relax(x, target, tau):
+            return target + (x - target) * math.exp(-dt / tau)
+        Tc = s["condenser.temperature_k"] if s["condenser.temperature_k"] is not None else Ta
+        if status in LYOVAPOR_PLANT_COLD:
+            Tc = relax(Tc, LYOVAPOR_PLANT_CONDENSER_MIN_K, LYOVAPOR_PLANT_CONDENSER_TAU_S)
+        elif status == "Defrosting":
+            Tc = relax(Tc, LYOVAPOR_PLANT_DEFROST_K, LYOVAPOR_PLANT_WARM_TAU_S)
+        else:
+            Tc = relax(Tc, Ta, LYOVAPOR_PLANT_WARM_TAU_S)
+        s["condenser.temperature_k"] = Tc
+        P = s["vacuum.pressure_pa"] if s["vacuum.pressure_pa"] is not None else Pa
+        if status in LYOVAPOR_PLANT_EVACUATED and inst.source is not None and not s["chamber.open"]:
+            floor = max(LYOVAPOR_PLANT_FLOOR_PA, inst.source["minimum_pressure_pa"])
+            target = max(floor, s["vacuum.target_pressure_pa"])           # the regulation valve closes at the set point (p.41 'evacuates to the set pressure')
+            P = max(target, floor + (P - floor) * math.exp(-dt / LYOVAPOR_PLANT_PUMPDOWN_TAU_S)) if P > target else min(target, P + LYOVAPOR_PLANT_LEAK_PA_S * dt)
+        elif status in LYOVAPOR_PLANT_VENTED or s["chamber.open"]:
+            P = relax(P, Pa, LYOVAPOR_PLANT_VENT_TAU_S)
+        else:
+            P = min(Pa, P + LYOVAPOR_PLANT_LEAK_PA_S * dt)
+        s["vacuum.pressure_pa"] = P
+        Ts = s["thermal.shelf_temperature_k"] if s["thermal.shelf_temperature_k"] is not None else Ta
+        if status in LYOVAPOR_PLANT_COLD:                                  # shelf control runs with the refrigeration (p.39 Tempering shelves)
+            want = min(LYOVAPOR_PLANT_SHELF_MAX_K, s["thermal.target_shelf_temperature_k"])
+            if (s.get("protection.state") or {}).get("temperature") and want > Ts:
+                want = Ts                                             # p.47: sample protection pauses the shelf heating
+            if want > Ts:
+                Ts = min(want, Ts + LYOVAPOR_PLANT_SHELF_HEAT_K_S * dt)
+            elif want < Ts:
+                floor = max(want, Tc)                                 # cooled through the rack: never colder than the condenser
+                if Ts > floor:
+                    Ts = max(floor, Ts - LYOVAPOR_PLANT_SHELF_COOL_K_S * dt)
+        else:
+            Ts = relax(Ts, Ta, LYOVAPOR_PLANT_SHELF_PASSIVE_TAU_S)
+        s["thermal.shelf_temperature_k"] = Ts
+        if not s["sample.loaded"]:
+            s["thermal.sample_temperature_k"] = Ts                    # nothing loaded: the probe reads the shelf it lies on
+
     @staticmethod
     def _gate(inst):
         """The CHEM-025 gate, unchanged outside methods and before UNPROT.  In a method the phase settings decide (p.46-47): the temperature
@@ -5704,6 +5976,12 @@ class LyovaporHost(_g03_LyovaporHostBase):
                 chunk = min(chunk, step_left)
             if s["process.mode"] == "method" and s["cycle.running"]:
                 chunk = min(chunk, 60.0)                                     # end-point test and protection times checked at least once a minute
+            if g.get("plant") is not None:                                   # 1.3.3: the plant steps at most a minute, and ends a step at a timer
+                chunk = min(chunk, 60.0)
+                if g["until"] is not None and g["until"] - (t0 + done) > 1e-6:
+                    chunk = min(chunk, g["until"] - (t0 + done))
+                self._lyo_plant(inst, chunk)
+                self._refresh(inst)
             elapsed0 = s["cycle.elapsed_s"]
             m, _ = _lyo_phase_settings(s)
             over = _lyo_limits(inst)[1] if m is not None else False
@@ -6118,6 +6396,7 @@ class LyovaporSession(_g03_LyovaporSessionBase):
         self._idle(c)
         self._no_fault(c)
         s = c.state
+        if s["system.status"] == "Conditioning": raise _LyoRefused("CONDITIONING")      # 1.3.3: still cooling (approx. 30 min, p.40)
         if s["system.status"] != "Unload / Load": raise _LyoRefused("NOT_CONDITIONED")
         if s["process.mode"] == "method":
             m = _lyo_method(s, s["methods.active"])
@@ -6425,10 +6704,10 @@ def export_lyovapor_contract_metadata():
 
 
 LYOVAPOR_G03_LIMITATIONS = [
-    "Run ownership (lead rule 2026-10-19, a simulation rule): the process started by one agent (conditioning up to shut down, drying, tests, "
+    "Run ownership (rule 2026-10-19, a simulation rule): the process started by one agent (conditioning up to shut down, drying, tests, "
     "defrost) belongs to it; another agent cannot stop, shut down or change it (process commands, touch-screen Shut down, set points, method "
     "activation, settings, tests, defrost) on the panel or the direct path (ACCESS_DENIED, state unchanged, message box with our text).  The On/Off "
-    "master switch (power.set) is physical (lead clarification 10-19): anyone may switch it off, the process ends as on a power failure (6042 "
+    "master switch (power.set) is physical (clarification 10-19): anyone may switch it off, the process ends as on a power failure (6042 "
     "at power-up).  Errors of p.85-88 "
     "(except 6670, stoppering absent) are injected by the evaluator (fault.inject / fault.clear; faults.active lists the uncleared ones); the "
     "message type per code is assumed: E (defects, safety shutdowns) stops the process (Standby) and refuses starts until cleared, W only notifies "
@@ -6458,7 +6737,7 @@ LYOVAPOR_G03_LIMITATIONS = [
 # recirculation, ECO mode, Main Menu settings, reminders (Purification Pack, UV lamp, sanitization), sanitization, volumetric calibration,
 # water temperature and purity alarm points, Infobar, and the front panel (graphic display, five keys).  The CHEM-190 commands keep their
 # meaning; the dispense volume error (evaluator only) is 0 by default.
-PURELAB_ASSET_VERSION = "1.1.2"
+PURELAB_ASSET_VERSION = "1.1.3"
 PURELAB_ASSET_DIR = G03_ASSET_ROOT / "elga_purelab_flex3"
 PURELAB_MANUAL = "references/manuals/elga_purelab_flex3/operating_manual__purelab_flex3_operator_manual.pdf"
 PURELAB_LANGUAGES = ("English", "Deutsch", "Français", "Español", "Italiano", "中文", "日本語")   # the list is not printed (assumption)
@@ -7040,10 +7319,10 @@ def export_purelab_contract_metadata():
 
 
 PURELAB_G03_LIMITATIONS = [
-    "Run ownership (lead rule 2026-10-19, a simulation rule): a dispense, sanitization or volumetric calibration started by one agent belongs to "
+    "Run ownership (rule 2026-10-19, a simulation rule): a dispense, sanitization or volumetric calibration started by one agent belongs to "
     "it; another agent cannot stop or change it (Dispense keys, volume / flow / mode, calibration, sanitization) on the panel or the direct path "
     "(ACCESS_DENIED, state unchanged; the handset shows 'Run of another user' for 3 s, text ours).  The 24 V power supply (power.set) is "
-    "physical (lead clarification 10-19): anyone may switch it off, the run ends as on a power loss.  The dispense arm (by hand) and the "
+    "physical (clarification 10-19): anyone may switch it off, the run ends as on a power loss.  The dispense arm (by hand) and the "
     "evaluator are not restricted.",
     "Display-handset layer (operator manual MANU41742): first start, manual / continuous / Auto Volume / Profile Dispense, automatic, initiated and timed "
     "reservoir refill, intermittent recirculation, ECO mode, Main Menu settings, reminders, sanitization, volumetric calibration, alarm points and the "
@@ -7067,7 +7346,8 @@ PURELAB_G03_LIMITATIONS = [
 # end a beep, the rotation stops and the lift goes up), Int (direction change every 1-60 s, speed limited to 200 rpm), and an approximate
 # HB 10 digital bath panel (its manual is not available).  The CHEM-024 commands keep their meaning; timer.set_duration, declared before,
 # is now implemented with the manual's behaviour.
-RV10_ASSET_VERSION = "1.3.1"   # 1.3.1 (2026-10-22): vacuum.set_pressure unsupported (was declared)
+RV10_ASSET_VERSION = "1.3.7"   # 1.3.7 (2026-11-04): the lift column's collision corners (geometry / scene only); 1.3.6: 1.3.6 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); 1.3.5 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); 1.3.4 (2026-11-01): built-in flasks hidden in the Matterix scene (modelled slot occupants; scene only); 1.3.3 (2026-10-27, geometry): bath-volume document conflict recorded (contract only); 1.3.1 (2026-10-22): vacuum.set_pressure unsupported (was declared); 1.3.2 (2026-10-26, fix): lift 50 mm/s,
+                               # safety lift at switch-off, set / clear the charge at any time, no evaporation with the flask out of the bath
 RV10_ASSET_DIR = G03_ASSET_ROOT / "ika_rv10"
 RV10_MANUAL = "references/manuals/ika_rv10_digital_v/operating_manual__rv10_basic_digital_nist.pdf"
 RV10_PANEL_MIN_RPM, RV10_PANEL_MAX_RPM, RV10_INTERVAL_MAX_RPM = 20, 270, 200   # p.22 (speed range 20-270 rpm, 200 rpm in interval mode)
@@ -7141,7 +7421,7 @@ class RV10Host(_g03_RV10HostBase):
 
     PANEL_PRINCIPAL = "__rv10_panel__"
 
-    def __init__(self, *, ambient_temperature_k=293.15, lift_speed_m_s=.02, scene_adapter=None):
+    def __init__(self, *, ambient_temperature_k=293.15, lift_speed_m_s=RV10_LIFT_SPEED_M_S, scene_adapter=None):
         super().__init__(ambient_temperature_k=ambient_temperature_k, lift_speed_m_s=lift_speed_m_s, scene_adapter=scene_adapter)
         self._panels = {}
         self.panel_capture_dir = None
@@ -7193,6 +7473,9 @@ class RV10Host(_g03_RV10HostBase):
         up) and the interval direction changes."""
         super()._advance_bath(inst, dt)
         g, s = getattr(inst, "g03", None), inst.state
+        if g is not None and g.get("safety_lift") and not s["power.enabled"] and s["lift.position_m"] < s["lift.target_position_m"]:
+            s["lift.position_m"] = min(s["lift.target_position_m"], s["lift.position_m"] + self.lift_speed_m_s * dt)   # safety lift (gas spring, unpowered;
+            # its speed is not published: the motor's 50 mm/s, assumption)
         if g is not None:
             self._rv10_fault(inst)
         if g is None or not s["rotation.running"] or not s["power.enabled"]:
@@ -7329,6 +7612,12 @@ class RV10Session(_g03_RV10SessionBase):
                 s["rotation.running"], s["thermal.enabled"] = False, False
                 s["timer.remaining_s"] = None
                 s["drive.error"] = None                                      # p.26: switch off at the main switch, correct, restart
+                load = (s["evaporation.remaining_mass_kg"] or 0.0) if candidate.evaporation else 0.0
+                if (inst.state["mains.on"] or inst.state["power.enabled"]) and load <= RV10_SAFETY_LIFT_MAX_KG:
+                    s["lift.target_position_m"] = RV10_MAXIMUM_LIFT_M        # p.17/p.18: switched off -> the gas-spring safety lift raises the flask
+                    candidate.g03["safety_lift"] = True
+            else:
+                candidate.g03["safety_lift"] = False                         # powered again: the motor holds the lift where it is
             result = {"on": args["on"]}
         elif cap == "drive.configure_fault":
             s["drive.fault_cause"] = args["cause"]
@@ -7419,18 +7708,25 @@ def export_rv10_contract_metadata():
 
 
 RV10_G03_LIMITATIONS = [
-    "Run ownership (lead rule 2026-10-19, a simulation rule): the rotation / bath heating started by one agent (knob, rotation.start, bath switch, "
+    "Run ownership (rule 2026-10-19, a simulation rule): the rotation / bath heating started by one agent (knob, rotation.start, bath switch, "
     "thermal.start) belongs to it; while it runs another agent cannot stop or change it or put it in stand-by (speed, timer, interval, lift, bath "
     "set point and heating, Power stand-by key) on the panel or the direct path (ACCESS_DENIED, state unchanged; the drive shows dEn for 2 s, text "
-    "ours). The On/Off main switch (mains.set) is physical (lead clarification 10-19): anyone may switch it off, the device is de-energised and the "
+    "ours). The On/Off main switch (mains.set) is physical (clarification 10-19): anyone may switch it off, the device is de-energised and the "
     "run ends. The lower end stop (mechanical) and the evaluator are not restricted.",
     "Drive panel layer (operating instructions 2009): On/Off switch, Power stand-by key, lift keys held to move (the hold time times the host lift speed), "
     "lower end stop 0-6 cm, speed knob (20-270 rpm in 5 rpm steps on the panel; the API keeps 5-280 rpm), timer and interval follow the manual as a minimal "
     "device model, not IKA firmware.  The interval direction is a state (rotation.direction); the rotation angle stays the unwrapped magnitude.",
     "The HB 10 digital bath panel is approximate (its manual is not available): a temperature display, a knob for the set temperature (1 K) and an "
     "on/off switch for the heating; its adjustable safety circuit is not modelled.  Error codes E01 / E02 appear only from an evaluator-injected "
-    "cause (drive.configure_fault; no motor load or IR link physics).  Not simulated: REMOTE / labworldsoft, smooth start, safety lift on power "
-    "failure.  The lower end stop also holds lift.set_position targets (the commanded value is returned unchanged).",
+    "cause (drive.configure_fault; no motor load or IR link physics).  Not simulated: REMOTE / labworldsoft, smooth start.  The lower end stop "
+    "also holds lift.set_position targets (the commanded value is returned unchanged).",
+    "Fix (1.3.2, operating instructions 2009): the lift moves at 50 mm/s (p.27).  Switching off at the On/Off switch (mains.set false) "
+    "engages the safety lift (p.17, p.18: gas spring, no power): the flask rises to the top at the lift speed (its own speed is not published: "
+    "assumption) unless the charge alone exceeds the 1.5 kg limit (the glass is not counted: the runtime does not know the flask); the Power "
+    "stand-by key does not (the device is not de-energised in stand-by, p.22).  The runtime's own evaporation estimate needs the flask in the bath: "
+    "within 1 mm of the lower end stop, or with a host immersion depth D a wetted share 1 - d / D at d above the stop (p.23: 2/3 immersed at the "
+    "stop).  Trusted host calls set_charge / clear_charge replace or remove the charge at any time (configure_evaporation / "
+    "configure_template_charge still need the drive and the heating stopped).",
 ]
 # <<< G03 CHEM-024 RV 10 digital front panel
 
@@ -7443,7 +7739,7 @@ RV10_G03_LIMITATIONS = [
 # restart, vacuum pump timer, screen contrast), alarms with history and acknowledgement, O2 / H2O trend, foot pedals and light hood switch.
 # The CHEM-189 commands keep their meaning: process truth and sensor readings still come only from the trusted host, regeneration.start stays
 # unsupported (no regeneration kinetics); the HMI regeneration sequence is a separate device command (regen.control).
-INERT_PURELAB_ASSET_VERSION = "1.2.0"
+INERT_PURELAB_ASSET_VERSION = "1.2.2"   # 1.2.1 (2026-10-28, fixR5): antechamber floor 200 Pa (shared lab line) -> 10 Pa (the box's own pump), AUTO reaches its 1 mbar SP
 INERT_PURELAB_ASSET_DIR = G03_ASSET_ROOT / "inert_purelab_he"
 INERT_PURELAB_MANUAL = "references/manuals/inert_purelab_he_2gb/operating_manual__purelab_he_itinc_2006_nist.pdf"
 INERT_LOGIN_CODE = 7990                                   # p.19, p.25 (Login User)
@@ -8195,10 +8491,10 @@ def export_inert_purelab_contract_metadata():
 
 
 INERT_G03_LIMITATIONS = [
-    "Run ownership (lead rule 2026-10-19, a simulation rule): an antechamber cycle, regeneration or purge started by one agent belongs to it; "
+    "Run ownership (rule 2026-10-19, a simulation rule): an antechamber cycle, regeneration or purge started by one agent belongs to it; "
     "another agent cannot stop or change it (antechamber control, valves and settings, vacuum pump, regeneration, blower, purge) on the panel or "
     "the direct path (ACCESS_DENIED, state unchanged, message box with our text).  The main power switch (power.set), doors, foot pedals and the "
-    "regeneration needle valve are physical (lead clarification 10-19) and not restricted; switching the power off acts as a power loss (PLC "
+    "regeneration needle valve are physical (clarification 10-19) and not restricted; switching the power off acts as a power loss (PLC "
     "outputs off).  The evaluator is not restricted.",
     "HMI / PLC device layer (operating manual 2012): login 7990, pump and blower START / STOP, blower settings, regeneration prompts and five timed "
     "steps (regen.control; regeneration.start keeps its CHEM-189 'unsupported' answer and regeneration.status its constant), purge control, AUTO "
@@ -8230,7 +8526,8 @@ INERT_G03_LIMITATIONS = [
 # (display, sounds, regional, basic settings, VACUU·BUS activation, sensor adjustment, date / time, factory reset), data logger, service
 # counters and the fault indicator with acknowledgement.  The CHEM-188 commands keep their meaning; an application drives them (mode, target,
 # start) and the VARIO speed limit scales the pumping speed.
-PC3001_ASSET_VERSION = "1.3.0"  # 1.3.0 (2026-10-21): plain black operating-panel front in the 3D model (printed header / footer / LED removed; geometry only)
+PC3001_ASSET_VERSION = "1.3.4"  # 1.3.4 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); 1.3.3 (2026-11-02): the scene collides through the URDF primitives (scene only); 1.3.2 (2026-10-26, fix, F6): vacuum.set_pressure needs the controller on; 1.3.0 (2026-10-21): plain black operating-panel front in the 3D model (printed header / footer / LED removed; geometry only)
+#                                 1.3.1 (2026-10-26): no start while a red error is pending (vacuum.start as app.start, manual p.86); refusals name it
 PC3001_ASSET_DIR = G03_ASSET_ROOT / "vacuubrand_pc3001"
 PC3001_MANUAL = "references/manuals/vacuubrand_pc3001_vario_select/operating_manual__vacuu_select_controller_v1_13.pdf"
 PC3001_PUMP_MANUAL = "references/manuals/vacuubrand_pc3001_vario_select/operating_manual__pc3001_vario_select_series_v2.pdf"
@@ -8828,6 +9125,12 @@ class VacuumHost(_g03_VacuumHostBase):
             causes.add("maintenance")
         return causes
 
+    def _pc_error_pending(self, s):
+        """A red error blocks a (re)start until it is remedied and acknowledged (manual 8.1.1-8.1.2, p.86-87): an error in the list (an
+        acknowledged one stays only while its cause remains) or an error cause the list has not shown yet."""
+        return (any(f["level"] == "error" for f in s["faults.list"])
+                or any(PC3001_FAULT_TEXT[c][0] == "error" for c in self._pc_causes(s) if c in PC3001_FAULT_TEXT))
+
     def _pc_faults(self, inst):
         """Fault indicator (p.86): injected causes give their error / warning; overpressure / underrange from the shown reading; the
         maintenance reminder after the set operating hours.  Errors stop the process and stay until acknowledged after the remedy; warnings
@@ -8902,10 +9205,23 @@ class VacuumSession(_g03_VacuumSessionBase):
             g03_owner_note(live.g03, before, _pc_runs(live.state), me, vis, VacuumHost.PANEL_PRINCIPAL)
         return response
 
+    def _pc_error_refusal(self, inst, request_id):
+        s = inst.state
+        texts = [f["text"] for f in s["faults.list"] if f["level"] == "error"] or [PC3001_FAULT_TEXT[c][1] for c in sorted(self._host._pc_causes(s))
+                                                                                   if PC3001_FAULT_TEXT.get(c, ("",))[0] == "error"]
+        response = self._error(inst.instance_id, "PRECONDITION_FAILED", request_id)
+        response["error"]["message"] = ("Red error pending (%s): the process can be restarted only after the error has been remedied and the error "
+                                        "message acknowledged (manual 8.1.1, p.86; fault.acknowledge)." % ", ".join(texts))
+        return response
+
     def _pc_invoke(self, inst, cap, args, request_id):
+        if cap == "app.start" and getattr(inst, "g03", None) is not None and self._host._pc_error_pending(inst.state):
+            return self._pc_error_refusal(inst, request_id)
         if cap in PC3001_DEVICE_ARGS or cap.startswith("panel."):
             return self._device_checked(inst, cap, args, request_id)
         g = getattr(inst, "g03", None)
+        if cap == "vacuum.start" and g is not None and self._host._pc_error_pending(inst.state):
+            return self._pc_error_refusal(inst, request_id)                  # 1.3.1: the direct start is the same process start (p.86)
         was = inst.state["power.enabled"]
         response = super()._invoke_checked(inst, cap, args, request_id)
         if response["status"] != "succeeded" or g is None:
@@ -9277,10 +9593,10 @@ def export_contract_metadata():
 
 
 PC3001_G03_LIMITATIONS = [
-    "Run ownership (lead rule 2026-10-19, a simulation rule): the process started by one agent (application or CHEM-188 pump run) belongs to "
+    "Run ownership (rule 2026-10-19, a simulation rule): the process started by one agent (application or CHEM-188 pump run) belongs to "
     "it; another agent cannot stop, switch off or change it (Stop, set points, parameters, venting, sensor adjustment, settings, reboot, "
     "controller ON/OFF key, CHEM-188 power.set) on the panel or the direct path (ACCESS_DENIED, state unchanged, pop-up with our text).  The "
-    "rocker switch (mains.set) is physical (lead clarification 10-19): anyone may switch it, the process ends as on a power loss.  The gas "
+    "rocker switch (mains.set) is physical (clarification 10-19): anyone may switch it, the process ends as on a power loss.  The gas "
     "ballast (on the pump head) and the evaluator are not restricted.  fault.inject also covers the frequency converter error (p.88); valve, I/O module, Peltronic and "
     "level-sensor errors need components absent from this configuration.",
     "VACUU·SELECT device layer (operating manual V1.13): switch-on with a 30 s start screen, lock, switch-off, reboot; applications from process steps "

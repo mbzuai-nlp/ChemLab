@@ -72,6 +72,10 @@ PLACES = [
      'storage_class': 'compressed_gas', 'positions': ['C%d' % p for p in range(1, 9)]},
     {'id': 'gas_cabinet_flammable', 'type': 'ventilated gas cabinet for flammable gases, 4 slots', 'storage_class': 'compressed_gas',
      'positions': ['G%d' % p for p in range(1, 5)]},
+    # the glassware cabinet of the material world (chemlab/world/world.py, 100 positions G01-G100, storage station): the day's clean
+    # glassware (world/layout.GLASSWARE) fills it from G01 upwards when a world starts; inventory records use positions from G97 up
+    {'id': 'glassware_cabinet', 'type': 'cabinet of clean, dry glassware and plasticware', 'storage_class': 'general',
+     'positions': ['G%02d' % p for p in range(1, 101)]},
     {'id': 'instrument', 'type': 'inside an instrument (position named per instrument)', 'storage_class': 'general', 'positions': []},
 ]
 
@@ -190,6 +194,9 @@ ALKANES_C8_C20 = [(8, 'octane'), (9, 'nonane'), (10, 'decane'), (11, 'undecane')
 XRD = ('rigaku_miniflex600_external_cooling',)
 TYPICAL_CYL = 'typical: a 50 L cylinder at 200 bar holds about 410 mol of a permanent gas (pV/RT at 20 °C)'
 
+SFAR_10G = {'maker': 'Biotage', 'catalogue_number': 'FSRD-0445-0010', 'pack': '20 columns',
+            'name': 'Biotage Sfär Silica D - Duo 60 um 10 g', 'url': 'https://www.biotage.com/hubfs/bynder/Document/PPS497.V.2-biotage-sfar-columns-brochure.pdf'}
+
 STOCK = [
     # ---- bench shelf (within the robot's reach): what the robot handles most
     R('water_ultrapure_1l', 'bottle_gl45_1000ml_clear', 'bench_shelf', 'T2-02', [('water', 1.0, 'L', 'ASTM type I, 18.2 MOhm cm')], 'general',
@@ -288,7 +295,7 @@ STOCK = [
       ('agilent_hplc1260', 'agilent_1290infinity', 'agilent_1260infinity'),
       'manual: infinitylab_lc_series_specification_compendium p.13, p.16 (water / caffeine tracer for flow and delay checks); '
       'per vial 1.5 mL of 100 mg/L (typical 2 mL vial fill)', count=10, per_unit=True),
-    R('gc_alkane_mix', 'box_vials_2ml_crimp', 'flammables_cabinet', 'S2-03',
+    R('gc_alkane_mix', 'box_vials_2ml_crimp', 'flammables_cabinet', 'S1-06',
       [(a, 4.0e-05, 'g', 'n-%s (C%d)' % (a, n), None, (40.0, 'mg/L')) for n, a in ALKANES_C8_C20] + [('hexane', 1.0, 'mL', 'solvent')],
       'flammable', ('agilent_7890b_ssl_fid', 'agilent_gc8890b'),
       'product: Supelco (Sigma-Aldrich) 04070, alkane standard solution C8-C20, about 40 mg/L of each n-alkane C8...C20 in hexane, '
@@ -380,7 +387,7 @@ STOCK = [
       ('agilent_hplc1260', 'agilent_1290infinity', 'agilent_1260infinity'), 'typical HPLC mobile-phase solvent'),
     R('acetonitrile_hplc_2_5l', 'bottle_gl45_2500ml_amber', 'flammables_cabinet', 'S1-05', [('acetonitrile', 2.5, 'L', 'HPLC grade')],
       'flammable', ('agilent_hplc1260', 'agilent_1290infinity'), 'typical HPLC mobile-phase solvent'),
-    R('hexane_2_5l', 'bottle_gl45_2500ml_amber', 'flammables_cabinet', 'S1-06', [('hexane', 2.5, 'L', '>= 97 %')], 'flammable', [],
+    R('hexane_2_5l', 'bottle_gl45_2500ml_amber', 'flammables_cabinet', 'S2-03', [('hexane', 2.5, 'L', '>= 97 %')], 'flammable', [],
       'typical stock bottle (GC dilutions, extraction)'),
     R('toluene_2_5l', 'bottle_gl45_2500ml_amber', 'flammables_cabinet', 'S2-01', [('toluene', 2.5, 'L', '>= 99.5 %')], 'flammable', [],
       'typical stock bottle'),
@@ -454,6 +461,39 @@ STOCK = [
     R('cons_nmr_tubes', 'box_nmr_tubes_5mm', 'consumables_cabinet', 'S2-08', [], 'general', ('magritek_spinsolve80',), 'typical', count=25),
     R('cons_seal_film', 'roll_heat_seal_film', 'consumables_cabinet', 'S3-01', [], 'general', ('azenta_automated_roll_heat_sealer_a4s',),
       'typical spare roll (one roll is threaded in the sealer)', count=1),
+    # ---- flash chromatography (Biotage Selekt) and the rotary evaporator (IKA RV 10): catalog types (scripts/labware/flash_ware.py)
+    # Sfär columns: one record per column, so the robot can take one (world container of the catalog type, its packed silica as
+    # contents); in the consumables cabinet, where the catalog type's storage note keeps the box (a column hangs in the Selekt's
+    # column holder only for use).  The hood shelf has no free position: tasks use S2-S4 (l4_flash, l5_aspirin_variants,
+    # l5_methyl_benzoate, l5_suzuki_biphenyl) and S1 holds the filter-paper box.
+    *[R('cons_sfar_10g_%d' % i, 'labware.biotage_fsrd_0445_0010', 'consumables_cabinet', pos,
+        [('silica', 10.0, 'g', 'the packed bed of a Biotage Sfär Silica D Duo 10 g flash column, 60 um spherical silica')], 'general', ('biotage_selekt',),
+        'Biotage Sfär columns brochure PPS497.V.2 p.16-17 (FSRD-0445-0010: Silica D Duo, 10 g silica, 60 um, CV 15 mL, 17 bar) '
+        'and p.18 (pack of 20): a new column out of the lab\'s opened box', product=SFAR_10G, description='new, dry Biotage Sfär '
+        'Silica D Duo 60 um 10 g flash column (Duo top on)') for i, pos in ((1, 'S3-02'), (2, 'S3-03'))],
+    R('cons_tubes_13x100', 'labware.chromatographydirect_tt_b_13100', 'consumables_cabinet', 'S3-04', [], 'general', ('biotage_selekt',),
+      'Chromatography Direct TT-B-13100, pack of 1000 (product page: Unit/Measure PK/1000); the Selekt\'s three 13 x 100 mm racks '
+      '(48 positions each, Selekt manual p.1; 144 fractions, PPS494 p.1) are filled from this pack at the start of the day: '
+      '1000 - 144 = 856 tubes left', count=856,
+      product={'maker': 'Chromatography Direct', 'catalogue_number': 'TT-B-13100', 'pack': '1000 tubes',
+               'name': 'Test tube 10 ml, 13 mm x 100 mm, borosilicate glass 5.1',
+               'url': 'https://www.chromatographydirect.com/product/test-tube-10ml-13mm-x-100mm-5063'},
+      description='pack of 13 x 100 mm borosilicate test tubes, the Selekt\'s fraction tubes'),
+    # ---- filter aid for removing catalyst fines (world/particles.py FILTER_AIDS; the NL 17 membrane box is a
+    # day supply, world/layout.py SUPPLIES)
+    R('celite_545_jar', 'labware.nalgene_wm_hdpe_500ml', 'consumables_cabinet', 'S4-01',
+      [('celite_545', 120.0, 'g', 'Celite 545 filter aid (Thermo Scientific Chemicals 34967)')], 'general', [],
+      'Thermo Scientific Chemicals (Acros) 349675000, Celite 545, 500 g (certificate of analysis lot A0469075: permeability '
+      '4.1 Darcy, wet density 437 g/L); a 120 g working stock in a Nalgene 500 mL wide-mouth HDPE jar (312189-0016)',
+      description='Celite 545 filter aid, 120 g working stock'),
+    *[R('expansion_adapter_%d' % i, 'labware.duran_expansion_adapter_286548201', 'glassware_cabinet', pos, [], 'general',
+        ('ika_rv10_digital_v',), 'DWK DURAN 28 654 82 01 (DWK product page: socket NS 29/32, cone NS 24/29, pack of 10): NS 24/29 '
+        'flasks on the IKA RV 10 vapour duct (NS 29/32, RV 10 manual p.25); spares - the rotavap keeps one with it',
+        product={'maker': 'DWK Life Sciences (DURAN)', 'catalogue_number': '28 654 82 01', 'pack': '10',
+                 'name': 'DURAN expansion adapter, socket NS 29/32, cone NS 24/29',
+                 'url': 'https://www.dwk.com/duran-expansion-adapter-socket-ns-2932-cone-ns-2429-286548201'},
+        description='spare expansion adapter NS 29/32 socket / NS 24/29 cone (borosilicate glass 3.3)')
+      for i, pos in ((1, 'G97'), (2, 'G98'))],
 ]
 
 # ---- gas cylinders: (id, gas, cylinder type, amount mol, grade, place, position, instruments fed, source)
@@ -536,7 +576,35 @@ CATALOG = CHEMSIM_ROOT / 'assets' / 'labware' / 'catalog.json'
 
 @lru_cache(maxsize=1)
 def _catalog():
-    return json.loads(CATALOG.read_text(encoding='utf-8')) if CATALOG.exists() else {}
+    cat = json.loads(CATALOG.read_text(encoding='utf-8')) if CATALOG.exists() else {}
+    if __import__('os').environ.get('CHEMLAB_REAL_BEAKERS', '0') == '1':   # gest-2 (default off): the real products the scene already uses
+        _real_beakers(cat)
+    return cat
+
+
+REAL_BEAKERS = {   # DURAN low form beakers with spout (ISO 3819 / DIN 12331) - the scene's remap of these types (labware-5 11-03, Matterix labware_index 'reference_product')
+    'labutopia.beaker_100ml': {'od_m': 0.050, 'reach_m': 0.06376, 'height_m': 0.070, 'inner_r_m': 0.0238, 'floor_m': 0.00163, 'brim_m3': 122.1e-6,
+                               'source': "DWK 211062402: 'Ø 50 mm', height 70 mm (LabFriend NZ, read 2026-11-03)"},
+    'labutopia.beaker_150ml': {'od_m': 0.060, 'reach_m': 0.07582, 'height_m': 0.080, 'inner_r_m': 0.02862, 'floor_m': 0.00193, 'brim_m3': 201.6e-6,
+                               'source': 'Sigma-Aldrich Z231835 / DWK 211062908: 80 x 60 mm'},
+    'labutopia.beaker_250ml': {'od_m': 0.070, 'reach_m': 0.08788, 'height_m': 0.095, 'inner_r_m': 0.03344, 'floor_m': 0.00223, 'brim_m3': 326.9e-6,
+                               'source': 'Carl Roth C114.1: O external 70 mm, height 95 mm'},
+}
+"""The catalog keeps the LabUtopia mesh's box for these types (100 mL: 64.9 x 60.3 x 99.4 mm), no product; the scene draws them at the products' size (100 mL 50 x 70 mm), so
+a text check on a height (Pine cell, Lyovapor shelf 75 mm) used another beaker than the physics.  Size: [reach with the spout, body OD, height]; interior from the scene's
+real-size model (wall / floor from the LabUtopia glass, DWK publishes neither)."""
+
+
+def _real_beakers(cat):
+    types = cat.get('types') or {}
+    for tid, r in REAL_BEAKERS.items():
+        t = types.get(tid)
+        if t is None:
+            continue
+        t['size_m'] = [r['reach_m'], r['od_m'], r['height_m']]
+        t['interior'] = dict(t.get('interior') or {}, shape='cylinder', radius_m=r['inner_r_m'], floor_m=r['floor_m'], height_m=r['height_m'],
+                             note_zh='gest-2: ' + r['source'])
+        t['brim_capacity_m3'] = r['brim_m3']
 
 
 def _expand(rng, prefix=''):
@@ -994,6 +1062,9 @@ def check(inv):
 # ------------------------------------------------------------------ reading it (lab config "inventory")
 def resolve(cfg):
     """The inventory of a lab config: config["inventory"] is the records inline (a dict) or a file name (configs/ or absolute)."""
+    from . import lab_inventory as LI
+    if LI.applies(cfg):                                 # opt-in (CHEMLAB_INVENTORY): a per-lab inventory with live amounts (L6)
+        return LI.load()
     inv = cfg.get('inventory')
     if isinstance(inv, dict):
         return inv
@@ -1037,6 +1108,101 @@ def contents_text(r):
             return '%d units, each: %s' % (r['count'], '; '.join(parts))
         parts.append('%d pieces' % r['count'])
     return '; '.join(parts) or 'empty'
+
+
+# ------------------------------------------------------------------ what the lab shows of a record (L6)
+# A real lab shows the label as written when the bottle was supplied or made up, and the amount its inventory tracks - not what the
+# bottle holds now when that changed in storage (an old anhydride that took up moisture through the cap, a dye stock bleached by
+# light).  Such a record keeps its true contents (the world ledger, so a measurement finds them) and carries the label's composition:
+# as_prepared (a lab-made stock: what was made up) or as_supplied (a supplier bottle: the product as sold).  Everything chemlab shows
+# the agent of it - the world label (`chemlab list --inventory`, `robot look`), `chemlab describe`'s inventory lines and --json -
+# gives that composition scaled to the mass the record holds now (state applied), never the contents.  provenance (why a record is
+# as it is: task code) is for people and never shown.  A record without these fields is shown as it is (the same object).
+LABEL_FIELDS = ('as_prepared', 'as_supplied')
+HIDDEN_FIELDS = ('provenance',)
+_MASS_KG = {'kg': 1.0, 'g': 1e-3, 'mg': 1e-6}
+
+
+def as_shown(r):
+    """The record as the lab shows it (see above): the record itself when it has none of LABEL_FIELDS / HIDDEN_FIELDS and is not a
+    waste container with contents."""
+    waste = is_waste(r) and bool(r.get('contents'))
+    if not waste and not any(k in r for k in LABEL_FIELDS + HIDDEN_FIELDS):
+        return r
+    out = {k: v for k, v in r.items() if k not in LABEL_FIELDS + HIDDEN_FIELDS}
+    nominal = next((r[k] for k in LABEL_FIELDS if r.get(k)), None)
+    if nominal is not None:
+        out['contents'] = labelled_contents(nominal, r.get('contents') or [])
+    elif waste:
+        out['contents'] = waste_log(r['contents'])
+    return out
+
+
+# A waste container (a record with a 'waste' role: {stream, max_fill_ml}, the L6 sidecars <inventory>.ledger.json) is labelled with the
+# log people keep as they pour: each substance by name with a rough amount, not the ledger's exact masses (which run down to 1e-204 kg
+# traces after a state file).  A substance is written down from the readability of the bench analytical balance on: 0.1 mg, the
+# Mettler Toledo XPR204 of the lab (world.world.LIQUID_FLOOR_KG, the same 0.1 mg the world books as "dry"; contract
+# assets/basic40_batch02/t4_measure/mt_xpr204e).  Amounts are rounded to two significant figures (as written by hand: "~6.8 g").
+WASTE_LOG_SIG = 2
+
+
+def is_waste(r):
+    return isinstance(r.get('waste'), dict)
+
+
+def waste_log(contents):
+    """The waste log of ``contents``: [{substance, amount (rounded, g / mg / kg), approx}] for each substance at or above the balance
+    readability, largest first."""
+    from .world.world import LIQUID_FLOOR_KG as READABILITY_KG, amount_kg
+    kg = {}
+    for it in contents:
+        try:
+            kg[it['substance']] = kg.get(it['substance'], 0.0) + amount_kg(it['substance'], it['amount'])
+        except Exception:                                   # noqa: BLE001 - no substance / amount: nothing to write down
+            continue
+    out = []
+    for sid, m in sorted(kg.items(), key=lambda kv: -kv[1]):
+        if m < READABILITY_KG:
+            continue
+        unit = 'kg' if m >= 1.0 else 'g' if m >= 1e-4 else 'mg'
+        out.append({'substance': sid, 'amount': {'value': float('%.*g' % (WASTE_LOG_SIG, m / _MASS_KG[unit])), 'unit': unit}, 'approx': True})
+    return out
+
+
+def waste_label(masses_kg, label_mark=None):
+    """The label of a waste bottle as it stands now (L6, 11-26: kept live, as the log sheet is written at each pour): its waste log of
+    what it holds (2 significant figures, >= 0.1 mg), 'empty' when nothing is logged."""
+    log = waste_log([{'substance': s, 'amount': {'value': kg, 'unit': 'kg'}} for s, kg in (masses_kg or {}).items() if kg > 0])
+    s = waste_log_text(log) or 'empty'
+    return s + '; ' + label_mark if label_mark else s
+
+
+def waste_log_text(log):
+    return ', '.join('%s ~%g %s' % (it['substance'].replace('_', ' '), it['amount']['value'], it['amount']['unit']) for it in log)
+
+
+def labelled_contents(nominal, contents):
+    """The label's composition ``nominal`` scaled to the mass ``contents`` hold now, in the mass unit the record's amounts use."""
+    import copy
+    from .world.world import amount_kg
+    try:
+        now = sum(amount_kg(it['substance'], it['amount']) for it in contents if it.get('substance') and it.get('amount'))
+        kg = [amount_kg(it['substance'], it['amount']) for it in nominal]
+    except Exception:                                   # noqa: BLE001 - no density / molar mass for a unit: the label as written
+        return copy.deepcopy(nominal)
+    if sum(kg) <= 0:
+        return copy.deepcopy(nominal)
+    unit = next((it['amount']['unit'] for it in contents if (it.get('amount') or {}).get('unit') in _MASS_KG), 'g')
+    f = now / sum(kg)
+    return [dict(copy.deepcopy(it), amount={'value': float('%.6g' % (m * f / _MASS_KG[unit])), 'unit': unit}) for it, m in zip(nominal, kg)]
+
+
+def label_text(r):
+    """An inventory record's label in the world: what it holds as the lab shows it (as_shown), and what the lab wrote on the bottle
+    (label_mark, e.g. "opened 2019-05-14 - use first")."""
+    shown = as_shown(r)
+    s = waste_log_text(shown['contents']) if is_waste(r) and shown.get('contents') else contents_text(shown)
+    return s + '; ' + r['label_mark'] if r.get('label_mark') else s
 
 
 def where_text(r):

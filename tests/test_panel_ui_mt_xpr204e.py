@@ -1355,7 +1355,7 @@ class Sweep(unittest.TestCase):
         self.assertEqual(len(r.val('task.current')['results']), 1)
         r.tap('act_more')
         r.ov('Start adjustment')                                                     # A's second adjustment: B unplugs the balance
-        r.call(B, 'power.set', enabled=False)                                        # physical (lead clarification 10-19): never refused
+        r.call(B, 'power.set', enabled=False)                                        # physical (clarification 10-19): never refused
         self.assertIsNone(r.h._instances[INST]['device']['procedure'])               # the procedure is lost as at a power loss
         r.call(r.A, 'power.set', enabled=True)
         r.step(12)
@@ -1392,6 +1392,22 @@ class Sweep(unittest.TestCase):
         self.assertEqual([m['text'] for m in r.val('device.messages') if m['key'] == 'fault'], ['Pairing error.'])
         r.call(r.E, 'fault.clear')
         self.assertFalse([m for m in r.val('device.messages') if m['key'] == 'fault'])
+
+
+class FixRoundH(unittest.TestCase):
+    def test_standby_refuses_tare_like_the_terminal(self):
+        # round H (2026-10-27): in standby (display dark, manual p.28) the direct tare / zero / unit / filter are refused like the terminal
+        r = Rig()
+        r.call(r.A, 'standby.set', active=True)
+        for cap, args in (('balance.tare', {}), ('balance.zero', {}), ('balance.set_display_unit', {'unit': 'g'})):
+            e = r.call(r.A, cap, expect='rejected', **args)['error']
+            self.assertEqual(e['code'], 'PRECONDITION_FAILED')
+            self.assertIn('standby', e['message'])
+        self.assertTrue(r.val('device.standby'))
+        self.assertIsNotNone(r.call(r.A, 'balance.reading'))                    # the weighing cell stays on: a reading is answered
+        r.call(r.A, 'standby.set', active=False)
+        r.call(r.A, 'balance.tare')
+        self.assertEqual(rt.XPR204E_ASSET_VERSION, '1.3.4')
 
 
 class EvidenceAndContract(unittest.TestCase):
@@ -1498,5 +1514,11 @@ def define_weight(r, name, wid, nominal, klass):
     return next(w['id'] for w in r.val('test_weights.list') if w['name'] == name)
 
 
+import sys as _sys_r4
+from pathlib import Path as _Path_r4
+_sys_r4.path.insert(0, str(_Path_r4(__file__).resolve().parent))
+from mass_budget_r4_check import mass_budget_case
+class XprMassBudgetR4(mass_budget_case('assets/basic40_batch02/t4_measure/mt_xpr204e','outputs/basic40_batch02/t4_measure/mt_xpr204e',documented_kg=8.6)):
+ pass   # geometry (2026-10-27): XPR204E URDF total = documented 8.6 kg (housing takes the rest)
 if __name__ == '__main__':
     unittest.main()

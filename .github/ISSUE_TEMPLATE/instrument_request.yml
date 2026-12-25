@@ -1,5 +1,5 @@
 name: Instrument request
-description: Ask for an instrument from your lab to be added to ChemLab-Assets
+description: Ask for an instrument from your lab to be added to ChemLab
 title: "[Instrument request] <maker> <model>"
 labels: ["instrument request"]
 body:

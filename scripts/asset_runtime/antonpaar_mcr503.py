@@ -149,7 +149,7 @@ slot('model.fault',nullable(TEXT),'1','本构、温度或量程故障')
 # Approximate: no MCR 503 / xx3 instruction manual is saved.  The status fields, the MCR menu, the head positions and Init / Zero / motor adjustment
 # follow the MCR 702e manual (related xx2 model, 'mcr p.N'); touch operation and guided tests follow the MCR brochure ('bro p.N') and the
 # manufacturer photo of the 503 screen (a guided-test step: 'k/N', step name, instruction, SKIP, ABORT, live curve with tolerance limits).
-ASSET_VERSION='1.3.0';SERIAL='MCR503-0001'
+ASSET_VERSION='1.3.2';SERIAL='MCR503-0001'   # 1.3.2 (2026-11-02): base front, deck, column collide at their visual profiles (collision only); 1.3.1 (2026-10-28): host_load_world_sample / host_trim_world_sample
 LIFT_GAP=.08;HEAD_STEP_M=.001;BOOT_S=6.;INIT_S=5.;MOTOR_ADJUST_S=60.;CLOCK0_MIN=8*60
 MCR_SETTINGS={'connection':(enum(['Ethernet','USB','RS 232']),'Ethernet'),'status_information':(enum(['OFF','ON','Air Pressure']),'ON'),
  'motion_warning':(BOOL,True),'show_temperature':(BOOL,True),'error_warning':(BOOL,True),
@@ -221,6 +221,45 @@ class AntonpaarMcr503Runtime:
         return AntonpaarMcr503Session(self,principal_id)
     def describe(self):return export_antonpaar_mcr503_contract_metadata()
     def _moving(self):return abs(self.gap-self.target_gap)>1e-12
+    # ---- 1.3.1 (world bridge): a sample from the trusted host's material model instead of a library record
+    WORLD_T_WINDOW_K=1.0      # a world sample's viscosity is known within its data's temperature span plus this margin (no wider extrapolation)
+    @staticmethod
+    def world_eta(points,T):
+        """Newtonian viscosity (Pa s) at T of a world sample from its (T_K, eta_Pa_s) points: ln(eta) linear in 1/T (Andrade) between the
+        neighbouring points, the end segments within WORLD_T_WINDOW_K beyond the data; one point = that value within the window; None outside."""
+        pts=sorted(points);w=AntonpaarMcr503Runtime.WORLD_T_WINDOW_K
+        if not pts or T<pts[0][0]-w-1e-9 or T>pts[-1][0]+w+1e-9:return None
+        if len(pts)==1:return float(pts[0][1])
+        for (T0,e0),(T1,e1) in zip(pts,pts[1:]):
+            if T<=T1 or (T1,e1)==pts[-1]:
+                f=(1/T-1/T0)/(1/T1-1/T0);return float(math.exp(math.log(e0)+f*(math.log(e1)-math.log(e0))))
+        return float(pts[-1][1])
+    def host_load_world_sample(self,volume_m3,density_kg_m3,heat_capacity_j_kg_k,viscosity_points,label='world sample',evidence=''):
+        """Trusted host only (1.3.1, world bridge): put a Newtonian liquid on the lower plate (head up, same checks as sample.load)
+        whose viscosity follows the host's (T, eta) points (``world_eta``); acquisition.start takes the viscosity at the plate temperature
+        then (REFERENCE_TEMPERATURE_RANGE outside the data).  The evidence string is kept as the measurement's template source."""
+        pts=[(float(T),float(e)) for T,e in viscosity_points]
+        if not pts or any(not (math.isfinite(T) and math.isfinite(e) and T>0 and e>0) for T,e in pts):raise ActionRejected('INVALID_ARGUMENT')
+        for v_ in (volume_m3,density_kg_m3,heat_capacity_j_kg_k):
+            if isinstance(v_,bool) or not isinstance(v_,(int,float)) or not math.isfinite(v_) or v_<=0:raise ActionRejected('INVALID_ARGUMENT')
+        if not self.plant or not self.geometry or self.sample or self._moving() or self.gap<.079999 or self.phase=='running':raise ActionRejected('PRECONDITION_FAILED')
+        if not .0001<=volume_m3/(math.pi*self.geometry['radius_m']**2)<=.005:raise ActionRejected('SAMPLE_VOLUME')
+        a=dict(SAMPLE_EXAMPLE,reference_id='world:'+str(label),volume_m3=float(volume_m3),density_kg_m3=float(density_kg_m3),
+               heat_capacity_j_kg_k=float(heat_capacity_j_kg_k),constitutive_model='newtonian',accept_engineering_rheology=True)
+        eta=self.world_eta(pts,self.temperature) or pts[0][1]
+        self.sample=dict(a,eta=eta,reference_k=self.temperature,eta_points=pts);self.reference=dict(source='world ledger: '+str(evidence),viscosity_Pa_s=eta,reference_temperature_K=self.temperature,world=True)
+        self.mass_loaded+=self._mass();self.volume_loaded+=a['volume_m3'];self.loaded_heat+=self._mass()*a['heat_capacity_j_kg_k']*(self.temperature-self.plant['ambient_k'])
+        self.stress=self.torque=self.elastic=0.;self.revision+=1
+        return {'loaded':True}
+    def host_trim_world_sample(self,volume_m3):
+        """Trusted host only (1.3.1): the operator trims the sample to ``volume_m3`` (the excess squeezed out at the rim when the head comes
+        down to the gap is wiped off): the removed mass, volume and heat leave the instrument's ledgers.  Not while measuring."""
+        if not self.sample or self.phase=='running':raise ActionRejected('PRECONDITION_FAILED')
+        if isinstance(volume_m3,bool) or not isinstance(volume_m3,(int,float)) or not 0<volume_m3<=self.sample['volume_m3']+1e-15:raise ActionRejected('INVALID_ARGUMENT')
+        dv=self.sample['volume_m3']-float(volume_m3);dm=dv*self.sample['density_kg_m3']
+        self.mass_removed+=dm;self.volume_removed+=dv;self.removed_heat+=dm*self.sample['heat_capacity_j_kg_k']*(self.temperature-self.plant['ambient_k'])
+        self.sample['volume_m3']=float(volume_m3);self.revision+=1
+        return {'volume_m3':self.sample['volume_m3']}
     def _mass(self):return self.sample['density_kg_m3']*self.sample['volume_m3'] if self.sample else 0.
     def _capacity(self):return self.plant['plate_capacity_j_k']+(self._mass()*self.sample['heat_capacity_j_kg_k'] if self.sample else 0.)
     def _indicated_torque(self,torque,mode=None):
@@ -294,7 +333,7 @@ class AntonpaarMcr503Runtime:
     def _guard(self,k,a):
         """Caller rules of the sessions, for a direct call and for the command a panel gesture calls alike (the session sets _caller): an agent may
         not stop or read the result of another caller's measurement, nor abort, confirm or skip another caller's guided test.  The rear main power
-        switch (power.set) is a hard switch: never refused, the instrument reacts as to a power loss (lead rule 2026-10-19)."""
+        switch (power.set) is a hard switch: never refused, the instrument reacts as to a power loss (rule 2026-10-19)."""
         c=self._caller
         if c is None or self._principals.get(c)!='agent':return
         op_owner=self._owners.get(self.operation_id) if self.operation_id else None;t=self.dev['test'];t_owner=t.get('owner') if t else None
@@ -367,6 +406,10 @@ class AntonpaarMcr503Runtime:
         elif capability=='acquisition.start':
             if not self.power or not self.plant or not self.geometry or not self.sample or self._moving():raise ActionRejected('PRECONDITION_FAILED')
             if abs(self.gap-self.sample['volume_m3']/(math.pi*self.geometry['radius_m']**2))>1e-9:raise ActionRejected('GAP_FILL_MISMATCH')
+            if self.sample.get('eta_points'):                                 # 1.3.1 world sample: its viscosity at the plate temperature now
+                eta=self.world_eta(self.sample['eta_points'],self.temperature)
+                if eta is None:raise ActionRejected('REFERENCE_TEMPERATURE_RANGE')
+                self.sample['eta']=eta;self.sample['reference_k']=self.temperature;self.reference['viscosity_Pa_s']=eta;self.reference['reference_temperature_K']=self.temperature
             if abs(self.temperature-self.sample['reference_k'])>self.method['temperature_tolerance_k'] or abs(self.target-self.sample['reference_k'])>self.method['temperature_tolerance_k']:raise ActionRejected('REFERENCE_TEMPERATURE_RANGE')
             if self.method['mode']=='oscillation' and self.sample['constitutive_model']=='herschel_bulkley':raise ActionRejected('HB_OSCILLATION_UNSUPPORTED')
             angular_speed=(self.method['shear_rate_s_inv'] if self.method['mode']=='rotation' else self.method['strain_amplitude']*2*math.pi*self.method['frequency_hz'])*self.gap/self.geometry['radius_m']

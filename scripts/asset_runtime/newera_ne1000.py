@@ -75,7 +75,7 @@ RATE_FUNCS = ('RAT', 'FIL', 'INC', 'DEC')
 UNIT_FACTOR = {'UM': 1e-9 / 60.0, 'MM': 1e-6 / 60.0, 'UH': 1e-9 / 3600.0, 'MH': 1e-6 / 3600.0}
 KEYS = ['up1', 'up2', 'up3', 'up4', 'rate', 'volume', 'diameter', 'direction', 'start']
 ARROWS = KEYS[:4]
-ASSET_VERSION = '1.2.1'
+ASSET_VERSION = '1.2.3'
 # front-panel firmware (1.1.0; manual 6.4-6.13, 8, 9.1-9.2): the program functions in keypad order with their LCD names, operational trigger
 # settings (FUN TRG <n> numbering; Et / bt only inside a program), baud rates, communications modes and the documented default program
 FUNC_KEYPAD = [('RAT', 'rAtE'), ('FIL', 'FILL'), ('INC', 'InCr'), ('DEC', 'dECr'), ('STP', 'StoP'), ('JMP', 'JP:'), ('PRI', 'Pr:In'), ('PRL', 'Pr:'),
@@ -547,7 +547,7 @@ class NeweraNe1000Runtime:
             raise ActionRejected('ALARM_ACTIVE')
 
     def _guard_run(self):
-        """Lead rule 10-19 (1.2.0): an agent may not stop, pause, resume, reset or change (rate, direction, trigger override, sub-program, settings
+        """rule 10-19 (1.2.0): an agent may not stop, pause, resume, reset or change (rate, direction, trigger override, sub-program, settings
         that cancel a pause) another agent's Pumping Program while it operates or is paused - from the keypad, RS-232 or a direct call alike, because
         all of them run with the session caller in _caller.  TTL inputs (external equipment, acted on by the host clock), the evaluator and unowned
         runs are not restricted.  1.2.1: the rear power switch (and power.set / power.toggle, which model it) is a hard switch - a physical action
@@ -3098,7 +3098,7 @@ def _sampling_text(k):
 OWNER_GUARDED = {'keypad.press', 'keypad.hold', 'keypad.chord', 'rate.set', 'volume.set', 'direction.set', 'phase.select',
                  'phase.set_function', 'program.clear', 'pump.run', 'pump.stop', 'pump.purge', 'volume.clear', 'setup.configure', 'serial.send', 'serial.safe_mode',
                  'syringe.set_diameter', 'program.edit', 'program.entry_lockout', 'program.load_default', 'program.subprogram', 'network.address',
-                 'ttl.override_trigger', 'volume.set_units', 'direction.sticky', 'panel.press'}   # 1.2.0 run-owner rule (_guard_run); 1.2.1: not the power switch
+                 'ttl.override_trigger', 'volume.set_units', 'direction.sticky', 'panel.press'}   # 1.2.0 run-rule (_guard_run); 1.2.1: not the power switch
 
 
 def _errors_of(k):

@@ -31,6 +31,7 @@ import re
 from pathlib import Path
 
 PROTOCOL_VERSION = "1.0.0"
+ASSET_VERSION = '1.0.3'   # 1.0.3 (2026-11-10): flask joints raised (seat 1.175 -> 1.295 m, a labelled assumption; geometry and port position only, no runtime behaviour change); 1.0.2 (2026-11-01): cabinet door hinges without joint friction, hinge damping 10 N.m.s/rad (joint data only); 1.0.1 (2026-10-28): trusted host host_set_column_load (column history of a lab)
 ASSET_TYPE_ID = "instrument.inert_puresolvmd"
 CATALOG_ID = "CHEM-200"
 ROOT = Path(__file__).resolve().parents[2]
@@ -1004,6 +1005,24 @@ class InertPuresolvmdRuntime:
         self._event('maintenance', 'SPARGE', f'第{channel}储罐鼓泡除氧{duration_s / 60:.0f} min')
         return dict(channel=channel, until_s=c['keg']['sparge_until'])
 
+    def host_set_column_load(self, *, channel, load_fraction, evidence=''):
+        """Trusted host (1.0.1, chemlab world): the history of a lab's columns - both drying columns of a channel already hold
+        load_fraction of their water capacity (the solvent they have dried since they were replaced; the UCD SOP records the volumes
+        to estimate when they need replacing).  The water put on the columns counts as initial water of the channel's ledger (the
+        ledger closes as before).  Not with a flask dispensing on the channel."""
+        self._need_plant()
+        c = self._ch(channel)
+        if isinstance(load_fraction, bool) or not isinstance(load_fraction, (int, float)) or not 0.0 <= load_fraction <= 1.0:
+            raise ActionRejected('INVALID_ARGUMENT')
+        if c['valve'] == 'dispense':
+            raise ActionRejected('VALVE_NOT_CLOSED')
+        col = c['col']
+        new = [load_fraction * col['cap'][i] for i in range(2)]
+        self.led['ch'][channel - 1]['initial_water_kg'] += sum(new) - sum(col['load'])
+        col['load'] = new
+        self._event('maintenance', 'COLUMN_HISTORY', f'第{channel}路纯化柱负荷设为{load_fraction:.0%}（宿主声明的使用历史）')
+        return dict(channel=channel, load_fraction=load_fraction, evidence=evidence)
+
     def _cmd_column_replace(self, channel):
         self._need_plant()
         c = self._ch(channel)
@@ -1165,7 +1184,7 @@ class InertPuresolvmdSession:
                 c['execution']['completion_state_ids'] = [x for x in c['execution']['completion_state_ids'] if x in slots]
             for m in meta['mechanisms'].values():
                 m['state_ids'] = [x for x in m['state_ids'] if x in slots]
-        return dict(protocol_version=PROTOCOL_VERSION, asset_type_id=ASSET_TYPE_ID, asset_version='1.0.0', capabilities=caps, state_slots=slots)
+        return dict(protocol_version=PROTOCOL_VERSION, asset_type_id=ASSET_TYPE_ID, asset_version=ASSET_VERSION, capabilities=caps, state_slots=slots)
 
     def read(self, *, instance_id, state_ids=None):
         self._target(instance_id)

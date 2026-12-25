@@ -2,10 +2,12 @@
 from pathlib import Path
 import copy,json,math,importlib.util
 import numpy as np
-PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.1.1';SLUG='surface_dvsresolution';CATALOG_ID='CHEM-123';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.1.6';SLUG='surface_dvsresolution';CATALOG_ID='CHEM-123';ASSET_TYPE_ID='instrument.'+SLUG  # 1.1.6 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); 1.1.5 (2026-11-02): balance dome cover collides as 8 tiers (collision only)
 ROOT=Path(__file__).resolve().parents[2];ASSET=ROOT/'assets/expansion_batch03/t4_measure'/SLUG
 R=8.31446261815324;PREF=101325.;TREF=273.15;NREF=PREF/(R*TREF);MW=.0180153;MN=.0280134;DT=.1
 class ActionRejected(ValueError):pass
+def _rejected(code,message):
+ e=ActionRejected(code);e.message=message;return e
 def number(unit='1',lo=None,hi=None):
  s={'type':'number','x-unit':unit}
  if lo is not None:s['minimum']=lo
@@ -156,6 +158,8 @@ class SurfaceDvsresolutionRuntime:
   if self.door or max(self.chamber,self.reference_lower,self.cap)>1e-9:raise ActionRejected('CHAMBER_OPEN')
  def _access(self):
   if not self.door or self.chamber<.12 or self.gas_enabled or self.temperature>313.15:raise ActionRejected('SAMPLE_ACCESS')
+ def _powered(self):
+  if not self.power:raise _rejected('NOT_READY','switched off: switch it on (power.set enabled true) before changing its set points (fix, 2026-10-26)')   # 1.1.2
  def _humidity(self,rh,temperature):
   if rh>0 and temperature>333.15:raise ActionRejected('UNSUPPORTED_HIGH_TEMPERATURE_HUMIDITY')
   if not 0<=rh<=.98 or rh*saturation_pressure(temperature)>=self.plant['pressure_pa']:raise ActionRejected('HUMIDITY_RANGE')
@@ -256,13 +260,15 @@ class SurfaceDvsresolutionRuntime:
    self.dry_stock=a['amount_mol'];self.dry_loaded+=self.dry_stock;return {'loaded':True}
   if k=='thermal.set_temperature':
    if not self.plant:raise ActionRejected('NOT_READY')
+   self._powered()
    self._humidity(self.rh_target,a['temperature_k']);self.target=a['temperature_k'];return a
   if k in ('humidity.set','vapor.set_pressure'):
    if not self.plant:raise ActionRejected('NOT_READY')
+   self._powered()
    rh=a['relative_humidity'] if k=='humidity.set' else a['pressure_pa']/saturation_pressure(self.target);self._humidity(rh,self.target);self.branch='desorption' if rh<self.rh_target-1e-12 else 'adsorption';self.rh_target=rh;return {'relative_humidity':rh}
   if k=='gas.set_flow':
    if not self.plant or a['reference_m3_s']>self.plant['max_flow_ref_m3_s']:raise ActionRejected('FLOW_RANGE')
-   self.flow_target=a['reference_m3_s'];return a
+   self._powered();self.flow_target=a['reference_m3_s'];return a
   if k=='gas.open':
    if a['enabled']:
     self._ready();self._sealed();self._humidity(self.rh_target,self.target)
@@ -345,6 +351,28 @@ class SurfaceDvsresolutionRuntime:
    else:
     if not self.rows or self.rows[-1]['time_s']!=self.time_s:self._observe()
     self._finish('succeeded')
+ # ---------------------------------------------------------------- material world (2026-10-28, asset 1.1.3): material-world samples
+ def load_world_sample(self,*,dry_mass_kg,initial_water_kg,relative_humidity,uptake_kg_kg,temperature_k,form='powder',sorption_tau_s=60.,desorption_tau_s=60.,sorption_heat_j_kg=2.44e6,label='',source='',desorption_relative_humidity=None,desorption_uptake_kg_kg=None):
+  """Trusted host entry (2026-10-28, asset 1.1.3): a solid made in the material world on the sample pan, with its TRUE water
+  sorption equilibrium at temperature_k (relative_humidity ascending in 0..1, uptake_kg_kg = kg water per kg dry solid; optional
+  desorption branch) - the curve the host computes from cited data (deliquescence humidity, solution water activity, surface film) -
+  in place of sample.load (which takes library isotherms only).  The equilibrium, transport and balance behave exactly as for a
+  library record ('accept_reversible_reference' when no desorption branch is given).  Same access rules as sample.load (door open,
+  chamber lowered, gas off, cool; balance capacity).  Refused calls change nothing."""
+  validate(number('kg',1e-9,1e-3),dry_mass_kg);validate(number('kg',0,1e-3),initial_water_kg);validate(number('K',273.16,333.15),temperature_k);validate(enum(['powder','film']),form)
+  for v in (sorption_tau_s,desorption_tau_s):validate(number('s',.001,1e7),v)
+  validate(number('J/kg',0,3e6),sorption_heat_j_kg);validate(TEXT,label);validate(TEXT,source)
+  values={'relative_humidity':[float(x) for x in relative_humidity],'uptake_kg_kg':[float(y) for y in uptake_kg_kg]}
+  if desorption_relative_humidity is not None:values.update(desorption_relative_humidity=[float(x) for x in desorption_relative_humidity],desorption_uptake_kg_kg=[float(y) for y in desorption_uptake_kg_kg])
+  rec=dict(name=label or 'material world sample',material_group='material_world',runtime_usable=True,kind='material_world_model',values=values,conditions=dict(temperature_k=float(temperature_k),basis='kg water per kg dry solid'),source=dict(source_id='material_world',url=source or 'material world sample'),evidence=dict(level='material world sample (trusted host load_world_sample)'))
+  curve(rec,'adsorption')
+  if desorption_relative_humidity is not None:curve(rec,'desorption')
+  if self.phase=='running':raise ActionRejected('BUSY')
+  self._access()
+  if not self.plant or self.sample:raise ActionRejected('SAMPLE_PRESENT')
+  if dry_mass_kg+initial_water_kg+self.plant['pan_mass_kg']>1e-3:raise ActionRejected('BALANCE_CAPACITY')
+  a=dict(reference_id='material_world',form=form,dry_mass_kg=float(dry_mass_kg),initial_water_kg=float(initial_water_kg),accept_engineering_kinetics=True,accept_reversible_reference=desorption_relative_humidity is None,sorption_tau_s=float(sorption_tau_s),desorption_tau_s=float(desorption_tau_s),sorption_heat_j_kg=float(sorption_heat_j_kg))
+  self.sample=a;self.reference=rec;self.water=a['initial_water_kg'];self.water_loaded+=self.water;self.solid_loaded+=a['dry_mass_kg'];self.revision+=1;return {'loaded':True}
  def step(self,dt_s):
   validate(number('s',0,3600),dt_s);total=self._remainder+dt_s;n=int((total+1e-12)/DT);self._remainder=total-n*DT
   for _ in range(n):self._ticks+=1;self.time_s=self._ticks*DT;self._tick()
@@ -381,7 +409,7 @@ class SurfaceDvsresolutionSession:
    result=h.invoke(capability_id,**arguments);operation=result.get('operation_id') if capability_id=='acquisition.start' else None
    if operation:h._owners[operation]=self._principal
    response=dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=operation,status='accepted' if operation else 'succeeded',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result=result,observations={},error=None);h._requests[key]=(digest,copy.deepcopy(response));return response
-  except ActionRejected as exc:return dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=None,status='unsupported' if str(exc)=='UNSUPPORTED' else 'rejected',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result={},observations={},error=dict(code=str(exc),message=str(exc),retryable=False,side_effects='none'))
+  except ActionRejected as exc:return dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=None,status='unsupported' if str(exc)=='UNSUPPORTED' else 'rejected',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result={},observations={},error=dict(code=str(exc),message=getattr(exc,'message',str(exc)),retryable=False,side_effects='none'))
  def write(self,*,instance_id,state_id,value,request_id):
   self._target(instance_id);entry=SLOTS.get(state_id)
   if not entry or not entry['write']:raise ActionRejected('ACCESS_DENIED')

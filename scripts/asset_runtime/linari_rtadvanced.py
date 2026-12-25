@@ -12,7 +12,7 @@ import copy, hashlib, importlib.util, json, math, tempfile
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-SLUG='linari_rtadvanced'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-059'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.1.2'
+SLUG='linari_rtadvanced'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-059'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.1.6'  # 1.1.6 (2026-11-02): ceiling LED strips / door frame bars instead of bounding slabs (collision only); 1.1.5 (2026-11-02): front door hinge damping 2.5 N.m.s/rad (URDF / Matterix scene only)
 ASSET_DIR=ROOT/'assets/expansion_batch04/t5_automation/linari_rtadvanced'
 TEMPLATE_REL='assets/reactions/linari_rtadvanced_fiber_library/templates.json'
 BOOL={'type':'boolean'}; TEXT={'type':'string'}
@@ -165,7 +165,7 @@ for _k,_d in PANEL_CAPS.items():
         [] if _d['kind']=='query' else _PANEL_FX)
 
 RUN_GUARDED=('acquisition.stop','hv.set','climate.set','climate.set_targets')   # foreign running job: refused for agents (the main switch, power.set /
-# power.toggle, is a hard switch: never refused, switching off stops the job as a power loss; 1.1.2, lead rule 10-19)
+# power.toggle, is a hard switch: never refused, switching off stops the job as a power loss; 1.1.2, rule 10-19)
 class LinariRtadvancedRuntime:
     def __init__(self,instance_id='rtadvanced_01'):
         self.instance_id=instance_id;self.templates={r['substance_id']:r for r in json.loads((ROOT/TEMPLATE_REL).read_text())['templates']}
@@ -215,6 +215,7 @@ class LinariRtadvancedRuntime:
     def invoke(self,capability_id,**a):
         if capability_id not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
         validate(CAPS[capability_id][0],a)
+        if capability_id in ('climate.set_targets',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (contract precondition power.enabled)
         r=self._apply(capability_id,a)
         if CAPS[capability_id][4]!='query':self.revision+=1
         return copy.deepcopy(r)
@@ -245,6 +246,17 @@ class LinariRtadvancedRuntime:
     def _detail(k,a,r):
         def f(v):return '/'.join(f(x) for x in v) if isinstance(v,list) else (f'{v:.6g}' if isinstance(v,float) else str(v))
         return ', '.join(f'{x}={f(v)}' for x,v in a.items())[:120]
+    def world_set_field_enhancement(self,field_enhancement,note=''):
+        """Trusted host entry (1.1.4, chemlab material world; not a capability): the field enhancement at the needle tip of the jet
+        criterion (stress ratio = eps0 (beta V / gap)^2 / (2 gamma / r_needle) >= 1, plant value).  The plant value is a host assumption; with the
+        example 30 the fibre library's own anchors - PVP in ethanol at 10-15 kV and 10-15 cm (Mahdian et al. 2025 compilation) - would only
+        drip.  The host sets the value its solutions' anchors imply.  Refused while the high voltage is on, the drum turns or a job runs (BUSY)
+        or without the plant (PRECONDITION_FAILED); 1-1000 (INVALID_ARGUMENT); a refusal changes nothing."""
+        if not self.plant:raise ActionRejected('PRECONDITION_FAILED')
+        if not self._safe():raise ActionRejected('BUSY')
+        validate(number('1',1,1000),field_enhancement)
+        self.plant=dict(self.plant,field_enhancement=float(field_enhancement));self.revision+=1
+        return dict(field_enhancement=self.plant['field_enhancement'])
     def _invoke(self,k,a):
         if k=='reference.lookup':
             r=self.templates.get(a['substance_id'])

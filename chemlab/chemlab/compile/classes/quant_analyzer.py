@@ -283,7 +283,7 @@ class QuantAnalyzerAdapter(ClassAdapter):
                               'time': Opt('sample time per cup (default 60 s)', kind='duration', metavar='TIME'),
                               'wash': Opt('wash time between cups (default 30 s)', kind='duration', metavar='TIME')}}.get(mm.get('style'), {}))
         mex = {'slots': 'chemlab run INST measure --slot 5 --wait', 'sequence': 'chemlab run INST measure --slots 1,2,3 --wait',
-               'acquisition': 'chemlab run INST measure --time 10min', 'run': 'chemlab run INST measure --cups S:22:baseline,S:1:calibrant,A:1:sample --wait'
+               'acquisition': 'chemlab run INST measure --time 15min', 'run': 'chemlab run INST measure --cups S:22:baseline,S:1:calibrant,A:1:sample --wait'
                }.get(mm.get('style'), 'chemlab run INST measure --wait')
         return {
             'source': Verb('source', 'switch the excitation source on or off (plasma, flame, filament, ion source, carrier gas, lamp)',

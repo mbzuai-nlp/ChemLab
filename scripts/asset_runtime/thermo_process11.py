@@ -10,7 +10,7 @@ import copy, importlib.util, json, math
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-SLUG='thermo_process11'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-057'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.4.1'
+SLUG='thermo_process11'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-057'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.4.5'   # 1.4.5 (2026-11-02): the receiving area 7 mm further out (geometry / scene only); 1.4.4 (2026-11-02): the receiving area is a marker plate on the bench under the die nozzle (geometry / slot only)
 TEMPLATE_REL='assets/reactions/thermo_process11_extrusion_library/templates.json'
 BOOL={'type':'boolean'}; TEXT={'type':'string'}
 
@@ -369,9 +369,43 @@ class ThermoProcess11Runtime:
             degradation_onset_k=r.get('degradation_onset_k'),accept_uncalibrated_newtonian=True,parameter_evidence=ev)
         self.initial=[a['mass_kg'],0.];self.hopper=self.initial.copy()
         return {'configured':True,'parameter_evidence':ev}
+    def world_load_material(self,reference_id,mass_kg,density_kg_m3=None,heat_capacity_j_kg_k=None):
+        """Trusted host entry (1.4.3, chemlab material world; not a capability): the feeder hopper is filled with powder.  The
+        same library material (reference_id) as the one loaded is added to the hopper at any time (operating manual, Feeder Overview
+        PDF p.100-101: 'refill the feeder hopper to continue processing', the Refill Feeder button); another material (or the first one after the default lab's example) needs the drive stopped and the
+        barrel empty (BUSY / PRECONDITION_FAILED: run it empty or material.clear first), and the hopper's remaining powder goes back to the
+        host.  material.load_reference takes one material per instance and resets the material ledger; this entry keeps the ledger
+        (what was extruded, collected or wasted stays).  mass_kg 0 = empty hopper (another material: no material loaded).  density /
+        heat capacity are needed when the library record has none (as material.load_reference).  A refusal changes nothing."""
+        if isinstance(mass_kg,bool) or not isinstance(mass_kg,(int,float)) or not math.isfinite(mass_kg) or not 0<=mass_kg<=.05:raise ActionRejected('INVALID_ARGUMENT')
+        if not self.plant:raise ActionRejected('PRECONDITION_FAILED')
+        same=self.material is not None and self.material.get('reference_id')==reference_id
+        if same:
+            if mass_kg>0:
+                self.hopper[0]+=mass_kg;self.initial[0]+=mass_kg;self.revision+=1
+            return dict(loaded=True,added_kg=mass_kg,hopper_kg=sum(self.hopper))
+        self._idle()
+        if any(sum(z)>1e-12 for z in self.zones):raise ActionRejected('PRECONDITION_FAILED')
+        keep=[self.initial[j]-self.hopper[j] for j in range(2)]
+        old=(copy.deepcopy(self.material),list(self.initial),list(self.hopper))
+        self.material=None;self.hopper=[0.,0.]
+        if mass_kg<=0:
+            self.initial=keep;self.revision+=1
+            return dict(loaded=False,hopper_kg=0.)
+        a={'reference_id':reference_id,'mass_kg':mass_kg,'accept_uncalibrated_newtonian':True}
+        r=self.templates.get(reference_id) or {}
+        if density_kg_m3 is not None and (r.get('density') or {}).get('value_kg_m3') is None:a['density_kg_m3']=density_kg_m3
+        if heat_capacity_j_kg_k is not None and (r.get('heat_capacity') or {}).get('value_j_kg_k') is None:a['heat_capacity_j_kg_k']=heat_capacity_j_kg_k
+        try:
+            validate(LOAD_REF,a);out=self._load_reference(a)
+        except ActionRejected:
+            self.material,self.initial,self.hopper=old;raise
+        self.initial=[keep[0]+mass_kg,keep[1]];self.revision+=1
+        return dict(out,loaded=True,hopper_kg=mass_kg)
     def invoke(self,capability,**a):
         if capability not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
         validate(CAPS[capability][0],a);c=capability
+        if capability in ('drive.set_speed', 'feed.set_rate', 'die.set_temperature') and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (contract precondition power.enabled)
         if c in PANEL_CAPS:return self._panel_cmd(c,a)
         if c in APP_CAPS:
             r=self._app_invoke(c,a);self._app_sync();self.revision+=1;return r

@@ -210,4 +210,46 @@ class TestPolarimetry(unittest.TestCase):
   r=configured();meta=export_jasco_p4200_contract_metadata();cap=meta['capabilities']['thermal.set_temperature'];immediate={e['state_id'] for e in cap['state_effects'] if e['timing']=='immediate'};later={e['state_id'] for e in cap['state_effects'] if e['timing']=='on_step'}
   before=r.read('evaluator');r.invoke('thermal.set_temperature',temperature_k=303.15);after=r.read('evaluator');self.assertLessEqual({k for k in before if before[k]!=after[k]},immediate);self.assertNotIn('thermal.temperature_k',immediate);self.assertNotIn('optics.analyzer_rad',immediate);self.assertNotIn('power.enabled',immediate)
   self.assertEqual(before['thermal.temperature_k'],after['thermal.temperature_k']);r.step(.1);self.assertNotEqual(r.temperature_k,before['thermal.temperature_k']);self.assertIn('thermal.temperature_k',later);self.assertIn('scan.raw_rotation_rad',meta['capabilities']['process.measure']['observes']);self.assertEqual(meta['capabilities']['process.measure']['state_effects'],[])
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled);
+    switched off they are refused with PRECONDITION_FAILED and nothing changes."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.jasco_p4200 import JascoP4200Runtime as _Rt, ActionRejected as _Rej
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.jasco_p4200 import JascoP4200Runtime as _Rt, ActionRejected as _Rej
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch03/t3_analytical/jasco_p4200/asset.contract.json').read_text())
+        h = _Rt()
+        for cap in ['thermal.set_temperature']:
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+
+
 if __name__=='__main__':unittest.main()
+
+
+class FixRoundJCell(unittest.TestCase):
+ """chemlab fix (2026-10-27, J2): the standard 10 x 100 mm cell (7.854 mL) can be registered full; the instrument measures whatever
+ solution cell is in the light path - an optically inactive solution measured as a sample reads about 0, a blank taken on an active
+ sample zeroes on its rotation (P-2000 iRM manual 4.4 / 4.5); the quartz plate keeps its own run kind."""
+ def test_full_standard_cell_registers(self):
+  r=configured()
+  self.assertAlmostEqual(CELL_MAX_VOLUME_M3,math.pi*.005**2*.1,places=15)
+  r.invoke('sample.register',**dict(SAMPLE_EXAMPLE,sample_id='full',volume_m3=7.85e-6))
+  with self.assertRaises(ActionRejected):r.invoke('sample.register',**dict(SAMPLE_EXAMPLE,sample_id='over',volume_m3=8e-6))
+ def test_inactive_solution_measured_as_sample_reads_zero(self):
+  b=dict(SAMPLE_EXAMPLE,sample_id='plain_water',kind='blank',template_id='',concentration_kg_m3=0.,quartz_angle_rad=None)
+  r=configured();swap(r,b);run(r,'sample')
+  self.assertEqual(r.phase,'succeeded');self.assertEqual(r.kind,'sample')
+  for p in r.points:self.assertLess(abs(math.degrees(p['rotation_rad'])),.002)       # P-4200 accuracy +/-0.002 deg below 1 deg
+ def test_blank_on_a_sample_cell_zeroes_on_its_rotation(self):
+  r=configured();run(r,'blank')                                            # the sucrose cell (SAMPLE_EXAMPLE) taken as the blank
+  self.assertEqual(r.phase,'succeeded')
+  r=configured(blank=False,quartz=False);swap(r,dict(QUARTZ_EXAMPLE,reference_temperature_k=SAMPLE_EXAMPLE['reference_temperature_k']))
+  with self.assertRaisesRegex(ActionRejected,'SAMPLE_KIND_MISMATCH'):r.invoke('acquisition.start',kind='sample')

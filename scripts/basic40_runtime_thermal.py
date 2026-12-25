@@ -587,7 +587,7 @@ def _b510_extend_metadata(meta, panel):
         eff = list({e['state_id']: dict(e, description_zh='面板动作调用的能力的效果：' + e['description_zh']) for c in called for e in caps[c]['state_effects']
                     if e['timing'] == 'immediate'}.values())
         panel_caps = _g02_panel_capabilities(p, "basic40_runtime_thermal.NaberthermL9Session.invoke(instance_id=..., capability_id='{}', arguments=..., request_id=...)", eff)
-    spec.update(controller_capabilities=controller, evaluator_capabilities=evaluator, panel_capabilities=panel_caps, asset_version='1.3.0')   # 1.2.1: sync fixes 2026-10-19; 1.3.0: B510 front 3D parts (2026-10-20)
+    spec.update(controller_capabilities=controller, evaluator_capabilities=evaluator, panel_capabilities=panel_caps, asset_version='1.3.1')   # 1.3.1 (2026-11-02): the scene collides through the URDF primitives (scene only); 1.2.1: sync fixes 2026-10-19; 1.3.0: B510 front 3D parts (2026-10-20)
     return meta
 
 
@@ -1867,7 +1867,7 @@ class NaberthermL9Session:
             return response
 
     def _checked(self, instance_id, inst, cap, args, request_id):
-        """Run ownership (lead rule 2026-10-19): the caller that starts a B510 program, the legacy program or the self-optimization owns it;
+        """Run ownership (rule 2026-10-19): the caller that starts a B510 program, the legacy program or the self-optimization owns it;
         another caller cannot stop, pause, jump or change it while it runs.  The furnace power switch is a hard switch (physical action, lead
         clarification 2026-10-19): power.set follows it and is never refused; the controller reacts as to a power failure (p.13, F p.47-48)."""
         s = inst["state"]
@@ -2402,7 +2402,7 @@ def _tf1_extend_metadata(meta, panel):
         effects = list({e['state_id']: dict(e, description_zh='面板动作调用的能力的效果：' + e['description_zh']) for c in called for e in caps[c]['state_effects']
                         if e['timing'] == 'immediate'}.values())
         panel_caps = _g02_panel_capabilities(p, "basic40_runtime_thermal.CarboliteTF1Session.invoke(instance_id=..., capability_id='{}', arguments=..., request_id=...)", effects)
-    meta.update(controller_capabilities=controller, evaluator_capabilities=evaluator, panel_capabilities=panel_caps, asset_version='1.3.0')   # 1.3.0: fault.inject / fault.clear (sync fixes 2026-10-19)
+    meta.update(controller_capabilities=controller, evaluator_capabilities=evaluator, panel_capabilities=panel_caps, asset_version='1.3.2')   # 1.3.0: fault.inject / fault.clear (sync fixes 2026-10-19)
     meta['limitations'] = meta['limitations'] + [
         '3016 controller functions behind the front panel: the 24-segment program with holdback, cycles and power-cycle recovery sets the working set point; '
         'the PV offset and the evaluator-only sensor error act on the displayed and controlled reading; a discrete PID (0.25 s samples on the host clock, held '
@@ -3146,9 +3146,9 @@ class CarboliteTF1Session:
             return response
 
     def _invoke_checked(self, instance_id, inst, capability, args, request_id):
-        """Run ownership (lead rule 2026-10-19): the caller that starts the program or the autotune owns it; another caller cannot change the
+        """Run ownership (rule 2026-10-19): the caller that starts the program or the autotune owns it; another caller cannot change the
         program mode, advance, edit the program or switch the autotune while it is active.  The instrument switch is a hard switch (physical
-        action, lead clarification 2026-10-19): power.set follows it and is never refused; the controller reacts as to a power loss (RECOV)."""
+        action, clarification 2026-10-19): power.set follows it and is never refused; the controller reacts as to a power loss (RECOV)."""
         s = inst['state']
         active = s['program.status']['mode'] in ('run', 'hold', 'end') or s['autotune.state']['enabled']
         guarded = capability in ('program.set_mode', 'program.advance', 'program.set_segment', 'program.configure', 'autotune.set')
@@ -3732,7 +3732,7 @@ def export_binder_vd56_metadata(panel=True):
     declared = {"pressure.program": {"availability": "declared", "visibility": "agent", "kind": "configuration", "description_zh": "压力程序未实现；需外接泵与控制系统配置，调用unsupported且不改状态",
         "input_schema": {"type": "object", "properties": {"steps": {"type": "array", "minItems": 1, "items": {"type": "object", "properties": {"pressure_Pa": {"type": "number", "exclusiveMinimum": 0, "x-unit": "Pa"}, "duration_s": {"type": "number", "exclusiveMinimum": 0, "x-unit": "s"}}, "required": ["pressure_Pa", "duration_s"], "additionalProperties": False}}}, "required": ["steps"], "additionalProperties": False},
         "output_schema": {"type": "object", "properties": {}, "additionalProperties": False}, "example_arguments": [{"steps": [{"pressure_Pa": 5000, "duration_s": 600}]}], "state_effects": [], "observes": [], "binding": None}}
-    return {"asset_types": {BINDER_VD56_ASSET_ID: {"catalog_id": "CHEM-012", "model": "BINDER VD 56", "asset_version": "1.3.0", "state_slots": slots, "capabilities": caps,   # 1.3.0: fault.inject / fault.clear
+    return {"asset_types": {BINDER_VD56_ASSET_ID: {"catalog_id": "CHEM-012", "model": "BINDER VD 56", "asset_version": "1.3.3", "state_slots": slots, "capabilities": caps,   # 1.3.3 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); 1.3.0: fault.inject / fault.clear; 1.3.1: refusals of door / valves name the cause (2026-10-26); 1.3.2: door hinge damping (E2 2026-11-02)
                                                    "controller_capabilities": controller, "evaluator_capabilities": evaluator, "panel_capabilities": panel_caps,
                                                    "declared_capabilities": declared, "parameters": _vd56_copy.deepcopy(BINDER_VD56_PARAMETERS)}},
         "host_capabilities": {"sim.step": {"kind": "simulation", "visibility": "trusted_host_only", "binding": "BinderVD56Runtime.step(dt_s)", "scope": "Every registered VD56 instance shares one host clock", "input_schema": {"type": "object", "properties": {"dt_s": {"type": "number", "minimum": 0, "maximum": 3600, "x-unit": "s"}}, "required": ["dt_s"], "additionalProperties": False}},
@@ -4192,7 +4192,7 @@ class BinderVD56Session(_VD56BaseSession):
             return self._envelope(instance_id, observations=observations)
 
     def _invoke_checked(self, inst, capability, args, request):
-        """Run ownership (lead rule 2026-10-19): the caller that starts a time / week program or the drying monitoring owns it; another caller
+        """Run ownership (rule 2026-10-19): the caller that starts a time / week program or the drying monitoring owns it; another caller
         cannot stop it or start another program over it, change its set points, temperature / pressure control, rinsing or special functions,
         import a configuration, or switch the chamber to standby while it runs.  Pulling the mains plug is a physical action and is not refused
         (sweep 2026-10-19): the chamber reacts as on a power failure (p.48)."""
@@ -4214,6 +4214,11 @@ class BinderVD56Session(_VD56BaseSession):
     def _invoke_body(self, inst, capability, args, request):
         host, s = self.__vd56_host, inst.state
         fail = lambda code, status="rejected": self._error(inst.instance_id, code, request, status)
+
+        def refuse(why):                        # 1.3.1 (fix round E7): PRECONDITION_FAILED with the cause and its remedy (static texts)
+            response = fail("PRECONDITION_FAILED")
+            response["error"]["message"] = why
+            return response
         if capability == "pressure.program": return fail("UNSUPPORTED", "unsupported")
         if capability.startswith("panel."): return self._panel_command(inst, capability, args, request)
         if capability in _VD56_RD4_CAPS: return self._rd4_invoke(inst, capability, args, request)
@@ -4229,14 +4234,24 @@ class BinderVD56Session(_VD56BaseSession):
             if not s["power.enabled"]: return fail("PRECONDITION_FAILED")
         elif capability == "scene.set_door":
             if not 0 <= value <= _vd56_math.radians(100): return fail("INVALID_ARGUMENT")
-            if value > 0 and (s["vacuum.valve_open"] or abs(s["pressure.pressure_pa"] - host.ambient_pressure_pa) > 100): return fail("PRECONDITION_FAILED")
+            if value > 0 and (s["vacuum.valve_open"] or abs(s["pressure.pressure_pa"] - host.ambient_pressure_pa) > 100):
+                return refuse("The door stays shut while the chamber is not at atmospheric pressure or the vacuum valve is open (manual 6.4.3, p.53: "
+                              "never open it by force while there is a vacuum). Vent first: pressure.set_control false ventilates the chamber "
+                              "(p.64), or set the pressure set-point to atmospheric (p.53).")
             if host.scene_adapter is None: return fail("UNSUPPORTED", "unsupported")
         elif capability == "vacuum.set_valve" and value:
-            if not s["vacuum.external_connected"] or s["door.angle_rad"] != 0 or s["vent.valve_open"]: return fail("PRECONDITION_FAILED")
-        elif capability == "vent.set_valve" and value and s["vacuum.valve_open"]: return fail("PRECONDITION_FAILED")
-        if capability != "scene.set_door" and not s["power.mains_connected"]: return fail("PRECONDITION_FAILED")   # controller without mains
-        if capability in ("vacuum.set_valve", "vent.set_valve") and (s["pressure.control_enabled"] or (value and s["functions.valves_closed"])): return fail("PRECONDITION_FAILED")
-        if capability in ("vacuum.set_valve", "vent.set_valve") and value and not s["power.enabled"]: return fail("PRECONDITION_FAILED")   # standby: all valves closed (p.49)
+            if not s["vacuum.external_connected"] or s["door.angle_rad"] != 0 or s["vent.valve_open"]:
+                return refuse("The vacuum valve opens only with the external vacuum connected, the door closed and the ventilation valve closed.")
+        elif capability == "vent.set_valve" and value and s["vacuum.valve_open"]: return refuse("Close the vacuum valve before opening the ventilation valve.")
+        if capability != "scene.set_door" and not s["power.mains_connected"]: return refuse("The controller has no mains power (power plug not connected).")
+        if capability in ("vacuum.set_valve", "vent.set_valve") and s["pressure.control_enabled"]:
+            return refuse("Pressure control is on: the controller drives the vacuum and ventilation valves (manual 6.4.1-6.4.2, p.52-53). "
+                          "Switch pressure control off (pressure.set_control false; the chamber is then ventilated, p.64) to work the valves by "
+                          "hand, or change the pressure set-point (atmospheric pressure vents the chamber).")
+        if capability in ("vacuum.set_valve", "vent.set_valve") and value and s["functions.valves_closed"]:
+            return refuse("The special function 'close all valves' is active; switch it off first.")
+        if capability in ("vacuum.set_valve", "vent.set_valve") and value and not s["power.enabled"]:
+            return refuse("The oven is in standby: all valves stay closed (manual p.49); switch it on first.")   # standby: all valves closed (p.49)
         output_key, sid = _VD56_CAP_RESULTS[capability]
         updates = {sid: value}
         if capability == "power.set" and not value:                         # standby (p.49): programs and drying end; all valves close, the pump socket is off
@@ -4525,7 +4540,7 @@ _JULABO_FAULTS = {
     1302: ('alarm', 'fix', 'pressure below the heating cut-off threshold'), 1305: ('alarm', 'fix', 'pump speed too low'),
     1427: ('warning', 'fix', 'condensation pressure warning threshold'), 1431: ('alarm', 'fix', 'compressor current below the minimum'),
 }
-# Remote interface (sweep 2026-10-19, lead rule 5; manual p.63, p.83-84: OUT commands only in remote control mode rOn): an agent session's direct
+# Remote interface (sweep 2026-10-19, rule 5; manual p.63, p.83-84: OUT commands only in remote control mode rOn): an agent session's direct
 # device commands stand for the USB interface and are refused (PRECONDITION_FAILED) while remote is off.  Reads, physical actions (power switch,
 # bath lid, flow lever, cut-off screw, flash drive), the remote switch itself (the operator's double-arrow chord), panel gestures (local keys) and
 # the evaluator are not gated.
@@ -4772,7 +4787,7 @@ def export_julabo_corio_cd200f_metadata(panel=True):
         'sim.configure_bath_fluid': {'kind': 'configuration', 'visibility': 'trusted_host_only', 'binding': 'JulaboCorioCD200FRuntime.configure_bath_fluid(instance_id, *, mass_kg, specific_heat_J_kg_K, heat_loss_W_K, lid_open_loss_W_K, initial_temperature_K, minimum_temperature_K, maximum_temperature_K, evidence)', 'description_zh': 'C=m*cp，仅浴液单节点假设；未包含未知槽体/样品热容。'},
         'sim.configure_circulation_boundary': {'kind': 'configuration', 'visibility': 'trusted_host_only', 'binding': 'JulaboCorioCD200FRuntime.configure_circulation_boundary(instance_id, *, connected, flow_rate_m3_s=None, pressure_rise_Pa=None, evidence)', 'description_zh': '显式外部运行点；无默认泵曲线、回路阻力或物料转移解算；拒绝同时取两个厂家极值。'},
     }
-    return {'asset_types': {JULABO_CORIO_CD200F_TYPE: {'catalog_id': 'CHEM-187', 'model': 'JULABO CORIO CD-200F 9012701.N1.03', 'asset_version': '1.2.0', 'state_slots': slots, 'capabilities': caps,   # 1.2.0: fault.inject / clear
+    return {'asset_types': {JULABO_CORIO_CD200F_TYPE: {'catalog_id': 'CHEM-187', 'model': 'JULABO CORIO CD-200F 9012701.N1.03', 'asset_version': '1.2.1', 'state_slots': slots, 'capabilities': caps,   # 1.2.0: fault.inject / clear
                                                        'evaluator_capabilities': evaluator_caps, 'panel_capabilities': panel_caps, 'parameters': params, 'declared_capabilities': {}}},
         'host_capabilities': host, 'trusted_scene_callback': 'scene_adapter(instance_id, updates): synchronous SI; bath_lid.angle_rad maps to bath_lid_joint about -X; no callback means scene command unsupported',
         'result_schema_scope': 'capability.output_schema validates response.result only',
@@ -4780,7 +4795,7 @@ def export_julabo_corio_cd200f_metadata(panel=True):
                         'Front-panel functions (manual 30001664.F): timer, cooling mode, power supply mode, autostart, remote mode, high temperature cut-off with alarm E14, one-point ATC, flow lever, data recording and black box on a simulated USB flash drive. Faults of the code table (p.76-80) that this configuration can show occur only by evaluator injection (fault.inject / fault.clear, _JULABO_FAULTS): alarms stop the control and need a restart (switch-off codes are cleared by at least 4 s off), the E1427 warning keeps the control running and alternates with the temperature. Not simulated: warning limits (manual section 7.9 has no procedure, so E03 / E04 / E143 / E144 never occur), external sensor, other level systems, pressure circuit, analog module and interface-watchdog codes (absent on this model), beeps.',
                         'Cooling mode on: compressor runs throughout control, so heating near or below 20°C is slower by the reference cooling power; above 20°C its cooling power is unknown (0 in the model). Supply mode shared (hLO, factory): heater limited by the compressor electrical draw (460 W derived from the 115 V datasheet) only while the compressor runs.',
                         'Temperature probe error (offset, relative gain) is ideal 0 by default and settable only by the evaluator (sensor.configure_error); the one-point ATC stores an offset correction applied to the display, the control and the timer band. Realistic measurement errors are left to a later calibration / sim-to-real gap task.',
-                        'Remote mode rOn (manual p.63, p.83-84; lead rule 2026-10-19): the direct device commands of an agent session stand for the USB interface (OUT '
+                        'Remote mode rOn (manual p.63, p.83-84; rule 2026-10-19): the direct device commands of an agent session stand for the USB interface (OUT '
                         'commands) and are refused (PRECONDITION_FAILED) while remote is off; reads, physical actions (power switch, lid, flow lever, cut-off screw, '
                         'flash drive) and the remote switch stay allowed; in remote mode the local keypad is locked (double-arrow chord excepted); the evaluator is '
                         'unrestricted. The simulation API is not the JULABO serial command set.']}
@@ -5257,9 +5272,9 @@ class JulaboCorioCD200FSession:
         return self._envelope(instance_id, request_id, result={'accepted': bool(accepted)})
 
     def _invoke_checked(self, instance_id, inst, capability, args, request_id):
-        """Run ownership (lead rule 2026-10-19): the caller that starts the temperature control (OK held, or switch-on with autostart) owns it;
+        """Run ownership (rule 2026-10-19): the caller that starts the temperature control (OK held, or switch-on with autostart) owns it;
         another caller cannot stop it, change its set point, timer or cooling mode while it runs.  The red rocker is a hard power switch (physical
-        action, lead clarification 2026-10-19): power.set follows it and is never refused; the unit reacts as to a power loss (control stops)."""
+        action, clarification 2026-10-19): power.set follows it and is never refused; the unit reacts as to a power loss (control stops)."""
         active = inst['state']['circulation.running']
         a = args if isinstance(args, dict) else {}
         guarded = capability in ('thermal.set_temperature', 'timer.set', 'cooling.set_mode') or (capability == 'circulation.set_running' and a.get('running') is False)
@@ -5772,7 +5787,7 @@ def _miele_extend_metadata(meta, panel):
         effects = list({e['state_id']: dict(e, description_zh='面板动作调用的能力的效果：' + e['description_zh']) for c in called for e in caps[c]['state_effects']
                         if e['timing'] == 'immediate'}.values())
         panel_caps = _g02_panel_capabilities(p, "basic40_runtime_thermal.MielePLW6111Session.invoke(instance_id=..., capability_id='{}', arguments=..., request_id=...)", effects)
-    spec.update(controller_capabilities=controller, evaluator_capabilities=evaluator, panel_capabilities=panel_caps, asset_version='1.3.1')   # 1.2.0: fault.inject / clear; 1.3.0: control-strip 3D parts (TFT, touch keys, power rocker); 1.3.1: door precondition text, BUSY declared (2026-10-22)
+    spec.update(controller_capabilities=controller, evaluator_capabilities=evaluator, panel_capabilities=panel_caps, asset_version='1.3.2')   # 1.2.0: fault.inject / clear; 1.3.0: control-strip 3D parts (TFT, touch keys, power rocker); 1.3.1: door precondition text, BUSY declared (2026-10-22)
     meta['limitations'] = meta['limitations'] + [
         'MP.CON 3 functions behind the front panel: the 18 standard programmes of the programme overview (p.35-38) and 20 customer positions run block by block on the '
         'same single water node (heated blocks heat at 7500 W to the block temperature, then hold; unheated blocks only time; drying is timed, then 120 s cooling). '
@@ -6337,8 +6352,8 @@ class MielePLW6111Session:
             return response
 
     def _checked(self, instance_id, inst, capability, args, request_id):
-        """Run ownership (lead rule 2026-10-19): the caller that starts a programme (panel or legacy washing.start) owns it; another caller
-        cannot interrupt, resume, cancel or stop it while it is active.  The power switch is a hard switch (physical action, lead clarification
+        """Run ownership (rule 2026-10-19): the caller that starts a programme (panel or legacy washing.start) owns it; another caller
+        cannot interrupt, resume, cancel or stop it while it is active.  The power switch is a hard switch (physical action, clarification
         2026-10-19): power.set follows it and is never refused; the machine reacts as to a power failure (power fail, the phase is repeated)."""
         s = inst['state']
         active = s['program.running'] or (inst['mp']['run'] is not None and s['programme.status'] in ('running', 'interrupted', 'power_fail'))
@@ -6777,7 +6792,7 @@ _MW_PASSWORDS_DEFAULT = {'administrator': 'administrator', 'chemist': 'chemist',
 _MW_SECURITY_DEFAULT = {'auto_login': True, 'auto_login_user': 'administrator', 'password_required': False, 'user_name_min_length': 6,
                         'password_min_length': 8, 'auto_logout': False, 'logout_timeout_min': 10}        # p.38-39, table 6; logout time default: assumption
 # Error codes of the software family (mw5000 Appendix A, PDF p.57-62) that do not depend on Multiwave 5000 hardware, for the evaluator-only fault.inject
-# (sweep 2026-10-19, lead rule 3): code -> (kind, cleared by, message, handling, PDF page).  An error stops the microwave, aborts a running method
+# (sweep 2026-10-19, rule 3): code -> (kind, cleared by, message, handling, PDF page).  An error stops the microwave, aborts a running method
 # (safety cooling follows) and shows its message until acknowledged; START is refused while an error is shown or its cause persists.  Cleared by:
 # 'ack' = acknowledging the message (the operator adjusts the method or restarts the run), 'restart' = switching the instrument off and on,
 # 'fix' / 'service' = the operator's check or the Anton Paar service (fault.clear).  The warning 10A keeps the run going.  Not offered (5000
@@ -6978,7 +6993,7 @@ def _mw_extend_metadata(meta, panel):
                         if e['timing'] == 'immediate'}.values())
         panel_caps = _g02_panel_capabilities(p, "basic40_runtime_thermal.Multiwave7101Session.invoke(instance_id=..., capability_id='{}', arguments=..., request_id=...)", effects)
     spec.update(controller_capabilities=controller, evaluator_capabilities=evaluator, panel_capabilities=panel_caps,
-                asset_version='1.3.1')   # 1.3.0: users and roles, fan, pressure, error codes (2026-10-19); 1.3.1: digestion.evaluate judges the run's set point (2026-10-22)
+                asset_version='1.3.2')   # 1.3.0: users and roles, fan, pressure, error codes (2026-10-19); 1.3.1: digestion.evaluate judges the run's set point (2026-10-22)
     meta['limitations'] = meta['limitations'] + [
         'Touchscreen software behind the front panel (approximate: no Multiwave 7101 manual saved; the Multiwave 5000 reference guide of the same software family): '
         'method library with the EPA programs of the digestion template library as pre-installed methods, user methods with up to 10 steps, temperature programs '
@@ -7479,8 +7494,8 @@ class Multiwave7101Session:
             return response
 
     def _checked(self, sid, inst, cap, args, request_id):
-        """Run ownership (lead rule 2026-10-19): the caller that starts a method owns the run; another caller cannot STOP it, edit its steps
-        while it runs or cools.  The mains switch is a hard switch (physical action, lead clarification 2026-10-19): power.set follows it and is
+        """Run ownership (rule 2026-10-19): the caller that starts a method owns the run; another caller cannot STOP it, edit its steps
+        while it runs or cools.  The mains switch is a hard switch (physical action, clarification 2026-10-19): power.set follows it and is
         never refused; switching off ends the experiment as a power loss."""
         active = inst['state'].get('run.status') in ('running', 'cooling')
         guarded = cap in ('run.abort', 'run.set_step', 'run.add_step', 'run.delete_step')
@@ -8266,6 +8281,30 @@ class _ParrPanel:
 
 class Parr4591Runtime(_ParrPanel, _Parr4591ThermalBase):
     """4591 host with coupled non-isothermal gas exchange and bounded quadrature."""
+    def set_world_gas(self, instance_id, *, pressure_Pa, evidence):
+        """1.3.1 (material world; world/bridges_react.Parr4591Bridge): the trusted host gives the vessel's absolute pressure
+        as the material world computes it - gas charged from a cylinder line through the gas inlet valve, the headspace above the
+        liquid charge, gas dissolved by Henry's law, the vapour of the liquid, gas a reaction takes up.  The runtime keeps its own
+        model between two host calls (P = n R T / V over the 25 mL, heating at fixed n, the vent); this sets n = P V / (R T) at the
+        current vessel temperature, in any power / heater / stirrer state (configure_gas_charge stays the power-off set-up of a pure
+        inert gas).  The difference is booked in gas.exchanged_moles.  Above the declared absolute limit it raises (the host reports
+        the rupture-disc event); the lid must be closed (an open vessel is at ambient)."""
+        with self._lock:
+            if not isinstance(instance_id, str) or instance_id not in self._instances: raise ValueError('Unknown instance')
+            if not _number(pressure_Pa) or not 0.0 <= pressure_Pa <= PARR_4591_MAX_ABSOLUTE_PA or not isinstance(evidence, str) or not evidence.strip():
+                raise ValueError('Finite absolute pressure within 0..20801325 Pa and explicit evidence required')
+            inst = self._instances[instance_id]; state = copy.deepcopy(inst['state'])
+            if not state['lid.closed']: raise ValueError('An open vessel is at ambient pressure')
+            moles = pressure_Pa * PARR_4591_VOLUME_M3 / (PARR_4591_GAS_R * state['thermal.temperature_k'])
+            state['gas.exchanged_moles'] += moles - state['gas.moles']
+            state.update({'gas.moles': moles, 'pressure.pressure_pa': float(pressure_Pa), 'pressure.indicated_pressure_pa': round(pressure_Pa / 100) * 100.0})
+            if state == inst['state']: return
+            if self.scene_adapter:
+                try: self.scene_adapter(instance_id, self._scene_payload(state))
+                except Exception: raise RuntimeError('World gas scene callback failed; runtime unchanged; backend effects unknown') from None
+            inst['state'], inst['revision'] = state, inst['revision'] + 1
+            inst['world_gas_evidence'] = evidence
+
     def _advance(self, state, dt):
         if not (state['lid.closed'] and state['vent.open']):
             return super()._advance(state, dt)
@@ -8370,8 +8409,14 @@ def _parr_extend_metadata(meta, panel):
         eff = list({e['state_id']: dict(e, description_zh='面板动作调用的能力的效果：' + e['description_zh']) for c in called for e in caps[c]['state_effects']
                     if e['timing'] == 'immediate' and spec['state_slots'][e['state_id']]['visibility'] == 'agent'}.values())
         panel_caps = _g02_panel_capabilities(p, "basic40_runtime_thermal.Parr4591Session.invoke(instance_id=..., capability_id='{}', arguments=..., request_id=...)", eff)
-    spec.update(controller_capabilities=controller, panel_capabilities=panel_caps, asset_version='1.3.0')   # 1.2.1: panel caller fix (sync audit 2026-10-19); 1.3.0: 4848 controller 3D parts (2026-10-20)
+    spec.update(controller_capabilities=controller, panel_capabilities=panel_caps, asset_version='1.3.2')   # 1.2.1: panel caller fix (sync audit 2026-10-19); 1.3.0: 4848 controller 3D parts (2026-10-20); 1.3.1: host set_world_gas 
+    meta['host_capabilities']['sim.set_world_gas'] = {
+        'kind': 'configuration', 'visibility': 'trusted_host_only', 'binding': 'Parr4591Runtime.set_world_gas(instance_id, *, pressure_Pa, evidence)',
+        'description_zh': '物料世界：宿主按世界模型（气瓶经进气阀充气、液体装料上方的顶空、亨利定律溶解气、液体蒸气、反应吸氢）给出釜内绝对压力，'
+                          '运行层在当前温度下置n = P V /(R T)；任意供电/加热/搅拌状态可用，差值记入gas.exchanged_moles；须闭盖，超过绝压上限整次拒绝。'}
     meta['limitations'] = meta['limitations'] + [
+        'Trusted host set_world_gas (1.3.1): in a material-world lab the host sets the gas amount from the world model each step (liquid charge, '
+        'headspace, dissolved gas, vapour, reaction uptake); between host calls the runtime model above applies.',
         '4848 Reactor Controller front panel (approximate; controller manual 548M not saved): temperature module PV / SP with up / down keys, tachometer and pressure '
         'displays, heater switch II (700 W) / I (350 W) / O, motor switch with speed knob, power switch. Auto-tune, ramp-and-soak programs, alarm values, the optional '
         'high-temperature cut-off module and the cooling loop are not modelled (key layout and parameters undocumented).']
@@ -8465,8 +8510,8 @@ MYA4_ASSUMPTIONS = {
 }
 
 
-def _mya4_object(properties):
-    return {'type': 'object', 'properties': properties, 'required': list(properties), 'additionalProperties': False}
+def _mya4_object(properties, optional=()):
+    return {'type': 'object', 'properties': properties, 'required': [k for k in properties if k not in optional], 'additionalProperties': False}
 
 
 def _mya4_num(unit, minimum=None, maximum=None):
@@ -8505,6 +8550,9 @@ def export_radleys_mya4_metadata(panel=True):
             ('thermal.control_energy_j', 'J', 'process_truth', _mya4_num('J'), None, 'debug'),
             ('thermal.environment_energy_j', 'J', 'process_truth', _mya4_num('J'), None, 'debug'),
             ('thermal.adjacent_energy_j', 'J', 'process_truth', _mya4_num('J'), None, 'debug'),
+            ('thermal.boiling_point_k', 'K', 'process_truth', {'anyOf': [_mya4_num('K', 200.0, 700.0), {'type': 'null'}], 'x-unit': 'K'}, None, 'debug'),
+            ('thermal.boiling_energy_j', 'J', 'process_truth', _mya4_num('J', 0), None, 'debug'),
+            ('thermal.vessel_energy_j', 'J', 'process_truth', _mya4_num('J'), None, 'debug'),
             ('stirring.target_rad_s', 'rad/s', 'setpoint', _mya4_num('rad/s', MYA4_MIN_SPEED_RAD_S, MYA4_MAX_SPEED_RAD_S), route('stirring.set_speed', 'angular_speed_rad_s', i), 'agent'),
             ('stirring.enabled', '1', 'setpoint', boolean, route('stirring.set_enabled', 'enabled', i), 'agent'),
             ('stirring.actual_rad_s', 'rad/s', 'derived', _mya4_num('rad/s', 0, MYA4_MAX_SPEED_RAD_S), None, 'agent'),
@@ -8518,6 +8566,9 @@ def export_radleys_mya4_metadata(panel=True):
             ('program.hold_elapsed_s', 's', 'derived', _mya4_num('s', 0), None, 'agent'),
             ('program.reaction_elapsed_s', 's', 'derived', _mya4_num('s', 0), None, 'agent'),
         ]: slot(z + '.' + suffix, unit, origin, schema, routing, visibility)
+        slots[z + '.thermal.boiling_point_k']['meaning_zh'] = '宿主给出的本区液体沸点（当前压力下，K；None为未设，水样负载不沸腾）；液温不超过它（1.2.4）'
+        slots[z + '.thermal.boiling_energy_j']['meaning_zh'] = '本区液体在沸点时由块传入、用于沸腾（回流）的热量累计（J，1.2.4）'
+        slots[z + '.thermal.vessel_energy_j']['meaning_zh'] = '换容器带入本区的热量累计（J，相对环境温度，1.2.5）：每次vessel.configure加上新液体的C·(T新−Ta)、减去取走液体的C·(T旧−Ta)'
     defs = {
         'power.set': ({'enabled': boolean}, {'enabled': boolean}, {'enabled': True}, '设置整机供电。断电停止四区温控、温程及搅拌，保留已发生温度与转子相位。'),
         'thermal.set_temperature': ({'zone_index': zone_arg, 'temperature_K': _mya4_num('K', 243.15, 453.15)}, {'zone_index': zone_arg, 'setpoint_K': _mya4_num('K')}, {'zone_index': 0, 'temperature_K': 333.15}, '只写指定区目标；块模式243.15..453.15K、液模式253.15..448.15K（说明书p.161：溶液−20/−25..175 °C），冷端还受冷源限制。'),
@@ -8525,7 +8576,7 @@ def export_radleys_mya4_metadata(panel=True):
         'thermal.set_probe_mode': ({'zone_index': zone_arg, 'mode': probe}, {'zone_index': zone_arg, 'mode': probe}, {'zone_index': 0, 'mode': 'liquid'}, '选择块温或液温反馈；真实两路探头噪声、采样周期及PID参数没有标定。'),
         'stirring.set_speed': ({'zone_index': zone_arg, 'angular_speed_rad_s': _mya4_num('rad/s', MYA4_MIN_SPEED_RAD_S, MYA4_MAX_SPEED_RAD_S)}, {'zone_index': zone_arg, 'angular_speed_rad_s': _mya4_num('rad/s')}, {'zone_index': 0, 'angular_speed_rad_s': 500*2*math.pi/60}, '独立设置磁搅拌角速度；100..1000rpm显式换算为rad/s，理想瞬时转速不代表真实马达。'),
         'stirring.set_enabled': ({'zone_index': zone_arg, 'enabled': boolean}, {'zone_index': zone_arg, 'enabled': boolean}, {'zone_index': 0, 'enabled': True}, '启停指定区磁搅拌；转子相位只由宿主step推进。'),
-        'vessel.configure': ({'zone_index': zone_arg, 'capacity_m3': _mya4_num('m^3', 2e-6, 4e-4), 'fill_volume_m3': _mya4_num('m^3', 1e-6, 4e-4)}, {'zone_index': zone_arg, 'capacity_m3': _mya4_num('m^3'), 'fill_volume_m3': _mya4_num('m^3')}, {'zone_index': 0, 'capacity_m3': 1e-4, 'fill_volume_m3': 5e-5}, '初始化虚拟容器容量与有效液量，非移液动作；仅允许初始环境平衡且本区停止时配置，液量不得大于容量。'),
+        'vessel.configure': ({'zone_index': zone_arg, 'capacity_m3': _mya4_num('m^3', 2e-6, 4e-4), 'fill_volume_m3': _mya4_num('m^3', 1e-6, 4e-4), 'liquid_temperature_K': _mya4_num('K', 243.15, 453.15)}, {'zone_index': zone_arg, 'capacity_m3': _mya4_num('m^3'), 'fill_volume_m3': _mya4_num('m^3')}, {'zone_index': 0, 'capacity_m3': 1e-4, 'fill_volume_m3': 5e-5}, '放入（更换）本区容器：容量与有效液量，新液体的温度liquid_temperature_K（可选，缺省为环境温度），块保持自身温度；非移液动作；本区温控、搅拌与程序须停止，液量不得大于容量（1.2.5起不再要求块温/液温等于环境温度）。'),
         'thermal.configure_program': ({'zone_index': zone_arg, 'segments': segments}, {'zone_index': zone_arg, 'segment_count': {'type': 'integer', 'minimum': 1, 'maximum': 16, 'x-unit': '1'}}, {'zone_index': 0, 'segments': [{'temperature_K': 333.15, 'hold_s': 60}]}, '配置每区独立到温持时温程；最多16段为运行层假设，不声称厂家存储限制。'),
         'thermal.start_program': ({'zone_index': zone_arg}, {'zone_index': zone_arg, 'running': boolean}, {'zone_index': 0}, '启动本区温程及温控；到温容差0.5K后计持时，反应时间仅计时，不求解化学反应。'),
         'thermal.stop_program': ({'zone_index': zone_arg}, {'zone_index': zone_arg, 'running': boolean}, {'zone_index': 0}, '停止本区温程与温控，保留已产生热状态、搅拌和计时。'),
@@ -8539,7 +8590,7 @@ def export_radleys_mya4_metadata(panel=True):
         'thermal.set_probe_mode': [z+'.thermal.probe_mode' for z in MYA4_ZONES],
         'stirring.set_speed': [z+'.'+f for z in MYA4_ZONES for f in ('stirring.target_rad_s','stirring.actual_rad_s')],
         'stirring.set_enabled': [z+'.'+f for z in MYA4_ZONES for f in ('stirring.enabled','stirring.actual_rad_s')],
-        'vessel.configure': [z+'.'+f for z in MYA4_ZONES for f in ('vessel.capacity_m3','vessel.fill_volume_m3')],
+        'vessel.configure': [z+'.'+f for z in MYA4_ZONES for f in ('vessel.capacity_m3','vessel.fill_volume_m3','thermal.liquid_temperature_k','thermal.indicated_liquid_temperature_k','thermal.vessel_energy_j')],
         'thermal.configure_program': [z+'.'+f for z in MYA4_ZONES for f in ('program.segments','program.segment_index','program.hold_elapsed_s','program.reaction_elapsed_s','program.phase')],
         'thermal.start_program': [z+'.'+f for z in MYA4_ZONES for f in ('program.running','program.phase','program.segment_index','program.hold_elapsed_s','program.reaction_elapsed_s','thermal.target_k','thermal.enabled')],
         'thermal.stop_program': [z+'.'+f for z in MYA4_ZONES for f in ('program.running','program.phase','thermal.enabled')],
@@ -8549,15 +8600,15 @@ def export_radleys_mya4_metadata(panel=True):
         if name.startswith('thermal.') or name == 'stirring.set_speed': prerequisites += ['除停止/禁用命令外需整机供电。']
         if name in ('thermal.set_enabled','thermal.start_program'): prerequisites += ['启用需宿主确认冷源可用、2..5L/min且5..35°C；低于环境的目标另受冷源最低可达温度限制。']
         if name in ('thermal.set_temperature','thermal.set_probe_mode','thermal.configure_program'): prerequisites += ['本区温程未运行；目标须符合当前探头模式及全部区目标跨度<=200K。']
-        if name == 'vessel.configure': prerequisites += ['本区温控、搅拌、程序均停止；块温和液温在环境温度±1e-9K内。']
+        if name == 'vessel.configure': prerequisites += ['本区温控、搅拌、程序均停止（1.2.5，修正轮F：不再要求块温和液温等于环境温度；说明书p.8：加热/冷却后插件与容器可能长时间很烫或很冷，区温≥40 °C或≤0 °C时Control Pad显示热浪/雪花图标——这是操作警告，不是联锁）。']
         if name in ('thermal.set_temperature','thermal.set_probe_mode','thermal.configure_program','thermal.set_enabled','thermal.start_program'): prerequisites += ['目标（及温程各段）须在本区Control Pad安全限值内：块模式Min/Max Tb，液模式Min/Max Tr（说明书p.101：设了安全限值后不能输入限值外的值；出厂限值即全范围）。']
         effects = [{'state_id': sid, 'timing': 'immediate', 'description_zh': '仅所选区发生所声明配置/控制变化；power.set可涉及四区。'} for sid in changed[name]]
         if True:
-            effects += [{'state_id': z+'.'+f, 'timing': 'on_step', 'description_zh': '宿主积分推进块/液温、理想显示、热量账目、转子和温程；跨区导热允许未启用邻区缓慢改变温度。'} for z in MYA4_ZONES for f in ('thermal.temperature_k','thermal.liquid_temperature_k','thermal.indicated_temperature_k','thermal.indicated_liquid_temperature_k','thermal.control_energy_j','thermal.environment_energy_j','thermal.adjacent_energy_j','stirring.angle_rad')]
+            effects += [{'state_id': z+'.'+f, 'timing': 'on_step', 'description_zh': '宿主积分推进块/液温、理想显示、热量账目、转子和温程；跨区导热允许未启用邻区缓慢改变温度。'} for z in MYA4_ZONES for f in ('thermal.temperature_k','thermal.liquid_temperature_k','thermal.indicated_temperature_k','thermal.indicated_liquid_temperature_k','thermal.control_energy_j','thermal.environment_energy_j','thermal.adjacent_energy_j','thermal.boiling_energy_j','stirring.angle_rad')]
         if name in ('thermal.start_program','thermal.configure_program'):
             effects += [{'state_id': z+'.'+f, 'timing': 'on_step', 'description_zh': '推进所配置温程并在完成后停本区温控。'} for z in MYA4_ZONES for f in ('thermal.target_k','thermal.enabled','program.running','program.phase','program.segment_index','program.hold_elapsed_s','program.reaction_elapsed_s')]
         caps[name] = {'availability': 'implemented','visibility':'agent','kind':'configuration' if name in ('vessel.configure','thermal.configure_program') else 'device_command',
-            'description_zh':desc,'input_schema':_mya4_object(ins),'output_schema':_mya4_object(outs),'example_arguments':[example], 'state_effects':effects,
+            'description_zh':desc,'input_schema':_mya4_object(ins,optional=('liquid_temperature_K',) if name=='vessel.configure' else ()),'output_schema':_mya4_object(outs),'example_arguments':[example], 'state_effects':effects,
             'observes': [sid for sid in changed[name] if slots[sid]['visibility']=='agent'], 'preconditions_zh':prerequisites,
             'binding':"basic40_runtime_thermal.RadleysMya4Session.invoke(instance_id=..., capability_id='%s', arguments=..., request_id=...)" % name,
             'completion_criterion_zh':'命令返回确认控制或配置写入；过程变化必须随后宿主step并读状态确认。',
@@ -8576,11 +8627,16 @@ def export_radleys_mya4_metadata(panel=True):
         'Displayed block/liquid temperatures are rounded 0.1K ideal estimates; vendor accuracy and two-second hardware monitoring are not reproduced.',
         'Read never advances the world. Host RK4 maximum substep0.25s; programmed arrival/completion event timing resolution is bounded by one substep.',
         'Agent sessions filter API metadata, reads, responses, logs and scene payloads. This is not an OS/Python-process/filesystem isolation boundary.',
-        'No hardware, robot, pressure seal, hazardous-reaction, chemical kinetics, automatic liquid-transfer or manufacturer PID calibration claims.']
+        'No hardware, robot, pressure seal, hazardous-reaction, chemical kinetics, automatic liquid-transfer or manufacturer PID calibration claims.',
+        'Boiling (2026-10-26): the liquid node has no boiling point of its own (the waterlike default never boils); the trusted host gives one per zone (host_set_liquid_boiling_point, from the vessel contents at the zone pressure). The liquid then stops at it and the heat above it is booked as boiling (reflux) energy; vapour, condenser load and the loss of liquid without coolant are the host world\'s matter balance, not this runtime\'s.']
     return _mya4_extend_metadata({'asset_types':{MYA4_TYPE:{'catalog_id':'CHEM-021','model':'Radleys Mya 4; standard magnetic stirring configuration','asset_version':'1.1.0','state_slots':slots,'capabilities':caps,'declared_capabilities':declared,'parameters':params}},
         'host_capabilities':{'sim.step':{'kind':'simulation','visibility':'trusted_host_only','input_schema':_mya4_object({'dt_s':_mya4_num('s',0,86400)}),'binding':'basic40_runtime_thermal.RadleysMya4Runtime.step(dt_s)'},
-            'sim.configure_cooling_source':{'kind':'configuration','visibility':'trusted_host_only','binding':'RadleysMya4Runtime.configure_cooling_source(available=True, temperature_K=278.15, flow_m3_s=0.003/60)'}},
-        'limitations':limitations,'equations':['Cb*dTb_i/dt=Qcontrol_i-UA*(Tb_i-Ta)-G*(Tb_i-Tl_i)+sum_j(Kij*(Tb_j-Tb_i))','Cl_i*dTl_i/dt=G*(Tb_i-Tl_i); Cl_i=rho*cp*fill_volume_m3','Qcontrol_i=clip(Kp*(target_i-Tfeedback_i)+UA*(target_i-Ta),-Pcool,Pheat)','Cross-zone nearest-neighbor pairs(1,2),(2,3),(3,4), with symmetric Kij; dtheta_i/dt=angular_speed_i; RK4 integration.'],
+            'sim.configure_cooling_source':{'kind':'configuration','visibility':'trusted_host_only','binding':'RadleysMya4Runtime.configure_cooling_source(available=True, temperature_K=278.15, flow_m3_s=0.003/60)'},
+            'sim.set_liquid_boiling_point':{'kind':'configuration','visibility':'trusted_host_only','input_schema':_mya4_object({'zone_index':zone_arg,'boiling_point_K':{'anyOf':[_mya4_num('K',200.0,700.0),{'type':'null'}]}}),
+                'binding':'RadleysMya4Runtime.host_set_liquid_boiling_point(instance_id, zone_index=0, boiling_point_K=373.15)',
+                'description_zh':'宿主（化学世界/场景）给出区内液体在当前压力下的沸点（K，按组成；None取消）：液温到沸点后不再升高，块传入的多余热量计为沸腾（回流）热zone_N.thermal.boiling_energy_j；读数、显示与面板随之停在沸点。'}},
+        'limitations':limitations,'equations':['Cb*dTb_i/dt=Qcontrol_i-UA*(Tb_i-Ta)-G*(Tb_i-Tl_i)+sum_j(Kij*(Tb_j-Tb_i))','Cl_i*dTl_i/dt=G*(Tb_i-Tl_i)-Qboil_i; Cl_i=rho*cp*fill_volume_m3',
+            'Qboil_i=G*(Tb_i-Tl_i) when Tl_i>=Tbp_i and G*(Tb_i-Tl_i)>0, else 0 (Tbp_i: host-given boiling point of the zone liquid, none by default); Tl_i<=Tbp_i, the excess of a step booked as boiling energy','Qcontrol_i=clip(Kp*(target_i-Tfeedback_i)+UA*(target_i-Ta),-Pcool,Pheat)','Cross-zone nearest-neighbor pairs(1,2),(2,3),(3,4), with symmetric Kij; dtheta_i/dt=angular_speed_i; RK4 integration.'],
         'scene_callback':'scene_adapter(instance_id, payload) receives a flat dict of agent-visible state only; zone_N.stirring.angle_rad maps to rotor +Z rotation, SI.',
         'is_measured_calibration':False}, panel)
 
@@ -8804,7 +8860,7 @@ def _mya4_extend_metadata(meta, panel):
         eff = list({e['state_id']: dict(e, description_zh='面板动作调用的能力的效果：' + e['description_zh']) for c in called for e in caps[c]['state_effects']
                     if e['timing'] == 'immediate'}.values())
         panel_caps = _g02_panel_capabilities(p, "basic40_runtime_thermal.RadleysMya4Session.invoke(instance_id=..., capability_id='{}', arguments=..., request_id=...)", eff)
-    spec.update(controller_capabilities=controller, evaluator_capabilities=evaluator, panel_capabilities=panel_caps, asset_version='1.2.3')   # 1.2.1: sync fixes 2026-10-19 (PID logging, caller); 1.2.2: pad.set_limits example (2026-10-22); 1.2.3: pad safety limits bound the direct set points (2026-10-22)
+    spec.update(controller_capabilities=controller, evaluator_capabilities=evaluator, panel_capabilities=panel_caps, asset_version='1.2.7')   # 1.2.7 (2026-11-02): the scene collides through the URDF primitives (scene only); 1.2.6: real Reflux Head RR40402 geometry, inserts, URDF masses (material world mya4geo 2026-10-27, contract only); 1.2.5: vessel change with the zone stopped at any temperature, new liquid temperature (fix 2026-10-26); 1.2.1: sync fixes 2026-10-19 (PID logging, caller); 1.2.2: pad.set_limits example (2026-10-22); 1.2.3: pad safety limits bound the direct set points (2026-10-22); 1.2.4: host boiling point of the zone liquid (2026-10-26)
     meta['limitations'] = meta['limitations'] + [
         'Control Pad software behind the front panel: experiments with names, Manual and Profile runs (linear From -> To steps over 1-960 min, Time / Value end '
         'conditions, Pause / Skip / Stop, up to 10 steps), zone safety limits with the T3 / T4 / T5 / T6 / T9 trips (2 degC tolerance), coolant loss T1, the 7-day '
@@ -9146,8 +9202,8 @@ class RadleysMya4Runtime(_Mya4Pad):
             for z in MYA4_ZONES:
                 values={'thermal.target_k':self.ambient_temperature_K,'thermal.enabled':False,'thermal.probe_mode':'block','thermal.temperature_k':self.ambient_temperature_K,'thermal.liquid_temperature_k':self.ambient_temperature_K,
                     'thermal.indicated_temperature_k':round(self.ambient_temperature_K-273.15,1)+273.15,'thermal.indicated_liquid_temperature_k':round(self.ambient_temperature_K-273.15,1)+273.15,
-                    'thermal.control_energy_j':0.0,'thermal.environment_energy_j':0.0,'thermal.adjacent_energy_j':0.0,
-                    'stirring.target_rad_s':MYA4_MIN_SPEED_RAD_S,'stirring.enabled':False,'stirring.actual_rad_s':0.0,'stirring.angle_rad':0.0,
+                    'thermal.control_energy_j':0.0,'thermal.environment_energy_j':0.0,'thermal.adjacent_energy_j':0.0,'thermal.boiling_point_k':None,'thermal.boiling_energy_j':0.0,
+                    'thermal.vessel_energy_j':0.0,'stirring.target_rad_s':MYA4_MIN_SPEED_RAD_S,'stirring.enabled':False,'stirring.actual_rad_s':0.0,'stirring.angle_rad':0.0,
                     'vessel.capacity_m3':1e-4,'vessel.fill_volume_m3':5e-5,'program.segments':[],'program.running':False,'program.phase':'idle','program.segment_index':0,'program.hold_elapsed_s':0.0,'program.reaction_elapsed_s':0.0}
                 state.update({z+'.'+key:value for key,value in values.items()})
             self._pad_defaults(state)
@@ -9195,6 +9251,27 @@ class RadleysMya4Runtime(_Mya4Pad):
                         s[z+'.thermal.enabled']=False
                         if s[z+'.program.running']: s[z+'.program.running'],s[z+'.program.phase']=False,'interrupted_cooling'
                 if s!=before: inst['revision']+=1
+            self._publish_scene()
+    def host_set_liquid_boiling_point(self,instance_id,*,zone_index,boiling_point_K):
+        """Trusted host (chemlab world / scene): the boiling point of the liquid in zone zone_index (0-3) at its pressure, in K (200..700), or None
+        (no cap; the default, the waterlike load never boils).  From then on the liquid node stops at that temperature: heat the block passes on
+        above it boils the liquid (the vapour refluxes from the condenser) and is booked as zone_N.thermal.boiling_energy_j, so the liquid
+        readout, the display, the Control Pad and a Tr (liquid probe) control plateau at the boiling point below a higher set point.  A liquid
+        already above a new boiling point flashes down to it (the excess booked the same way).  Changes no clock; republishes the scene."""
+        if type(zone_index) is not int or not 0<=zone_index<len(MYA4_ZONES):raise ValueError('zone_index 0..3 required')
+        if boiling_point_K is not None and (not _number(boiling_point_K) or not 200.0<=boiling_point_K<=700.0):raise ValueError('Boiling point 200..700 K or None required')
+        with self._lock:
+            if instance_id not in self._instances:raise ValueError('Unknown instance')
+            inst=self._instances[instance_id];s=inst['state'];z=MYA4_ZONES[zone_index]
+            new=None if boiling_point_K is None else float(boiling_point_K)
+            if s[z+'.thermal.boiling_point_k']==new:return
+            s[z+'.thermal.boiling_point_k']=new
+            if new is not None and s[z+'.thermal.liquid_temperature_k']>new:
+                a=MYA4_ASSUMPTIONS;cl=a['liquid_density_kg_m3']*a['liquid_specific_heat_J_kg_K']*s[z+'.vessel.fill_volume_m3']
+                s[z+'.thermal.boiling_energy_j']+=cl*(s[z+'.thermal.liquid_temperature_k']-new)
+                s[z+'.thermal.liquid_temperature_k']=new
+                s[z+'.thermal.indicated_liquid_temperature_k']=round(new-273.15,1)+273.15
+            inst['revision']+=1
             self._publish_scene()
     def _zone_limits(self,s,z,mode):
         """(min, max) degC of the zone's Control Pad safety limits for the probe mode (block: Min/Max Tb, liquid: Min/Max Tr), OM p.101."""
@@ -9244,7 +9321,7 @@ class RadleysMya4Runtime(_Mya4Pad):
 
     def _derivative(self,s,y):
         a=MYA4_ASSUMPTIONS; cb=a['effective_block_capacity_J_K']; ta=self.ambient_temperature_K
-        dy=[0.0]*20
+        dy=[0.0]*24
         coupling=[0.0]*4
         for i,j in ((0,1),(1,2),(2,3)):
             q=a['adjacent_block_conductance_W_K']*(y[j]-y[i]); coupling[i]+=q;coupling[j]-=q
@@ -9257,16 +9334,25 @@ class RadleysMya4Runtime(_Mya4Pad):
             env=a['block_ambient_conductance_W_K']*(y[i]-ta)
             transfer=a['block_liquid_conductance_W_K']*(y[i]-y[4+i])
             cl=a['liquid_density_kg_m3']*a['liquid_specific_heat_J_kg_K']*s[z+'.vessel.fill_volume_m3']
-            dy[i]=(q-env-transfer+coupling[i])/cb;dy[4+i]=transfer/cl
-            dy[8+i]=q;dy[12+i]=env;dy[16+i]=coupling[i]
+            tbp=s[z+'.thermal.boiling_point_k']
+            boil=transfer if tbp is not None and transfer>0 and y[4+i]>=tbp else 0.0       # at the boiling point the heat boils the liquid
+            dy[i]=(q-env-transfer+coupling[i])/cb;dy[4+i]=(transfer-boil)/cl
+            dy[8+i]=q;dy[12+i]=env;dy[16+i]=coupling[i];dy[20+i]=boil
         return dy
     def _physics(self,s,h):
-        y=[s[z+'.thermal.temperature_k'] for z in MYA4_ZONES]+[s[z+'.thermal.liquid_temperature_k'] for z in MYA4_ZONES]+[0.0]*12
+        y=[s[z+'.thermal.temperature_k'] for z in MYA4_ZONES]+[s[z+'.thermal.liquid_temperature_k'] for z in MYA4_ZONES]+[0.0]*16
         k1=self._derivative(s,y);k2=self._derivative(s,[v+h*k/2 for v,k in zip(y,k1)]);k3=self._derivative(s,[v+h*k/2 for v,k in zip(y,k2)]);k4=self._derivative(s,[v+h*k for v,k in zip(y,k3)])
         result=[v+h*(a+2*b+2*c+d)/6 for v,a,b,c,d in zip(y,k1,k2,k3,k4)]
         for i,z in enumerate(MYA4_ZONES):
             s[z+'.thermal.temperature_k'],s[z+'.thermal.liquid_temperature_k']=result[i],result[4+i]
             for offset,suffix in ((8,'control_energy_j'),(12,'environment_energy_j'),(16,'adjacent_energy_j')):s[z+'.thermal.'+suffix]+=result[offset+i]
+            tbp=s[z+'.thermal.boiling_point_k']
+            if tbp is not None:
+                boiled=result[20+i]
+                if result[4+i]>tbp:                                              # the step crossed the boiling point: the excess boils
+                    cl=MYA4_ASSUMPTIONS['liquid_density_kg_m3']*MYA4_ASSUMPTIONS['liquid_specific_heat_J_kg_K']*s[z+'.vessel.fill_volume_m3']
+                    boiled+=cl*(result[4+i]-tbp);s[z+'.thermal.liquid_temperature_k']=tbp
+                if boiled:s[z+'.thermal.boiling_energy_j']+=boiled
     def _program(self,s,z,h):
         if not s[z+'.program.running']:return
         s[z+'.program.reaction_elapsed_s']+=h
@@ -9376,8 +9462,8 @@ class RadleysMya4Session:
             host._requests[key]=(digest,copy.deepcopy(response));host._logs[self.__principal].append({'instance_id':instance_id,'capability_id':capability_id,'request_id':request_id,'response':copy.deepcopy(response)})
             return response
     def _checked(self,sid,inst,cap,args,request_id):
-        """Run ownership (lead rule 2026-10-19), per zone: the caller that starts a zone's experiment (Manual or Profile) or legacy program owns
-        it; another caller cannot pause, skip, stop, resume or change it.  The station switch is a hard switch (physical action, lead clarification
+        """Run ownership (rule 2026-10-19), per zone: the caller that starts a zone's experiment (Manual or Profile) or legacy program owns
+        it; another caller cannot pause, skip, stop, resume or change it.  The station switch is a hard switch (physical action, clarification
         2026-10-19): power.set follows it and is never refused; the pad loses contact and the runs end (OM p.132)."""
         owners=inst.get('run_owner') or {}
         a=args if isinstance(args,dict) else {}
@@ -9401,9 +9487,10 @@ class RadleysMya4Session:
         if cap in spec['controller_capabilities'] or cap in spec['evaluator_capabilities']:return self._pad_command(sid,inst,cap,args,request_id)
         if cap in spec['declared_capabilities']:return fail('UNSUPPORTED','unsupported')
         if cap not in spec['capabilities']:return fail('UNKNOWN_CAPABILITY')
-        schema=spec['capabilities'][cap]['input_schema']['properties']
-        if set(args)!=set(schema):return fail('INVALID_ARGUMENT')
+        schema=spec['capabilities'][cap]['input_schema']['properties'];required=spec['capabilities'][cap]['input_schema'].get('required',list(schema))
+        if not set(required)<=set(args)<=set(schema):return fail('INVALID_ARGUMENT')
         for name,info in schema.items():
+            if name not in args:continue
             value=args[name]
             if info['type']=='boolean' and type(value) is not bool:return fail('INVALID_ARGUMENT')
             if info['type']=='integer' and (type(value) is not int or not info['minimum']<=value<=info['maximum']):return fail('INVALID_ARGUMENT')
@@ -9440,7 +9527,10 @@ class RadleysMya4Session:
             if not old[z+'.program.segments'] or any(not host._target_valid(old,z,seg['temperature_K'],old[z+'.thermal.probe_mode']) for seg in old[z+'.program.segments']):return fail('PRECONDITION_FAILED')
         if cap=='vessel.configure':
             if args['fill_volume_m3']>args['capacity_m3']:return fail('INVALID_ARGUMENT')
-            if old[z+'.thermal.enabled'] or old[z+'.stirring.enabled'] or any(abs(old[z+'.thermal.'+suffix]-host.ambient_temperature_K)>1e-9 for suffix in ('temperature_k','liquid_temperature_k')):return fail('PRECONDITION_FAILED')
+            # 1.2.5 (fix 2026-10-26): a vessel may be changed with the zone stopped, whatever the block / liquid temperature (the manual has
+            # only a burn warning, p.8: inserts and vessels can stay hot long after heating; Control Pad icon at >= 40 C / <= 0 C)
+            if old[z+'.thermal.enabled'] or old[z+'.stirring.enabled']:
+                return self._error(sid,'PRECONDITION_FAILED',request_id,message='zone %d is still %s: switch its temperature control and stirring off before changing the vessel.'%(args['zone_index']+1,'heating/cooling' if old[z+'.thermal.enabled'] else 'stirring'))
         s=copy.deepcopy(old);result={'zone_index':args['zone_index']} if z else {}
         if cap=='power.set':
             s['power.enabled']=args['enabled'];result={'enabled':args['enabled']}
@@ -9465,6 +9555,12 @@ class RadleysMya4Session:
             s[z+'.stirring.enabled']=args['enabled'];s[z+'.stirring.actual_rad_s']=s[z+'.stirring.target_rad_s'] if args['enabled'] else 0.0;result['enabled']=args['enabled']
         elif cap=='vessel.configure':
             for key in ('capacity_m3','fill_volume_m3'):s[z+'.vessel.'+key]=float(args[key]);result[key]=float(args[key])
+            # the old liquid leaves with its vessel, the new one comes in at its own temperature; the block keeps its temperature (energy ledger:
+            # zone_N.thermal.vessel_energy_j, relative to ambient)
+            a=MYA4_ASSUMPTIONS;rc=a['liquid_density_kg_m3']*a['liquid_specific_heat_J_kg_K'];ta=host.ambient_temperature_K
+            t_new=float(args.get('liquid_temperature_K',ta))
+            s[z+'.thermal.vessel_energy_j']+=rc*(s[z+'.vessel.fill_volume_m3']*(t_new-ta)-old[z+'.vessel.fill_volume_m3']*(old[z+'.thermal.liquid_temperature_k']-ta))
+            s[z+'.thermal.liquid_temperature_k']=t_new;s[z+'.thermal.indicated_liquid_temperature_k']=round(t_new-273.15,1)+273.15
         elif cap=='thermal.configure_program':
             s[z+'.program.segments']=copy.deepcopy(args['segments']);s[z+'.program.phase']='idle'
             for key in ('segment_index','hold_elapsed_s','reaction_elapsed_s'):s[z+'.program.'+key]=0
@@ -9787,7 +9883,7 @@ def _g02_panel_capabilities(panel, binding, effects):
 
 
 def _g02_foreign_run(host, principal, owner, active):
-    """Lead rule (2026-10-19): stopping, powering off or changing a run that another caller started is refused (ACCESS_DENIED, state
+    """rule (2026-10-19): stopping, powering off or changing a run that another caller started is refused (ACCESS_DENIED, state
     unchanged) on the panel and the direct path alike; the evaluator (and debug) is unrestricted.  A panel gesture acts as its session."""
     return bool(active) and owner is not None and owner != principal and host._principals[principal][0] not in ('evaluator', 'debug')
 

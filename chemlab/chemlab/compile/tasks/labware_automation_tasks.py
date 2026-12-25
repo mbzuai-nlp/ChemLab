@@ -3,6 +3,7 @@ read the evaluator view (seal state, cap cycle, rack map, arm events).  The lab 
 """
 from . import labware_automation_world as W
 from .common import run_suite
+from .strict_checks import last_args
 
 K0 = 273.15
 A4S, IXC, DP5, ARM = 'azenta_automated_roll_heat_sealer_a4s', 'azenta_intellixcap_s1_46_0001', 'ziath_dp5_mirage_2023', 'brooks_preciseflex_400'
@@ -51,8 +52,11 @@ def c_decap(c):
     e = c.ev(IXC)
     c.equal('decap cycle succeeded with the thread opened', (e.get('cycle.status'), e.get('cycle.host_confirmed')), ('succeeded', True))
     c.equal('the next cycle is a recap (the tube is open)', e.get('cycle.mode'), 'recap')
-    c.equal('release-cap operation', e.get('cycle.operation_mode'), 'release_cap')
-    c.equal('cycle.txt says succeeded', c.work_file('cycle.txt'), 'succeeded')
+    # hold the cap, cycle time setting 2, decap_status.txt (the old release_cap configure was the help example)
+    c.equal('hold-cap operation', e.get('cycle.operation_mode'), 'hold_cap')
+    c.equal('cycle time setting 2', e.get('cycle.time_setting'), 2)
+    c.equal('decap_status.txt says succeeded', c.work_file('decap_status.txt'), 'succeeded')
+    c.equal('tube type tube_15ml selected for the cycle', (last_args(c, IXC, 'consumable.select', before='cycle.start') or {}).get('consumable_id'), 'tube_15ml')
 
 
 def c_stuck(c):
@@ -124,11 +128,11 @@ while [ $rc -eq 3 ] && jq -e '.error.code == "NOT_AT_TEMPERATURE"' s.json >/dev/
 done
 chemlab run azenta_automated_roll_heat_sealer_a4s wait'''
 
-GOLD_LW03 = r'''chemlab run azenta_intellixcap_s1_46_0001 configure tube=tube_15ml mode=decap operation=release_cap
+GOLD_LW03 = r'''chemlab run azenta_intellixcap_s1_46_0001 configure tube=tube_15ml mode=decap operation=hold_cap time=2
 chemlab run azenta_intellixcap_s1_46_0001 start
 chemlab run azenta_intellixcap_s1_46_0001 wait
-chemlab run azenta_intellixcap_s1_46_0001 result --json | jq -r '.record["cycle.status"]' > cycle.txt
-cat cycle.txt'''
+chemlab run azenta_intellixcap_s1_46_0001 result --json | jq -r '.record["cycle.status"]' > decap_status.txt
+cat decap_status.txt'''
 
 GOLD_LW04 = r'''chemlab run azenta_intellixcap_s1_46_0001 configure tube=tube_15ml mode=decap
 chemlab run azenta_intellixcap_s1_46_0001 start
@@ -184,8 +188,9 @@ TASKS = [
     {'id': 'lw02_recover_not_hot', 'kind': 'recovery: block not at temperature', 'instruments': [A4S], 'config': cfg, 'check': c_sealed_manual,
      'instruction': 'Seal the PCR plate on the a4S heat sealer (azenta_automated_roll_heat_sealer_a4s) at 160 °C for 2.5 s.', 'gold': GOLD_LW02},
     {'id': 'lw03_decap_tube', 'kind': 'settings + cycle job + record', 'instruments': [IXC], 'config': cfg, 'check': c_decap,
-     'instruction': 'On the IntelliXcap decapper (azenta_intellixcap_s1_46_0001), take the cap off tube t1 (tube type tube_15ml) and release '
-                    'the cap; write the status of the cycle into cycle.txt.', 'gold': GOLD_LW03},
+     'instruction': 'On the IntelliXcap decapper (azenta_intellixcap_s1_46_0001), take the cap off tube t1 (tube type tube_15ml) and keep '
+                    'holding the cap in the gripper (cycle time setting 2); write the status of the cycle into decap_status.txt.',
+     'gold': GOLD_LW03},
     {'id': 'lw04_recover_stuck_cap', 'kind': 'recovery: a failed cycle is detected and reported', 'instruments': [IXC], 'config': cfg_stuck,
      'check': c_stuck, 'instruction': 'Decap tube t1 (tube type tube_15ml) on the IntelliXcap (azenta_intellixcap_s1_46_0001). If the cap '
                                        'does not come off, write FAILED and the cycle status into decap.txt.', 'gold': GOLD_LW04},

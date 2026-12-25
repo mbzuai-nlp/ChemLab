@@ -93,10 +93,12 @@
      "cap": "sample.unload"
     },
     "blank": {
-     "cap": "reading.zero"
+     "cap": "reading.zero",
+     "job": true
     },
     "measure": {
-     "cap": "reading.read"
+     "cap": "reading.read",
+     "job": true
     },
     "spectrum": {
      "reads": [
@@ -128,7 +130,8 @@
     "sample": "sample.loaded",
     "sample_id": "sample.id",
     "method": "dr.mode",
-    "blank": "dr.zero"
+    "blank": "dr.zero",
+    "phase": "dr.status#reading"
    },
    "requires": {
     "load": [
@@ -238,7 +241,7 @@
    },
    "unsupported": {
     "purge": "no nitrogen purge control on this instrument",
-    "stop": "readings take no time on the DR6000 (zero and read are instant)",
+    "stop": "single-wavelength and program readings are instant here; a wavelength scan (zero or read) runs at the DR6000 scanning speed of 900 nm/min (user manual p.7) until it ends - opening the cover cancels it",
     "set-temp": "no sample temperature control in this twin",
     "analyze": "concentrations come from the running program itself (`method program=N`, then `measure`)"
    },
@@ -250,7 +253,9 @@
     "source_word": "lamp",
     "blank_word": "zero",
     "manual": "DR6000 user manual DOC022.53.90367: pp. 21-22 (start-up), 60 (zero / read), 98-112 (single wavelength, wavelength scan, time course), 55-76 (stored programs)",
-    "method_example": "from=400nm to=700nm step=2nm"
+    "method_example": "from=400nm to=700nm step=2nm",
+    "wait_default": true,
+    "max_run_s": 120
    },
    "notes": {
     "method": [
@@ -258,7 +263,16 @@
     ],
     "source": [
      "the DR6000 has a UV and a VIS lamp: give --lamp uv or --lamp vis"
+    ],
+    "measure": [
+     "a wavelength scan takes (to - from) / 900 nm/min (user manual technical data p.7: 190-1100 nm = 61 s); zero and read wait for it by default; opening the cover cancels a running scan."
     ]
+   },
+   "job": {
+    "done": [
+     "idle"
+    ],
+    "failed": []
    }
   },
   "jasco_j1500": {
@@ -850,10 +864,12 @@
      "cap": "sample.unload"
     },
     "blank": {
-     "cap": "background.acquire"
+     "cap": "background.acquire",
+     "job": true
     },
     "measure": {
-     "cap": "measure"
+     "cap": "measure",
+     "job": true
     },
     "spectrum": {
      "reads": [
@@ -877,7 +893,8 @@
     "closed": "lid.closed",
     "sample": "sample.loaded",
     "sample_id": "sample.id",
-    "blank": "background.ready"
+    "blank": "background.ready",
+    "phase": "measurement.phase"
    },
    "extra_status": {
     "accessory.mode": "accessory"
@@ -1007,7 +1024,9 @@
    "params": {
     "blank_word": "background",
     "manual": "FT/IR-4000/6000 operation manual (2004) pp. 17-33 (parameters, background + sample measurement); UCI FT/IR-4700 instructions pp. 2-11",
-    "method_example": "from=400cm-1 to=4000cm-1 resolution=4cm-1"
+    "method_example": "from=400cm-1 to=4000cm-1 resolution=4cm-1",
+    "wait_default": true,
+    "poll_s": 1.0
    },
    "notes": {
     "blank": [
@@ -1015,7 +1034,16 @@
     ],
     "spectrum": [
      "opening the lid or any other call discards the last spectrum: read (or save) it right after `measure`"
+    ],
+    "measure": [
+     "a scan takes lab time: scans / (resolution x 2.0 mm/s mirror speed), e.g. 16 scans at 4 cm-1 = 20 s (operation manual Table 4.4, p.40); `measure` and `blank` wait until it ends"
     ]
+   },
+   "job": {
+    "done": [
+     "idle"
+    ],
+    "failed": []
    }
   },
   "jasco_nrs5500": {
@@ -1201,8 +1229,8 @@
    "codes": {
     "acquisition.start:SOURCE_COVERAGE": {
      "code": "OUT_OF_RANGE",
-     "message": "the Raman shift range is outside the reference data of the sample on jasco_nrs5500.",
-     "fix": "narrow the range (the standard method is 250..1200 cm-1)."
+     "message": "the Raman shift range is outside the reference data of the sample on jasco_nrs5500: {detail}.",
+     "fix": "narrow the range to the covered one (the standard method is 250..1200 cm-1)."
     }
    }
   },
@@ -1594,7 +1622,7 @@
     "blank_word": "IRF",
     "points_word": "counts",
     "manual": "FLS1000 user guide pp. 57-62 (start-up), 79-97 (TCSPC, IRF, decays), 109-122 (reconvolution fit)",
-    "method_example": "em=519nm counts=10000"
+    "method_example": "em=519nm counts=5000"
    },
    "notes": {
     "blank": [
@@ -2289,27 +2317,35 @@
      "fields": [
       "nucleus",
       "status",
-      "carrier_frequency_hz"
-     ]
+      "carrier_frequency_hz",
+      "observe_frequency_hz",
+      "reference_shift_ppm",
+      "sample_id"
+     ],
+     "x2": "samples/*/chemical_shift_ppm",
+     "x2_name": "chemical shift",
+     "x2_unit": "ppm"
     },
     "analyze": {
      "models": {
       "integrate": {
        "cap": "nmr.integrate",
-       "about": "integral of the spectrum between two frequency offsets",
+       "about": "integral of the processed spectrum between two frequency offsets (Hz) or chemical shifts (ppm)",
        "keys": {
         "from": {
          "arg": "frequency_min_hz",
          "kind": "offset",
-         "required": true
+         "required": true,
+         "ppm": "nmr.read_spectrum"
         },
         "to": {
          "arg": "frequency_max_hz",
          "kind": "offset",
-         "required": true
+         "required": true,
+         "ppm": "nmr.read_spectrum"
         }
        },
-       "example": "analyze integrate from=-50Hz to=50Hz",
+       "example": "analyze integrate from=1.0ppm to=1.4ppm",
        "show": [
         "integral_hz"
        ]
@@ -2398,8 +2434,8 @@
    "codes": {
     "acquisition.start:PRECONDITION_FAILED": {
      "code": "NOT_READY",
-     "message": "magritek_spinsolve80 cannot start: it needs power, a tube in, a method, and every signal inside the spectral window (+- points / acquisition time / 2).",
-     "fix": "widen the window: more points or a shorter acquisition time (e.g. `method points=512 time=0.5s`), then measure again."
+     "message": "magritek_spinsolve80 cannot start: it needs power, a tube in, a method, and a sample with signals of that nucleus.",
+     "fix": "switch it on, load a tube and set a method (`chemlab run magritek_spinsolve80 method nucleus=1H scans=8 points=512 time=0.5s`), then measure again."
     },
     "sample.insert:PRECONDITION_FAILED": {
      "code": "UNKNOWN_SAMPLE",
@@ -2786,13 +2822,21 @@
      "models": {
       "relaxation": {
        "cap": "relaxation.fit",
-       "about": "T1 (inversion recovery) or T2 (CPMG) from the last run",
+       "about": "T1 (inversion recovery) or T2 (CPMG) from the last run; components=2 fits two proton pools (two relaxation times)",
+       "keys": {
+        "components": {
+         "arg": "components"
+        }
+       },
+       "example": "analyze relaxation components=2",
        "show": [
         "quantity",
         "time_s",
         "rate_s_inv",
+        "amplitude",
         "r_squared",
-        "points"
+        "points",
+        "components"
        ]
       }
      }

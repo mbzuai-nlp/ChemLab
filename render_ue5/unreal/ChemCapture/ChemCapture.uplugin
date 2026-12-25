@@ -1,0 +1,12 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1",
+  "FriendlyName": "ChemCapture",
+  "Description": "Batched multi-view rendering for ChemLab (one view family, N views tiled into one render target) + GPU timestamps, colour and depth read-back.",
+  "Category": "Rendering",
+  "CanContainContent": false,
+  "Modules": [
+    {"Name": "ChemCapture", "Type": "Runtime", "LoadingPhase": "Default"}
+  ]
+}

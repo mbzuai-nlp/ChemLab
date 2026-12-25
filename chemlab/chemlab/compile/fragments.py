@@ -183,5 +183,8 @@ class CompositeAdapter(InstrumentAdapter):
                 a = r['text'].find('\nfull form:')
                 r['text'] = r['text'][:a] + '\n' + '\n'.join(lines) + '\n' + r['text'][a:] if a >= 0 else r['text'] + '\n'.join(lines) + '\n'
                 r['json'].setdefault('classes', [r['json'].get('class')]).append(js)
+            from .. import reply_style as _RS
+            if _RS.compact():
+                r['text'] = core._describe_compact_text(self.instrument_id, r['json'])
             return r
         return self.parts[0].intercept(core, req)

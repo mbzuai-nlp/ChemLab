@@ -22,9 +22,33 @@ from functools import lru_cache
 from typing import Any
 
 from scripts.basic40_templates import _analytical_common as common
-from scripts.gc_runtime import GC, Method, Species
+from scripts.gc_runtime import GC, Method, Species, ThermalZone
 
 LIB_REL = common.SPECTRAL + "/gc_retention.json"
+# Oven of a programmed template run (2026-10-27, fix, G1): the 8890 process oven of the instrument runtime (basic40_runtime_analytical
+# GC8890BProcess: heat capacity 1000 J/K, conductance 3 W/K, 2400 W, gain 200 W/K; GC8890BOvenZone: cooling conductance 10.5 W/K with the
+# flap open, heating capped at 135 C/min, the Table 4 maximum, manual p.90-91).  Before, the sub-simulation used the gc_runtime (7890B
+# teaching) oven of 6000 J/K / 2000 W, which cannot follow more than ~15-20 C/min (10-30 K behind a 20-25 C/min ramp), so a faster
+# program changed almost nothing and late peaks came 30-130 s later than on the instrument's own oven.  Isothermal runs keep the old oven.
+OVEN_8890 = dict(heat_capacity_J_K=1000.0, conductance_W_K=3.0, maximum_power_W=2400.0, control_gain_W_K=200.0)
+OVEN_8890_COOLING_W_K = 10.5
+OVEN_8890_MAX_RAMP_K_S = 135.0 / 60.0
+
+
+class Oven8890(ThermalZone):
+    """The 8890 oven zone of the instrument runtime (same equations as basic40_runtime_analytical.GC8890BOvenZone)."""
+
+    def advance(self, dt_s, ambient_K, enabled, open_door=False):
+        damper = bool(enabled and self.setpoint_K < self.temperature_K)
+        conductance = self.conductance_W_K * 12 if open_door else OVEN_8890_COOLING_W_K if damper else self.conductance_W_K
+        demand = self.control_gain_W_K * (self.setpoint_K - self.temperature_K) + conductance * (self.setpoint_K - ambient_K)
+        power = min(self.maximum_power_W, max(0.0, demand)) if enabled and not damper else 0.0
+        power = min(power, max(0.0, self.heat_capacity_J_K * OVEN_8890_MAX_RAMP_K_S + conductance * (self.temperature_K - ambient_K)))
+        self.heater_power_W = power
+        equilibrium = ambient_K + power / conductance
+        decay = math.exp(-conductance * dt_s / self.heat_capacity_J_K)
+        self.temperature_K = equilibrium + (self.temperature_K - equilibrium) * decay
+
 COLUMNS = ("nonpolar", "polar")
 FID_IGNITION_MINIMUM_K = Method().fid_ignition_minimum_K
 SAMPLE_INTERVAL_S = 1.0
@@ -46,11 +70,12 @@ PEAK_RELATIVE_THRESHOLD = 1e-6   # 2026-10-23 (D-1): was 1e-3, which hid every a
 
 LIMITATIONS = [
     "Retention indices are NIST measured_literature values; k_ref/delta_h/response are derived fingerprints whose alkane calibration of the 30 m x 0.25 mm x 0.25 um model column is an assumption (gc_retention.json gc_model.calibration), not an Agilent column certificate.",
-    "Oven: isothermal at the current oven setpoint, or the Active Method oven program (initial temperature and hold, up to 32 ramps; the run lasts the program, at most 3 h in the template sub-simulation); the oven follows the program through the model's thermal lag. Pressure/flow programs, column bleed, detector noise, baseline drift and FID saturation are not modelled.",
+    "Oven: isothermal at the current oven setpoint, or the Active Method oven program (initial temperature and hold, up to 32 ramps; the run lasts the program, at most 3 h in the template sub-simulation); a programmed run uses the 8890 oven of the instrument runtime (1000 J/K, 2400 W, heating capped at 135 C/min; about 1.7 K behind a 20 C/min ramp; 2026-10-27), an isothermal run the gc_runtime oven. Pressure/flow programs, column bleed, detector noise, baseline drift and FID saturation are not modelled.",
     "FID response = 15 C/kg(carbon) x ECN (Scanlon & Willis 1985) is an order-of-magnitude detector assumption; peak areas are not a calibrated quantitation.",
     "Species without a fingerprint for the selected column (glycerol, hydrogen peroxide, ammonia on the non-polar model; nine compounds on the polar model) cannot be registered.",
     "Acetic acid and ethyl acetate nearly co-elute on the non-polar model column (NIST RI 610 vs 612); co-eluting species form one detected peak.",
     "The run is computed instantly; host time is not advanced and the oven zone warm-up of the public instrument is not coupled to the sub-simulation.",
+    "Column flow (2026-10-27): the method's column flow sets the carrier velocity of the model column (retention scales with it); the configured column dimensions are not used by the template path (the fingerprints belong to the 30 m x 0.25 mm x 0.25 um model column), and gas compressibility is ignored (one representative flow).",
 ]
 SYNTHETIC_PARTS = ["model column calibration (k_hexane, log10 k per methylene)", "FID carbon sensitivity",
                    "gc_runtime default split/flow/liner/band-broadening parameters"]
@@ -182,22 +207,31 @@ def _run_length_s(template: dict[str, Any], oven_K: float, method: Method) -> fl
     return float(min(MAX_RUN_S, max(MIN_RUN_S, math.ceil(1.4 * t0 * (1 + k_max) + 60.0))))
 
 
+INLET_KEYS = ("mode", "split_ratio", "purge_time_s", "purge_flow_m3_s", "column_flow_m3_s")   # column_flow_m3_s: 2026-10-27 (fix, G1)
+
+
 def simulate(template: dict[str, Any], *, oven_K: float, inlet_K: float, fid_K: float,
-             split_ratio: float | None = None, oven_program: dict[str, Any] | None = None) -> dict[str, Any] | None:
+             split_ratio: float | None = None, oven_program: dict[str, Any] | None = None,
+             inlet: dict[str, Any] | None = None) -> dict[str, Any] | None:
     """Run gc_runtime with library species; returns None when the FID cannot be lit at fid_K.  With an oven program that has at least one
-    ramp, the oven starts at its initial temperature (oven_K is ignored) and follows the program for its length."""
+    ramp, the oven starts at its initial temperature (oven_K is ignored) and follows the program for its length.  inlet (fix,
+    2026-10-26): the instrument's inlet settings {mode: 'split'|'splitless', split_ratio, purge_time_s, purge_flow_m3_s} (each optional;
+    split_ratio= alone is the older form); absent keys keep the gc_runtime Method defaults (split 20:1).  inlet may also carry the method's
+    column_flow_m3_s (fix, 2026-10-27): the carrier velocity in the model column scales with it, so retention times follow the flow
+    (gc_runtime default 1 mL/min = the 8890 default method flow)."""
     program = validate_oven_program(oven_program) if oven_program is not None else None
     if program is not None and not program["ramps"]:
         oven_K, program = program["initial_temperature_K"], None            # Rate 1 = 0: an isothermal run at the initial temperature
+    inlet = {k: v for k, v in dict(inlet or {}, **({"split_ratio": split_ratio} if split_ratio is not None else {})).items() if k in INLET_KEYS and v is not None}
     key = json.dumps([template["composition_kg"], template["column"], template["injection_fraction"],
-                      oven_K, inlet_K, fid_K, split_ratio, program], sort_keys=True)
+                      oven_K, inlet_K, fid_K, inlet.get("split_ratio"), program] + ([inlet] if set(inlet) - {"split_ratio"} else []), sort_keys=True)
     result = _simulate_cached(key)
     return copy.deepcopy(result)
 
 
 @lru_cache(maxsize=64)
 def _simulate_cached(key: str) -> dict[str, Any] | None:
-    composition, column, fraction, oven_K, inlet_K, fid_K, split_ratio, program = json.loads(key)
+    composition, column, fraction, oven_K, inlet_K, fid_K, split_ratio, program, *more = json.loads(key)
     if fid_K < FID_IGNITION_MINIMUM_K:
         return None
     if program is not None:
@@ -206,8 +240,12 @@ def _simulate_cached(key: str) -> dict[str, Any] | None:
     options = {"oven_temperature_K": oven_K, "inlet_temperature_K": inlet_K, "fid_temperature_K": fid_K}
     if split_ratio is not None:
         options["split_ratio"] = split_ratio
+    for k, v in (more[0] if more else {}).items():
+        options[k] = v
     method = Method(**options)
     gc = GC(method=method, species=_species(template), vial_masses_kg=template["composition_kg"])
+    if program is not None:                           # fix (G1): the instrument's oven follows the program (see OVEN_8890)
+        gc.zones["oven"] = Oven8890(gc.ambient_K, oven_K, **OVEN_8890)
     gc.perform("plug_power", connected=True)
     gc.perform("power", enabled=True)
     for gas in gc.gases:
@@ -266,11 +304,12 @@ def _simulate_cached(key: str) -> dict[str, Any] | None:
     return {"public": public, "species": species_detail}
 
 
-def chromatogram(template: dict[str, Any], state: dict[str, Any], oven_program: dict[str, Any] | None = None) -> dict[str, Any] | None:
+def chromatogram(template: dict[str, Any], state: dict[str, Any], oven_program: dict[str, Any] | None = None,
+                 inlet: dict[str, Any] | None = None) -> dict[str, Any] | None:
     """Agent-visible chromatogram for the public adapter state (setpoints from thermal.*.setpoint_k) and, when the instrument's Active
-    Method has one, its oven program."""
+    Method has them, its oven program and its inlet settings (mode, split ratio, purge; fix: the split ratio was not passed)."""
     run = simulate(template, oven_K=float(state["thermal.oven.setpoint_k"]), inlet_K=float(state["thermal.inlet.setpoint_k"]),
-                   fid_K=float(state["thermal.fid.setpoint_k"]), oven_program=oven_program)
+                   fid_K=float(state["thermal.fid.setpoint_k"]), oven_program=oven_program, inlet=inlet)
     return None if run is None else run["public"]
 
 
@@ -331,5 +370,5 @@ def extend_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
     metadata["parameters"]["template_run_duration_s"] = {"value": [MIN_RUN_S, MAX_RUN_S], "unit": "s", "evidence": "assumption",
         "conditions": "1.4 x t0 x (1 + k_max) + 60 s, clamped; same rule as scripts/spectral_library/gc_demo_real.py"}
     metadata["limits"] = metadata["limits"] + [
-        "Template-backed vials (host register_template_sample) run gc_runtime transport with spectral_library fingerprints; the legacy fixture path is unchanged and remains the default."]
+        "Template-backed vials (host register_template_sample) run gc_runtime transport with spectral_library fingerprints; since 1.6.4 (fix) the default vial of host register_sample (no peaks given) is the FID checkout standard 5188-5372 as a template vial, and only a host fixture with explicit peaks keeps the legacy synthetic Gaussians at fixed times."]
     return metadata

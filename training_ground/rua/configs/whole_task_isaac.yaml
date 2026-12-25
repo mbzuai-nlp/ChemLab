@@ -1,0 +1,19 @@
+# Whole-task episodes in the B1 Isaac host (POST /run_episode with --executor rua): the gold agent types the chemlab commands,
+# each robot verb runs the frozen program of its class through RuaSession, committed by the physical read-out.
+# fallback: refuse (default; NO_PROGRAM, nothing moves) or scripted (gold gesture runs; counted in its own column).
+# Truth perception + placeholder frames = PLUMBING; RUA whole-task results need perception detector + real pictures.
+name: rua-isaac__gold__shell
+tasks: robot_harness/acceptance/tasks_l4.txt      # + tasks_l5.txt; test tasks: frozen programs only
+executor: rua
+executor_cfg:
+  session: isaac
+  fallback: scripted
+  perception: truth
+  frames: placeholder
+  agent: gold
+  instrument_classifier: ops
+  rows_path: rua/results/1205_1525/tasks.jsonl
+agent: gold
+profile: shell
+inproc: true
+workers: 1

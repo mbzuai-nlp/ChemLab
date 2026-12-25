@@ -5,7 +5,7 @@ from asset_runtime import _annotations as _ann
 from pathlib import Path
 from asset_runtime.mt_hx204 import ActionRejected,number,obj,BOOL,TEXT
 from asset_runtime.antonpaar_abbematadvanced import validate
-ROOT=Path(__file__).resolve().parents[2];ASSET_TYPE_ID='instrument.sartorius_vivaflow200';CATALOG_ID='CHEM-030';PROTOCOL_VERSION='1.0.0';TEMPLATE_REL='assets/reactions/sartorius_vivaflow200_filtration_library/templates.json';PERFORMANCE_REL='assets/reactions/sartorius_vivaflow200_filtration_library/manufacturer_performance.json';AREA=.02;MINVOL=20e-6;R=8.31446261815324
+ROOT=Path(__file__).resolve().parents[2];ASSET_TYPE_ID='instrument.sartorius_vivaflow200';CATALOG_ID='CHEM-030';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.1';TEMPLATE_REL='assets/reactions/sartorius_vivaflow200_filtration_library/templates.json';PERFORMANCE_REL='assets/reactions/sartorius_vivaflow200_filtration_library/manufacturer_performance.json';AREA=.02;MINVOL=20e-6;R=8.31446261815324
 PHASE={'type':'string','enum':['idle','running','succeeded','cancelled','failed']}
 def arr(x):return {'type':'array','items':x}
 def nullable(x):return {'anyOf':[x,{'type':'null'}]}
@@ -42,7 +42,7 @@ for k in ['initial','retentate','permeate','buffer']:slot('truth.'+k+'_osmoles_m
 slot('truth.fouling_resistance_ratio',number('1',0),'1','process_truth','evaluator','membrane')
 class SartoriusVivaflow200Runtime:
  def __init__(self,instance_id='vivaflow200_01'):
-  self.instance_id=instance_id;self.time_s=0.;self.revision=0;self.cassette=None;self.plant=None;self.method=None;self.sample=None;self.phase='idle';self.stage='standby';self.fault='';self.elapsed_s=0.;self.operation_id=None;self._operation_count=0;self.volume=0.;self.permeate=0.;self.buffer=0.;self.buffer_used=0.;self.mass=[];self.permeate_mass=[];self.adsorbed=[];self.mw=[];self.sieve=[];self.rf=0.;self.osmoles=0.;self.permeate_osmoles=0.;self.flux=0.;self.stalled=0.;self.history=[];self.next_record=0.;self.templates={x['substance_id']:x for x in json.loads((ROOT/TEMPLATE_REL).read_text())['templates']};self.performance=json.loads((ROOT/PERFORMANCE_REL).read_text())['records'];self._principals={'__public_agent__':'agent'};self._requests={};self._owners={}
+  self.instance_id=instance_id;self.time_s=0.;self.revision=0;self.cassette=None;self.plant=None;self.method=None;self.sample=None;self.phase='idle';self.stage='standby';self.fault='';self.elapsed_s=0.;self.operation_id=None;self._operation_count=0;self.volume=0.;self.permeate=0.;self.buffer=0.;self.buffer_used=0.;self.mass=[];self.permeate_mass=[];self.adsorbed=[];self.mw=[];self.sieve=[];self.rf=0.;self.osmoles=0.;self.permeate_osmoles=0.;self.flux=0.;self.stalled=0.;self.history=[];self.next_record=0.;self.templates={x['substance_id']:x for x in json.loads((ROOT/TEMPLATE_REL).read_text())['templates']};self.world_solutes={};self.sieve_mw=[];self.performance=json.loads((ROOT/PERFORMANCE_REL).read_text())['records'];self._principals={'__public_agent__':'agent'};self._requests={};self._owners={}
  def register_principal(self,principal_id,visibility='agent'):
   if visibility not in ('agent','evaluator','debug'):raise ActionRejected('INVALID_ARGUMENT')
   if principal_id in self._principals:raise ActionRejected('REQUEST_CONFLICT')
@@ -51,6 +51,31 @@ class SartoriusVivaflow200Runtime:
   if principal_id not in self._principals:raise ActionRejected('ACCESS_DENIED')
   return SartoriusVivaflow200Session(self,principal_id)
  def describe(self):return self.session().describe(instance_id=self.instance_id)
+
+ # ---------------------------------------------------------------- 1.0.1 (2026-10-28): trusted host, never agent capabilities
+ def _masses(self,sid):
+  """(osmotic molar mass, sieving molar mass) in kg/mol: a library protein chain is both its unmodified chain mass; a host solute
+  carries its own pair (a linear polymer is sieved like the globular protein of its hydrodynamic radius, but counts osmotically with Mn)."""
+  if sid in self.world_solutes:
+   w=self.world_solutes[sid];return w['osmotic_molar_mass_kg_mol'],w['sieving_molar_mass_kg_mol']
+  m=self.templates[sid]['values']['unmodified_chain_molar_mass_kg_mol'];return m,m
+ def register_world_solute(self,substance_id,*,osmotic_molar_mass_kg_mol,sieving_molar_mass_kg_mol,evidence):
+  """A solute of the material world (e.g. a polymer grade): osmotic molar mass (its Mn) and the molar mass the cassette's nominal
+  MWCO curve sieves it by.  A library protein id is refused (REQUEST_CONFLICT); the same id again replaces the record.
+  reference.lookup never shows these records."""
+  if not isinstance(substance_id,str) or not substance_id or substance_id in self.templates:raise ActionRejected('REQUEST_CONFLICT')
+  validate(obj({'osmotic_molar_mass_kg_mol':number('kg/mol',1e-3,1e5),'sieving_molar_mass_kg_mol':number('kg/mol',1e-3,1e6),'evidence':TEXT}),dict(osmotic_molar_mass_kg_mol=osmotic_molar_mass_kg_mol,sieving_molar_mass_kg_mol=sieving_molar_mass_kg_mol,evidence=evidence))
+  if not evidence:raise ActionRejected('INVALID_ARGUMENT')
+  self.world_solutes[substance_id]=dict(osmotic_molar_mass_kg_mol=float(osmotic_molar_mass_kg_mol),sieving_molar_mass_kg_mol=float(sieving_molar_mass_kg_mol),evidence=evidence)
+  return copy.deepcopy(self.world_solutes[substance_id])
+ def unload_sample(self):
+  """The operator drains the circuit after a run (or before a new feed): returns the final retentate / permeate / adsorbed masses and
+  volumes of the loaded sample and clears it (phase idle), so that a new method and a new sample can be configured.  The cassette, its
+  fouling and the plant stay.  Refused while running (BUSY)."""
+  if self.phase=='running':raise ActionRejected('BUSY')
+  out=dict(sample_id=self.sample['sample_id'] if self.sample else None,substance_ids=[x['substance_id'] for x in self.sample['solutes']] if self.sample else [],retentate_masses_kg=list(self.mass),permeate_masses_kg=list(self.permeate_mass),adsorbed_masses_kg=list(self.adsorbed),retentate_m3=self.volume,permeate_m3=self.permeate,buffer_used_m3=self.buffer_used,osmoles_mol=self.osmoles,permeate_osmoles_mol=self.permeate_osmoles,phase=self.phase)
+  self.sample=None;self.phase='idle';self.stage='standby';self.fault='';self.elapsed_s=0.;self.volume=0.;self.permeate=0.;self.buffer_used=0.;self.mass=[];self.permeate_mass=[];self.adsorbed=[];self.mw=[];self.sieve_mw=[];self.sieve=[];self.osmoles=0.;self.permeate_osmoles=0.;self.flux=0.;self.stalled=0.;self.history=[];self.next_record=self.time_s;self.revision+=1
+  return out
  def _pressures(self):
   if self.phase!='running' or not self.method:return 0.,0.,0.
   drop=self.plant['channel_resistance_pa_s_m3']*self.method['circulation_m3_s'];tmp=self.method['tmp_pa'];pperm=self.plant['permeate_backpressure_pa'];return pperm+tmp+drop/2,pperm+tmp-drop/2,tmp
@@ -88,8 +113,8 @@ class SartoriusVivaflow200Runtime:
    self.method=copy.deepcopy(a);out={'configured':True}
   elif capability=='sample.configure':
    if self.sample or not self.plant or not self.cassette or not self.method or not a['sample_id'] or not a['unmodified_chain_monomer_model_confirmed'] or not 1<=len(a['solutes'])<=8 or len({x['substance_id'] for x in a['solutes']})!=len(a['solutes']) or self.method['target_retentate_m3']>=a['volume_m3'] or sum(x['mass_kg'] for x in a['solutes'])/a['volume_m3']>self.plant['max_concentration_kg_m3']:raise ActionRejected('PRECONDITION_FAILED')
-   if any(x['substance_id'] not in self.templates for x in a['solutes']):raise ActionRejected('TEMPLATE_RANGE_UNAVAILABLE')
-   self.sample=copy.deepcopy(a);self.volume=a['volume_m3'];self.mass=[x['mass_kg'] for x in a['solutes']];self.permeate_mass=[0.]*len(self.mass);self.adsorbed=list(self.permeate_mass);self.mw=[self.templates[x['substance_id']]['values']['unmodified_chain_molar_mass_kg_mol'] for x in a['solutes']];self.osmoles=a['volume_m3']*a['freely_permeating_osmolarity_mol_m3'];self.sieve=[1/(1+9*(m/self.cassette['mwco_kg_mol'])**self.plant['sieving_exponent']) for m in self.mw];out=dict(configured=True,attachment_event='host_attach:'+a['sample_id'])
+   if any(x['substance_id'] not in self.templates and x['substance_id'] not in self.world_solutes for x in a['solutes']):raise ActionRejected('TEMPLATE_RANGE_UNAVAILABLE')
+   self.sample=copy.deepcopy(a);self.volume=a['volume_m3'];self.mass=[x['mass_kg'] for x in a['solutes']];self.permeate_mass=[0.]*len(self.mass);self.adsorbed=list(self.permeate_mass);self.mw=[self._masses(x['substance_id'])[0] for x in a['solutes']];self.sieve_mw=[self._masses(x['substance_id'])[1] for x in a['solutes']];self.osmoles=a['volume_m3']*a['freely_permeating_osmolarity_mol_m3'];self.sieve=[1/(1+9*(m/self.cassette['mwco_kg_mol'])**self.plant['sieving_exponent']) for m in self.sieve_mw];out=dict(configured=True,attachment_event='host_attach:'+a['sample_id'])
   elif capability=='acquisition.start':
    if not self.sample or self.phase not in ('idle','cancelled'):raise ActionRejected('PRECONDITION_FAILED')
    self.phase='running';self.stage='concentrating' if self.method['mode']=='concentrate' else 'diafiltering';self._operation_count+=1;self.operation_id=f'{self.instance_id}:op{self._operation_count}';out=dict(phase=self.phase,operation_id=self.operation_id)
@@ -164,7 +189,7 @@ class SartoriusVivaflow200Session:
         if instance_id is not None: self._target(instance_id)
         if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID: raise ActionRejected('UNKNOWN_INSTANCE')
         meta=export_sartorius_vivaflow200_contract_metadata()
-        return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',
+        return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,
           capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},
           state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
 

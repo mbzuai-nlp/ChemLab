@@ -1,0 +1,3 @@
+# rollout.agent.agent_loop_config_path: registers the ChemLab agent loop (this folder must be on PYTHONPATH; run.sh sets it)
+- name: chemlab_agent
+  _target_: chemlab_agent_loop.ChemLabAgentLoop

@@ -41,7 +41,7 @@ CAPABILITY_IDS = ("template.list", "template.read", "flow.read_template")
 LINE_KEY = "template_line_gas_id"
 TOTALIZER_KEY = "template_totalizer"
 ENABLED_ATTR = "_amc_template_enabled_gases"
-CONTRACT_ASSET_VERSION = "1.4.1"   # 1.2.0: front panel (panel_ui.json) and the device functions behind it; 1.3.0: valve-drive control (2026-10-19); 1.4.0: status alarms ADC/POV/TOV, fault.inject (2026-10-19 sweep); 1.4.1: slot ids = contract ids (lower case, 2026-10-22)
+CONTRACT_ASSET_VERSION = "1.4.2"   # 1.4.2: flow.set_setpoint refusals name the cause (2026-10-27 round H); 1.2.0: front panel (panel_ui.json) and the device functions behind it; 1.3.0: valve-drive control (2026-10-19); 1.4.0: status alarms ADC/POV/TOV, fault.inject (2026-10-19 sweep); 1.4.1: slot ids = contract ids (lower case, 2026-10-22)
 
 LIMITATIONS = [
     "Pure-gas density/viscosity are NIST SRD 69 reference-correlation values on a 253.15-343.15 K x 0.01-1.2 MPa grid; values between nodes are linear interpolations of Z and viscosity (derived).",

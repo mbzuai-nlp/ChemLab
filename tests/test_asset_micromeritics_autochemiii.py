@@ -213,4 +213,23 @@ class TestAutoChemIII(unittest.TestCase):
    cases=[x for x in OBSERVED if x[0]==k];self.assertTrue(cases,k)
    for _,a,r in cases:self.assertEqual(tool.validate_value(a,meta['capabilities'][k]['input_schema']),[],k);self.assertEqual(tool.validate_value(r,meta['capabilities'][k]['output_schema']),[],k)
   for key,value in h.read().items():self.assertEqual(tool.validate_value(value,meta['state_slots'][key]['value_schema']),[],key)
+class FixRoundE(unittest.TestCase):
+ """chemlab fix (2026-10-26): set points are refused while the instrument is switched off (NOT_READY with a message, state
+ unchanged); the same set points are taken once it is on."""
+ def test_set_points_need_power(self):
+  h=rt.MicromeriticsAutochemiiiRuntime();h.invoke('plant.configure',**dict(rt.PLANT_EXAMPLE))
+  s=h.session('agent');n=[0]
+  def inv(cap,args):
+   n[0]+=1;return s.invoke(instance_id=h.instance_id,capability_id=cap,arguments=args,request_id='e3_%d'%n[0])
+  meta=rt.export_micromeritics_autochemiii_contract_metadata()['capabilities']
+  caps=['gas.set_flow', 'thermal.set_temperature', 'path.set_temperature']
+  for cap in caps:
+   ex=meta[cap]['example_arguments'];args=copy.deepcopy(ex[0] if isinstance(ex,list) else ex)
+   before=copy.deepcopy(h.__dict__);r=inv(cap,args)
+   self.assertEqual((r['status'],r['error']['code']),('rejected','NOT_READY'),cap);self.assertIn('switched off',r['error']['message'])
+   self.assertEqual({k:v for k,v in before.items() if k not in ('_requests','_owners')},{k:v for k,v in h.__dict__.items() if k not in ('_requests','_owners')})
+  h.invoke('power.set',enabled=True)
+  for cap in caps:
+   ex=meta[cap]['example_arguments'];args=copy.deepcopy(ex[0] if isinstance(ex,list) else ex)
+   self.assertEqual(inv(cap,args)['status'],'succeeded',cap)
 if __name__=='__main__':unittest.main()

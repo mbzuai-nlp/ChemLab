@@ -2,6 +2,7 @@
 from pathlib import Path
 import copy,json,math,importlib.util
 import numpy as np
+ASSET_VERSION='1.1.1'   # fix (2026-10-26): the version as a constant (describe used a literal)
 PROTOCOL_VERSION='1.0.0';SLUG='freeman_ft4powder';CATALOG_ID='CHEM-124';ASSET_TYPE_ID='instrument.'+SLUG
 ROOT=Path(__file__).resolve().parents[2];ASSET=ROOT/'assets/expansion_batch03/t4_measure'/SLUG
 DT=.1;R=8.31446261815324;MN=.0280134;MAX_SPEED=4*math.pi;MAX_STROKE=.185;MAX_VELOCITY=.03
@@ -173,6 +174,7 @@ class FreemanFt4powderRuntime:
   if k not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
   if k in UNSUPPORTED:raise ActionRejected('UNSUPPORTED')
   validate(CAPS[k]['input_schema'],a)
+  if k in ('gas.set_flow',) and not self.power:raise ActionRejected('POWER_INTERLOCK')   # fix: set points need the instrument switched on (contract precondition power.enabled)
   if k=='sim.step':self.step(a['dt_s']);return {'time_s':self.time_s}
   before=copy.deepcopy(self.__dict__)
   try:
@@ -339,7 +341,7 @@ class FreemanFt4powderSession:
   if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
   if instance_id is not None:self._target(instance_id)
   if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-  meta=export_freeman_ft4powder_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.1.0',capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+  meta=export_freeman_ft4powder_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
  def read(self,*,instance_id,state_ids=None):
   self._target(instance_id);h=self._host;values=h.read(self._role);ids=list(values) if state_ids is None else state_ids
   if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')

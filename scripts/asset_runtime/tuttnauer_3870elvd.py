@@ -30,7 +30,8 @@ import zlib
 from pathlib import Path
 
 PROTOCOL_VERSION = "1.0.0"
-ASSET_VERSION = "1.2.1"   # 1.2.1 (2026-10-22): lid interlock on the end temperature below 100 C
+ASSET_VERSION = "1.2.3"   # 1.2.3 (2026-10-27): the bottom message drawn once; 1.2.1 (2026-10-22): lid interlock on the end temperature below 100 C
+#                           1.2.2 (2026-10-26): the locked-after-cycle message is the manual's Temp2 High (cycle end vs end temperature stated)
 SLUG = 'tuttnauer_3870elvd'
 ASSET_TYPE_ID = "instrument.tuttnauer_3870elvd"
 CATALOG_ID = "CHEM-192"
@@ -723,7 +724,8 @@ class TuttnauerElvdRuntime:
         par = self.params[self.program]
         pulse_h = stage == 'pulse' and C['pulse']['phase'] == 'H'
         if self.powered and C and stage == 'dry':
-            P_cmd = DOC['heater_power_w'] if 'heater_failure' not in self.faults and self._dry_heater_on(C, par) and self.T_w < ENG['cut_out_dry_k'] else 0.0
+            P_cmd = (DOC['heater_power_w'] if 'heater_failure' not in self.faults and self._dry_heater_on(C, par) and self.T_w < ENG['cut_out_dry_k']
+                     and C['stage_s'] < 2.0 * par['dry_stage1_s'] - 1e-9 else 0.0)        # 1.2.2: after the drying time the heater stays off
         elif self.powered and C and (stage in ('heating', 'sterilization') or pulse_h) and 'heater_relay_stuck' in self.faults and 'heater_failure' not in self.faults:
             P_cmd = DOC['heater_power_w'] if self.m_w > 0.25 * ENG['water_charge_m3'] * RHO_W else 0.0    # contactor welded: the controller cannot switch off
         elif self.powered and C and (stage in ('heating', 'sterilization') or pulse_h) and 'heater_failure' not in self.faults:
@@ -817,7 +819,7 @@ class TuttnauerElvdRuntime:
             self.m_w -= m_d
             self.led['water_drained_kg'] += m_d
             self.n_air = max(P_atm - (psat_water(self.T_w) if self.m_w > 1e-6 else 0.0), 0.0) * self._v_gas() / (R_GAS * self.T_w)
-            if C['drain_s'] >= DOC['ex_time_at_127kpa_s'] and self._reference_temperature() <= max(par['end_temperature_k'], T_b + 0.01):
+            if C['drain_s'] >= DOC['ex_time_at_127kpa_s'] and self._reference_temperature() <= max(par['end_temperature_k'], T_b + 0.01) and self._at_end_temperature(par):
                 if par['dry_stage1_s'] > 0 and C.get('result') != 'CYCLE FAIL':
                     self._stage('dry')                                      # drying: two heater on/off periods (table 6.2)
                 else:
@@ -878,7 +880,7 @@ class TuttnauerElvdRuntime:
             elif stage == 'pulse':
                 self._pulse_step(h, par)
             elif stage == 'dry':
-                if C['stage_s'] >= 2.0 * par['dry_stage1_s'] - 1e-9:
+                if C['stage_s'] >= 2.0 * par['dry_stage1_s'] - 1e-9 and self._at_end_temperature(par):
                     self._complete()
             elif stage == 'sterilization':
                 C['hold_min_k'] = min(C['hold_min_k'], T1)
@@ -975,6 +977,12 @@ class TuttnauerElvdRuntime:
             return None
         return self._pressure() - (30e3 if 'pressure_sensor_drift' in self.faults else 0.0)
 
+    def _at_end_temperature(self, par):
+        """1.2.2 (fix round E11): the process ends only when the temperature is at or below the program's end temperature - technician
+        manual rev AA 9.2.6 'End Temp': if at the end of the process the temperature is higher, the process will not end and the door
+        remains closed (Temp2 High, operation manual rev G PDF p.30).  Both sensors, with the door interlock's 0.5 K hysteresis."""
+        return max(self._t1_true_reading(), self._reference_temperature()) <= par['end_temperature_k'] + 0.5
+
     def _reference_temperature(self):
         """Temperature sensor 2: probe in the largest liquid load (reference bottle) when there is one, else the chamber."""
         liq = [L for L in self.loads.values() if L['kind'] == 'liquid' and L['mass_kg'] > 0]
@@ -1047,7 +1055,14 @@ class TuttnauerElvdRuntime:
             for f in self._doc_latched():
                 W[f.upper()] = DOC_MESSAGES[f][1]
         if self.powered and self._locked() and not (C and C['stage'] not in ('complete', 'failed')):
-            W['DOOR_LOCKED_HOT'] = '腔内有压或温度高于结束温度：门锁不放开'
+            # 1.2.2 (fix round E11): a liquids cycle without cooling ends when the slow exhaust has brought the chamber to atmospheric
+            # pressure (operation manual rev G, PDF p.24, program 3), not at the end temperature; the door then stays locked with the
+            # message Temp2 High until both sensors are at or below the end temperature (PDF p.30 message table, p.44 sec. 9.1 point 4)
+            if self._pressure() - self._P_atm() > ENG['door_open_pressure_pa']:
+                W['DOOR_LOCKED_HOT'] = '腔内仍有压力：门锁不放开（等压力回到大气压）'
+            else:
+                W['DOOR_LOCKED_HOT'] = ('Temp2 High：温度传感器高于程序结束温度%.1f °C，门锁不放开；等腔体冷却到结束温度（手册rev G PDF p.30、p.44第9.1节第4点）'
+                                        % (self.params[self.program]['end_temperature_k'] - 273.15))
         self.warnings = W
 
     # ---- commands

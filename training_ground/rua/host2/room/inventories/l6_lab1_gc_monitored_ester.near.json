@@ -1,0 +1,793 @@
+{
+ "task": "l6_lab1_gc_monitored_ester",
+ "carrier": "l4_reaction_monitor_gc_1/1/base",
+ "about": "12-23: \"tools\" with the two vessels of every pipetting and the pipette stand within one hand's reach from one standing place (HOST2_ROOM_INVENTORY='l6_lab1_gc_monitored_ester=near').\nIn \"tools\" the hexane stands at the GC, 3.4 - 3.8 m from the vials it goes into (5 verbs); the dodecane 0.85 m from the balance pan (1); the reaction vial in the Mya 4 0.88 m from the GC vial (4).\n analysis bench the capped hexane bottle is brought to analysis_pad:P6 before it is opened (the answer itself takes it back to ws_gc:P2 at the end); three bottles behind, the 2 mL vials in front, staggered\n weighing table bench_pad:P2 on the balance's own table, on its right, between the two weighing boats (it stood on the next table); the bench's pipette stand (without the spatula rack, which the task does not use) to the near end of that next table\n hood the GC vial stands at hood_pad:P4, beside the Mya 4, the diluent at P1, the cooled reaction vial goes to P3 (they stood at P2, P4 and P1); the pads and the stand themselves stand as in \"tools\"\nNo instrument or furniture moves, nor anything that is not the task's own.",
+ "add_instruments": [],
+ "spawn": "task",
+ "items": {
+  "acetic_acid_100ml": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S2-02"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "masses": {
+    "acetic_acid": 0.026225
+   }
+  },
+  "bottle_100ml_1": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "storage_pad",
+    "position": "P2"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "masses": {}
+  },
+  "cyl_h2_1": null,
+  "dodecane_100ml": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S3-04"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "masses": {
+    "dodecane": 0.07495
+   }
+  },
+  "gc_cal_isoamyl_acetate": {
+   "type": "labware.duran_gl45_100ml_amber",
+   "location": {
+    "place": "fridge_4c",
+    "position": "S3-01"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "masses": {
+    "isoamyl_acetate": 0.0005,
+    "dodecane": 0.00025,
+    "hexane": 0.06606
+   }
+  },
+  "h2so4_96_100ml": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S2-03"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "masses": {
+    "sulfuric_acid": 0.044,
+    "water": 0.0018000000000000002
+   }
+  },
+  "hexane_250ml_gc": {
+   "type": "labware.duran_gl45_250ml_clear",
+   "location": {
+    "place": "ws_gc",
+    "position": "P2"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "masses": {
+    "hexane": 0.16515000000000002
+   }
+  },
+  "hs_vial_20ml_1": {
+   "type": "labware.agilent_hs_vial_20ml",
+   "location": {
+    "place": "storage_pad",
+    "position": "P1"
+   },
+   "cap": "on",
+   "family": "vial",
+   "masses": {}
+  },
+  "isoamyl_alcohol_250ml": {
+   "type": "labware.duran_gl45_250ml_clear",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S3-02"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "masses": {
+    "isoamyl_alcohol": 0.2026
+   }
+  },
+  "vial_2ml_1": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V1"
+   },
+   "cap": "on",
+   "family": "vial",
+   "masses": {}
+  },
+  "vial_2ml_2": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V2"
+   },
+   "cap": "on",
+   "family": "vial",
+   "masses": {}
+  },
+  "vial_2ml_3": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V3"
+   },
+   "cap": "on",
+   "family": "vial",
+   "masses": {}
+  },
+  "vial_2ml_4": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V4"
+   },
+   "cap": "on",
+   "family": "vial",
+   "masses": {}
+  },
+  "vial_2ml_5": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V5"
+   },
+   "cap": "on",
+   "family": "vial",
+   "masses": {}
+  },
+  "vial_2ml_6": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V6"
+   },
+   "cap": "on",
+   "family": "vial",
+   "masses": {}
+  },
+  "waste_org_rotavap": {
+   "type": "labware.duran_gl45_1000ml_clear",
+   "location": {
+    "place": "ws_rotavap",
+    "position": "P6"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "masses": {}
+  }
+ },
+ "add": {
+  "acetic_acid_100ml": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S2-02"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "acids_cabinet",
+    "position": "A:S2-02"
+   }
+  },
+  "bottle_100ml_1": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "storage_pad",
+    "position": "P2"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "storage_pad",
+    "position": "P2"
+   }
+  },
+  "dodecane_100ml": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S3-04"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "flammables_cabinet",
+    "position": "S3-04"
+   }
+  },
+  "gc_cal_isoamyl_acetate": {
+   "type": "labware.duran_gl45_100ml_amber",
+   "location": {
+    "place": "fridge_4c",
+    "position": "S3-01"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "fridge_4c",
+    "position": "S3-01"
+   }
+  },
+  "h2so4_96_100ml": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S2-03"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "acids_cabinet",
+    "position": "A:S2-03"
+   }
+  },
+  "hexane_250ml_gc": {
+   "type": "labware.duran_gl45_250ml_clear",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S1-01"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "ws_gc",
+    "position": "P2"
+   }
+  },
+  "hs_vial_20ml_1": {
+   "type": "labware.agilent_hs_vial_20ml",
+   "location": {
+    "place": "storage_pad",
+    "position": "P1"
+   },
+   "cap": "on",
+   "family": "vial",
+   "l6_location": {
+    "place": "storage_pad",
+    "position": "P1"
+   }
+  },
+  "isoamyl_alcohol_250ml": {
+   "type": "labware.duran_gl45_250ml_clear",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S3-02"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "flammables_cabinet",
+    "position": "S3-02"
+   }
+  },
+  "vial_2ml_1": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V1"
+   },
+   "cap": "on",
+   "family": "vial",
+   "l6_location": {
+    "place": "vial_2ml_tray",
+    "position": "V1"
+   }
+  },
+  "vial_2ml_2": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V2"
+   },
+   "cap": "on",
+   "family": "vial",
+   "l6_location": {
+    "place": "vial_2ml_tray",
+    "position": "V2"
+   }
+  },
+  "vial_2ml_3": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V3"
+   },
+   "cap": "on",
+   "family": "vial",
+   "l6_location": {
+    "place": "vial_2ml_tray",
+    "position": "V3"
+   }
+  },
+  "vial_2ml_4": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V4"
+   },
+   "cap": "on",
+   "family": "vial",
+   "l6_location": {
+    "place": "vial_2ml_tray",
+    "position": "V4"
+   }
+  },
+  "vial_2ml_5": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V5"
+   },
+   "cap": "on",
+   "family": "vial",
+   "l6_location": {
+    "place": "vial_2ml_tray",
+    "position": "V5"
+   }
+  },
+  "vial_2ml_6": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V6"
+   },
+   "cap": "on",
+   "family": "vial",
+   "l6_location": {
+    "place": "vial_2ml_tray",
+    "position": "V6"
+   }
+  },
+  "waste_org_rotavap": {
+   "type": "labware.duran_gl45_1000ml_clear",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S1-02"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "ws_rotavap",
+    "position": "P6"
+   }
+  }
+ },
+ "bring": [],
+ "start_station": "pads_bench",
+ "valves_open_at_start": [
+  "cyl_h2_1"
+ ],
+ "pads": [
+  "storage_pad:P2",
+  "storage_pad:P1",
+  "hood_pad:P1",
+  "hood_pad:P3",
+  "bench_pad:P2",
+  "analysis_pad:P2",
+  "analysis_pad:P6",
+  "analysis_pad:P1",
+  "analysis_pad:P3",
+  "analysis_pad:P4",
+  "hood_pad:P4",
+  "analysis_pad:P5"
+ ],
+ "tools": {
+  "pads_fume_hood": "fume_hood:stand",
+  "pads_bench": "bench:stand",
+  "pads_analysis": "analysis",
+  "ws_gc": "storage:stand"
+ },
+ "uses": [
+  [
+   "acetic_acid_100ml",
+   "acids_cabinet:A:S2-02",
+   "acids_cabinet"
+  ],
+  [
+   "bottle_100ml_1",
+   "storage_pad:P2",
+   "pads_storage"
+  ],
+  [
+   "dodecane_100ml",
+   "flammables_cabinet:S3-04",
+   "flammables_cabinet"
+  ],
+  [
+   "gc_cal_isoamyl_acetate",
+   "fridge_4c:S3-01",
+   "fridge_4c"
+  ],
+  [
+   "h2so4_96_100ml",
+   "acids_cabinet:A:S2-03",
+   "acids_cabinet"
+  ],
+  [
+   "hexane_250ml_gc",
+   "ws_gc:P2",
+   "ws_gc"
+  ],
+  [
+   "hs_vial_20ml_1",
+   "storage_pad:P1",
+   "pads_storage"
+  ],
+  [
+   "isoamyl_alcohol_250ml",
+   "flammables_cabinet:S3-02",
+   "flammables_cabinet"
+  ],
+  [
+   "vial_2ml_1",
+   "vial_2ml_tray:V1",
+   "pads_storage"
+  ],
+  [
+   "vial_2ml_2",
+   "vial_2ml_tray:V2",
+   "pads_storage"
+  ],
+  [
+   "vial_2ml_3",
+   "vial_2ml_tray:V3",
+   "pads_storage"
+  ],
+  [
+   "vial_2ml_4",
+   "vial_2ml_tray:V4",
+   "pads_storage"
+  ],
+  [
+   "vial_2ml_5",
+   "vial_2ml_tray:V5",
+   "pads_storage"
+  ],
+  [
+   "vial_2ml_6",
+   "vial_2ml_tray:V6",
+   "pads_storage"
+  ],
+  [
+   "waste_org_rotavap",
+   "ws_rotavap:P6",
+   null
+  ],
+  [
+   "hs_vial_20ml_1",
+   "hood_pad:P1",
+   "pads_fume_hood"
+  ],
+  [
+   "isoamyl_alcohol_250ml",
+   "hood_pad:P3",
+   "pads_fume_hood"
+  ],
+  [
+   "acetic_acid_100ml",
+   "hood_pad:P3",
+   "pads_fume_hood"
+  ],
+  [
+   "h2so4_96_100ml",
+   "hood_pad:P3",
+   "pads_fume_hood"
+  ],
+  [
+   "hs_vial_20ml_1",
+   "radleys_mya4:zone_2",
+   "radleys_mya4"
+  ],
+  [
+   "bottle_100ml_1",
+   "mt_xpr204e:pan",
+   "mt_xpr204e"
+  ],
+  [
+   "dodecane_100ml",
+   "bench_pad:P2",
+   "pads_bench"
+  ],
+  [
+   "bottle_100ml_1",
+   "analysis_pad:P2",
+   "pads_analysis"
+  ],
+  [
+   "hexane_250ml_gc",
+   "analysis_pad:P6",
+   "pads_analysis"
+  ],
+  [
+   "gc_cal_isoamyl_acetate",
+   "analysis_pad:P1",
+   "pads_analysis"
+  ],
+  [
+   "vial_2ml_1",
+   "analysis_pad:P3",
+   "pads_analysis"
+  ],
+  [
+   "vial_2ml_1",
+   "agilent_gc8890b:vial",
+   "agilent_gc8890b"
+  ],
+  [
+   "vial_2ml_2",
+   "analysis_pad:P4",
+   "pads_analysis"
+  ],
+  [
+   "vial_2ml_2",
+   "agilent_gc8890b:vial",
+   "agilent_gc8890b"
+  ],
+  [
+   "bottle_100ml_1",
+   "hood_pad:P1",
+   "pads_fume_hood"
+  ],
+  [
+   "vial_2ml_3",
+   "hood_pad:P4",
+   "pads_fume_hood"
+  ],
+  [
+   "vial_2ml_3",
+   "analysis_pad:P1",
+   "pads_analysis"
+  ],
+  [
+   "vial_2ml_3",
+   "agilent_gc8890b:vial",
+   "agilent_gc8890b"
+  ],
+  [
+   "vial_2ml_4",
+   "hood_pad:P4",
+   "pads_fume_hood"
+  ],
+  [
+   "vial_2ml_4",
+   "analysis_pad:P2",
+   "pads_analysis"
+  ],
+  [
+   "vial_2ml_4",
+   "agilent_gc8890b:vial",
+   "agilent_gc8890b"
+  ],
+  [
+   "vial_2ml_5",
+   "hood_pad:P4",
+   "pads_fume_hood"
+  ],
+  [
+   "vial_2ml_5",
+   "analysis_pad:P5",
+   "pads_analysis"
+  ],
+  [
+   "vial_2ml_5",
+   "agilent_gc8890b:vial",
+   "agilent_gc8890b"
+  ],
+  [
+   "vial_2ml_6",
+   "hood_pad:P4",
+   "pads_fume_hood"
+  ],
+  [
+   "vial_2ml_6",
+   "analysis_pad:P6",
+   "pads_analysis"
+  ],
+  [
+   "vial_2ml_6",
+   "agilent_gc8890b:vial",
+   "agilent_gc8890b"
+  ],
+  [
+   "hs_vial_20ml_1",
+   "hood_pad:P3",
+   "pads_fume_hood"
+  ],
+  [
+   "vial_2ml_1",
+   "hood_pad:P4",
+   "pads_fume_hood"
+  ],
+  [
+   "vial_2ml_2",
+   "hood_pad:P4",
+   "pads_fume_hood"
+  ]
+ ],
+ "text_world_start": {
+  "hs_vial_20ml_1": {
+   "place": "storage_pad",
+   "position": "P1"
+  },
+  "bottle_100ml_1": {
+   "place": "storage_pad",
+   "position": "P2"
+  }
+ },
+ "notes": [],
+ "start_swaps": [["vial_2ml_tray:V1", "vial_2ml_tray:V2", "vial_2ml_tray:V3", "vial_2ml_tray:V4", "vial_2ml_tray:V5", "vial_2ml_tray:V6"]],
+ "start_choices": [
+  [
+   "storage_pad:P1",
+   "storage_pad:P2",
+   "storage_pad:P3",
+   "storage_pad:P4",
+   "storage_pad:P5",
+   "storage_pad:P6"
+  ]
+ ],
+ "arrange": {
+  "pads_fume_hood": {
+   "shift": 0.2,
+   "cut": 0.022,
+   "at": {
+    "pad hood_pad:P1": [
+     13.2115,
+     1.17
+    ],
+    "pad hood_pad:P2": [
+     13.2115,
+     1.015
+    ],
+    "pad hood_pad:P3": [
+     13.235,
+     1.352
+    ],
+    "pad hood_pad:P4": [
+     13.235,
+     1.48
+    ],
+    "tools fume_hood": [
+     13.49,
+     1.31
+    ]
+   }
+  },
+  "pads_analysis": {
+   "shift": 2.375,
+   "at": {
+    "pad analysis_pad:P5": [
+     0.577,
+     7.97
+    ],
+    "pad analysis_pad:P1": [
+     0.387,
+     7.47
+    ],
+    "pad analysis_pad:P2": [
+     0.387,
+     7.87
+    ],
+    "pad analysis_pad:P3": [
+     0.577,
+     7.57
+    ],
+    "pad analysis_pad:P6": [
+     0.387,
+     7.67
+    ],
+    "pad analysis_pad:P4": [
+     0.577,
+     7.77
+    ],
+    "tools analysis": [
+     0.563,
+     7.275
+    ]
+   }
+  },
+  "ws_gc": {
+   "shift": 0.0,
+   "at": {
+    "tools storage": [
+     0.338,
+     4.13,
+     -60
+    ]
+   }
+  },
+  "agilent_gc8890b": {
+   "shift": -0.2,
+   "at": {
+    "stand agilent_gc8890b:vial": [
+     0.5875,
+     4.2
+    ]
+   }
+  },
+  "pads_bench": {
+   "shift": -1.725,
+   "cut": 0.02,
+   "at": {
+    "pad bench_pad:P2": [
+     1.17,
+     14.555
+    ],
+    "tools bench": [
+     1.737,
+     14.46
+    ]
+   }
+  }
+ },
+ "record_shift": {
+  "hexane_250ml_gc": [
+   0.2824,
+   -0.0206
+  ]
+,
+  "waste_org_rotavap": {
+   "env": "HOST2_WASTE_FRONT",
+   "by": [
+    0.32,
+    -0.075
+   ]
+  }
+ },
+ "gold_changes": [
+  [
+   "r robot uncap $1\nr run agilent_gc8890b open",
+   "r run agilent_gc8890b open",
+   "the vial stays capped at the GC: the sampler's needle pierces the vial septum (Agilent 7693A manual G4513-90010, p. 126), vials are run with crimp or screw caps (p. 166)"
+  ],
+  [
+   "r robot place analysis_pad\nr robot recap $1\nr run agilent_gc8890b close",
+   "r robot place analysis_pad\nr run agilent_gc8890b close",
+   "it was never uncapped"
+  ],
+  [
+   "r robot uncap hexane_250ml_gc",
+   "r robot pick hexane_250ml_gc\nr robot place analysis_pad:P6\nr robot uncap hexane_250ml_gc",
+   "the hexane bottle is brought to the vials and opened there; from the GC a full, open pipette was carried 3.4 to 3.8 m"
+  ],
+  [
+   "r robot place hood_pad:P4",
+   "r robot place hood_pad:P1",
+   "the diluent stands on the other side of the pipette stand, the place beside the stirrer is the GC vial's"
+  ],
+  [
+   "r robot place hood_pad:P2",
+   "r robot place hood_pad:P4",
+   "the GC vial stands beside the stirrer it is filled from (0.46 m instead of 0.88 m)"
+  ],
+  [
+   "r robot pick $V\nr robot place hood_pad:P1",
+   "r robot pick $V\nr robot place hood_pad:P3",
+   "the cooled reaction vial: P1 is the diluent's place now"
+  ]
+ ],
+ "room_shift": {
+  "cinnamyl_alcohol_stock": {"env": "HOST2_SHELF_GAPS", "by": [0.0, -0.604]},
+  "bromobenzene_100ml": {"env": "HOST2_SHELF_GAPS", "by": [0.0, -0.368]},
+  "palladium_black_1g": {"env": "HOST2_SHELF_GAPS", "by": [0.0, -0.072]},
+  "pd_c_10_5g": {"env": "HOST2_SHELF_GAPS", "by": [0.0, -0.072]},
+  "acetic_anhydride_100ml": {"env": "HOST2_SHELF_GAPS", "by": [0.0, -0.294]}
+ }
+}

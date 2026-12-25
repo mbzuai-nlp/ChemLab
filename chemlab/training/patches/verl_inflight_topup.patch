@@ -1,0 +1,26 @@
+--- a/verl/trainer/ppo/v1/trainer_base.py
++++ b/verl/trainer/ppo/v1/trainer_base.py
+@@ -1680,6 +1680,23 @@
+         self._add_prompts_to_generate(self.config.data.train_batch_size)
+ 
+     def prepare_step(self) -> dict:
++        # local change (ChemLab): CHEMLAB_TARGET_INFLIGHT_GROUPS=N tops the train partition up to N registered
++        # prompt groups (in whole gen batches) instead of adding exactly one batch per step, so a sampler that takes a
++        # variable number of groups per step (training/chemlab_sampler.py, token budget) keeps a bounded number in flight
++        _target = int(os.environ.get("CHEMLAB_TARGET_INFLIGHT_GROUPS", "0") or 0)
++        if _target > 0 and self.trainer_mode != "sync":
++            _gen = self.config.data.get("gen_batch_size", None) or self.config.data.train_batch_size
++            _have = _count_tq_prompt_groups("train")
++            _k = max(0, math.ceil((_target - _have) / _gen))
++            _added = self._add_prompts_to_generate(_k * _gen) if _k else 0
++            _refill_metrics = {"training/sampler/registered_groups_before_refill": float(_have),
++                               "training/sampler/refill_groups": float(_added)}
++            if self.config.data.get("custom_dataloader") is not None:
++                _, metrics = self.replay_buffer.wait_for_sampleable(
++                    self.global_steps, "train", self.config.data.train_batch_size
++                )
++                return {**metrics, **_refill_metrics}
++            return _refill_metrics
+         self._add_batch_to_generate()
+         if self.config.data.get("custom_dataloader") is not None and self.trainer_mode != "sync":
+             # Ensure EOF/refill cannot interrupt a parameter-sync cycle after weights have changed.

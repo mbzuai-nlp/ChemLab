@@ -360,7 +360,7 @@ class CallerRules(unittest.TestCase):
         r.ov('OK')
         r.A = a
         for cap, args in (('measurement.stop', {}), ('gas.set', dict(enabled=False)),
-                          ('table.set_entry', dict(slot_index=0, name='other', amount_kg=1e-4, in_statistics=True)),   # lead rule 10-19: nor change its rows
+                          ('table.set_entry', dict(slot_index=0, name='other', amount_kg=1e-4, in_statistics=True)),   # rule 10-19: nor change its rows
                           ('table.clear_entry', dict(slot_index=0))):
             res = b.invoke(instance_id=INST, capability_id=cap, arguments=args, request_id='b-' + cap)
             self.assertEqual((res['status'], res['error']['code']), ('rejected', 'ACCESS_DENIED'), cap)
@@ -654,7 +654,7 @@ class TerminalFunctions(unittest.TestCase):
         self.assertIn('milestone_dma80__terminal_screen', {x['selector'] for x in term['geometry']})
         self.assertIn('table.entries', c['state_slots'])
         self.assertIn('entered_amount_kg', c['capabilities']['records.read']['output_schema']['properties'])
-        self.assertEqual(sorted(f['id'] for f in c['extensions']['chemistry_lab.fixes']), ['entered_weight_in_record', 'panel_caller_rules', 'panel_geometry_terminal_and_rocker', 'sweep_version_rule'])
+        self.assertEqual(sorted(f['id'] for f in c['extensions']['chemistry_lab.fixes']), ['e2_key_clearance', 'entered_weight_in_record', 'panel_caller_rules', 'panel_geometry_terminal_and_rocker', 'sweep_version_rule'])
         self.assertIsNone(c['artifacts']['panel_engine']['sha256'])
         self.assertEqual(c['artifacts']['panel_ui']['sha256'], hashlib.sha256((ROOT / c['artifacts']['panel_ui']['path']).read_bytes()).hexdigest())
 

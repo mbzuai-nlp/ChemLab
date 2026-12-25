@@ -1,4 +1,4 @@
-"""Liquid-handling class ("liquid"): the Opentrons Flex pilot gate (chemlab/flex_verbs.py), moved into the compile framework.
+"""Liquid-handling class ("liquid"): the Opentrons Flex gate (chemlab/flex_verbs.py), moved into the compile framework.
 
 Verb names follow the Opentrons Python API (InstrumentContext.pick_up_tip / drop_tip / return_tip / aspirate / dispense / transfer
 / move_to / home) and the HTTP API for runs (/runs, /runs/{id}/actions); PyLabRobot LiquidHandler uses the same set.  What moved
@@ -294,7 +294,21 @@ class LiquidAdapter(ClassAdapter):
             return False
         ctx.call(self.c('move-to'), dict(loc.position), 'move to %s' % loc.name,
                  readback=lambda v: None if _same({k: v['motion.' + k] for k in ('x_m', 'y_m', 'z_m')}, loc.position) else 'a different position')
+        timing = self.param('timing') or {}
+        if timing.get('gantry_m_s'):                                           # the gantry takes lab time (member params 'timing')
+            d = sum((float(loc.position[k]) - float(pos[k])) ** 2 for k in ('x_m', 'y_m', 'z_m')) ** 0.5
+            ctx.advance(d / float(timing['gantry_m_s']), step='gantry move to %s' % loc.name)
         return True
+
+    def plunger_time(self, ctx, tip, v_m3):
+        """Aspirate / dispense take volume / default flow rate of the tip size (member params 'timing'); 0 without timing data."""
+        timing = self.param('timing') or {}
+        flows = timing.get('flow_m3_s_by_tip_m3') or {}
+        cap = self.tip_capacity(tip) if tip else None
+        if not flows or cap is None:
+            return 0.0
+        key = min(flows, key=lambda k: abs(float(k) - cap))
+        return float(v_m3) / float(flows[key])
 
     def need_tip(self, ctx, doing):
         tip = ctx.view['tip.attached_id']
@@ -393,11 +407,12 @@ class LiquidAdapter(ClassAdapter):
             return None
         ctx.call(m['cap'], {m['container_arg']: loc.container_id, m['volume_arg']: v_m3}, 'aspirate %s from %s' % (fmt_ul(v_m3), loc.name),
                  refusal=refusal, readback=lambda v: None if v['sample.transfer_count'] == before + 1 else 'no new transfer')
+        ctx.advance(self.plunger_time(ctx, tip, v_m3), step='aspirate %s' % fmt_ul(v_m3))
         if led['volume_m3'] is not None:
             led['volume_m3'] = _m3(_nl(led['volume_m3']) + _nl(v_m3))
 
     def dispense(self, ctx, loc, v_m3):
-        self.need_tip(ctx, 'dispense')
+        tip = self.need_tip(ctx, 'dispense')
         led = self.ledger(ctx)
         if led['volume_m3'] is not None and _nl(v_m3) > _nl(led['volume_m3']):
             ctx.fail(refused('TIP_HOLDS_LESS', 'the tip holds only %s; it cannot dispense %s.' % (fmt_ul(led['volume_m3']), fmt_ul(v_m3)),
@@ -413,6 +428,7 @@ class LiquidAdapter(ClassAdapter):
             return None
         ctx.call(m['cap'], {m['container_arg']: loc.container_id, m['volume_arg']: v_m3}, 'dispense %s into %s' % (fmt_ul(v_m3), loc.name),
                  refusal=refusal, readback=lambda v: None if v['sample.transfer_count'] == before + 1 else 'no new transfer')
+        ctx.advance(self.plunger_time(ctx, tip, v_m3), step='dispense %s' % fmt_ul(v_m3))
         if led['volume_m3'] is not None:
             led['volume_m3'] = _m3(max(0, _nl(led['volume_m3']) - _nl(v_m3)))
 

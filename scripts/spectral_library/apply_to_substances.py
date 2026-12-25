@@ -31,7 +31,10 @@ def fingerprint_block(fp: dict, fid_visible: bool, column: str) -> dict:
         "response_C_kg": fp["response_C_kg"] if fid_visible else 0.0,
         "reference_temperature_K": fp["reference_temperature_K"],
         "evidence": "derived", "source": f"spectral_library/gc_retention.json ({column}): NIST retention index {fp['retention_index_used']} "
-                                          f"({fp['retention_index_class']}) + enthalpy of vaporization + ECN response; column calibration is an assumption",
+                                          f"({fp['retention_index_class']}) + "
+                                          + ("retention-index-consistent sorption enthalpy (gc_model.retention_enthalpy, 2026-10-26; not a dvapH)"
+                                             if "retention-index-consistent" in fp["derivation"]["delta_h_J_mol"] else "enthalpy of vaporization")
+                                          + " + ECN response; column calibration is an assumption",
     }
 
 

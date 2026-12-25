@@ -111,5 +111,40 @@ class FixRoundB(unittest.TestCase):
   self.assertIn('open the lid fully',why('balance.set',gross_mass_kg=r.gross()));self.assertIn('no run is in progress',why('acquisition.stop'))
   r.invoke('lid.set_open',open=True);r.step(1.6);r.invoke('balance.set',gross_mass_kg=r.gross());r.invoke('lid.set_open',open=False);r.step(1.6)
   self.assertEqual(ag.invoke(instance_id=r.instance_id,capability_id='acquisition.start',arguments={},request_id='ag2_ok')['status'],'accepted')
-  r.invoke('power.set',enabled=False);self.assertIn('switched off',why());self.assertEqual(ASSET_VERSION,'1.2.1')
+  r.invoke('power.set',enabled=False);self.assertIn('switched off',why());self.assertGreaterEqual(tuple(map(int,ASSET_VERSION.split('.'))),(1,2,1))
+class FixRoundH(unittest.TestCase):
+ def test_start_without_method_runs_the_panel_conditions(self):
+  """round H (2026-10-27): with no method set, acquisition.start and mixing.toggle (the START/STOP key) run the panel conditions, as the panel START
+  does (manual p.47); a refused start leaves no method behind; a configured method still runs as configured."""
+  for cap in ('acquisition.start','mixing.toggle'):
+   r=ThinkyAre310sRuntime('h');r.invoke('plant.configure',**copy.deepcopy(PLANT_EXAMPLE));s=example_sample();r.invoke('sample.configure',**s)
+   r.invoke('power.set',enabled=True);r.invoke('balance.set',gross_mass_kg=r.gross())
+   old=r.debug_snapshot()
+   with self.assertRaises(ActionRejected):r.invoke(cap)                      # lid still open: refused, and no method is left behind
+   self.assertIsNone(r.method);self.assertEqual(old,r.debug_snapshot())
+   r.invoke('lid.set_open',open=False);r.step(1.1);r.invoke(cap)
+   self.assertEqual(r.phase,'running');self.assertEqual(r.method['program'],r.panel_program())
+  r=prepared();r.invoke('acquisition.start');self.assertEqual(r.method['program'],METHOD_EXAMPLE['program'])   # a configured method runs as before
+class FixRoundG(unittest.TestCase):
+ def test_water_sample_above_30_c_is_accepted(self):
+  # fix (G8, 2026-10-27): the water constant-Cp interval was 298-303.15 K (+-5 K host assumption); IAPWS-95 water Cp (NIST WebBook
+  # fluid data) stays within -0.11 % ... +0.78 % of the template over 274-358 K, so a 33 C water sample is accepted (was REFERENCE_RANGE)
+  r=prepared(sample=dict(temperature_K=306.15));self.assertAlmostEqual(r.temperature,306.15,delta=0.5)
+  self.assertEqual(r.templates['water']['allowed_approximation_interval_K'],[274.0,358.0])
+class Round5A2mix(unittest.TestCase):
+ """material world, runtime 1.2.4: the world's cup through host_load_sample / host_unload_sample."""
+ def test_host_cup_replacement(self):
+  r=prepared(closed=False);s=dict(example_sample(),carrier_mass_kg=.1,solid_mass_kg=0.,entrained_gas_mol=0.)
+  out=r.host_load_sample(sample=s,mixing_index=.3,ambient_K=295.15)
+  self.assertAlmostEqual(out['gross_mass_kg'],.1+s['cup_tare_kg']);self.assertEqual(r.mixed,.3);self.assertEqual(r.plant['ambient_K'],295.15)
+  r.invoke('balance.set',gross_mass_kg=r.gross());r.invoke('lid.set_open',open=False);r.step(1.1)
+  with self.assertRaises(ActionRejected):r.host_load_sample(sample=s)                             # lid closed: sample.configure refuses
+  self.assertAlmostEqual(r.mixed,.3)
+  r.invoke('acquisition.start');r.step(.5)
+  with self.assertRaises(ActionRejected):r.host_unload_sample()                                  # BUSY while it turns
+  r.step(15);self.assertEqual(r.phase,'succeeded');self.assertGreater(r.mixed,.3)
+  r.invoke('lid.set_open',open=True);r.step(1.1);r.host_unload_sample();self.assertIsNone(r.sample)
+  with self.assertRaises(ActionRejected):r.invoke('acquisition.start')
+
+
 if __name__=='__main__':unittest.main()

@@ -39,7 +39,7 @@ SLUG = 'camag_tlcscanner'
 ASSET_TYPE_ID = 'instrument.' + SLUG
 CATALOG_ID = 'CHEM-092'
 PROTOCOL_VERSION = '1.0.0'
-ASSET_VERSION = '1.0.0'
+ASSET_VERSION = '1.0.1'   # 1.0.1 (2026-11-20): the plate's rear edge rests on stage_stopper (STOP_Y), plate Y coordinates counted from there (before: plate centred on the stage)
 TEMPLATE_REL = 'assets/reactions/camag_tlcscanner_tlc_library/templates.json'
 
 # ---- geometry-derived constants (assets/.../geometry_manifest.json stage_geometry; engineering)
@@ -49,6 +49,8 @@ STAGE_Y_RANGE = (-0.185, 0.210)
 LOAD_Y = -0.185
 Y_INSIDE = -0.030               # stage fully inside the compartment (door may close) for stage.y_m >= this
 BEAM_FROM_STAGE_CENTRE = 0.100  # beam position relative to the stage centre = 0.100 - q (both axes)
+STOP_Y = 0.1015                 # stage_stopper inner face behind the stage centre (+Y): its origin 0.1035 - half its 4 mm depth (collision proxy);
+                                # the plate's rear edge rests on it (contract components.stage_stopper), so the plate spans STOP_Y - H .. STOP_Y in Y
 POSITIONING_SPEED = 0.150       # m/s (documented)
 MAX_SCAN_SPEED = 0.100          # m/s (documented)
 MONO_SPEED = 200e-9             # m/s monochromator positioning (2012 brochure)
@@ -279,7 +281,7 @@ slot('stage.at_load', BOOL, '1', '载台在放板位', 'derived', comps=['stage'
 slot('stage.inside', BOOL, '1', '载台完全在扫描舱内（可关门）', 'derived', comps=['stage'])
 slot('plate.loaded', BOOL, '1', '载台上有已挂接的板', 'scene', comps=['stage'])
 slot('plate.x_m', number('m'), 'm', '光束在板坐标系中的X（板左下角为原点；无板时按20×20 cm名义板）', 'derived', comps=['stage', 'display_digits'])
-slot('plate.y_m', number('m'), 'm', '光束在板坐标系中的Y（展开方向）', 'derived', comps=['stage', 'display_digits'])
+slot('plate.y_m', number('m'), 'm', '光束在板坐标系中的Y（展开方向；板后缘靠载台挡块，自板前缘起算）', 'derived', comps=['stage', 'display_digits'])
 slot('illumination.enabled', BOOL, '1', '扫描舱照明', 'setpoint', comps=['illumination_tube'], write=('illumination.set', 'enabled'))
 slot('lamp.source', enum('none', 'deuterium', 'halogen_tungsten', 'led_366', 'auto'), '1', '选定光源', 'setpoint', comps=['optical_head'])
 slot('lamp.on_time_s', number('s', 0.0), 's', '当前光源点亮后的时间', 'derived', comps=['optical_head'])
@@ -406,11 +408,12 @@ class CamagTlcscannerRuntime:
     def plate_coords(self, q=None):
         qx, qy = self.stage if q is None else q
         w, h = self._plate_dims()
-        return BEAM_FROM_STAGE_CENTRE - qx + w / 2, BEAM_FROM_STAGE_CENTRE - qy + h / 2
+        # X: plate centred on the stage; Y: the plate's rear edge on the stopper's inner face (STOP_Y), its front edge = y_p 0
+        return BEAM_FROM_STAGE_CENTRE - qx + w / 2, BEAM_FROM_STAGE_CENTRE - qy - STOP_Y + h
 
     def stage_for(self, x_p, y_p):
         w, h = self._plate_dims()
-        return BEAM_FROM_STAGE_CENTRE + w / 2 - x_p, BEAM_FROM_STAGE_CENTRE + h / 2 - y_p
+        return BEAM_FROM_STAGE_CENTRE + w / 2 - x_p, BEAM_FROM_STAGE_CENTRE - y_p - STOP_Y + h
 
     def _lamp_ready(self):
         return bool(self.powered and self.lamp_source != 'none' and self.plant and self.lamp_on_s >= self.plant['lamp_warmup_s'])
@@ -1337,7 +1340,7 @@ def export_camag_tlcscanner_contract_metadata():
             'fluorescence: S = B_F254 * 10^(-a) (only F254 layer and excitation < 300 nm); analyte emission not modelled',
             'throughput: D2 1.0 (190-300 nm) -> 0.3 (450 nm); W 0.2 (350 nm) -> 1.0 (450-800 nm) -> 0.6 (900 nm); LED 366 nm only; x0.2 below 200 nm without N2',
             'stage: positioning 0.15 m/s per axis, scan at the method speed (<= 0.1 m/s), samples every data step; monochromator 200 nm/s; spectra 100 nm/s',
-            'beam on the plate (plate centred on the stage): x_p = 0.100 - q_x + W/2, y_p = 0.100 - q_y + H/2',
+            'beam on the plate (plate centred in X, its rear edge on stage_stopper at +0.1015 m in Y): x_p = 0.100 - q_x + W/2, y_p = 0.100 - q_y - 0.1015 + H',
             'peaks: linear baseline from both scan ends, 5-point smoothing, threshold max(5 sigma_noise, 0.001 AU), trapezoid area [AU m]',
             'calibration: least squares on caller standards (linear / quadratic / Michaelis-Menten Gauss-Newton); inverse only inside the standard range',
             'scanning is non-destructive: registered mass = mass on the plate; photon exposure time is booked'],

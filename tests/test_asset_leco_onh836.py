@@ -169,4 +169,17 @@ class RuntimeTests(unittest.TestCase):
   r=fixture();prepare(r);r.invoke('measurement.start');r.step(.08);p=r.actual_power;r.invoke('power.set',enabled=True);self.assertEqual(r.actual_power,p);self.assertEqual(r.phase,'running')
  def test_92_cancel_gate_does_not_continue_command(self):
   r=fixture();prepare(r);r.invoke('measurement.start');r.step(.38);q=r.q['sample_gate.position_m'];r.invoke('measurement.stop');r.step(.1);self.assertEqual(r.q['sample_gate.position_m'],q);self.assertFalse(r.dropped);self.ledger(r)
+class Round5T1Quant(unittest.TestCase):
+ """material world (2026-10-28): host-registered solids (trusted host method, not a capability)."""
+ def test_host_solid_measured_against_the_pin_calibration(self):
+  r=fixture();calibrate(r)
+  r.register_template_sample(template_id='w_cu',element_mass_fractions={'O':.0008,'H':3e-5},evidence='test: oxidised copper powder')
+  a=sample('sample',.00012);a.update(template_id='w_cu',declared_elements=['O','N','H'])
+  res=run(r,a);got=res['element_mass_fractions'] if 'element_mass_fractions' in res else {x['element']:x['mass_fraction'] for x in res.get('results',[])}
+  self.assertAlmostEqual(got['O']/.0008,1.,places=2);self.assertAlmostEqual(got['H']/3e-5,1.,places=2)
+  with self.assertRaises(ActionRejected) as cm:r.invoke('template.read',template_id='w_cu')
+  self.assertEqual(str(cm.exception),'UNKNOWN_TEMPLATE')
+  with self.assertRaises(ActionRejected):r.register_template_sample(template_id='w2',element_mass_fractions={'C':.1},evidence='x')
+  with self.assertRaises(ActionRejected):r.register_template_sample(template_id='leco_503558_reference',element_mass_fractions={'O':.1},evidence='x')
+
 if __name__=='__main__':unittest.main()

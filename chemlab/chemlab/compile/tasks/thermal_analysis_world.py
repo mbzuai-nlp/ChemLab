@@ -3,7 +3,7 @@ steps (capability calls as the operator, or "evaluator": true for host-only ones
 
 * DSC 2500 / TGA 5500: a sample pan on tray position 1 (indium for the DSC; the TGA uses the reference of its sample.load
   example, because the tray.place example names a reference the runtime does not know).  The DSC purge supply is
-  replaced by a 10 mol N2 cylinder: the default set-up's 0.1 mol (the contract example) lasts only about 49 min at 50 mL/min.
+  replaced by a 10 mol N2 cylinder (DSC and TGA): the default set-up's 0.1 mol (the contract example) lasts only about 49 min at 50 mL/min.
 * DMA 850 / TMA 450: the specimen mounted (DMA clamp open, TMA probe up).
 * LFA 467: purge and protective gas connected, detector coolant filled, switched on and the flash lamp charged, a SiC specimen
   in changer position 1.
@@ -41,7 +41,9 @@ WORLD = {
     'ta_dsc2500': [step('tray.place'), step('gas.unload', {}),
                    step('gas.load', {'gas': 'N2', 'amount_mol': 10.0, 'reference_temperature_k': 298.15, 'reference_pressure_pa': 101325.0,
                                      'accept_reference_conditions': True})],
-    'ta_tga5500': [step('tray.place', TGA_PAN)],
+    'ta_tga5500': [step('tray.place', TGA_PAN), step('gas.unload', {}),                  # the same 10 mol N2 cylinder as the DSC
+                   step('gas.load', {'gas': 'N2', 'amount_mol': 10.0, 'reference_temperature_k': 298.15, 'reference_pressure_pa': 101325.0,
+                                     'accept_reference_conditions': True})],
     'ta_dma850': [step('sample.load')],
     'ta_tma450': [step('sample.load')],
     'netzsch_lfa467': [step('gas.load'), step('gas.load', LFA_PROTECTIVE), step('coolant.load'), step('power.set', {'enabled': True}),

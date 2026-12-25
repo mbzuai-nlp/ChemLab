@@ -4,7 +4,7 @@ import ast,copy,csv,hashlib,importlib.util,io,json,math
 from pathlib import Path
 import numpy as np
 ROOT=Path(__file__).resolve().parents[2]
-SLUG='shimadzu_icpms2030';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-083';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.0'
+SLUG='shimadzu_icpms2030';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-083';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.1.1'
 TEMPLATE_REL='assets/expansion_batch04/t3_analytical/shimadzu_icpms2030/output_templates/library.json'
 R=8.31446261815324;MAX_RESULTS=256;MAX_CURVES=32;MAX_TRACE_POINTS=20000
 class ActionRejected(ValueError): pass
@@ -124,7 +124,7 @@ def _values(record):
 
 class ShimadzuIcpms2030Runtime:
  def __init__(self,instance_id='icpms_01',library=None):
-  self.instance_id=instance_id;self.library=_library() if library is None else copy.deepcopy(library);self.templates=self.library.get('compounds',{});self.isotopes=self.library.get('isotopes',{});self.time_s=0.;self.revision=0;self.plant=None;self.method=None;self.sample=None;self.powered=False;self.opened=False;self.torch=[0.,0.,0.];self.torch_target=[0.,0.,0.];self.pump_angle=0.;self.vacuum_pump=False;self.pressure=101325.;self.rf=0.;self.he_flow=0.;self.lit=False;self.igniting=False;self.ignition_elapsed=0.;self.stable_elapsed=0.;self.temperature=self.initial_temperature=298.15;self.rf_energy=self.absorbed_heat=self.lost_heat=0.;self.gas=dict(initial=0.,remaining=0.,consumed=0.);self.helium=dict(initial=0.,remaining=0.,consumed=0.);self.vacuum_gas=dict(initial=0.,remaining=0.,consumed=0.);self._masses={};self._volume=dict(registered=0.,aerosol=0.,waste=0.,evaporated_liquid_equivalent=0.,removed=0.);self.phase=self.stage='idle';self.elapsed_s=0.;self.warning='';self.current_mass=None;self.operation_id='';self._op_count=0;self._records={};self._curves={};self._blanks={};self._selected='';self._run_method=None;self._run_key=None;self._run_kind='';self._run_dilution=1.;self._run_blank={};self._run_curve=None;self._schedule=[];self._plan_index=0;self._stage_elapsed=0.;self._active=None;self.assays=[];self._concentrations=[];self._qc=[];self._last_point=None;self._pending_atoms={};self._pending_dt=0.;self._sample_start=0.;self._rng=np.random.default_rng(0);self._principals={'__public_agent__':'agent'};self._requests={};self._owners={};self._operation_records={}
+  self.instance_id=instance_id;self.library=_library() if library is None else copy.deepcopy(library);self.templates=self.library.get('compounds',{});self.isotopes=self.library.get('isotopes',{});self.time_s=0.;self.revision=0;self.plant=None;self.method=None;self.sample=None;self.powered=False;self.opened=False;self.torch=[0.,0.,0.];self.torch_target=[0.,0.,0.];self.pump_angle=0.;self.vacuum_pump=False;self.pressure=101325.;self.rf=0.;self.he_flow=0.;self.lit=False;self.igniting=False;self.ignition_elapsed=0.;self.stable_elapsed=0.;self.temperature=self.initial_temperature=298.15;self.rf_energy=self.absorbed_heat=self.lost_heat=0.;self.gas=dict(initial=0.,remaining=0.,consumed=0.);self.helium=dict(initial=0.,remaining=0.,consumed=0.);self.vacuum_gas=dict(initial=0.,remaining=0.,consumed=0.);self._masses={};self._volume=dict(registered=0.,aerosol=0.,waste=0.,evaporated_liquid_equivalent=0.,removed=0.);self.phase=self.stage='idle';self.elapsed_s=0.;self.warning='';self.current_mass=None;self.operation_id='';self._op_count=0;self._records={};self._curves={};self._blanks={};self._selected='';self._run_method=None;self._run_key=None;self._run_kind='';self._run_dilution=1.;self._run_blank={};self._run_curve=None;self._schedule=[];self._plan_index=0;self._stage_elapsed=0.;self._active=None;self.assays=[];self._concentrations=[];self._qc=[];self._last_point=None;self._pending_atoms={};self._pending_dt=0.;self._sample_start=0.;self._rng=np.random.default_rng(0);self._principals={'__public_agent__':'agent'};self._requests={};self._owners={};self._operation_records={};self._host_templates={}
  def register_principal(self,principal_id,visibility='agent'):
   if visibility not in ['agent','debug','evaluator'] or not isinstance(principal_id,str) or not principal_id:raise ActionRejected('INVALID_ARGUMENT')
   if principal_id in self._principals:raise ActionRejected('REQUEST_CONFLICT')
@@ -138,8 +138,37 @@ class ShimadzuIcpms2030Runtime:
   keep=['library','templates','isotopes','_records','_curves','_operation_records','_requests','_rng'];snap=copy.deepcopy({k:v for k,v in self.__dict__.items() if k not in keep})
   for k in keep:snap[k]=dict(getattr(self,k)) if k in ['_records','_curves','_operation_records','_requests'] else getattr(self,k)
   return snap,copy.deepcopy(self._rng.bit_generator.state)
+ def register_template_sample(self,*,template_id,element_concentrations_kg_m3,evidence,name='host-registered sample'):
+  """1.1.1 trusted host method (not a capability; material world): book the element mass concentrations (kg/m3) of a solution
+  the lab prepared under template_id for sample.load (kind sample, standard or blank).  Host samples are the lab's truth: template.read
+  does not show them and calibration.fit does not take them as references (CALIBRATION_REFERENCE_REQUIRED); measured as kind standard they
+  give the count observations that a fit pairs with a certified reference (register_reference) and the operator's dilution factor."""
+  return self._host_register(template_id,element_concentrations_kg_m3,evidence,name,False)
+ def register_reference(self,*,template_id,element_concentrations_kg_m3,evidence,name):
+  """1.1.1 trusted host method: a certified stock standard of the lab (the certificate's element mass concentrations, kg/m3) - public
+  (template.read) and a calibration reference for its elements (calibration.fit reference_id with the operator's dilution factor)."""
+  return self._host_register(template_id,element_concentrations_kg_m3,evidence,name,True)
+ def supply_gas(self,*,argon_mol=0.,helium_mol=0.,evidence):
+  """1.1.1 trusted host method (not a capability): gas the lab's supply line delivers into the instrument's argon / helium inventory
+  (mol; the world takes it from the piped cylinder).  The ledger keeps balance: initial and remaining both grow by the amount."""
+  if not self.plant:raise ActionRejected('PLANT_REQUIRED')
+  if not isinstance(evidence,str) or not evidence.strip():raise ActionRejected('INVALID_ARGUMENT')
+  validate(number('mol',0,1e6),argon_mol);validate(number('mol',0,1e6),helium_mol)
+  for g,v in ((self.gas,argon_mol),(self.helium,helium_mol)):g['initial']+=float(v);g['remaining']+=float(v)
+  return {'argon_remaining_mol':self.gas['remaining'],'helium_remaining_mol':self.helium['remaining']}
+ def _host_register(self,tid,conc,evidence,name,reference):
+  if not isinstance(tid,str) or not tid or not isinstance(evidence,str) or not evidence.strip() or not isinstance(name,str):raise ActionRejected('INVALID_ARGUMENT')
+  if not isinstance(conc,dict) or (reference and not conc):raise ActionRejected('LIQUID_CONCENTRATION_REQUIRED')
+  clean={}
+  for e,v in conc.items():
+   if not isinstance(e,str) or not any(i.get('element')==e for i in self.isotopes.values()):raise ActionRejected('UNKNOWN_ELEMENT')
+   validate(number('kg/m^3',0,100),v);clean[e]=float(v)
+  old=self._host_templates.get(tid)
+  if tid in self.templates or tid in self.isotopes or (old is not None and old['host_reference']!=bool(reference)):raise ActionRejected('REQUEST_CONFLICT')
+  self._host_templates[tid]=dict(substance_id=tid,name=name,element_concentrations_kg_m3=clean,calibration_eligible_elements=sorted(clean) if reference else [],host_registered=True,host_reference=bool(reference),evidence=('host_certified_reference: ' if reference else 'host_registered: ')+evidence.strip())
+  return {'registered':True,'template_id':tid}
  def _reference(self,key,physical=True):
-  r=self.templates.get(key,self.isotopes.get(key))
+  r=self._host_templates.get(key) or self.templates.get(key,self.isotopes.get(key))
   if r is None:raise ActionRejected('UNKNOWN_REFERENCE')
   if physical:
    if r.get('physical_load_eligible') is False:raise ActionRejected('AMBIGUOUS_REFERENCE_BASIS')
@@ -204,7 +233,8 @@ class ShimadzuIcpms2030Runtime:
    if self.sample:raise ActionRejected('UNLOAD_REQUIRED')
    if not a['is_aqueous']:raise ActionRejected('UNSUPPORTED_MATRIX')
    if not a['sample_id'] or not a['accept_unknown_conditions'] or not a['accept_natural_isotope_assumption']:raise ActionRejected('EVIDENCE_ACK_REQUIRED')
-   values={} if a['kind']=='blank' else _values(self._reference(a['template_id']));elements={e:c/a['dilution_factor'] for e,c in values.items()};is_elements={}
+   host=self._host_templates.get(a['template_id']) if a['template_id'] else None
+   values=dict(host['element_concentrations_kg_m3']) if host else {} if a['kind']=='blank' else _values(self._reference(a['template_id']));elements={e:c/a['dilution_factor'] for e,c in values.items()};is_elements={}
    if a['internal_standard_reference_id']:
     if a['kind']=='blank':raise ActionRejected('BLANK_MUST_NOT_CONTAIN_INTERNAL_STANDARD')
     is_elements={e:c/a['internal_standard_dilution_factor'] for e,c in _values(self._reference(a['internal_standard_reference_id'])).items()}
@@ -295,6 +325,7 @@ class ShimadzuIcpms2030Runtime:
   if k=='records.remove':
    if a['record_id'] not in self._records:raise ActionRejected('UNKNOWN_RECORD')
    del self._records[a['record_id']];return {'removed':True}
+  if k=='template.read' and a['substance_id'] in self._host_templates and not self._host_templates[a['substance_id']]['host_reference']:raise ActionRejected('UNKNOWN_REFERENCE')
   if k=='template.read':return {'template_json':json.dumps(self._reference(a['substance_id'],False),ensure_ascii=False,allow_nan=False)}
   if k=='product.read':return self._ledger()
   raise ActionRejected('UNKNOWN_CAPABILITY')
@@ -337,6 +368,7 @@ class ShimadzuIcpms2030Runtime:
   if len(self._records)>=MAX_RESULTS:raise ActionRejected('RESULT_CAPACITY')
   if self.sample['kind']!='blank':
    for q in self.method['quantifications']:
+    if self.sample['template_id'] in self._host_templates:continue      # 1.1.1: a host solution reports every element (absent = 0)
     if q['isotope_id'] not in self.sample['concentrations']:raise ActionRejected('UNREPORTED_ELEMENT')
     if self.sample['kind']=='standard' and self._iso(q['isotope_id'])['element'] not in self._reference(self.sample['template_id']).get('calibration_eligible_elements',[]):raise ActionRejected('CALIBRATION_REFERENCE_REQUIRED')
    if self.method['internal_standard_isotope_id']:

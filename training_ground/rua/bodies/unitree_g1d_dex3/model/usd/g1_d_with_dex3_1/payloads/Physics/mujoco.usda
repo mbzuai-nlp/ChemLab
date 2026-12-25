@@ -1,0 +1,1230 @@
+#usda 1.0
+(
+    customLayerData = {
+        string creator = "URDF USD Converter v0.1.3"
+    }
+    defaultPrim = "G1_D_Dex3_1"
+    doc = """Generated from Composed Stage of root layer /path/to/tmp/tmplm9bmenc/G1_D_Dex3_1.usdc
+
+
+Generated from Composed Stage of root layer /path/to/tmp/urdf_import_g1_d_with_dex3_1_l6nh2thc/usdex_g1_d_with_dex3_1/G1_D_Dex3_1.usdc
+
+
+Generated from Composed Stage of root layer /path/to/tmp/urdf_import_g1_d_with_dex3_1_l6nh2thc/temp_g1_d_with_dex3_1/g1_d_with_dex3_1.usd
+
+
+Generated from Composed Stage of root layer /path/to/code/rua/bodies/unitree_g1d_dex3/model/usd/g1_d_with_dex3_1/payloads/base.usd
+"""
+    kilogramsPerUnit = 1
+    metersPerUnit = 1
+    subLayers = [
+        @./physics.usda@
+    ]
+    upAxis = "Z"
+)
+
+over "G1_D_Dex3_1"
+{
+    over "Physics"
+    {
+        def MjcActuator "Left_Wheel_Joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 8
+            uniform double mjc:forceRange:min = -8
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/Left_Wheel_Joint>
+        }
+
+        def MjcActuator "Right_Wheel_Joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 8
+            uniform double mjc:forceRange:min = -8
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/Right_Wheel_Joint>
+        }
+
+        def MjcActuator "Caster_FL_Joint_actuator"
+        {
+            uniform double mjc:forceRange:max = inf
+            uniform double mjc:forceRange:min = -inf
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/Caster_FL_Joint>
+        }
+
+        def MjcActuator "Caster_FL_Wheel_Joint_actuator"
+        {
+            uniform double mjc:forceRange:max = inf
+            uniform double mjc:forceRange:min = -inf
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/Caster_FL_Wheel_Joint>
+        }
+
+        def MjcActuator "Caster_FR_Joint_actuator"
+        {
+            uniform double mjc:forceRange:max = inf
+            uniform double mjc:forceRange:min = -inf
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/Caster_FR_Joint>
+        }
+
+        def MjcActuator "Caster_FR_Wheel_Joint_actuator"
+        {
+            uniform double mjc:forceRange:max = inf
+            uniform double mjc:forceRange:min = -inf
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/Caster_FR_Wheel_Joint>
+        }
+
+        def MjcActuator "Caster_RL_Joint_actuator"
+        {
+            uniform double mjc:forceRange:max = inf
+            uniform double mjc:forceRange:min = -inf
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/Caster_RL_Joint>
+        }
+
+        def MjcActuator "Caster_RL_Wheel_Joint_actuator"
+        {
+            uniform double mjc:forceRange:max = inf
+            uniform double mjc:forceRange:min = -inf
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/Caster_RL_Wheel_Joint>
+        }
+
+        def MjcActuator "Caster_RR_Joint_actuator"
+        {
+            uniform double mjc:forceRange:max = inf
+            uniform double mjc:forceRange:min = -inf
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/Caster_RR_Joint>
+        }
+
+        def MjcActuator "Caster_RR_Wheel_Joint_actuator"
+        {
+            uniform double mjc:forceRange:max = inf
+            uniform double mjc:forceRange:min = -inf
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/Caster_RR_Wheel_Joint>
+        }
+
+        def MjcActuator "LZ_mt_Joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 500
+            uniform double mjc:forceRange:min = -500
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/LZ_mt_Joint>
+        }
+
+        def MjcActuator "LZ_it_Joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 500
+            uniform double mjc:forceRange:min = -500
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/LZ_it_Joint>
+        }
+
+        def MjcActuator "Yaw_Joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 80
+            uniform double mjc:forceRange:min = -80
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/Yaw_Joint>
+        }
+
+        def MjcActuator "torso_Joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 30
+            uniform double mjc:forceRange:min = -30
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/torso_Joint>
+        }
+
+        def MjcActuator "left_shoulder_pitch_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 25
+            uniform double mjc:forceRange:min = -25
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/left_shoulder_pitch_joint>
+        }
+
+        def MjcActuator "left_shoulder_roll_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 25
+            uniform double mjc:forceRange:min = -25
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/left_shoulder_roll_joint>
+        }
+
+        def MjcActuator "left_shoulder_yaw_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 25
+            uniform double mjc:forceRange:min = -25
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/left_shoulder_yaw_joint>
+        }
+
+        def MjcActuator "left_elbow_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 25
+            uniform double mjc:forceRange:min = -25
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/left_elbow_joint>
+        }
+
+        def MjcActuator "left_wrist_roll_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 25
+            uniform double mjc:forceRange:min = -25
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/left_wrist_roll_joint>
+        }
+
+        def MjcActuator "left_wrist_pitch_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 5
+            uniform double mjc:forceRange:min = -5
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/left_wrist_pitch_joint>
+        }
+
+        def MjcActuator "left_wrist_yaw_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 5
+            uniform double mjc:forceRange:min = -5
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/left_wrist_yaw_joint>
+        }
+
+        def MjcActuator "right_shoulder_pitch_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 25
+            uniform double mjc:forceRange:min = -25
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/right_shoulder_pitch_joint>
+        }
+
+        def MjcActuator "right_shoulder_roll_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 25
+            uniform double mjc:forceRange:min = -25
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/right_shoulder_roll_joint>
+        }
+
+        def MjcActuator "right_shoulder_yaw_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 25
+            uniform double mjc:forceRange:min = -25
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/right_shoulder_yaw_joint>
+        }
+
+        def MjcActuator "right_elbow_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 25
+            uniform double mjc:forceRange:min = -25
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/right_elbow_joint>
+        }
+
+        def MjcActuator "right_wrist_roll_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 25
+            uniform double mjc:forceRange:min = -25
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/right_wrist_roll_joint>
+        }
+
+        def MjcActuator "right_wrist_pitch_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 5
+            uniform double mjc:forceRange:min = -5
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/right_wrist_pitch_joint>
+        }
+
+        def MjcActuator "right_wrist_yaw_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 5
+            uniform double mjc:forceRange:min = -5
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/right_wrist_yaw_joint>
+        }
+
+        def MjcActuator "left_hand_thumb_0_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 2.450000047683716
+            uniform double mjc:forceRange:min = -2.450000047683716
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/left_hand_thumb_0_joint>
+        }
+
+        def MjcActuator "left_hand_thumb_1_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.399999976158142
+            uniform double mjc:forceRange:min = -1.399999976158142
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/left_hand_thumb_1_joint>
+        }
+
+        def MjcActuator "left_hand_thumb_2_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.399999976158142
+            uniform double mjc:forceRange:min = -1.399999976158142
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/left_hand_thumb_2_joint>
+        }
+
+        def MjcActuator "left_hand_middle_0_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.399999976158142
+            uniform double mjc:forceRange:min = -1.399999976158142
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/left_hand_middle_0_joint>
+        }
+
+        def MjcActuator "left_hand_middle_1_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.399999976158142
+            uniform double mjc:forceRange:min = -1.399999976158142
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/left_hand_middle_1_joint>
+        }
+
+        def MjcActuator "left_hand_index_0_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.399999976158142
+            uniform double mjc:forceRange:min = -1.399999976158142
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/left_hand_index_0_joint>
+        }
+
+        def MjcActuator "left_hand_index_1_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.399999976158142
+            uniform double mjc:forceRange:min = -1.399999976158142
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/left_hand_index_1_joint>
+        }
+
+        def MjcActuator "right_hand_thumb_0_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 2.450000047683716
+            uniform double mjc:forceRange:min = -2.450000047683716
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/right_hand_thumb_0_joint>
+        }
+
+        def MjcActuator "right_hand_thumb_1_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.399999976158142
+            uniform double mjc:forceRange:min = -1.399999976158142
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/right_hand_thumb_1_joint>
+        }
+
+        def MjcActuator "right_hand_thumb_2_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.399999976158142
+            uniform double mjc:forceRange:min = -1.399999976158142
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/right_hand_thumb_2_joint>
+        }
+
+        def MjcActuator "right_hand_middle_0_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.399999976158142
+            uniform double mjc:forceRange:min = -1.399999976158142
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/right_hand_middle_0_joint>
+        }
+
+        def MjcActuator "right_hand_middle_1_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.399999976158142
+            uniform double mjc:forceRange:min = -1.399999976158142
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/right_hand_middle_1_joint>
+        }
+
+        def MjcActuator "right_hand_index_0_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.399999976158142
+            uniform double mjc:forceRange:min = -1.399999976158142
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/right_hand_index_0_joint>
+        }
+
+        def MjcActuator "right_hand_index_1_joint_actuator"
+        {
+            uniform double mjc:forceRange:max = 1.399999976158142
+            uniform double mjc:forceRange:min = -1.399999976158142
+            custom rel mjc:target
+            prepend rel mjc:target = </G1_D_Dex3_1/Physics/right_hand_index_1_joint>
+        }
+
+        over "Left_Wheel_Joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "Right_Wheel_Joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "Caster_FL_Joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "Caster_FR_Joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "Caster_RL_Joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "Caster_RR_Joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "LZ_ot_Joint"
+        {
+        }
+
+        over "Agv_depth_Camera_Joint"
+        {
+        }
+
+        over "Lidar_Joint"
+        {
+        }
+
+        over "Caster_FL_Wheel_Joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "Caster_FR_Wheel_Joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "Caster_RL_Wheel_Joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "Caster_RR_Wheel_Joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "LZ_mt_Joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:linear", "PhysicsJointStateAPI:linear"]
+        )
+        {
+        }
+
+        over "LZ_it_Joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:linear", "PhysicsJointStateAPI:linear"]
+        )
+        {
+        }
+
+        over "Pitching_Joint"
+        {
+        }
+
+        over "Yaw_Joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "torso_Joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "Body_Depth_Camera_Joint"
+        {
+        }
+
+        over "left_shoulder_pitch_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_shoulder_pitch_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "logo_joint"
+        {
+        }
+
+        over "head_joint"
+        {
+        }
+
+        over "left_shoulder_roll_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_shoulder_yaw_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_elbow_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_wrist_roll_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_wrist_pitch_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_wrist_yaw_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_hand_palm_joint"
+        {
+        }
+
+        over "left_hand_thumb_0_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_hand_middle_0_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_hand_index_0_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_hand_thumb_1_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_hand_thumb_2_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_hand_middle_1_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "left_hand_index_1_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_shoulder_roll_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_shoulder_yaw_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_elbow_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_wrist_roll_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_wrist_pitch_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_wrist_yaw_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_hand_palm_joint"
+        {
+        }
+
+        over "right_hand_thumb_0_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_hand_middle_0_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_hand_index_0_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_hand_thumb_1_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_hand_thumb_2_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_hand_middle_1_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+
+        over "right_hand_index_1_joint" (
+            delete apiSchemas = ["PhysicsDriveAPI:angular", "PhysicsJointStateAPI:angular"]
+        )
+        {
+        }
+    }
+
+    over "Geometry"
+    {
+        over "AGV_link"
+        {
+            over "Left_Wheel_Link"
+            {
+                over "Left_Wheel_Link"
+                {
+                }
+
+                over "Left_Wheel_Link_1"
+                {
+                }
+            }
+
+            over "RIght_Wheel_Link"
+            {
+                over "RIght_Wheel_Link"
+                {
+                }
+
+                over "RIght_Wheel_Link_1"
+                {
+                }
+            }
+
+            over "Caster_FL_Link"
+            {
+                over "Caster_FL_Wheel_Link"
+                {
+                    over "Caster_FL_Wheel_Link"
+                    {
+                    }
+
+                    over "Caster_FL_Wheel_Link_1"
+                    {
+                    }
+                }
+
+                over "Caster_FL_Link"
+                {
+                }
+
+                over "Caster_FL_Link_1"
+                {
+                }
+            }
+
+            over "Caster_FR_Link"
+            {
+                over "Caster_FR_Wheel_Link"
+                {
+                    over "Caster_FR_Wheel_Link"
+                    {
+                    }
+
+                    over "Caster_FR_Wheel_Link_1"
+                    {
+                    }
+                }
+
+                over "Caster_FR_Link"
+                {
+                }
+
+                over "Caster_FR_Link_1"
+                {
+                }
+            }
+
+            over "Caster_RL_Link"
+            {
+                over "Caster_RL_Wheel_Link"
+                {
+                    over "Caster_RL_Wheel_Link"
+                    {
+                    }
+
+                    over "Caster_RL_Wheel_Link_1"
+                    {
+                    }
+                }
+
+                over "Caster_RL_Link"
+                {
+                }
+
+                over "Caster_RL_Link_1"
+                {
+                }
+            }
+
+            over "Caster_RR_Link"
+            {
+                over "Caster_RR_Wheel_Link"
+                {
+                    over "Caster_RR_Wheel_Link"
+                    {
+                    }
+
+                    over "Caster_RR_Wheel_Link_1"
+                    {
+                    }
+                }
+
+                over "Caster_RR_Link"
+                {
+                }
+
+                over "Caster_RR_Link_1"
+                {
+                }
+            }
+
+            over "LZ_ot_Link"
+            {
+                over "LZ_mt_Link"
+                {
+                    over "LZ_it_Link"
+                    {
+                        over "Pitching_Link"
+                        {
+                            over "Yaw_Link"
+                            {
+                                over "torso_link"
+                                {
+                                    over "left_shoulder_pitch_link"
+                                    {
+                                        over "left_shoulder_roll_link"
+                                        {
+                                            over "left_shoulder_yaw_link"
+                                            {
+                                                over "left_elbow_link"
+                                                {
+                                                    over "left_wrist_roll_link"
+                                                    {
+                                                        over "left_wrist_pitch_link"
+                                                        {
+                                                            over "left_wrist_yaw_link"
+                                                            {
+                                                                over "left_hand_palm_link"
+                                                                {
+                                                                    over "left_hand_thumb_0_link"
+                                                                    {
+                                                                        over "left_hand_thumb_1_link"
+                                                                        {
+                                                                            over "left_hand_thumb_2_link"
+                                                                            {
+                                                                                over "left_hand_thumb_2_link"
+                                                                                {
+                                                                                }
+
+                                                                                over "left_hand_thumb_2_link_1"
+                                                                                {
+                                                                                }
+                                                                            }
+
+                                                                            over "left_hand_thumb_1_link"
+                                                                            {
+                                                                            }
+
+                                                                            over "box"
+                                                                            {
+                                                                            }
+                                                                        }
+
+                                                                        over "left_hand_thumb_0_link"
+                                                                        {
+                                                                        }
+
+                                                                        over "left_hand_thumb_0_link_1"
+                                                                        {
+                                                                        }
+                                                                    }
+
+                                                                    over "left_hand_middle_0_link"
+                                                                    {
+                                                                        over "left_hand_middle_1_link"
+                                                                        {
+                                                                            over "left_hand_middle_1_link"
+                                                                            {
+                                                                            }
+
+                                                                            over "left_hand_middle_1_link_1"
+                                                                            {
+                                                                            }
+                                                                        }
+
+                                                                        over "left_hand_middle_0_link"
+                                                                        {
+                                                                        }
+
+                                                                        over "left_hand_middle_0_link_1"
+                                                                        {
+                                                                        }
+                                                                    }
+
+                                                                    over "left_hand_index_0_link"
+                                                                    {
+                                                                        over "left_hand_index_1_link"
+                                                                        {
+                                                                            over "left_hand_index_1_link"
+                                                                            {
+                                                                            }
+
+                                                                            over "left_hand_index_1_link_1"
+                                                                            {
+                                                                            }
+                                                                        }
+
+                                                                        over "left_hand_index_0_link"
+                                                                        {
+                                                                        }
+
+                                                                        over "left_hand_index_0_link_1"
+                                                                        {
+                                                                        }
+                                                                    }
+
+                                                                    over "left_hand_palm_link"
+                                                                    {
+                                                                    }
+
+                                                                    over "left_hand_palm_link_1"
+                                                                    {
+                                                                    }
+                                                                }
+
+                                                                over "left_wrist_yaw_link"
+                                                                {
+                                                                }
+
+                                                                over "left_wrist_yaw_link_1"
+                                                                {
+                                                                }
+                                                            }
+
+                                                            over "left_wrist_pitch_link"
+                                                            {
+                                                            }
+
+                                                            over "left_wrist_pitch_link_1"
+                                                            {
+                                                            }
+                                                        }
+
+                                                        over "left_wrist_roll_link"
+                                                        {
+                                                        }
+
+                                                        over "left_wrist_roll_link_1"
+                                                        {
+                                                        }
+                                                    }
+
+                                                    over "left_elbow_link"
+                                                    {
+                                                    }
+
+                                                    over "left_elbow_link_1"
+                                                    {
+                                                    }
+                                                }
+
+                                                over "left_shoulder_yaw_link"
+                                                {
+                                                }
+
+                                                over "left_shoulder_yaw_link_1"
+                                                {
+                                                }
+                                            }
+
+                                            over "left_shoulder_roll_link"
+                                            {
+                                            }
+
+                                            over "cylinder"
+                                            {
+                                            }
+                                        }
+
+                                        over "left_shoulder_pitch_link"
+                                        {
+                                        }
+
+                                        over "cylinder"
+                                        {
+                                        }
+                                    }
+
+                                    over "right_shoulder_pitch_link"
+                                    {
+                                        over "right_shoulder_roll_link"
+                                        {
+                                            over "right_shoulder_yaw_link"
+                                            {
+                                                over "right_elbow_link"
+                                                {
+                                                    over "right_wrist_roll_link"
+                                                    {
+                                                        over "right_wrist_pitch_link"
+                                                        {
+                                                            over "right_wrist_yaw_link"
+                                                            {
+                                                                over "right_hand_palm_link"
+                                                                {
+                                                                    over "right_hand_thumb_0_link"
+                                                                    {
+                                                                        over "right_hand_thumb_1_link"
+                                                                        {
+                                                                            over "right_hand_thumb_2_link"
+                                                                            {
+                                                                                over "right_hand_thumb_2_link"
+                                                                                {
+                                                                                }
+
+                                                                                over "right_hand_thumb_2_link_1"
+                                                                                {
+                                                                                }
+                                                                            }
+
+                                                                            over "right_hand_thumb_1_link"
+                                                                            {
+                                                                            }
+
+                                                                            over "box"
+                                                                            {
+                                                                            }
+                                                                        }
+
+                                                                        over "right_hand_thumb_0_link"
+                                                                        {
+                                                                        }
+
+                                                                        over "right_hand_thumb_0_link_1"
+                                                                        {
+                                                                        }
+                                                                    }
+
+                                                                    over "right_hand_middle_0_link"
+                                                                    {
+                                                                        over "right_hand_middle_1_link"
+                                                                        {
+                                                                            over "right_hand_middle_1_link"
+                                                                            {
+                                                                            }
+
+                                                                            over "right_hand_middle_1_link_1"
+                                                                            {
+                                                                            }
+                                                                        }
+
+                                                                        over "right_hand_middle_0_link"
+                                                                        {
+                                                                        }
+
+                                                                        over "right_hand_middle_0_link_1"
+                                                                        {
+                                                                        }
+                                                                    }
+
+                                                                    over "right_hand_index_0_link"
+                                                                    {
+                                                                        over "right_hand_index_1_link"
+                                                                        {
+                                                                            over "right_hand_index_1_link"
+                                                                            {
+                                                                            }
+
+                                                                            over "right_hand_index_1_link_1"
+                                                                            {
+                                                                            }
+                                                                        }
+
+                                                                        over "right_hand_index_0_link"
+                                                                        {
+                                                                        }
+
+                                                                        over "right_hand_index_0_link_1"
+                                                                        {
+                                                                        }
+                                                                    }
+
+                                                                    over "right_hand_palm_link"
+                                                                    {
+                                                                    }
+
+                                                                    over "right_hand_palm_link_1"
+                                                                    {
+                                                                    }
+                                                                }
+
+                                                                over "right_wrist_yaw_link"
+                                                                {
+                                                                }
+
+                                                                over "right_wrist_yaw_link_1"
+                                                                {
+                                                                }
+                                                            }
+
+                                                            over "right_wrist_pitch_link"
+                                                            {
+                                                            }
+
+                                                            over "right_wrist_pitch_link_1"
+                                                            {
+                                                            }
+                                                        }
+
+                                                        over "right_wrist_roll_link"
+                                                        {
+                                                        }
+
+                                                        over "right_wrist_roll_link_1"
+                                                        {
+                                                        }
+                                                    }
+
+                                                    over "right_elbow_link"
+                                                    {
+                                                    }
+
+                                                    over "right_elbow_link_1"
+                                                    {
+                                                    }
+                                                }
+
+                                                over "right_shoulder_yaw_link"
+                                                {
+                                                }
+
+                                                over "right_shoulder_yaw_link_1"
+                                                {
+                                                }
+                                            }
+
+                                            over "right_shoulder_roll_link"
+                                            {
+                                            }
+
+                                            over "cylinder"
+                                            {
+                                            }
+                                        }
+
+                                        over "right_shoulder_pitch_link"
+                                        {
+                                        }
+
+                                        over "cylinder"
+                                        {
+                                        }
+                                    }
+
+                                    over "logo_link"
+                                    {
+                                        over "logo_link"
+                                        {
+                                        }
+
+                                        over "logo_link_1"
+                                        {
+                                        }
+                                    }
+
+                                    over "head_link"
+                                    {
+                                        over "head_link"
+                                        {
+                                        }
+
+                                        over "head_link_1"
+                                        {
+                                        }
+                                    }
+
+                                    over "torso_link"
+                                    {
+                                    }
+
+                                    over "torso_link_1"
+                                    {
+                                    }
+                                }
+
+                                over "Body_Depth_Camera_Link"
+                                {
+                                    over "Body_Depth_Camera_Link"
+                                    {
+                                    }
+
+                                    over "Body_Depth_Camera_Link_1"
+                                    {
+                                    }
+                                }
+
+                                over "Yaw_Link"
+                                {
+                                }
+
+                                over "Yaw_Link_1"
+                                {
+                                }
+                            }
+
+                            over "Pitching_Link"
+                            {
+                            }
+
+                            over "Pitching_Link_1"
+                            {
+                            }
+                        }
+
+                        over "LZ_it_Link"
+                        {
+                        }
+                    }
+
+                    over "LZ_mt_Link"
+                    {
+                    }
+                }
+
+                over "LZ_ot_Link"
+                {
+                }
+
+                over "LZ_ot_Link_1"
+                {
+                }
+            }
+
+            over "Agv_depth_Camera_Link"
+            {
+                over "Agv_depth_Camera_Link"
+                {
+                }
+
+                over "Agv_depth_Camera_Link_1"
+                {
+                }
+            }
+
+            over "Lidar_Link"
+            {
+                over "Lidar_Link"
+                {
+                }
+
+                over "Lidar_Link_1"
+                {
+                }
+            }
+
+            over "AGV_link"
+            {
+            }
+
+            over "AGV_link_1"
+            {
+            }
+        }
+    }
+
+    over "Materials"
+    {
+    }
+
+    over "VisualMaterials"
+    {
+    }
+}
+

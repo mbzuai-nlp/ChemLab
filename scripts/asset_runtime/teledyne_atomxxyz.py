@@ -1,7 +1,7 @@
 """CHEM-109 finite-material Atomx XYZ process. Host API; documented data, explicit engineering kinetics."""
 from pathlib import Path
 import copy,math,json,importlib.util
-PROTOCOL_VERSION='1.0.0';SLUG='teledyne_atomxxyz';CATALOG_ID='CHEM-109';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.2';SLUG='teledyne_atomxxyz';CATALOG_ID='CHEM-109';ASSET_TYPE_ID='instrument.'+SLUG  # 1.0.2 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only)
 ROOT=Path(__file__).resolve().parents[2];ASSET=ROOT/'assets/expansion_batch03/t3_analytical'/SLUG
 class ActionRejected(ValueError):pass
 def number(unit='1',lo=None,hi=None):
@@ -59,7 +59,7 @@ cap('trap_door.set',obj({'angle_rad':number('rad',0,1.45)}),obj({'angle_rad':num
 cap('sample.load',SAMPLE,obj({'loaded':BOOL}),['tray'],'宿主装载有限40mL VOA样品，支持84位置独立库存','configuration','evaluator',SAMPLE_EXAMPLE,['sample.count'])
 cap('sample.unload',obj({'vial_index':dict(number('1',0,83),type='integer')}),obj({'returned':BOOL}),['tray'],'空闲时归还选定瓶全部剩余物料','device_command','evaluator',{'vial_index':0},['sample.count'])
 cap('standard.load',STANDARD,obj({'loaded':BOOL}),['standard_0','standard_1','standard_2'],'宿主装三路15mL内标有限库存','configuration','evaluator',dict(index=0,volume_m3=15e-6,components=[dict(substance_id='toluene',moles=1e-6,soil_kd_m3_kg=0.)]),['standard.loaded_count'])
-cap('acquisition.start',obj({'vial_index':dict(number('1',0,83),type='integer')}),obj({'phase':PHASE,'operation_id':TEXT}),['gantry_x','gantry_y','gantry_z','sample_elevator','syringe_plunger','trap_core','status_run'],'按位置取样→定量/稀释→吹扫/捕集→热解吸送GC→烘烤冲洗归位',ex={'vial_index':0},effects=['acquisition.phase','acquisition.stage','acquisition.elapsed_s'])
+cap('acquisition.start',obj({'vial_index':dict(number('1',0,83),type='integer')}),obj({'phase':PHASE,'operation_id':TEXT}),['gantry_x','gantry_y','gantry_z','sample_elevator','syringe_plunger','trap_core','status_run'],'按位置取样→定量/稀释→吹扫/捕集→（GC未就绪时在Desorb Ready静止等待GC就绪信号）→热解吸送GC→烘烤冲洗归位',ex={'vial_index':0},effects=['acquisition.phase','acquisition.stage','acquisition.elapsed_s'])
 cap('acquisition.stop',obj({}),obj({'phase':PHASE}),['controller','trap_core'],'取消保留针筒/吹扫管/捕集阱与输出；不回滚物质',effects=['acquisition.phase'])
 cap('system.rinse',obj({'volume_m3':number('m^3',1e-6,25e-6)}),obj({'rinsed_volume_m3':number('m^3',0)}),['syringe_barrel','sparge_vessel'],'空闲时显式水冲洗，把残留吹扫液转入废液；吸附阱不假装清空',ex={'volume_m3':7e-6})
 cap('gas.collect',obj({}),obj({'species':arr(obj({'substance_id':TEXT,'moles':number('mol',0)})),'evidence':TEXT}),['gc_out_port'],'宿主领取有限已解吸气体包；再领取不重复创造物料','device_command','evaluator')
@@ -81,7 +81,7 @@ def add(pool,sid,n):pool[sid]=pool.get(sid,0.)+n
 def vial_target(i):return [.013+(i%7)*.033,.3765-(i//7)*.033,0.]
 class TeledyneAtomxxyzRuntime:
  def __init__(self,instance_id='atomx_01'):
-  self.instance_id=instance_id;self.time_s=0.;self.revision=0;self.pending=0.;self.powered=False;self.plant=None;self.method=None;self.guard=0.;self.door=0.;self.q=[0.,0.,0.];self.elevator=0.;self.syringe=0.;self.vials={};self.standards={};self.loaded={};self.cell={};self.cell_v=0.;self.cell_soil=0.;self.kd={};self.trap={};self.gc={};self.external={};self.vent={};self.waste={};self.returned={};self.liquid_loaded=0.;self.liquid_waste=0.;self.liquid_returned=0.;self.water=0.;self.methanol=0.;self.gas=0.;self.gas_vent=0.;self.gas_gc=0.;self.phase='idle';self.stage='idle';self.elapsed=0.;self.stage_elapsed=0.;self.temp=None;self.target=None;self.flow=0.;self.failure='';self.index=None;self.points=[];self.serial=0;self.operation_id=None;self.records={};self._principals={};self._owners={};self._requests={};self.templates=json.loads((ASSET/'henry_library.json').read_text())['substances'];self.references=json.loads((ASSET/'application_library.json').read_text())['substances']
+  self.instance_id=instance_id;self.time_s=0.;self.revision=0;self.pending=0.;self.powered=False;self.plant=None;self.method=None;self.guard=0.;self.door=0.;self.q=[0.,0.,0.];self.elevator=0.;self.syringe=0.;self.vials={};self.standards={};self.loaded={};self.cell={};self.cell_v=0.;self.cell_soil=0.;self.kd={};self.trap={};self.gc={};self.external={};self.vent={};self.waste={};self.returned={};self.liquid_loaded=0.;self.liquid_waste=0.;self.liquid_returned=0.;self.water=0.;self.methanol=0.;self.gas=0.;self.gas_vent=0.;self.gas_gc=0.;self.phase='idle';self.stage='idle';self.elapsed=0.;self.stage_elapsed=0.;self.temp=None;self.target=None;self.flow=0.;self.failure='';self.index=None;self.points=[];self.serial=0;self.operation_id=None;self.records={};self._principals={};self._owners={};self._requests={};self.templates=json.loads((ASSET/'henry_library.json').read_text())['substances'];self.references=json.loads((ASSET/'application_library.json').read_text())['substances'];self.gc_ready=True
  def register_principal(self,principal_id,visibility='agent'):
   if visibility not in ['agent','evaluator','debug'] or principal_id in self._principals:raise ActionRejected('REQUEST_CONFLICT')
   self._principals[principal_id]=visibility
@@ -89,6 +89,14 @@ class TeledyneAtomxxyzRuntime:
   if principal_id not in self._principals:raise ActionRejected('ACCESS_DENIED')
   return TeledyneAtomxxyzSession(self,principal_id)
  def describe(self):return export_teledyne_atomxxyz_contract_metadata()
+ # 1.0.1 (2026-10-28, material world fix round fixR5): the GC READY input of the GC interface cable (manual Table 4-1 p.4-1 'Desorb Ready:
+ # waiting for a GC ready signal to allow it to step to Desorb'; sec. 4.3.3 p.4-10: trap loaded, no flow or heat, static, waits for the GC).
+ def host_set_gc_ready(self,ready):
+  """Trusted host: the GC ready line (True = the GC is ready / no GC holds the concentrator, the default; False = the run holds in
+  Desorb Ready after purge / dry purge until the line is True again)."""
+  if type(ready) is not bool:raise ActionRejected('INVALID_ARGUMENT')
+  if ready!=self.gc_ready:self.gc_ready=ready;self.revision+=1
+  return {'gc_ready':self.gc_ready,'stage':self.stage}
  def henry(self,sid,t):
   if sid not in self.templates:raise ActionRejected('UNKNOWN_REFERENCE')
   v=self.templates[sid];a=v['temperature_coefficient_k']
@@ -196,6 +204,7 @@ class TeledyneAtomxxyzRuntime:
    self.index=i;self.phase='running';self.stage='position';self.stage_elapsed=0.;self.elapsed=0.;self.points=[];self.failure='';self.serial+=1;self.operation_id=self.instance_id+'_op_'+str(self.serial);self.target=313.15;self.move_phase=0;return dict(phase=self.phase,operation_id=self.operation_id)
   raise ActionRejected('UNKNOWN_CAPABILITY')
  def _stage(self,s):self.stage=s;self.stage_elapsed=0.
+ def _trap_loaded(self):self._stage('preheat' if self.gc_ready else 'desorb_ready')  # Desorb Ready holds (static: no flow, no heat) until the GC is ready
  def _fail(self,code):self.failure=code;self.phase='failed';self.flow=0.;self.target=self.plant['ambient_k'];self.records[self.operation_id]=self._result()
  def _transfer(self,pool,dest,f):
   for sid,n in list(pool.items()):v=n*f;pool[sid]-=v;add(dest,sid,v)
@@ -255,15 +264,17 @@ class TeledyneAtomxxyzRuntime:
      hcc=self.henry(sid,m['purge_k'])*R*m['purge_k'];den=self.cell_v+self.kd.get(sid,0.)*self.cell_soil;rate=p['transfer_efficiency']*qactual/(hcc*den);desired[sid]=n*(-math.expm1(-rate*DT))
     total=sum(desired.values())*p['trap_capture_fraction'];available=max(0.,p['trap_capacity_mol']-sum(self.trap.values()));f=min(1.,available/total) if total else 1.
     for sid,n in desired.items():captured=n*p['trap_capture_fraction']*f;self.cell[sid]-=n;add(self.trap,sid,captured);add(self.vent,sid,n-captured)
-    if self.stage_elapsed>=m['purge_s']:self.syringe=0.;self._stage('dry' if m['dry_purge_s'] else 'preheat')
+    if self.stage_elapsed>=m['purge_s']:self.syringe=0.;self._stage('dry') if m['dry_purge_s'] else self._trap_loaded()
    elif stage=='dry':
-    if self.stage_elapsed>=m['dry_purge_s']:self._stage('preheat')
+    if self.stage_elapsed>=m['dry_purge_s']:self._trap_loaded()
    elif stage=='desorb':
     self._transfer(self.trap,self.gc,-math.expm1(-p['desorb_rate_s_inv']*DT))
     if self.stage_elapsed>=m['desorb_s']:self.target=m['bake_k'];self._stage('bake')
    elif stage=='bake':
     self._transfer(self.trap,self.vent,-math.expm1(-p['bake_rate_s_inv']*DT))
     if self.stage_elapsed>=m['bake_s']:self.target=313.15;self._stage('rinse')
+  elif self.stage=='desorb_ready':
+   if self.gc_ready:self._stage('preheat')
   elif self.stage=='preheat':
    self.target=m['desorb_k']
    if abs(self.temp-self.target)<1.:self._stage('desorb')
@@ -297,7 +308,7 @@ class TeledyneAtomxxyzSession:
   if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
   if instance_id is not None:self._target(instance_id)
   if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-  m=export_teledyne_atomxxyz_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+  m=export_teledyne_atomxxyz_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
  def read(self,*,instance_id,state_ids=None):
   self._target(instance_id);h=self._host;v=h.read(self._role);ids=list(v) if state_ids is None else state_ids
   if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')
@@ -347,7 +358,7 @@ def export_teledyne_atomxxyz_contract_metadata():
  for k,(inp,out,c,z,kind,vis,ex,effects) in CAPS.items():
   unsupported=k in UNSUPPORTED;asyn=k=='acquisition.start';caps[k]=dict(function_zh=z,kind=kind,visibility=vis,component_ids=c,availability='unsupported' if unsupported else 'implemented',input_schema=copy.deepcopy(inp),output_schema=copy.deepcopy(out),implementation=dict(process='absent' if unsupported else 'implemented',scene='absent',robot='absent',hardware='absent',host='absent' if unsupported else 'implemented'),binding=None if unsupported else dict(backend='host',artifact_id='runtime',entrypoint='asset_runtime.teledyne_atomxxyz.TeledyneAtomxxyzSession.invoke',invocation=f'session.invoke(instance_id="atomx_01",capability_id={k!r},arguments={ex!r},request_id="unique")'),preconditions=[] if kind=='query' or unsupported else [dict(description_zh='显式物料/方法、门状态/温度/库参数域、有限库存与矩阵检查，动作拒绝原子回退',state_ids=['power.enabled','method.configured','sample.count','guard.angle_rad','trap_door.angle_rad','acquisition.phase'],enforced_by='runtime',check='Runtime.invoke atomic rollback, trusted Session')],state_effects=[dict(state_id=x,timing='immediate',description_zh='受检调用改变状态') for x in effects],observes=[],model_effects=dict(mode='none',description_zh='待独立场景验证',binding_ids=[]),execution=dict(mode='asynchronous' if asyn else 'synchronous',time_domain='simulation',completion_criterion='样品归位且捕集阱冷却，过程完整日志' if asyn else '受检事务返回，查询不推进时间',completion_state_ids=['acquisition.phase'] if asyn else [],timeout_s=None,cancellation='supported' if asyn else 'unsupported',retry='same_request_id',resources=['host_clock','vials','cell','trap','solvents','gas','standards','request_cache'],partial_failure_zh='保留所有已转移物种/溶剂和未解吸残留；取消不回滚；去重只在当前host寿命内'),errors=[dict(code=x,meaning_zh=x,side_effects='none') for x in errors],example_arguments=copy.deepcopy(ex),verification=[],limitations=['真实噪声、GC响应、土壤甲醇提取/吸附热动力学未校准'],source_ids=['manufacturer_primary','simulation_assumption'])
   if asyn:caps[k]['state_effects'] += [dict(state_id=x,timing='on_step',description_zh='固定0.1s物质/运动/热状态推进') for x in ['gantry.x_m','gantry.y_m','gantry.z_m','elevator.lift_m','syringe.stroke_m','trap.temperature_k','acquisition.stage','acquisition.elapsed_s','acquisition.phase']]
- mech=dict(component_ids=['controller','gantry_x','gantry_y','gantry_z','sample_elevator','syringe_plunger','sparge_vessel','trap_core','gc_out_port'],state_ids=list(slots),meaning_zh='有限库存、Henry气液分配、容量限制捕集、热解吸、气体送外部GC及归位冲洗',implementation='lumped',equations=['Hscp(T)=Hscp298*exp(a*(1/T-1/298.15)); c_water/p_gas, only original measured M records','Hcc=Hscp*R*T; dn=n*(1-exp(-efficiency*Q_actual*dt/(Hcc*(V+Kd*Msoil))))','capture=min(removed*capture_fraction,remaining_shared_trap_capacity); shared capacity allocation proportional to desired uptake','desorb dn=trap_n*(1-exp(-k_desorb*dt)); bake analogous to vent; trap mass is retained across cycles','high-soil extraction dn=bound_n*(1-exp(-k_extract*dt)); finite5mL methanol; aliquot to final5mL at50/100 dilution','sample aliquot=(target_volume-standard_doses)/dilution; DI fills declared total; finite standard vessels','gas dn=Q_reference*P_reference*dt/(R*T_reference); external carrier consumed from declared common gas inventory','Ttrap += (Ttarget-Ttrap)*(1-exp(-dt/tau)); fixed0.1s ticks, safe retract/translate/lower geometry','Every analyte: loaded=vials+standards+cell+trap+GC+external+vent+waste+returned; solvent volume and gas moles separately conserved'],parameters={},source_ids=['manufacturer_primary','manufacturer_an2205','sander2023','simulation_assumption'],limitations=['77 real measured aqueous Henry constants and81 source-specific combined-GC/MS statistical records; no raw measured gas-release traces.','Soil Kd/extraction, methanol cosolvent transfer, mixed-solute additivity, trap efficiency/capacity, desorption and thermal lag are explicit uncalibrated host inputs.','External GC/MS required; returns finite gas to trusted host and agent-visible process logs; no detector identity/concentration leakage.','Single active sample, up to84 independent vial inventories; no scheduler queue or firmware/USB implementation.','Nominal volumetric steps and doses are checked; no precision/noise/fault-probability claims.','84 visible fixed vial templates; robot grasp, collision transfer and separate filled-vial masses not_run.','Common gas inventory approximates purge and external desorption carrier; no detailed valves/MCS water vapor/multi-bed adsorption PDE.'])
+ mech=dict(component_ids=['controller','gantry_x','gantry_y','gantry_z','sample_elevator','syringe_plunger','sparge_vessel','trap_core','gc_out_port'],state_ids=list(slots),meaning_zh='有限库存、Henry气液分配、容量限制捕集、热解吸、气体送外部GC及归位冲洗',implementation='lumped',equations=['Hscp(T)=Hscp298*exp(a*(1/T-1/298.15)); c_water/p_gas, only original measured M records','Hcc=Hscp*R*T; dn=n*(1-exp(-efficiency*Q_actual*dt/(Hcc*(V+Kd*Msoil))))','capture=min(removed*capture_fraction,remaining_shared_trap_capacity); shared capacity allocation proportional to desired uptake','desorb dn=trap_n*(1-exp(-k_desorb*dt)); bake analogous to vent; trap mass is retained across cycles','high-soil extraction dn=bound_n*(1-exp(-k_extract*dt)); finite5mL methanol; aliquot to final5mL at50/100 dilution','sample aliquot=(target_volume-standard_doses)/dilution; DI fills declared total; finite standard vessels','gas dn=Q_reference*P_reference*dt/(R*T_reference); external carrier consumed from declared common gas inventory','Ttrap += (Ttarget-Ttrap)*(1-exp(-dt/tau)); fixed0.1s ticks, safe retract/translate/lower geometry','after purge/dry purge: Desorb Ready (no flow, no heating, trap holds its load) while the host GC ready line is false; ready -> desorb preheat (manual Table 4-1 p.4-1, sec. 4.3.3 p.4-10)','Every analyte: loaded=vials+standards+cell+trap+GC+external+vent+waste+returned; solvent volume and gas moles separately conserved'],parameters={},source_ids=['manufacturer_primary','manufacturer_an2205','sander2023','simulation_assumption'],limitations=['77 real measured aqueous Henry constants and81 source-specific combined-GC/MS statistical records; no raw measured gas-release traces.','Soil Kd/extraction, methanol cosolvent transfer, mixed-solute additivity, trap efficiency/capacity, desorption and thermal lag are explicit uncalibrated host inputs.','External GC/MS required; returns finite gas to trusted host and agent-visible process logs; no detector identity/concentration leakage.','Single active sample, up to84 independent vial inventories; no scheduler queue or firmware/USB implementation.','Nominal volumetric steps and doses are checked; no precision/noise/fault-probability claims.','84 visible fixed vial templates; robot grasp, collision transfer and separate filled-vial masses not_run.','Common gas inventory approximates purge and external desorption carrier; no detailed valves/MCS water vapor/multi-bed adsorption PDE.'])
  spec=importlib.util.spec_from_file_location('_atomx_annotations',ROOT/'scripts/asset_runtime/_annotations.py');ann=importlib.util.module_from_spec(spec);spec.loader.exec_module(ann);ann.KEY_ZH.update(SLOT_ZH);ann.TRUTH_ZH.update(SLOT_ZH);ann.annotate_export(SLUG,caps,slots,{'purge_trap':mech},inputs={'plant.configure':(PLANT,PLANT_EXAMPLE),'method.configure':(METHOD,METHOD_EXAMPLE),'sample.load':(SAMPLE,SAMPLE_EXAMPLE)})
  for k,v in slots.items():v['meaning_zh']=SLOT_ZH[k]+'；来源='+v['origin']+'。'
  return dict(asset_type_id=ASSET_TYPE_ID,catalog_id=CATALOG_ID,capabilities=caps,state_slots=slots,mechanisms={'purge_trap':mech})

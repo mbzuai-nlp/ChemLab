@@ -63,13 +63,13 @@
      "read_cap": "result.read",
      "curve_arg": "element",
      "curve_word": "element (C|H|N|S)",
-     "curve_example": "C",
+     "curve_example": "N",
      "observations_arg": "observations",
      "args": {
       "accept_same_method_basis": true
      },
      "from_word": "autosampler slots",
-     "from_example": "1,2,3",
+     "from_example": "4,5,6",
      "reference_example": "oem_sulfanilic_acid"
     },
     "blank": {
@@ -465,6 +465,16 @@
      "message": "{inst} cannot light the flame now (method not flame, cover / doors open, burner not yet positioned or utilities not ready).",
      "fix": "set a flame method, wait 2 s for the burner to turn into place, then `chemlab run {inst} source on --wait`."
     },
+    "flame.ignite:GAS_REQUIRED": {
+     "code": "GAS_REQUIRED",
+     "message": "{inst} cannot light the flame: its fuel (acetylene) or oxidant (air) supply is empty.",
+     "fix": "check `chemlab run {inst} status` (a warning GAS_EXHAUSTED means a flame gas ran out); the flame needs both gases at the instrument."
+    },
+    "measurement.start:ARGON_REQUIRED": {
+     "code": "ARGON_REQUIRED",
+     "message": "{inst} cannot run the graphite furnace: its argon supply is empty.",
+     "fix": "the furnace needs argon at the instrument (600-700 kPa); check `chemlab run {inst} status`."
+    },
     "FLAME_REQUIRED": {
      "code": "SOURCE_OFF",
      "message": "the flame of {inst} is not lit.",
@@ -557,7 +567,8 @@
       "accept_same_response_conditions": true
      },
      "level": "dilution factor",
-     "levels_example": "100,10,1",
+     "levels_example": "50,5,1",
+     "from_example": "record_5,record_6,record_7",
      "reference_example": "shimadzu_epa_ipc_assigned"
     },
     "use-curve": {
@@ -651,8 +662,8 @@
    "codes": {
     "plasma.ignite:IGNITION_INTERLOCK": {
      "code": "SOURCE_INTERLOCK",
-     "message": "{inst} cannot ignite now: power, method, vacuum, cover or the view mirror is not ready (the mirror moves for about 1 s after a method change).",
-     "fix": "wait a few seconds (`chemlab wait 5s`), check `chemlab run {inst} status`, then `chemlab run {inst} source on --wait`."
+     "message": "{inst} cannot ignite now: power, method, vacuum, cover, the view mirror or the argon supply is not ready (the mirror moves for about 1 s after a method change; with no argon in the instrument the plasma cannot be lit).",
+     "fix": "wait a few seconds (`chemlab wait 5s`), check `chemlab run {inst} status` (a warning ARGON_EXHAUSTED means its argon ran out), then `chemlab run {inst} source on --wait`."
     }
    },
    "unsupported": {
@@ -826,8 +837,8 @@
    "codes": {
     "plasma.ignite:IGNITION_INTERLOCK": {
      "code": "SOURCE_INTERLOCK",
-     "message": "{inst} cannot ignite now: power, method, vacuum, cover, torch position or a gas is not ready.",
-     "fix": "check `chemlab run {inst} status` (method set, vacuum ready), then `chemlab run {inst} source on --wait`."
+     "message": "{inst} cannot ignite now: power, method, vacuum, cover, torch position or a gas supply (argon; helium when the method flows helium) is not ready.",
+     "fix": "check `chemlab run {inst} status` (method set, vacuum ready; a warning ARGON_EXHAUSTED or HELIUM_EXHAUSTED means that gas ran out), then `chemlab run {inst} source on --wait`."
     }
    },
    "unsupported": {
@@ -909,8 +920,9 @@
       "accept_same_matrix_response": true
      },
      "level": "reference fraction",
-     "levels_example": "0.25,0.5,1",
-     "reference_example": "blackmass_icp_f"
+     "levels_example": "0.2,0.6,1",
+     "from_example": "record_5,record_6,record_7",
+     "reference_example": "blackmass_icp_a"
     },
     "use-curve": {
      "cap": "calibration.select",
@@ -1562,6 +1574,13 @@
      }
     ]
    },
+   "codes": {
+    "source.set:GAS_REQUIRED": {
+     "code": "GAS_REQUIRED",
+     "message": "{inst} cannot switch its ion source on: its nitrogen supply (source gas or HCD collision gas) is empty.",
+     "fix": "check `chemlab run {inst} status` (a warning GAS_EXHAUSTED means its nitrogen ran out); the source needs nitrogen at the instrument (0.6 MPa)."
+    }
+   },
    "unsupported": {
     "load": "the solution is put on the source by the lab (no agent capability for it; only with the source off)"
    },
@@ -1801,7 +1820,7 @@
      "curve_example": "13C",
      "standards_arg": "standards",
      "from_word": "reference peaks as PEAK=SUBSTANCE",
-     "from_example": "2=usgs40,3=usgs41"
+     "from_example": "3=usgs24,4=usgs41a"
     },
     "measure": {
      "cap": "acquisition.start",

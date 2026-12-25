@@ -16,11 +16,13 @@ from labware_kit import (FRANKA_MAX_GRASP_M, HAND_ABOVE_TCP_M, LabwareAsset, Lin
 from sources import pick
 
 DENSITY = {"borosilicate_3_3": 2230.0, "soda_lime_glass": 2500.0, "pp": 900.0, "hdpe": 950.0, "ps": 1050.0, "pe": 950.0,
-           "stainless_18_10": 7900.0, "steel": 7850.0, "brass": 8500.0, "tin": 7290.0, "aluminium": 2700.0, "fused_silica": 2200.0, "pmp": 830.0}
+           "stainless_18_10": 7900.0, "steel": 7850.0, "brass": 8500.0, "tin": 7290.0, "aluminium": 2700.0, "fused_silica": 2200.0, "pmp": 830.0,
+           "pbt_gf30": 1520.0}          # (new-502: the red PBT open-topped GL 45 cap; sources['gl45_septum_cap_assumption'])
 GLASS_CLEAR = (0.86, 0.93, 0.96, 0.35)
 GLASS_AMBER = (0.55, 0.30, 0.08, 0.72)
 PP_BLUE = (0.10, 0.32, 0.78, 1.0)
 PP_BLACK = (0.08, 0.08, 0.09, 1.0)
+PBT_RED = (0.74, 0.10, 0.10, 1.0)
 HDPE_WHITE = (0.94, 0.94, 0.92, 1.0)
 PP_CLEAR = (0.92, 0.93, 0.92, 0.55)
 CAP_WHITE = (0.96, 0.96, 0.96, 1.0)
@@ -75,6 +77,7 @@ class ScrewCapSpec:
     maker: str = ""
     model: str = ""
     catalogue_no: str = ""
+    long_pad_grasp: bool = False     # round E2: grasp for the embodied robot's long fingers (50.9 mm pads), see build_screwcap
 
 
 def _profiles(s: ScrewCapSpec):
@@ -223,8 +226,35 @@ def build_screwcap(s: ScrewCapSpec) -> LabwareAsset:
         z_g, width = cap_z0 + s.cap_h_m / 2, s.cap_od_m        # carry by the (screwed-on) cap: the body is wider than the hand opens
         span = (z_g - FINGER_PAD_HALF_M, z_g + FINGER_PAD_HALF_M)
         grasp_note = f"瓶身外径 {s.od_m*1000:.0f} mm 超出 Franka 可抓宽度（≤74 mm）：只能在盖拧紧时抓盖搬运；开盖后瓶身不可由 Franka 抓取"
+    uncapped = None
+    if s.long_pad_grasp:
+        # round E2 (labware, 2026-11-01): the embodied robot's long fingers (E1b: 50.9 mm pads, the TCP at their middle; the hand opens
+        # 80 mm) close on the widest part inside their 50.9 mm span.  On a GL45 bottle the 6 mm neck collar sits between the 58 mm cap and
+        # the shoulder (the 500 / 1000 mL shoulders are wider than the open hand), so the neck cannot be gripped alone: the pads go over
+        # the neck and the screwed cap with nothing wider than the cap in their span - fingertips 1 mm above where the shoulder narrows to
+        # the cap's radius (and the TCP no lower than the neck's middle).  They close on the cap (58 mm).  Uncapped: ``grasp_uncapped``,
+        # fingertips 1 mm above where the shoulder narrows to the collar's radius, closing on the collar.
+        pad_half = 0.0509 / 2
+        zs = np.linspace(0.0, cap_z0, 4001)
+        rr = [_outer_radius_at(outer, z) for z in zs]
+        z_cap = max([z for z, r in zip(zs, rr) if r > s.cap_od_m / 2 + 1e-6] or [0.0])
+        z_g = min(max(z_cap + 0.001 + pad_half, cap_z0 - s.collar_h_m / 2), top - 0.006)
+        width = s.cap_od_m
+        span = (z_g - pad_half, min(z_g + pad_half, top))
+        grasp_note = (f"长指（50.9 mm 指垫）俯抓：指垫覆盖瓶颈与拧紧的盖（指尖在肩部缩到盖半径处之上 1 mm），合拢在盖上（{s.cap_od_m * 1000:.0f} mm）；"
+                      "6 mm 瓶颈环夹在盖与肩部之间，不能单独夹住")
+        body_grasp_ok = True
+        if s.collar_r_m:
+            z_col = max([z for z, r in zip(zs, rr) if r > s.collar_r_m + 1e-6] or [0.0])
+            zu = min(z_col + 0.001 + pad_half, s.h_body_m - 0.003)
+            uncapped = frame([0, 0, round(zu, 5)], "base_link", width_m=round(2 * s.collar_r_m, 5), franka_ok=True, yaw_free=True,
+                             note_zh="开盖后（无盖）的长指俯抓：指尖在肩部缩到颈环半径处之上 1 mm，合拢在 6 mm 颈环上")
+            uncapped["finger_contact_z_m"] = [round(zu - pad_half, 5), round(min(zu + pad_half, s.h_body_m), 5)]
     frames = top_down_frames(z_g, top, width, yaw_free=True, contact_z=span, note_zh=grasp_note)
     frames["grasp"]["holds"] = "body" if body_grasp_ok else "cap_closed_only"
+    if uncapped is not None:
+        frames["grasp"]["closes_on"] = "cap (screwed on); the hold is the body's"
+        frames["grasp_uncapped"] = uncapped
     cap_mid = cap_z0 + s.cap_h_m / 2
     frames["cap_grasp"] = frame([0, 0, cap_mid], "base_link", width_m=round(s.cap_od_m, 5),
                                 franka_ok=bool(s.cap_od_m <= FRANKA_MAX_GRASP_M), yaw_free=True,
@@ -317,13 +347,83 @@ def gl45_spec(ml: int, amber: bool) -> ScrewCapSpec:
                 ("duran_gl45_clear", "gl45_thread", "duran_gl45_cap", "iso3585", "pp_hdpe_density", "wall_assumption",
                  "neck_profile_estimate", "closure_turns", "robot_access"),
         dims_source="duran_gl45_amber" if amber else "duran_gl45_clear", cap_source="duran_gl45_cap",
-        labware_class="bottle", fits=("bottle", "gl45_bottle"),
+        labware_class="bottle", fits=("bottle", "gl45_bottle"), long_pad_grasp=ml >= 500,
         storage_note_zh="试剂/缓冲液/标准溶液；棕色瓶用于见光分解物质" if amber else "试剂/缓冲液/标准溶液/溶剂",
         maker="DWK Life Sciences (DURAN)", model=f"DURAN {'GL 45 laboratory bottle, amber' if amber else 'Original GL 45 laboratory bottle, clear'}, {ml} mL, PP screw cap + pouring ring",
         catalogue_no={100: "21801 24 5 / 21806 24 5", 250: "21801 36 5 / 21806 36 5", 500: "21801 44 5 / 21806 44 5", 1000: "21801 54 5 / 21806 54 5"}[ml].split(" / ")[1 if amber else 0],
         notes_zh=f"DURAN Original GL 45 试剂瓶 {ml} mL（{colour}），带蓝色 PP 螺旋盖；外径 {od*1000:.0f} mm、带盖高 {hc*1000:.0f} mm（目录）。"
                  "盖为独立 link（俯视逆时针 1.25 圈拧下），抓取坐标在瓶颈/肩部（Franka ≤ 74 mm）。",
     )
+
+
+def syrris_bottle_spec() -> ScrewCapSpec:
+    """Syrris Asia Pressurized Input Store bottle 250 mL (world-text-3, 2026-11-03): plastic-coated glass with a septum cap that carries one
+    threaded fluidic fitting (Input Store manual v1.2 p.8-10); GL 45 250 mL geometry reused (syrris_bottle_geometry_assumption)."""
+    import dataclasses
+    s = gl45_spec(250, False)
+    return dataclasses.replace(
+        s, slug="syrris_asia_bottle_250ml", type_id="labware.syrris_asia_bottle_250ml",
+        name_zh="Syrris Asia 加压进料瓶 250 mL（塑料包覆玻璃瓶，隔垫盖带一个流路接头；瓶组 2110717）",
+        name_en="Syrris Asia Pressurized Input Store bottle 250 mL, plastic-coated glass, septum cap with one fluidic fitting (bottle set 2110717)",
+        sources=("syrris_input_store_manual", "syrris_fllex_manual", "syrris_bottle_geometry_assumption", "duran_gl45_clear", "gl45_thread",
+                 "duran_gl45_cap", "iso3585", "pp_hdpe_density", "wall_assumption", "neck_profile_estimate", "closure_turns", "robot_access"),
+        dims_source="syrris_bottle_geometry_assumption", cap_source="syrris_input_store_manual",
+        fits=("bottle", "gl45_bottle", "syrris_asia_bottle"), long_pad_grasp=False,
+        storage_note_zh="Syrris Asia 流动化学的进/出料瓶（玻璃柜，仅 FLLEX 实验室）",
+        maker="Syrris", model="Asia Pressurized Input Store bottle 250 ml (Bottle Set for Pressurisation Module, 250ml, 4 Input and 2 Output)",
+        catalogue_no="2110717 (bottle set)",
+        notes_zh="Syrris Asia 加压进料模块的标签瓶（手册 v1.2 第8页：4 × 250 mL，塑料包覆，隔垫盖；第9-10页：普通瓶盖带一个螺纹流路接头）。"
+                 "FLLEX 手册 v1.3 第5页：只用随系统提供的标签进料瓶。Syrris 未公布瓶图：外形、内腔与玻璃质量沿用 DURAN GL45 250 mL（假设），"
+                 "包覆层与隔垫盖接头未建模。进料线经瓶盖接头接入，瓶子带盖连接。",
+    )
+
+
+def build_syrris_bottle() -> LabwareAsset:
+    a = build_screwcap(syrris_bottle_spec())
+    a.labware["closure"]["septum"] = {"pierceable": True, "source_id": "syrris_input_store_manual",
+                                      "note": "septum cap: reagents can be loaded through it by cannula while the bottle is not pressurised"}
+    a.labware["closure"]["line_fittings"] = 1
+    a.labware["closure"]["line_fitting_note"] = ("regular Pressurized Input Store cap: one threaded fluidic fitting; the pump line connects to "
+                                                 "the cap, so the bottle is connected with its cap on (manual v1.2 p.9-10, p.12 4.2.1 step 6)")
+    a.limitations_zh = list(getattr(a, "limitations_zh", []) or []) + ["外形、玻璃质量沿用 DURAN GL45 250 mL；包覆层、隔垫与接头质量未计入（假设）。"]
+    return a
+
+
+def gl45_septum_spec() -> ScrewCapSpec:
+    """DURAN GL 45 laboratory bottle 100 mL closed for closed transfers (new-502 a1, 2026-11-20): the red PBT open-topped
+    screw cap with a 34 mm central aperture (DWK 292271007: 54 x 28 mm) over a PTFE-coated silicone piercing septum (DWK 292483005: 43 x 3 mm).
+    The bottle is the 100 mL clear GL 45 bottle (same body, interior and thread); a needle draws through the septum with the cap on."""
+    import dataclasses
+    s = gl45_spec(100, False)
+    return dataclasses.replace(
+        s, slug="duran_gl45_100ml_clear_septum", type_id="labware.duran_gl45_100ml_clear_septum",
+        name_zh="DURAN GL45 试剂瓶 100 mL（透明），红色 PBT 开孔螺旋盖 + PTFE 覆膜硅胶穿刺隔垫（密闭取液）",
+        name_en="DURAN GL 45 laboratory bottle 100 mL, clear, with the red PBT open-topped screw cap and a PTFE-coated silicone piercing septum",
+        h_total_m=0.106, cap_od_m=0.054, cap_h_m=0.028, cap_top_m=0.003, cap_material="pbt_gf30", cap_rgba=PBT_RED,
+        sources=("duran_gl45_clear", "gl45_thread", "duran_gl45_open_top_cap", "duran_gl45_septum", "gl45_septum_cap_assumption", "iso3585",
+                 "wall_assumption", "neck_profile_estimate", "closure_turns", "robot_access"),
+        cap_source="duran_gl45_open_top_cap", fits=("bottle", "gl45_bottle", "septum_bottle"),
+        storage_note_zh="腐蚀性 / 对空气敏感溶液的密闭取液：盖保持在瓶上，装针头的注射器经隔垫取液",
+        model="DURAN Original GL 45 laboratory bottle, clear, 100 mL + GL 45 open topped screw cap with central aperture (PBT, red) + PTFE-coated silicone septum",
+        catalogue_no="21801 24 5 (bottle) + 292271007 (cap) + 292483005 (septum)",
+        notes_zh="DURAN Original GL 45 试剂瓶 100 mL（透明），配红色 PBT 开孔螺旋盖（中心孔 34 mm，54 × 28 mm，DWK 292271007）与 PTFE 覆膜硅胶穿刺隔垫"
+                 "（43 × 3 mm，DWK 292483005）。盖不必打开：装针头的注射器从中心孔穿过隔垫取液；隔垫压在瓶口上，带盖高 106 mm（假设）。"
+                 "盖仍是螺旋盖（俯视逆时针 1.25 圈可拧下）。",
+    )
+
+
+def build_gl45_septum_bottle() -> LabwareAsset:
+    a = build_screwcap(gl45_septum_spec())
+    a.labware["closure"]["septum"] = {
+        "kind": "PTFE-coated silicone piercing septum under an open-topped GL 45 screw cap (34 mm central aperture)",
+        "diameter_m": 0.043, "thickness_m": 0.003, "material": "platinum-cured silicone (VMQ), PTFE-faced",
+        "access_hole_d_m": 0.034, "top_z_m": 0.106, "septum_top_z_m": 0.103, "pierceable": True,
+        "source_ids": ["duran_gl45_open_top_cap", "duran_gl45_septum", "gl45_septum_cap_assumption"],
+        "rule_zh": "盖保持在瓶上；装针头的注射器从盖的中心孔（34 mm）穿过隔垫取液 / 注入；只有针头能穿过隔垫（针座和针筒不能）"}
+    a.limitations_zh = list(getattr(a, "limitations_zh", []) or []) + [
+        "盖的外形为实心顶（顶面 = 盖沿 + 隔垫的封闭面）：中心孔与隔垫不单独建模；穿刺后的自封性不模拟（世界只记 septum = 可穿刺）。",
+        "盖在瓶上的高度（带盖高 106 mm）与 PBT 密度为假设；盖与隔垫的尺寸为目录值。"]
+    return a
 
 
 def winchester_25l_spec() -> ScrewCapSpec:
@@ -565,6 +665,8 @@ for _fn in (winchester_25l_spec, lambda: nalgene_jar_spec(250), lambda: nalgene_
     _s = _fn()
     ALL_CONTAINER_BUILDERS[_s.slug] = (lambda s=_s: build_screwcap(s))
 ALL_CONTAINER_BUILDERS["eppendorf_safelock_1p5ml"] = build_safelock_15
+ALL_CONTAINER_BUILDERS["syrris_asia_bottle_250ml"] = build_syrris_bottle      # world-text-3, 2026-11-03 (FLLEX feeds)
+ALL_CONTAINER_BUILDERS["duran_gl45_100ml_clear_septum"] = build_gl45_septum_bottle   # new-502, 2026-11-20 a1: closed transfer)
 for _k in ("nm500", "nm1000", "wm500"):
     _s = nalgene_hdpe_spec(_k)
     ALL_CONTAINER_BUILDERS[_s.slug] = (lambda s=_s: build_screwcap(s))

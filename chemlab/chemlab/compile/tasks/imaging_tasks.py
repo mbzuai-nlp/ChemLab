@@ -5,6 +5,11 @@ import json
 
 from .common import run_suite
 from .imaging_world import config as world_config
+from .strict_checks import calls, last_args, near, job_status_checked
+
+import itertools as _itertools
+_CHECK_SEQ = _itertools.count(1)     # a fresh request id per checker call (a repeated id
+                                     # with other arguments would replay the first reply)
 
 SEM, TEM, VK, BX, NX, STM, CT, IB = ('jeol_jsmit200', 'jeol_jem1400flash', 'keyence_vkx3000', 'evident_bx53p', 'park_nx10', 'nanosurf_naiostm',
                                      'bruker_x4poseidon', 'thermo_ibrightfl1500')
@@ -36,7 +41,7 @@ def record_file(c, name):
 def ev_record(c, iid, cap, args):
     """A record read by the evaluator (records like the SEM / TEM last-image slot are per caller, so the evaluator view of
     that slot is empty): the result dict, or None."""
-    r = c.lab.backend.evaluator_invoke(iid, cap, args, 'check-%s-%s' % (iid, cap))
+    r = c.lab.backend.evaluator_invoke(iid, cap, args, 'check-%s-%s-%d' % (iid, cap, next(_CHECK_SEQ)))
     return r.get('result') if r.get('status') == 'succeeded' else None
 
 
@@ -44,20 +49,31 @@ def job_states(c, iid):
     return [(j.handle, j.description, j.state) for j in getattr(c.lab.core, 'class_jobs', {}).values() if j.instrument == iid]
 
 
+def focused_before(c, iid, focus_cap, acq_cap='image.acquire'):
+    """An autofocus call before the last image acquisition."""
+    acq = calls(c, iid, acq_cap)
+    f = [x for x in calls(c, iid, focus_cap) if acq and x[0] < acq[-1][0]]
+    return c.add('autofocus before the image', bool(f), (len(f), len(acq)))
+
+
 # ------------------------------------------------------------------ checkers
 def c_sem_image(c):
     e = c.ev(SEM)
     c.equal('specimen fe_si_polished on the holder', e.get('specimen.loaded_id'), 'fe_si_polished')
     c.equal('chamber at high vacuum', e.get('vacuum.state'), 'hv_ready')
-    c.near('accelerating voltage 10 kV', e.get('beam.accelerating_voltage_v'), 10000.0, 1.0)
-    c.near('magnification 2000x', e.get('scan.magnification'), 2000.0, 1e-6)
-    rec = record_file(c, 'sem.json') or {}
+    # 15 kV, 500x, 1280x960, 20 µs, sem_img.json (was 10 kV / 2000x - the help example's zoom - / 640x480 / sem.json)
+    c.near('accelerating voltage 15 kV', e.get('beam.accelerating_voltage_v'), 15000.0, 1.0)
+    c.near('magnification 500x', e.get('scan.magnification'), 500.0, 1e-6)
+    rec = record_file(c, 'sem_img.json') or {}
     rid = (rec.get('result') or {}).get('image_id')
     truth = ev_record(c, SEM, 'image.result', {'image_id': rid}) if rid else None
-    c.add('sem.json holds an image record of the SEM', bool(truth) and truth.get('status') == 'completed', rid)
-    c.near('the image was taken at 2000x', (truth or {}).get('magnification'), 2000.0, 1e-6)
-    c.near('the image was taken at 10 kV', (truth or {}).get('accelerating_voltage_v'), 10000.0, 1.0)
-    c.equal('the image is 640x480', (truth or {}).get('pixels'), '640x480')
+    c.add('sem_img.json holds an image record of the SEM', bool(truth) and truth.get('status') == 'completed', rid)
+    c.near('the image was taken at 500x', (truth or {}).get('magnification'), 500.0, 1e-6)
+    c.near('the image was taken at 15 kV', (truth or {}).get('accelerating_voltage_v'), 15000.0, 1.0)
+    c.equal('the image is 1280x960', (truth or {}).get('pixels'), '1280x960')
+    focused_before(c, SEM, 'optics.autofocus')
+    acq = [x for e_, x in c.native(SEM, 'image.acquire')]
+    c.near('20 µs dwell', (acq[-1].get('arguments') or {}).get('dwell_s') if acq else None, 20e-6, 1e-12)
 
 
 def c_sem_pumped(c):
@@ -77,6 +93,8 @@ def c_tem_image(c):
     truth = ev_record(c, TEM, 'image.result', {'image_id': rid}) if rid else None
     c.add('tem.txt names a completed TEM image', bool(truth) and truth.get('status') == 'completed', rid)
     c.near('that image was taken at 50000x', (truth or {}).get('magnification'), 50000.0, 1e-6)
+    c.near('that image was a 1 s exposure', (truth or {}).get('exposure_s'), 1.0, 1e-6)
+    focused_before(c, TEM, 'optics.auto_focus')
 
 
 def c_tem_loaded(c):
@@ -110,6 +128,12 @@ def c_afm(c):
     c.equal('tip retracted at the end', e.get('engage.state'), 'retracted')
     jobs = job_states(c, NX)
     c.add('the scan was followed as a job that completed', any('AFM scan' in d and s in ('completed', 'succeeded') for _, d, s in jobs), jobs)
+    sc = calls(c, NX, 'scan.start')
+    a = sc[-1][3] if sc else {}
+    c.add('a 5 µm scan, 128 lines, 1 Hz', near(a.get('size_m'), 5e-6, 1e-12) and a.get('pixels_y') == 128 and near(a.get('rate_hz'), 1.0, 1e-9),
+          (a.get('size_m'), a.get('pixels_y'), a.get('rate_hz')))
+    c.equal('the grating on the chuck', (e.get('sample.on_chuck') or {}).get('sample_id'), 'grating')
+    job_status_checked(c, NX)
 
 
 def c_stm(c):
@@ -118,6 +142,9 @@ def c_stm(c):
     c.add('an STM image exists', bool(rid), rid)
     c.equal('stm.txt names it', c.work_file('stm.txt'), rid)
     c.equal('sample hopg in the head', e.get('holder.sample_id'), 'hopg')
+    sc = calls(c, STM, 'scan.start')
+    a = sc[-1][3] if sc else {}
+    c.add('a 10 nm image with 64 points per line', near(a.get('image_size_m'), 1e-8, 1e-14) and a.get('points') == 64, (a.get('image_size_m'), a.get('points')))
 
 
 def c_ct(c):
@@ -126,6 +153,8 @@ def c_ct(c):
     c.add('a projection scan was recorded', rid.startswith('PJ'), rid)
     c.near('geometric magnification 3x', e.get('geometry.magnification'), 3.0, 0.01)
     c.near('sample raised into the beam (chuck top near 397 mm)', e.get('stage.chuck_z_m'), 0.397, 0.002)
+    a = last_args(c, CT, 'scan.configure', before='scan.start') or {}
+    c.add('0.1 s per projection, 4x4 binning', near(a.get('exposure_s'), 0.1, 1e-9) and a.get('binning') == '4x4', (a.get('exposure_s'), a.get('binning')))
 
 
 def c_gel(c):
@@ -141,11 +170,11 @@ def c_gel(c):
 # ------------------------------------------------------------------ gold solutions
 GOLD_SEM = '''chemlab run jeol_jsmit200 load fe_si_polished
 chemlab run jeol_jsmit200 vacuum pump --wait
-chemlab run jeol_jsmit200 source on --kv 10kV --wait
+chemlab run jeol_jsmit200 source on --kv 15kV --wait
 chemlab run jeol_jsmit200 focus auto
-chemlab run jeol_jsmit200 zoom 2000x
-chemlab run jeol_jsmit200 acquire --pixels 640x480 --dwell 20us --wait
-chemlab run jeol_jsmit200 result --save-to sem.json'''
+chemlab run jeol_jsmit200 zoom 500x
+chemlab run jeol_jsmit200 acquire --pixels 1280x960 --dwell 20us --wait
+chemlab run jeol_jsmit200 result --save-to sem_img.json'''
 
 GOLD_SEM_VENT = r'''chemlab run jeol_jsmit200 load fe_si_polished --json > l.json; rc=$?
 jq -r '.error.code + ": " + .error.fix' l.json
@@ -224,8 +253,9 @@ TEM_BEAM_ON = [{'advance_s': 150.0}, op('ht.set_on', {'on': True}), {'advance_s'
 
 TASKS = [
     {'id': 'im01_sem_image', 'kind': 'multi-step + long actions (vacuum, beam, image)', 'instruments': [SEM], 'check': c_sem_image,
-     'instruction': 'Image the polished Fe-Si specimen (fe_si_polished, on the bench) in the JEOL SEM (jeol_jsmit200) at 10 kV and 2000x: load it, '
-                    'pump the chamber down, switch the beam on, autofocus, take a 640x480 image and save its record as sem.json in your work dir.',
+     'instruction': 'Image the polished Fe-Si specimen (fe_si_polished, on the bench) in the JEOL SEM (jeol_jsmit200) at 15 kV and 500x: load it, '
+                    'pump the chamber down, switch the beam on, autofocus, take a 1280x960 image with 20 µs dwell and save its record as '
+                    'sem_img.json in your work dir.',
      'gold': GOLD_SEM},
     {'id': 'im02_sem_recover_vacuum', 'kind': 'recovery: chamber under vacuum', 'instruments': [SEM], 'config': with_steps(SEM, SEM_PUMPED),
      'check': c_sem_pumped,

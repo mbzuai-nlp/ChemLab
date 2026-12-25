@@ -141,6 +141,53 @@ def validate_sample(template_id: Any, *, concentration_mol_m3: float | None = No
             "concentration_mol_m3": float(concentration_mol_m3), "path_length_m": float(path_length_m), "path_length_evidence": "assumption"}
 
 
+# ---- mixtures of absorbers (fix, J3, 2026-10-27): one cuvette, several spectrum templates
+MIXTURE_MAX_COMPONENTS = 16
+TAIL_FRACTION = 0.10   # assumption: beyond the long-wavelength end of a reference curve whose last point is at most 10 % of its maximum the
+                       # band has ended - that component adds 0 there (the digitized atlas curves stop on the falling edge of the last band:
+                       # toluene ends at 275 nm at 4 % of its 262 nm maximum, salicylic acid at 334 nm at 3 %); anywhere else outside its curve
+                       # the mixture's absorbance is unknown (no point)
+PHOTOMETRIC_ACCURACY_ABS = 0.005   # DR6000 user manual DOC022.53.90367 technical data, PDF p.7: photometric accuracy 5 mAbs at 0.0-0.5 Abs; a
+                                   # component whose last tabulated absorbance (epsilon_last c l) is below it adds 0 beyond its curve too (bands
+                                   # decay towards longer wavelengths: its absorbance there is below what the instrument resolves; assumption)
+LIMITATIONS_MIXTURE = [
+    "Mixture cuvettes add the Beer-Lambert absorbances of their components, A = l sum(epsilon_i c_i) (additivity: no interaction, "
+    "complexation or solvent shift between the absorbers is modelled).",
+    "Beyond the long-wavelength end of a component's reference curve that component adds 0 when the curve has decayed to at most 10 % of its "
+    "maximum there or its last tabulated absorbance is below the 5 mAbs photometric accuracy (bands decay towards longer wavelengths: "
+    "assumption); elsewhere outside a component's curve the mixture has no defined absorbance.",
+]
+
+
+def validate_mixture(components: Any, *, path_length_m: float = DEFAULT_PATH_LENGTH_M) -> dict[str, Any]:
+    """Trusted-host mixture cuvette: [{'template_id', 'concentration_mol_m3'}, ...] of spectrum templates (NIST UV / PhotochemCAD)."""
+    if not isinstance(components, (list, tuple)) or not 1 <= len(components) <= MIXTURE_MAX_COMPONENTS:
+        raise ValueError(f"a mixture needs 1..{MIXTURE_MAX_COMPONENTS} components")
+    out, seen = [], set()
+    for comp in components:
+        if not isinstance(comp, dict) or set(comp) != {"template_id", "concentration_mol_m3"}:
+            raise ValueError("each component is {'template_id', 'concentration_mol_m3'}")
+        tid = comp["template_id"]
+        if kind_of(tid) not in ("nist_uv_spectrum", "photochemcad_spectrum"):
+            raise ValueError(f"{tid!r}: mixture components need spectrum templates (spectral_library UV id or pcad_*), not Hach methods")
+        if tid in seen:
+            raise ValueError(f"{tid!r} appears twice")
+        seen.add(tid)
+        out.append(validate_sample(tid, concentration_mol_m3=comp["concentration_mol_m3"], path_length_m=path_length_m))
+    return {"template_id": "+".join(c["template_id"] for c in out), "template_kind": "mixture", "components": out,
+            "library": sorted({c["library"] for c in out}), "path_length_m": float(path_length_m), "path_length_evidence": "assumption"}
+
+
+def _component_epsilon(curve: dict[str, Any], x: float, c_l: float = 0.0) -> float | None:
+    """Molar absorption of one mixture component at x; 0 beyond the long end of its curve when the band has ended there (TAIL_FRACTION)
+    or its last tabulated absorbance (c_l = concentration x path) is below the photometric accuracy; None where it is unknown."""
+    e = common.interp(x, curve["wavelength_m"], curve["epsilon_m2_mol"])
+    last = curve["epsilon_m2_mol"][-1]
+    if e is None and x > curve["wavelength_m"][-1] and (last <= TAIL_FRACTION * max(curve["epsilon_m2_mol"]) or last * c_l < PHOTOMETRIC_ACCURACY_ABS):
+        return 0.0
+    return e
+
+
 def _axis(state: dict[str, Any]) -> list[float]:
     start, stop, step = state["scan.start_m"], state["scan.stop_m"], state["scan.step_m"]
     count = int(math.floor((stop - start) / step + 1e-8)) + 1
@@ -166,6 +213,22 @@ def spectrum(template: dict[str, Any], state: dict[str, Any], sample_kind: str) 
         rel = [HACH_REL]
         evidence = "Hach published sensitivity (measured_literature) -> linear absorbance (derived)"
         limitations, synthetic_parts, coverage = LIMITATIONS_METHOD, ["linear calibration through the origin"], [axis[0], axis[0]]
+    elif template["template_kind"] == "mixture":
+        curves = [(_curve(c["template_id"]), c["concentration_mol_m3"]) for c in template["components"]]
+        points = []
+        for x in axis:
+            eps = [_component_epsilon(cv, x, c * template["path_length_m"]) for cv, c in curves]
+            if all(e is not None for e in eps):
+                points.append((x, sum(e * c for e, (_, c) in zip(eps, curves))))
+        if not points:
+            return None
+        axis = [x for x, _ in points]
+        absorbance = [ec * template["path_length_m"] for _, ec in points]
+        status = None
+        rel = sorted({cv["library"] for cv, _ in curves})
+        evidence = "sum of the components' molar absorption curves x host concentrations x path length (Beer-Lambert additivity, derived)"
+        limitations, synthetic_parts = LIMITATIONS_SPECTRUM + LIMITATIONS_MIXTURE, ["host-declared path length", "absorbance additivity"]
+        coverage = [min(cv["wavelength_m"][0] for cv, _ in curves), max(cv["wavelength_m"][-1] for cv, _ in curves)]
     else:
         curve = _curve(template["template_id"])
         points = [(x, common.interp(x, curve["wavelength_m"], curve["epsilon_m2_mol"])) for x in axis]
@@ -197,7 +260,7 @@ def spectrum_schema() -> dict[str, Any]:
                 "quality": {"type": "string", "const": "estimated"}, "axis_unit": {"type": "string", "const": "m"},
                 "signal_unit": {"type": "string", "const": "1"}, "sample_kind": {"type": "string", "enum": ["sample", "blank"]},
                 "measurement_duration_s": {"type": "null"},
-                "template_kind": {"type": "string", "enum": ["nist_uv_spectrum", "photochemcad_spectrum", "hach_method"]},
+                "template_kind": {"type": "string", "enum": ["nist_uv_spectrum", "photochemcad_spectrum", "hach_method", "mixture"]},
                 "requested_scan_m": {"type": "array", "items": n("m", 0), "minItems": 3, "maxItems": 3},
                 "template_coverage_m": {"type": "array", "items": n("m", 0), "minItems": 2, "maxItems": 2},
                 "over_photometric_range_points": {"type": "integer", "minimum": 0, "x-unit": "1"},

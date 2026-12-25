@@ -118,7 +118,7 @@ slot('method.mode',TEXT,'1','TC/IC/TOC/NPOC模式','setpoint');slot('blank.valid
 # Main power switch, standalone shutdown, catalyst type and syringe washes, the Maintenance items (bubble removal, TC catalyst regeneration,
 # IC reagent delivery, residue removal, syringe zero point, TC blank check) with their counters, the Background Monitor / READY lamp and
 # clearing of the measurement log.  The panel layer (panel_ui.json) drives these and the 1.0.x commands; CAPS keep their meaning.
-ASSET_VERSION='1.3.1'
+ASSET_VERSION='1.3.2'
 CATALYSTS=['regular','high'];MAINT_ITEMS=['bubble_removal','catalyst_regeneration','ic_regeneration','residue_removal','syringe_zero']
 MAINT_S={'bubble_removal':60.,'catalyst_regeneration':300.,'ic_regeneration':10.,'residue_removal':120.,'syringe_zero':20.}
 BUBBLE_DILUENT_M3=1e-6;BUBBLE_ACID_M3=1e-7;REGEN_ACID_M3=5e-7;RESIDUE_FLUSH_M3=2e-6;IC_REAGENT_STEP=.25
@@ -222,7 +222,7 @@ class ShimadzuToclRuntime:
   for name in ['registered','syringe','reactor','co2','tail','exhaust','purged','waste','removed']:setattr(self,'_'+name,np.zeros(3))
   self._registered_v=0.;self._removed_v=0.;self._syringe_v=0.;self._reactor_v=0.;self._waste_v=0.;self._diluent_v=0.;self._acid_v=0.;self._oxygen_initial=0.;self._oxygen_remaining=0.;self._oxygen_consumed=0.;self._acid_chamber=0.
   self.phase='idle';self.stage='idle';self.elapsed_s=0.;self.warning='';self.operation_id='';self._op_count=0;self._record_id=None;self._records={};self._curves={};self._selected={c:'' for c in CHANNELS};self._blanks={};self._run_blanks={};self._run_method=None;self._run_key=None;self._run_curves={};self._run_kind='';self._run_assumptions=[];self._plan=[];self._index=0;self._active=None;self.assays=[];self._summary=_nulls();self._sd=_nulls();self._cv=_nulls();self._qc=[];self._stage_elapsed=0.;self._target_angle=0.;self._stage_remaining_v=0.;self._channel='';self._next_detector=None;self._detector_start=None;self._pending_area=0.;self._baseline=0.;self._prebaseline=[];self._baseline_count=0;self._last_point=None;self._signal=None
-  self._rng=np.random.default_rng(0);self._principals={'__public_agent__':'agent'};self._requests={};self._owners={};self._operation_records={}
+  self._rng=np.random.default_rng(0);self._principals={'__public_agent__':'agent'};self._requests={};self._owners={};self._operation_records={};self._host_templates={}
   self._caller=None;self.faults=[];self.error_shown=None   # session caller of the call in progress; evaluator faults and the error screen (1.3.0)
   self.mains=True;self.power_epoch=0;self._power_on_s=None;self._shutdown_at=None;self.catalyst='regular';self.washes=0;self._maint=None;self._maint_last=dict(item='',phase='idle');self.ic_reagent_level=0.;self.blank_check_area=None;self.syringe_zeroed=False
   self._n_valve=0;self._n_strokes=0;self._v_combustion=0.;self._t_powered=0.;self._t_ic_pump=0.;self._counter_zero={k:0. for k in COUNTERS};self._counter_limits={k:None for k in COUNTERS}
@@ -307,9 +307,30 @@ class ShimadzuToclRuntime:
   return next((TOC_NOTICES[c] for c in ('backup_battery','valve_retry') if c in self.faults),'')
  def _idle(self):
   if self.phase=='running':raise ActionRejected('BUSY')
+ def register_template_sample(self,*,template_id,carbon_concentrations_kg_m3,evidence,name='host-registered sample'):
+  """1.3.2 trusted host method (not a capability; material world): book the carbon mass concentrations (kg C/m3) of a water the
+  lab prepared, {'IC', 'NPOC', 'POC'} (inorganic, non-purgeable organic, purgeable organic carbon; the host's partition), under template_id
+  for sample.load (TC = IC + NPOC + POC).  Host samples are the lab's truth: template.read does not show them and calibration.fit does not
+  take them as references (REAL_REFERENCE_REQUIRED)."""
+  return self._host_register(template_id,carbon_concentrations_kg_m3,evidence,name,False)
+ def register_reference(self,*,template_id,carbon_concentrations_kg_m3,evidence,name):
+  """1.3.2 trusted host method: a certified carbon standard of the lab ({'IC', 'NPOC', 'POC'} kg C/m3 from its certificate): public
+  (template.read) and a calibration reference for its reported channels."""
+  return self._host_register(template_id,carbon_concentrations_kg_m3,evidence,name,True)
+ def _host_register(self,tid,parts,evidence,name,reference):
+  if not isinstance(tid,str) or not tid or not isinstance(evidence,str) or not evidence.strip() or not isinstance(name,str):raise ActionRejected('INVALID_ARGUMENT')
+  if not isinstance(parts,dict) or set(parts)-set(CARBON_PARTS):raise ActionRejected('INVALID_ARGUMENT')
+  v={k:float(parts.get(k,0.)) for k in CARBON_PARTS}
+  for x in v.values():validate(number('kg/m^3',0,35),x)
+  if reference and sum(v.values())<=0:raise ActionRejected('INVALID_REFERENCE')
+  old=self._host_templates.get(tid)
+  if tid in self.templates or (old is not None and old['host_reference']!=bool(reference)):raise ActionRejected('REQUEST_CONFLICT')
+  conc=dict(TC=v['IC']+v['NPOC']+v['POC'],IC=v['IC'],TOC=v['NPOC']+v['POC'],NPOC=v['NPOC'])
+  self._host_templates[tid]=dict(substance_id=tid,name=name,carbon_concentrations_kg_m3=conc,host_registered=True,host_reference=bool(reference),calibration_eligible_channels=[c for c in QUANTITIES if conc[c]>0] if reference else [],evidence=('host certified reference: ' if reference else 'host_registered: ')+evidence.strip())
+  return {'registered':True,'template_id':tid}
  def _reference(self,key,channel=None,allow_query=False):
-  if key not in self.templates:raise ActionRejected('UNKNOWN_REFERENCE')
-  q=self.templates[key];values=q.get('carbon_concentrations_kg_m3',{})
+  if key not in self.templates and key not in self._host_templates:raise ActionRejected('UNKNOWN_REFERENCE')
+  q=self._host_templates.get(key) or self.templates[key];values=q.get('carbon_concentrations_kg_m3',{})
   if not allow_query and not any(values.get(c) is not None for c in QUANTITIES):raise ActionRejected('INVALID_REFERENCE')
   for v in values.values():
    if v is not None:validate(number('kg/m^3',0),v)
@@ -317,7 +338,7 @@ class ShimadzuToclRuntime:
   return q
  def _sample(self,a):
   if not a['sample_id']:raise ActionRejected('INVALID_ARGUMENT')
-  if a['kind']=='blank':
+  if a['kind']=='blank' and a['template_id'] not in self._host_templates:     # 1.3.2: a host water measured as the blank brings its carbon
    if a['template_id'] or any(a[k] not in (None,0.) for k in ['assumed_ic_kg_m3','assumed_poc_kg_m3','assumed_npoc_kg_m3']):raise ActionRejected('BLANK_COMPOSITION')
    return dict(input=a,volume=a['volume_m3'],concentrations=np.zeros(3),partition_evidence='explicit_host_carbon_free_blank')
   q=self._reference(a['template_id'],a['template_channel']);c=q['carbon_concentrations_kg_m3'];value=c[a['template_channel']]
@@ -338,6 +359,7 @@ class ShimadzuToclRuntime:
    if oc<0:raise ActionRejected('INCONSISTENT_CARBON_REFERENCE')
    if npoc is not None:
     poc=oc-npoc
+    if poc<0 and q.get('host_registered') and poc>-1e-12*max(value,1e-30):poc=0.     # 1.3.2: float rounding of a host partition
     if poc<0:raise ActionRejected('INCONSISTENT_CARBON_REFERENCE')
     if a['assumed_poc_kg_m3'] is not None and abs(a['assumed_poc_kg_m3']-poc)>1e-15:raise ActionRejected('REPORTED_VALUE_OVERRIDE')
    else:poc=a['assumed_poc_kg_m3'];npoc=oc-poc if poc is not None else None;assumptions.append('POC')
@@ -428,6 +450,7 @@ class ShimadzuToclRuntime:
    if a['record_id'] not in self._records:raise ActionRejected('UNKNOWN_RECORD')
    del self._records[a['record_id']];return {'removed':True}
   if k=='template.read':
+   if a['substance_id'] in self._host_templates and not self._host_templates[a['substance_id']]['host_reference']:raise ActionRejected('UNKNOWN_REFERENCE')
    q=self._reference(a['substance_id'],allow_query=True);return dict(substance_id=a['substance_id'],name=q.get('name',a['substance_id']),template_json=json.dumps(q,sort_keys=True,allow_nan=False))
   if k=='product.read':return self._ledger()
   raise ActionRejected('UNKNOWN_CAPABILITY')
@@ -442,6 +465,7 @@ class ShimadzuToclRuntime:
   for o in a['observations']:
    if o['dilution_factor']!=1 and o['dilution_factor']<2:raise ActionRejected('DILUTION_RANGE')
    q=self._reference(o['reference_id'],o['reference_channel']);ev=q.get('evidence','')
+   if q.get('host_registered') and not q.get('host_reference'):raise ActionRejected('REAL_REFERENCE_REQUIRED')
    if not any(t in ev for t in ['measured','certified','reference','gravimetric']):raise ActionRejected('REAL_REFERENCE_REQUIRED')
    if o['reference_channel']!=a['channel']:
     if not a['accept_source_channel_transfer']:raise ActionRejected('SOURCE_CHANNEL_TRANSFER_ACK_REQUIRED')

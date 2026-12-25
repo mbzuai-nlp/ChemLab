@@ -40,8 +40,14 @@ class TestSchema(unittest.TestCase):
                 self.assertTrue(r["storage"]["rule"])
                 g = r["ghs"]
                 if g["hazard_codes"]:
-                    self.assertIn(g["basis"], ("eu_harmonised_clp_annex_vi", "echa_cl_notifications_ge10pct", "other_authority"))
-                    self.assertTrue(g["source"]["cid"] and g["source"]["url"].startswith("https://pubchem.ncbi.nlm.nih.gov/compound/"))
+                    self.assertIn(g["basis"], ("eu_harmonised_clp_annex_vi", "echa_cl_notifications_ge10pct", "other_authority", "supplier_sds", "reach_registration"))
+                    if g["basis"] == "reach_registration":   # the classification of the REACH registration, as the producers' SDS give it
+                        self.assertTrue(g["source"]["url"].startswith("https://") and "REACH" in g["source"]["database"])
+                    elif g["basis"] == "supplier_sds":      # 2026-11-24: the product's supplier SDS, cited by URL or named in the text
+                        src = g["source"]
+                        self.assertTrue(str(src.get("url", "")).startswith("https://") or "SDS" in str(src.get("text", "")))
+                    else:
+                        self.assertTrue(g["source"]["cid"] and g["source"]["url"].startswith("https://pubchem.ncbi.nlm.nih.gov/compound/"))
                 else:
                     self.assertTrue(g.get("note") or g.get("not_classified") or g.get("basis"))
 
@@ -53,7 +59,8 @@ class TestSchema(unittest.TestCase):
             with self.subTest(sid=sid):
                 if r.get("boiling_point_K") is not None:
                     self.assertTrue(200 < r["boiling_point_K"] < 800)
-                    self.assertTrue(r["boiling_point_source"]["cid"])
+                    src = r["boiling_point_source"]   # PubChem; a cited supplier / NIST value only where PubChem has none (2026-11-24)
+                    self.assertTrue(src.get("cid") or (src.get("database") and (src.get("id") or src.get("url"))))
                 else:
                     self.assertTrue(r.get("boiling_point_note"))
                 if r.get("viscosity_Pa_s") is not None:
@@ -94,7 +101,8 @@ class TestSchema(unittest.TestCase):
         for sid in NEW_MIXTURES:
             with self.subTest(sid=sid):
                 self.assertEqual(SUBS[sid]["kind"], "mixture")
-                self.assertIsNone(SUBS[sid]["molar_mass_kg_mol"])
+                # material world: polymer grades (NEW_POLYMERS) carry their number-average chain molar mass; other mixtures none
+                self.assertEqual(SUBS[sid]["molar_mass_kg_mol"], NEW_MIXTURES[sid].get("molar_mass_kg_mol"))
         self.assertEqual(SUBS["argon"]["storage_class"], "compressed_gas")
         self.assertAlmostEqual(SUBS["potassium_hydrogen_phthalate"]["molar_mass_kg_mol"], 0.20422, places=4)
         self.assertEqual(SUBS["protein_ladder_prestained"]["storage"]["temperature_c"], [-20, -20])

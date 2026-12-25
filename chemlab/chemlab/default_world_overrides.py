@@ -34,6 +34,16 @@ def adv(s, group='state', at=None):
 
 
 from .compile.tasks.dosing_world import TRAVEL_M as QUANTOS_TRAVEL_M      # read from the Quantos contract (door_kinematics)
+# the powder rate the runtime doses at (constant; the lab's default profile runs Algo M, the runtime's own default,
+# p.62) from the maker's specification table: "1000 mg (+-1%) ... 71 s" for calcium carbonate Sigma-Aldrich 21061 with an XPE206DR
+# and a Q2 module (references/manuals/mt_quantos_q2_xpe206dr/datasheet__quantos_powder_dosing_brochure.pdf, p.5, "Powder Dosing
+# Specifications"; the same table: 1 mg 20 s, 10 mg 22 s, 50 mg 29 s, 250 mg 38 s).  1 g / 71 s = 1.41e-5 kg/s; the runtime has no
+# start-up overhead, so small doses are faster than the table (250 mg: 18 s vs 38 s) - gram doses, the syntheses' scale, match.
+# It was 5e-7 kg/s (about 20 s for 10 mg, i.e. 33 min for a gram), which made every gram-scale dose take half an hour.
+QUANTOS_RATE_KG_S = 1.0e-3 / 71.0
+QUANTOS_RATE_WHY = ('dosing rate 1.41e-5 kg/s = 1000 mg CaCO3 in 71 s (Quantos powder-dosing brochure p.5, specification table; the '
+                    'runtime doses at a constant rate with Algo M, so doses below ~250 mg run faster than the table, which includes '
+                    'start-up and fine dosing: 10 mg 22 s, 50 mg 29 s)')
 
 # a 50 L cylinder at 200 bar and 20 °C holds p V / (R T) = 2e7 * 0.05 / (8.314 * 293.15) ≈ 410 mol (ideal gas)
 CYLINDER_50L_MOL = 410.0
@@ -133,10 +143,10 @@ OVERRIDES = {
                                                            'content_mass_kg': 0.0, 'evidence': 'lab set-up: empty target vial on the pan'},
                  'default': 'consumable', 'why': 'inventory quantos_vial_pan (empty target vial)'},
                 {'capability': 'door.set_opening', 'arguments': {'opening_m': 0.0}, 'default': 'consumable'},
-                {'host': 'host_configure_dosing', 'kwargs': {'iid': '$instance', 'rate_kg_s': 5e-07, 'rate_evidence': 'lab set-up: powder rate',
+                {'host': 'host_configure_dosing', 'kwargs': {'iid': '$instance', 'rate_kg_s': QUANTOS_RATE_KG_S,
+                                                             'rate_evidence': 'lab set-up: powder rate (Quantos brochure p.5, CaCO3 1000 mg in 71 s)',
                                                              'observation_evidence': 'lab set-up: ideal mass observation'},
-                 'default': 'utility', 'why': 'dosing rate 0.5 mg/s (dosing class world: about 20 s for 10 mg; manual p.102 gives 40 s typical '
-                                              'for 50 mg CaCO3)'}],
+                 'default': 'utility', 'why': QUANTOS_RATE_WHY}],
     },
     # HIT 5P: the start-of-day friction calibration swing (operator), pendulum re-raised, a notched reference bar on the supports
     'zwick_hit5p': {
@@ -145,5 +155,77 @@ OVERRIDES = {
                 ev('pendulum.raise', {}, 'standard'), adv(5, 'standard'), ev('shield.set_open', {'opened': True}, 'standard'), adv(3, 'standard'),
                 ev('sample.load', 'contract_example', 'standard', why='the contract example notched bar (reference specimen)'),
                 ev('shield.set_open', {'opened': False}, 'standard'), adv(3, 'standard')],
+    },
+    # ---- round H: a clean idle default (the clean controls showed prompts / alarms a lab would not leave)
+    # a4S: switched on before the roll was threaded, it kept the switch-on seal-loading pop-up ("No seal detected ...", manual p.22-29);
+    # a lab leaves the sealer with the roll threaded: switched on with the seal in place it starts at the main screen (p.22)
+    'azenta_automated_roll_heat_sealer_a4s': {
+        'add': [op('panel.switch', {'input_id': 'power_switch', 'position': 'off'}, 'state'),
+                op('panel.switch', {'input_id': 'power_switch', 'position': 'on'}, 'state',
+                   why='switched on with the seal roll threaded: no seal-loading prompt (manual p.22: the loading pop-ups appear only when no seal is detected)'),
+                adv(30, 'state')],
+    },
+    # C 6000: preset to Isoperibol 22 C (manual 10.2) the system test with 21.5 C cooling water was yellow ("working mode not possible");
+    # the lab works in Isoperibol 25 C (the default C-value is for that mode), the mode change re-runs the test (11.4) and the operator
+    # confirms the safety instructions of the initial system test (10.2) - the device then waits on its main screen
+    'ika_c6000': {
+        'add': [op('mode.set', {'mode': 'isoperibol_25'}, 'standard', why='Isoperibol 25 C: the mode the cooling water allows (manual 5.3 table) and the default C-value is for'),
+                adv(90, 'standard'),
+                op('panel.touch', {'display_id': 'screen', 'x': 200, 'y': 452}, 'standard',
+                   why='Confirm on the initial system test screen: the safety instructions are confirmed (manual 10.2)')],
+    },
+    # CellXpert C170i: the humidity water tray filled with 2 L of warm sterile distilled water (contract water_tray.fill: 1.5-2.5 L, both
+    # doors open), doors closed again - an incubator in use is never left with a dry tray (sensor.water_low was true, RH 18 %)
+    'eppendorf_cellxpertc170i': {
+        'add': [op('door.outer', {'open': True}, 'consumable'), adv(5, 'consumable'), op('door.latch', {'open': True}, 'consumable'), adv(5, 'consumable'),
+                op('door.inner', {'open': True}, 'consumable'), adv(5, 'consumable'),
+                op('water_tray.fill', {'volume_m3': 0.002, 'temperature_k': 309.15}, 'consumable',
+                   why='humidity water tray: 2 L warm sterile distilled water (the contract example; 1.5-2.5 L)'),
+                op('door.inner', {'open': False}, 'consumable'), adv(5, 'consumable'), op('door.latch', {'open': False}, 'consumable'), adv(5, 'consumable'),
+                op('door.outer', {'open': False}, 'consumable'), adv(60, 'consumable')],   # the level sensor reads the water once it is no warmer than the chamber
+    },
+    # GC 8890B with FID: a lab running GC-FID lights the flame for the working day (manual p.80: detector gases on; p.95-96: Flame On,
+    # lights at >= 150 C detector temperature); with the flame off every run recorded a flat FID trace
+    'agilent_gc8890b': {
+        'add': [op('method.configure', {'component': 'detector', 'settings': {'h2_on': True, 'air_on': True, 'makeup_on': True, 'flame_on': True}},
+                   'utility', why='FID on: H2, air and makeup flows on and Flame On (manual p.80, p.95-96)'),
+                adv(600, 'utility')],
+    },
+    # BINDER VD 56: left as the last user left it - vented and in standby.  The manual gives no factory pressure set point; the RD4
+    # controller "controls temperature and pressure to the last entered values" after power-on (p.49) and the drying procedure ends by
+    # setting the pressure set point to atmospheric pressure, which opens the ventilation valve (p.53); the chamber is put in standby
+    # when not in use (p.49).  1100 mbar is the top of the setting range (p.55) and is above room pressure at any site (the chamber
+    # cannot exceed ambient pressure, p.9), so at power-on the controller vents instead of evacuating and the door can be opened.
+    # Without this the runtime's initial 1000 mbar set point (below 1013 mbar ambient) made the controller evacuate at power-on and
+    # kept the door locked.
+    # Alicat MC: a mass-flow controller always has an active gas; out of the box it is the factory calibration gas, air (operating manual
+    # rev 4 p.18 'calibrated at the factory using air'; the runtime's own factory restore selects mix_air).  The default lab leaves it there:
+    # the gas of the line a task uses (N2 here) is selected by the agent (MENU > SETUP > Active Gas, p.18).  Without an active gas the runtime
+    # refused every set point (panel SETPT and batch dispensing stayed at 0 in the task worlds
+    'alicat_mc_1slpm_rev6': {
+        'add': [op('gas.select', {'gas_id': 'mix_air'}, 'state', why='factory calibration gas air active (manual p.18; device.factory_restore)')],
+    },
+    'binder_vd56': {
+        'add': [op('power.set', {'enabled': True}, 'state'),
+                op('pressure.set_setpoint', {'pressure_Pa': 110000.0}, 'state',
+                   why='pressure set point at atmospheric (vent) as left after a drying run (manual p.53, range p.55)'),
+                op('power.set', {'enabled': False}, 'state', why='standby when not in use (manual p.49); set points are kept')],
+    },
+    # the evaporation world left the freeze dryer in Standby in a closed chamber at a fixed
+    # 20 Pa / -20 C / -85 C host snapshot (the chamber could not be opened: below 900 hPa).  Now the unit is in Standby as a shut-down
+    # freeze dryer is left (p.54-55): chamber vented, condenser and shelves at room temperature; the instrument's own plant (host
+    # configure_plant) drives pressure, condenser and shelves from the status and set points (conditioning p.40, pump-down p.19, shelf
+    # heating p.19/p.45).  The class layer's pre-frozen product stays loaded (its probe at -30 C); material-world containers placed on the
+    # shelves replace it (world/bridges_lyovapor.py).
+    'buchi_lyovapor_l250_pro': {
+        'drop': ['set_boundary'],
+        'add': [{'host': 'configure_plant', 'kwargs': {'instance_id': 'buchi_lyovapor_l250_pro', 'ambient_temperature_k': 295.15,
+                                                       'ambient_pressure_pa': 101325.0, 'sample_temperature_k': 243.15,
+                                                       'evidence': 'default lab: room 22 C (the material world ambient) at 1 atm; the '
+                                                                   "instrument's own plant from Standby; the lab's pre-frozen product at "
+                                                                   '-30 C (the evaporation world\'s measured value)'},
+                 'default': 'utility',
+                 'why': 'Standby, vented, at room temperature as a shut-down freeze dryer is left (manual p.54-55); plant constants p.19, p.40, '
+                        'p.45; the class layer keeps its pre-frozen product (material-world samples replace it on the shelves)'}],
     },
 }

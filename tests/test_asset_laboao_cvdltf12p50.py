@@ -219,6 +219,6 @@ class FixRoundC(unittest.TestCase):
             if bad[2]<=525.1:self.assertIn('full 50 L / 200 bar cylinder',x.exception.detail)   # CH4 above 525.1 mol is already the schema maximum
         r=LaboaoCvdltf12p50Runtime();r.invoke('plant.configure',**PLANT_EXAMPLE)
         with self.assertRaises(ActionRejected):r.invoke('gas.install',**dict(GASES_EXAMPLE,species=['N2','H2','CH4'],initial_mol=[1.,372.3,1.]))
-        self.assertEqual(ASSET_VERSION,'1.1.3')
+        self.assertEqual(ASSET_VERSION,'1.1.4')
 if __name__=='__main__':unittest.main()
 

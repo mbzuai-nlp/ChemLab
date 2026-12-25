@@ -1,7 +1,7 @@
 """CHEM-122 finite AutoChem III teaching process; no OEM or empirical kinetics claim."""
 from pathlib import Path
 import copy, json, math, importlib.util
-PROTOCOL_VERSION='1.0.0';SLUG='micromeritics_autochemiii';CATALOG_ID='CHEM-122';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.1.1';SLUG='micromeritics_autochemiii';CATALOG_ID='CHEM-122';ASSET_TYPE_ID='instrument.'+SLUG
 ROOT=Path(__file__).resolve().parents[2];ASSET=ROOT/'assets/expansion_batch03/t4_measure'/SLUG
 R=8.31446261815324;PREF=101325.;TREF=273.15;DT=.1;NREF=PREF/(R*TREF)
 SPECIES=('n2','he','ar','h2','o2','co','co2','nh3','h2o');ELEMENTS=('n','he','ar','h','o','c')
@@ -9,6 +9,8 @@ ATOMIC=(.0140067,.004002602,.039948,.00100794,.0159994,.0120107)
 ATOMS=((2,0,0,0,0,0),(0,1,0,0,0,0),(0,0,1,0,0,0),(0,0,0,2,0,0),(0,0,0,0,2,0),(0,0,0,0,1,1),(0,0,0,0,2,1),(1,0,0,3,0,0),(0,0,0,2,1,0))
 BANKS=('pretreatment','carrier','loop');MODES=('tpd','tpr','tpo','pulse')
 class ActionRejected(ValueError):pass
+def _rejected(code,message):
+ e=ActionRejected(code);e.message=message;return e
 def number(unit='1',lo=None,hi=None):
  s={'type':'number','x-unit':unit}
  if lo is not None:s['minimum']=lo
@@ -157,6 +159,8 @@ class MicromeriticsAutochemiiiRuntime:
   if self.phase=='running':raise ActionRejected('BUSY')
  def _ready(self):
   if not self.plant or not self.power or self.service>1e-9:raise ActionRejected('NOT_READY')
+ def _powered(self):
+  if not self.power:raise _rejected('NOT_READY','switched off: switch it on (power.set enabled true) before changing its set points (fix, 2026-10-26)')   # 1.1.1
  def _sample_access(self):
   if not self.opened or self.temperature>323.15 or self.gas_enabled:raise ActionRejected('SAMPLE_ACCESS')
  def _stock(self,bank):return self.stocks.get((bank,self.selected[bank]))
@@ -256,7 +260,7 @@ class MicromeriticsAutochemiiiRuntime:
    if self.gas_enabled:raise ActionRejected('GAS_ACCESS')
    self.route=a['bank'];return a
   if k=='gas.set_flow':
-   q=a['reference_m3_s']
+   self._powered();q=a['reference_m3_s']
    if 0<q<1e-6/60:raise ActionRejected('FLOW_RANGE')
    self.flow_target=q;return a
   if k=='gas.open':
@@ -265,9 +269,10 @@ class MicromeriticsAutochemiiiRuntime:
     if self.opened or self.flow_target<=0 or stock is None or sum(stock['gas'])<=0:raise ActionRejected('GAS_NOT_READY')
    self.gas_enabled=a['enabled'];return a
   if k=='thermal.set_temperature':
-   self._temperature(a['temperature_k'],a['ramp_k_s'],self.programmed);self.target=a['temperature_k'];self.ramp=a['ramp_k_s'];return a
+   self._powered();self._temperature(a['temperature_k'],a['ramp_k_s'],self.programmed);self.target=a['temperature_k'];self.ramp=a['ramp_k_s'];return a
   if k=='path.set_temperature':
    if not self.plant or a['temperature_k']<self.plant['ambient_k']:raise ActionRejected('TEMPERATURE_RANGE')
+   self._powered()
    temperature_valid(a['temperature_k'],self.plant['ambient_k']);self.path_target=a['temperature_k'];return a
   if k=='method.configure':
    previous=self.programmed
@@ -387,7 +392,7 @@ class MicromeriticsAutochemiiiSession:
   if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
   if instance_id is not None:self._target(instance_id)
   if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-  meta=export_micromeritics_autochemiii_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+  meta=export_micromeritics_autochemiii_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
  def read(self,*,instance_id,state_ids=None):
   self._target(instance_id);h=self._host;values=h.read(self._role);ids=list(values) if state_ids is None else state_ids
   if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')
@@ -409,7 +414,7 @@ class MicromeriticsAutochemiiiSession:
    result=h.invoke(capability_id,**arguments);operation=result.get('operation_id') if capability_id=='acquisition.start' else None
    if operation:h._owners[operation]=self._principal
    response=dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=operation,status='accepted' if operation else 'succeeded',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result=result,observations={},error=None);h._requests[key]=(digest,copy.deepcopy(response));return response
-  except ActionRejected as exc:return dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=None,status='unsupported' if str(exc)=='UNSUPPORTED' else 'rejected',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result={},observations={},error=dict(code=str(exc),message=str(exc),retryable=False,side_effects='none'))
+  except ActionRejected as exc:return dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=None,status='unsupported' if str(exc)=='UNSUPPORTED' else 'rejected',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result={},observations={},error=dict(code=str(exc),message=getattr(exc,'message',str(exc)),retryable=False,side_effects='none'))
  def write(self,*,instance_id,state_id,value,request_id):
   self._target(instance_id);entry=SLOTS.get(state_id)
   if not entry or not entry['write']:raise ActionRejected('ACCESS_DENIED')

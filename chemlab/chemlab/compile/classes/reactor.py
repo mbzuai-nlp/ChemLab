@@ -68,7 +68,7 @@ class ReactorAdapter(SetpointAdapter):
     KEYS = KEYS
     VIEW = (('temp', 'reaction', 'temperature'), ('temp2', 'liquid', 'temperature'), ('set', 'set point', 'temperature'),
             ('jacket', 'jacket', 'temperature'), ('heat', 'temperature control', 'bool'), ('stir', 'stirring', 'rotation'),
-            ('stir_on', 'stirrer', 'bool'), ('pressure', 'pressure', 'pressure'), ('flow', 'flow', 'flow'), ('light', 'light', 'fraction'),
+            ('stir_on', 'stirrer', 'bool'), ('pressure', 'pressure', 'pressure'), ('flow', 'flow', 'flow'), ('water', 'water reservoir', 'volume'), ('light', 'light', 'fraction'),
             ('current', 'current', 'current'), ('voltage', 'cell voltage', 'voltage'), ('dosing', 'dosing', 'bool'),
             ('dosed', 'dosed', 'mass'), ('vent', 'vent', 'bool'), ('record', 'experiment', 'text'),
             ('mode', 'control', 'text'), ('lid', 'lid', 'text'), ('phase', 'run', 'text'), ('program', 'program', 'text'),
@@ -128,10 +128,36 @@ class ReactorAdapter(SetpointAdapter):
                                    preconditions=['not below the current set point', 'no emergency programme'],
                                    errors=['OUT_OF_RANGE (usage)', 'BELOW_SET_POINT (refused)'], example='chemlab run INST safety-limit 140C',
                                    reference=REF)
+        if self.vmap('collector'):              # members with an automated fraction collector (the Syrris Asia)
+            m = self.vmap('collector')
+            out['collector'] = Verb('collector', 'move the automated fraction collector\'s arm to a vial position (Move to Vial)',
+                                    self.h_collector, positionals=[Arg('move', 'move', choices=('move',))],
+                                    options={'vial': Opt('the vial position, 1 to %d' % m.get('max', 8), metavar='N', required=True)},
+                                    preconditions=['no run going (the method moves the collector itself)'],
+                                    errors=['OUT_OF_RANGE (usage)', 'BUSY (refused)'], example='chemlab run INST collector move --vial 2',
+                                    reference=m.get('reference') or REF)
         out['method'] = self.method_verb(REF)
         out.update(self.run_verbs(REF))
         out.update(self.part_verbs())
         return out
+
+    # ------------------------------------------------------------------ collector (automated fraction collector, Move to Vial)
+    def h_collector(self, ctx, p):
+        inst, m = self.instrument_id, self.vmap('collector')
+        top = int(m.get('max', 8))
+        try:
+            n = int(str(p.get('vial')).strip())
+        except (TypeError, ValueError):
+            n = None
+        if n is None or not 1 <= n <= top or str(n) != str(p.get('vial')).strip():
+            ctx.fail(invalid('OUT_OF_RANGE', 'vial %r is not a position of the collector of %s.' % (p.get('vial'), inst),
+                             'give a vial position from 1 to %d, e.g. `chemlab run %s collector move --vial 2`.' % (top, inst)))
+        self.need(ctx, 'collector')
+        r = ctx.call(m['cap'], {m['arg']: n}, 'move the collector to vial %d' % n)
+        if ctx.dry_run:
+            return {'text': '', 'json': {}}
+        res = (r or {}).get('result') or {}
+        return {'text': 'ok: %s collector over vial %d\n' % (inst, n), 'json': {'vial': n, 'x_m': res.get('x_m'), 'y_m': res.get('y_m')}}
 
     # ------------------------------------------------------------------ dose (reagent addition, a job)
     def h_dose(self, ctx, p):

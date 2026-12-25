@@ -208,10 +208,21 @@ class SurveyProcedures(unittest.TestCase):
         g.load(rt.reference(0.0))
         g.press('key_right')
         g.press('key_up')
-        self.assertFalse(g.press('key_right'))                                   # refused with a sample in place
-        self.assertEqual(g.lines(), ['       > ERROR <', 'REMOVE SAMPLE FIRST'])
-        self.assertAlmostEqual(g.h.method['freeze_k'], 265.15)
+        self.assertTrue(g.press('key_right'))                                    # round H (1.1.3): COOL can be edited with a tube on the head
+        self.assertAlmostEqual(g.h.method['freeze_k'], 265.65)
         DONE_TASKS.add('change freeze / cooling limit')
+
+
+class FixRoundH(unittest.TestCase):
+    def test_cool_edits_with_a_tube_on_the_head(self):
+        # round H (2026-10-27): freeze / cooling limit change with a sample loaded; a head-volume change still needs the head empty
+        g = Rig()
+        g.load(rt.reference(0.0))
+        g.call(g.A, 'method.configure', **dict(rt.METHOD_EXAMPLE, freeze_k=266.15))
+        self.assertAlmostEqual(g.h.method['freeze_k'], 266.15)
+        e = g.call(g.A, 'method.configure', expect='rejected', **dict(rt.METHOD_EXAMPLE, sample_volume_m3=50e-9))['error']
+        self.assertEqual(e['code'], 'UNLOAD_REQUIRED')
+        self.assertEqual(rt.ASSET_VERSION, '1.1.4')
 
     def test_switch_output_to_pc(self):
         g = Rig()

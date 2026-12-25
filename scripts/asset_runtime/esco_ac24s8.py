@@ -1,12 +1,12 @@
 """CHEM-193 Esco Airstream Plus AC2-4S8-TU Class II (type A2) biological safety cabinet, 4 ft, stainless side walls: process runtime.
 
 Device (AC2-TUV brochure, 4S8-TU column; S-series product page): work zone 1220 x 580 x 654 mm (0.56 m2 usable), motorized laminated-glass sash
-(tested / safe opening 175 mm, maximum 470 mm), inflow 0.48 m/s and downflow 0.35 m/s (369 / 876 / 369 m3/h inflow / downflow / exhaust), about
+(tested opening 175 mm, maximum 470 mm; working opening = READY sash height 190 mm from the same-platform AC2 Gen 3 manual), inflow 0.48 m/s and downflow 0.35 m/s (369 / 876 / 369 m3/h inflow / downflow / exhaust), about
 1/3 of the plenum air exhausted to the room through an H14 filter and 2/3 recirculated through the downflow H14 filter (>99.999 % at MPPS), dual
 DC-ECM blowers with self-compensation for filter loading, LED lamps 1193 lx, 200 W nominal, standby -60 % power, 236 kg, UV-30A lamp (accessory,
 selected).  Same-platform data (AC2 Gen 3 user manual, Sentinel Gold controller): warm-up 3-15 min, post-purge 0-15 min, UV timer (60 min,
 up to 18 h, sash fully closed only), alarm mute 30 s (0-299 s), filter life 10 000 h, UV lamp 2000 h, airflow monitor off outside 18-30 C,
-sash states (closed: no blower, no light; safe height: work; fully open: alarm, light on for cleaning), push-and-hold motorized sash stopping
+sash states (closed: no blower, no light; safe = working height (READY): work; fully open: alarm, light on for cleaning), push-and-hold motorized sash stopping
 at the safe height, light switched on when the safe height is reached, standby (reduced speed, monitor off, only the FAN key), quickstart
 mode, socket 5 A with fuse, sash-motor cycle warnings.
 
@@ -15,7 +15,8 @@ Process model (fixed 0.5 s grid anchored at t = 0, air transport on 0.1 s sub-st
     dp = R_f (1 + m_dust/M2) Q + K Q^2 (+ the front-opening loss for the exhaust branch); the ECM controller drives u towards the duty that
     holds the target flow (nominal, standby fraction, 0) with a first-order time constant and saturates at 1 (filter loading beyond
     compensation -> flow drops -> AIRFLOW alarm).  Dust captured from the room inflow splits between the filters in proportion to the flows.
-  * Air barrier: true inflow velocity = Q_exhaust / (W x opening); operator protection log10 APF = Lmax / (1 + exp(-(v_eff - v50)/w)) with
+  * Air barrier: true inflow velocity = Q_exhaust / (W x inflow aperture), inflow aperture = opening - 15 mm (the rated 0.48 m/s is
+    369 m3/h over W x the tested opening 175 mm; the sash stands at the working opening 190 mm; see H_SILL); operator protection log10 APF = Lmax / (1 + exp(-(v_eff - v50)/w)) with
     v_eff reduced by cross draughts, arm movement, grille blockage and excessive downflow; product protection from the downflow and inflow
     window (performance envelope, engineering shape).  The displayed inflow comes from the exhaust sensor calibrated at the safe height.
   * Air: well-mixed work zone and plenum; room particles (>= 0.5 um count), process aerosol (count, viable fraction) and solvent vapours (kg per
@@ -41,7 +42,7 @@ from pathlib import Path
 PROTOCOL_VERSION = "1.0.0"
 ASSET_TYPE_ID = "instrument.esco_ac24s8"
 CATALOG_ID = "CHEM-193"
-ASSET_VERSION = '1.1.2'
+ASSET_VERSION = '1.1.6'
 EPOCH_S = 1767225600.0                  # device clock at host time 0: 2026-01-01 00:00:00 (assumption; SET CLOCK / SET DATE move it)
 PIN_DEFAULT = dict(fan='0000', admin='0009')
 MENU_BEEP_S = 2.0                       # the buzzer sounds when the menu is entered (monitoring suspended; length not stated)
@@ -87,7 +88,13 @@ Q_IN_NOM = DOC['inflow_volume_m3_s']
 Q_DOWN_NOM = DOC['downflow_volume_m3_s']
 Q_EXH_NOM = DOC['exhaust_volume_m3_s']
 A_DOWN = Q_DOWN_NOM / DOC['downflow_velocity_m_s']   # downflow filter face area (m2)
-H_SAFE = DOC['tested_opening_m']
+H_TEST = DOC['tested_opening_m']                # 175 mm: the opening of the type test and of the rated inflow velocity (369 m3/h / (1.22 m x 0.175 m) = 0.48 m/s)
+H_SAFE = DOC['working_opening_m']               # 190 mm: READY / normal operating height of the sash, the opening a person works through
+#   (AC2 Gen 3 user manual Version F (July 2013), 8.3 General Specifications, p.55, AC2-4S8 column: "Tested Opening 175 mm (7 in)", "Working Opening 190 mm (7 1/2 in)"; one READY
+#   sash position, manual 3.1.3 / 3.2.1 / 3.3 and the single READY magnetic switch, troubleshooting Table 2)
+H_SILL = round(H_SAFE - H_TEST, 6)              # 15 mm of the working opening that are not part of the inflow reference aperture.  ASSUMPTION: Esco
+#   gives both openings for the one READY position and does not say where each is measured from; the rated velocity and volume agree only
+#   over the tested opening, so the inflow aperture of the model is the sash opening minus this difference (all rated values hold at READY).
 H_MAX = DOC['max_opening_m']
 V_IN_NOM = DOC['inflow_velocity_m_s']
 V_FAIL = ENG['fail_inflow_fraction'] * V_IN_NOM
@@ -375,7 +382,7 @@ slot('plant.configured', BOOL, '1', 'setpoint', 'cabinet_body', '房间条件是
 slot('power.on', BOOL, '1', 'setpoint', 'key_switch', '钥匙开关是否接通')
 slot('fan.state', enum(FAN_STATES), '1', 'derived', 'fan_button', '风机状态：off、warm_up（预热）、on、standby（待机降速）、post_purge（后吹扫）')
 slot('fan.remaining_s', nullable(number('s')), 's', 'derived', 'lcd_display', '预热或后吹扫剩余时间（其他状态为空）')
-slot('sash.opening_m', number('m', 0.0, H_MAX), 'm', 'derived', 'sash_window', '电动窗开口高度（0全关、0.175 m安全工作高度、0.470 m全开）')
+slot('sash.opening_m', number('m', 0.0, H_MAX), 'm', 'derived', 'sash_window', '电动窗开口高度（窗下沿到工作盘面；0全关、0.190 m工作高度（READY）、0.470 m全开）')
 slot('sash.status', enum(['closed', 'safe', 'full_open', 'intermediate', 'moving', 'error']), '1', 'sensor', 'sash_window', '窗位磁开关判定的窗状态（closed=UV模式）')
 slot('lamp.on', BOOL, '1', 'derived', 'led_light_bar', '工作区LED照明是否亮')
 slot('socket.on', BOOL, '1', 'derived', 'outlet_provision', '柜内插座是否通电（熔断后为false）')
@@ -527,11 +534,16 @@ class EscoAc24s8Runtime:
         R = dpf / Qn * (1.0 + self.dust[b] / m2)
         K = dps / Qn ** 2
         if b == 'exh':
-            area = max(W_INT * (self.h if h is None else h), ENG['sash_leak_area_m2'])
+            area = self._aperture_m2(self.h if h is None else h)
             K += RHO_AIR / (2.0 * (ENG['opening_discharge_coeff'] * area) ** 2)
             if 'exhaust_obstructed' in self.faults:
                 K += 6.0 * dps / Qn ** 2 + 400.0 / Qn ** 2
         return R, K
+
+    @staticmethod
+    def _aperture_m2(h):
+        """Inflow aperture (m2) at sash opening h: W x (h - H_SILL), never below the closed sash's leak area."""
+        return max(W_INT * max(h - H_SILL, 0.0), ENG['sash_leak_area_m2'])
 
     def _fan(self, b):
         Qn = Q_DOWN_NOM if b == 'down' else Q_EXH_NOM
@@ -557,7 +569,7 @@ class EscoAc24s8Runtime:
         return R * self.Q[b] + K * self.Q[b] ** 2
 
     def _velocities(self):
-        v_in = self.Q['exh'] / max(W_INT * self.h, ENG['sash_leak_area_m2'])
+        v_in = self.Q['exh'] / self._aperture_m2(self.h)
         return v_in, self.Q['down'] / A_DOWN
 
     def _block_fraction(self):
@@ -706,7 +718,7 @@ class EscoAc24s8Runtime:
         dt = h / N_SUB
         Qd, Qe = self.Q['down'], self.Q['exh']
         Qin = Qe
-        open_frac = 1.0 if self.h > ENG['sash_switch_tolerance_m'] else ENG['sash_leak_area_m2'] / (W_INT * H_SAFE)   # closed sash: exchange only through the sash leak
+        open_frac = 1.0 if self.h > ENG['sash_switch_tolerance_m'] else ENG['sash_leak_area_m2'] / (W_INT * H_TEST)   # closed sash: exchange only through the sash leak
         w = math.exp(-Qin / ENG['thermal_exchange_m3_s'])                # weight of the front exchange: 1 without inflow, -> 0 once the air barrier stands
         Qth = open_frac * (ENG['thermal_exchange_m3_s'] + ENG['downflow_spill_fraction'] * Qd) * w   # thermal exchange + downflow spilling out of the front
         P_down = 1e-3 if 'downflow_filter_leak' in self.faults else PENETRATION
@@ -832,7 +844,7 @@ class EscoAc24s8Runtime:
         if not self.powered or self.fan in ('off', 'warm_up', 'standby') or not self._shows_airflow():
             return None
         if which == 'in':
-            v = self.Q['exh'] / (W_INT * H_SAFE) * self.cal_gain      # exhaust sensor calibrated at the safe height (field calibration gain)
+            v = self.Q['exh'] / (W_INT * H_TEST) * self.cal_gain      # exhaust sensor calibrated at the working height; velocity over the tested-opening area (field calibration gain)
             if 'airflow_sensor_uncalibrated' in self.faults:
                 v *= 1.25
             ch = 1
@@ -1195,7 +1207,7 @@ class EscoAc24s8Runtime:
             return dict(calibrated=False, display_inflow_m_s=self._display('in'))
         if self.fan != 'on' or self._sash_state() != 'safe' or measured_inflow_m_s is None:
             raise ActionRejected('NOT_CALIBRATABLE')                      # fan running, sash at the working height, a reference reading
-        raw = self.Q['exh'] / (W_INT * H_SAFE)
+        raw = self.Q['exh'] / (W_INT * H_TEST)
         gain = measured_inflow_m_s / raw if raw > 1e-6 else 0.0
         if not 0.7 <= gain <= 1.3:
             raise ActionRejected('CALIBRATION_ERROR')                     # the sensor cannot be brought to the reference (manual: CALIBRATION ERROR)
@@ -1767,10 +1779,12 @@ def _params():
             ('；由calibrate_bsc.py按厂家额定功耗、待机节能60 %（待机照明关闭）与过滤器寿命10000 h标定，取值不确定度约±30 %（不是实测）' if k in CALIBRATED else ''))
     asm('workzone_volume_m3', V_WZ, 'm3', '工作区空气体积（厂家内尺寸1220×580×654 mm之积）', '由厂家内尺寸计算', (_BR,))
     asm('downflow_face_area_m2', A_DOWN, 'm2', '下行流过滤器面积（厂家下行流风量/下行流风速）', '由厂家数据计算', (_BR,))
+    asm('inflow_aperture_offset_m', H_SILL, 'm', '工作窗高190 mm与测试窗高175 mm之差：入流基准开口＝窗开口−本值（READY时为175 mm，额定入流0.48 m/s与369 m³/h同时成立）',
+        '假设：厂家对同一个READY窗位给出两个开口值，没有说明各自的量取基准；这15 mm在实物上的位置（抬高的扶手或格栅、盘面下沉）未知', (_MN, _BR))
     return P
 
 
-SLOT_REFERENCE = {'sash.opening_m': '窗下沿到前格栅（工作台前沿）的竖直开口高度', 'display.inflow_m_s': '前开口平均入流速度（安全窗高下由排气风量换算）',
+SLOT_REFERENCE = {'sash.opening_m': '窗下沿到前格栅（工作台前沿）的竖直开口高度', 'display.inflow_m_s': '额定算法的入流速度：排气风量÷（内宽×测试窗高175 mm）；传感器在工作高度（190 mm，READY）下标定',
                   'display.downflow_m_s': '下行流过滤器出风面平均速度', 'cabinet.temperature_k': '热力学温度（ITS-90）'}
 
 
@@ -1808,13 +1822,13 @@ def export_esco_ac24s8_contract_metadata():
         state_ids=list(slots), implementation='lumped',
         meaning_zh='II级A2型生物安全柜：两台直流ECM风机分别维持下行流与排气风量（对过滤器积尘自补偿），前开口入流形成气幕保护操作者，下行流H14过滤空气保护样品；'
                    '约1/3空气经排气过滤器回到室内、2/3循环；粒子与气溶胶被过滤器截留，溶剂蒸气不被截留',
-        equations=['fan: dp = u^2 P0 - P0 Q^2 / Qmax^2;  branch: dp = R_f (1 + m_dust / M2) Q + K Q^2 (+ rho Q^2 / (2 (Cd W h)^2) for the front opening)',
+        equations=['fan: dp = u^2 P0 - P0 Q^2 / Qmax^2;  branch: dp = R_f (1 + m_dust / M2) Q + K Q^2 (+ rho Q^2 / (2 (Cd W h_in)^2) for the front opening, h_in = h - (h_working - h_tested) = h - 0.015 m)',
                    'ECM: du/dt = (min(1, u_req(Q_target)) - u) / tau;  dust: dm_b/dt = c_dust Q_in Q_b / (Q_down + Q_exh)',
-                   'v_in = Q_exh / (W h);  v_eff = v_in (1 - k_b f_block) - k_x v_draft - k_a v_arm - max(0, v_down - v_max)',
+                   'v_in = Q_exh / (W h_in);  v_eff = v_in (1 - k_b f_block) - k_x v_draft - k_a v_arm - max(0, v_down - v_max)',
                    'log10 APF = L / (1 + exp(-(v_eff - v50) / w))  (air-barrier protection; the total escape is given by the front-exchange equation below)',
-                   'front exchange: w = exp(-Q_in / Q_th);  Q_x = f_open (Q_th + s Q_d) w (f_open = 1, or A_leak / (W h_safe) with the sash closed);  escape = S 10^(-log APF) (1 - w) + Q_x c_wz',
+                   'front exchange: w = exp(-Q_in / Q_th);  Q_x = f_open (Q_th + s Q_d) w (f_open = 1, or A_leak / (W h_tested) with the sash closed);  escape = S 10^(-log APF) (1 - w) + Q_x c_wz',
                    'V_wz dc_wz/dt = S (1 - esc) + P Q_d c_pl + Q_in c_room / PPF + Q_x c_room - (Q_d + Q_in / PPF + Q_x) c_wz - v_dep A c_wz;  V_pl dc_pl/dt = Q_in (1 - 1/PPF) c_room + (Q_d + Q_in / PPF) c_wz - (Q_d + Q_e) c_pl',
-                   'closed sash with the fan on: exhaust duty <= duty for the target flow at the safe height',
+                   'closed sash with the fan on: exhaust duty <= duty for the target flow at the working height',
                    'evaporation: G = K A (p_sat(T) M / (R T) - c_wz),  K = 0.0292 U^0.78 X^-0.11 Sc^-0.67 (m/h)',
                    'ISO class N = log10(C_0.5um / (0.1/0.5)^2.08)'],
         parameters=_params(), source_ids=[_SIM, _WB, _BR, _PR, _MN, _NI], limitations=list(LIMITATIONS))

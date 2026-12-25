@@ -144,13 +144,37 @@ class Spinsolve80TemplateTests(unittest.TestCase):
         self.assertAlmostEqual(ratio_ethanol, 2.0, delta=0.2)
         self.assertAlmostEqual(ratio_acetate, 1.0, delta=0.15)
 
+    def test_fix_round_e_dilute_solute_integrates_to_its_ratio(self):
+        """chemlab fix (2026-10-26): nmr.integrate integrates the processed absorption spectrum like the spectrometer software
+        (first-point correction, zero filling, real part, baseline), not |S|: a 2-5 % solute in a protonated solvent integrates within a few
+        % of its molar ratio (it read 5-8 x too large on the magnitude)."""
+        cases = [("ethanol", "ethyl_acetate", 0.03, 3.69, 2.04, 0.05), ("ethanol", "ethyl_acetate", 0.05, 3.69, 2.04, 0.03),
+                 ("ethanol", "ethyl_acetate", 0.02, 3.69, 2.04, 0.08), ("water", "ethanol", 0.03, 1.54, 3.69, 0.05),
+                 ("ethanol", "ethyl_acetate", 1.0, 3.69, 4.12, 0.01)]
+        for i, (main, minor, mol, c_main, c_minor, tol) in enumerate(cases):
+            tube = "tube_e8_%d" % i
+            self.host.register_template_sample("nmr_a", tube, [{"substance_id": main, "amount_mol": 1.0}, {"substance_id": minor, "amount_mol": mol}])
+            self.acquire(tube)
+            self.host.host_step(self.host.time_s + 0.01)                     # past the last scan (float sums of the scan times)
+            def group(sid, center):
+                gs = self.ok("template.read", substance_id=sid, nucleus="1H")["groups"]
+                g = min(gs, key=lambda g: abs(g["center_ppm"] - center))
+                lines = [l["shift_ppm"] for l in g["lines"]]
+                return g["n_nuclei"], band(min(lines) - 0.15, max(lines) + 0.15)
+            n_a, w_a = group(main, c_main)
+            n_b, w_b = group(minor, c_minor)
+            ratio = (self.ok("nmr.integrate", **w_b)["integral_hz"] / n_b) / (self.ok("nmr.integrate", **w_a)["integral_hz"] / n_a)
+            self.assertAlmostEqual(ratio / mol, 1.0, delta=tol, msg=(main, minor, mol, ratio))
+
     def test_carbon_template_uses_derived_13c_frequency(self):
         self.host.register_template_sample("nmr_a", "tube", [{"substance_id": "ethyl_acetate", "amount_mol": 0.001}])
         self.acquire("tube", nucleus="13C", acquisition_time_s=0.1)
         result = self.ok("nmr.read_template_spectrum")
         self.assertAlmostEqual(result["observe_frequency_hz"], 80e6 * 0.25145020)
         self.assertEqual(result["reference_shift_ppm"], 110.0)
-        self.assertIsNone(self.ok("nmr.read_spectrum")["carrier_frequency_hz"])  # legacy slot semantics unchanged
+        spectrum = self.ok("nmr.read_spectrum")                                # 1.1.3 (fix, G2): the plain spectrum has the same ppm axis
+        self.assertAlmostEqual(spectrum["carrier_frequency_hz"], 80e6 * 0.25145020)
+        self.assertEqual([p["chemical_shift_ppm"] for p in spectrum["samples"]], [p["chemical_shift_ppm"] for p in result["samples"]])
         peaks = [p["chemical_shift_ppm"] for p in sorted(result["samples"], key=lambda p: -p["amplitude"])[:12]]
         for shift in (14.2, 21.0, 60.4, 171.0):
             self.assertTrue(any(abs(s - shift) < 1.5 for s in peaks), (shift, peaks))

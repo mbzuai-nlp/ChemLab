@@ -103,4 +103,29 @@ class TestBuchiHydrolexh(unittest.TestCase):
   r=configured(fast=True);t=r.time_s
   for _ in range(10):r.session().read(instance_id=r.instance_id)
   self.assertEqual(r.time_s,t)
+
+
+class Round5HostLoad(unittest.TestCase):
+    """material world (2026-10-28): host_load_world_vessels - the material world's vessels replace the configured positions; the
+    runtime heats, times and filters them; refused while running or with the rack down; bad records refused."""
+    def test_world_vessels_run_and_filter(self):
+        r = BuchiHydrolexhRuntime(); p = copy.deepcopy(PLANT_EXAMPLE)
+        p.update(heater_capacity_J_K=100., sample_capacity_J_K=10., plate_UA_W_K=0., sample_UA_W_K=0., contact_UA_W_K=1., filter_rate_m3_s=10e-6)
+        r.invoke('plant.configure', **p); m = copy.deepcopy(METHOD_EXAMPLE); m['hydrolysis_s'] = 2.
+        r.invoke('method.configure', **m); r.invoke('water.configure', volume_m3=.005); r.invoke('ventilation.set', enabled=True)
+        r.invoke('sample.configure', **example_sample(1))
+        out = r.host_load_world_vessels([dict(position=2, volume_m3=100e-6, acid_mol=0.4, dry_solid_kg=0.003)])
+        self.assertEqual(out['positions'], [2]); self.assertEqual(sorted(r.channels), [2]); self.assertEqual(r.initial_fat, 0.)
+        for bad in ([dict(position=7, volume_m3=1e-5, acid_mol=0., dry_solid_kg=0.)], [dict(position=1, volume_m3=-1., acid_mol=0.)],
+                    [dict(position=1, volume_m3=1e-5, acid_mol=0.)] * 2):
+            with self.assertRaises(ActionRejected): r.host_load_world_vessels(bad)
+        r.invoke('valve.set', position=2, open=True); r.invoke('power.set', enabled=True); r.invoke('thermal.set_mode', mode='preheat'); r.step(600)
+        r.invoke('rack.set_raised', raised=False); r.step(1)
+        with self.assertRaises(ActionRejected): r.host_load_world_vessels([])          # rack down
+        run_cycle(r)
+        with self.assertRaises(ActionRejected): r.host_load_world_vessels([])          # not idle any more
+        filter_once(r); self.assertLess(r.channels[2]['volume'], 1e-12); self.assertEqual(r.collected_fat + r.waste_fat, 0.)
+        self.assertEqual(ASSET_VERSION, '1.0.1')
+
+
 if __name__=='__main__':unittest.main()

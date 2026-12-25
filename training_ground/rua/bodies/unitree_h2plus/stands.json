@@ -1,0 +1,229 @@
+{
+ "_doc": "Standing places for the few places this body's hands reach only from elsewhere than the middle of a station's front line (rua/host2/labtask/stands.py says when and how). Per entry: verbs, items and places as shell patterns, tasks (optional), and per hand [u, v] in m: along the line, and the chassis front's distance from it; first: the hand of a pick with both hands empty. Each one is from a run in the lab in which that hand did the verb there and the lab judged it OK (evidence).",
+ "body": "unitree_h2plus",
+ "stands": [
+  {
+   "verbs": [
+    "base"
+   ],
+   "places": [
+    "rigaku_miniflex600_external_cooling"
+   ],
+   "tasks": [
+    "l6_lab3_*"
+   ],
+   "env": "HOST2_XRD_STAND",
+   "right": [
+    -0.3,
+    0.06
+   ],
+   "left": [
+    -0.3,
+    0.06
+   ],
+   "evidence": "12-23 06:24 to 06:29 h2plus (a record of the project, copy of the live repo of 06:18, hands solid, LIGHT_SOLVER=0, WALK_ROOM=1, DOORS_FIRST=1): from this stand 4 of 4 walks with empty hands and 5 of 5 with the sample plate in the left hand ended OK with the door leaf standing open at 1.2 rad, 2 of 2 at 1.571 rad, the leaf not moved; from the middle of the line 0 of 2 (NOT_AT_STATION) and 2 of 2 in the calcination answer. Only the walk: no pick or place at the stage was tried from here with this body"
+  },
+  {
+   "verbs": [
+    "pick",
+    "place"
+   ],
+   "places": [
+    "acids_cabinet:A:S2-*"
+   ],
+   "env": "HOST2_ACID_STAND",
+   "first": "right",
+   "right": [
+    -0.3,
+    0.24
+   ],
+   "evidence": "12-23 16:31 to 16:33 (k 30 and k 33 of the ester, slot 55, solid hands, live code of 16:22 with the training's switches): the board 0.60 m high; the body moved there by its own base control, the pelvis lowered to 0.72 m, the right hand (thumb, index and middle finger round the glass, palm half sideways): placed OK and picked OK, 2 of 2; with the pelvis at 0.84 m the head would have been 31 mm inside the cabinet. The row itself not seen at work. From the middle of the line: not tried. The left hand from there took the bottle by its cap only, which does not count (PICK_FAILED): not in this row"
+  },
+  {
+   "verbs": [
+    "pick",
+    "place"
+   ],
+   "items": [
+    "acetic_acid_100ml"
+   ],
+   "places": [
+    "acids_cabinet:A:S2-02"
+   ],
+   "tasks": [
+    "l6_lab1_gc_monitored_ester"
+   ],
+   "env": "HOST2_H2PLUS_STANDS",
+   "first": "left",
+   "left": [
+    -0.24,
+    0.12
+   ],
+   "evidence": "OFFLINE ONLY so far, 12-24 (the recorded room of round 20 to 22): a pose of arm and hand clear of the room at 2 of 2 picks and places of these things there (left 2), from the middle of the line at 0 of all 2. No hand has done it in the simulator"
+  },
+  {
+   "verbs": [
+    "pick",
+    "place"
+   ],
+   "items": [
+    "h2so4_96_100ml"
+   ],
+   "places": [
+    "acids_cabinet:A:S2-03"
+   ],
+   "tasks": [
+    "l6_lab1_gc_monitored_ester"
+   ],
+   "env": "HOST2_H2PLUS_STANDS",
+   "first": "left",
+   "left": [
+    -0.36,
+    0.12
+   ],
+   "evidence": "OFFLINE ONLY so far, 12-24 (the recorded room of round 20 to 22): a pose of arm and hand clear of the room at 2 of 2 picks and places of these things there (left 2), from the middle of the line at 0 of all 2. No hand has done it in the simulator"
+  },
+  {
+   "verbs": [
+    "pick",
+    "place"
+   ],
+   "items": [
+    "vial_2ml_1",
+    "vial_2ml_2",
+    "vial_2ml_3",
+    "vial_2ml_4",
+    "vial_2ml_5",
+    "vial_2ml_6"
+   ],
+   "places": [
+    "agilent_gc8890b:vial"
+   ],
+   "tasks": [
+    "l6_lab1_gc_monitored_ester"
+   ],
+   "env": "HOST2_H2PLUS_STANDS",
+   "first": "left",
+   "left": [
+    0.13,
+    0.24
+   ],
+   "evidence": "OFFLINE ONLY so far, 12-24 (the recorded room of round 20 to 22): a pose of arm and hand clear of the room at 12 of 12 picks and places of these things there (left 12), from the middle of the line at 0 of all 12. No hand has done it in the simulator"
+  },
+  {
+   "verbs": [
+    "pick",
+    "place"
+   ],
+   "items": [
+    "bottle_100ml_1"
+   ],
+   "places": [
+    "mt_xpr204e:pan"
+   ],
+   "tasks": [
+    "l6_lab1_gc_monitored_ester"
+   ],
+   "env": "HOST2_H2PLUS_STANDS",
+   "first": "right",
+   "right": [
+    -0.02,
+    0.12
+   ],
+   "evidence": "OFFLINE ONLY so far, 12-24 (the recorded room of round 20 to 22): a pose of arm and hand clear of the room at 2 of 2 picks and places of these things there (right 2), from the middle of the line at 0 of all 2. No hand has done it in the simulator"
+  },
+  {
+   "verbs": [
+    "pick",
+    "place"
+   ],
+   "items": [
+    "cuzn_ws"
+   ],
+   "places": [
+    "ws_icpe:P2"
+   ],
+   "tasks": [
+    "l6_lab2_icp_calibration"
+   ],
+   "env": "HOST2_H2PLUS_STANDS",
+   "first": "left",
+   "left": [
+    0.24,
+    0.24
+   ],
+   "evidence": "OFFLINE ONLY so far, 12-24 (the recorded room of round 20 to 22): a pose of arm and hand clear of the room at 2 of 2 picks and places of these things there (left 2), from the middle of the line at 1 of all 2. No hand has done it in the simulator"
+  },
+  {
+   "verbs": [
+    "pick",
+    "place"
+   ],
+   "items": [
+    "crucible_2"
+   ],
+   "places": [
+    "bench_pad:P4"
+   ],
+   "tasks": [
+    "l6_lab3_calcination"
+   ],
+   "env": "HOST2_H2PLUS_STANDS",
+   "first": "left",
+   "left": [
+    -0.45,
+    0.24
+   ],
+   "evidence": "OFFLINE ONLY so far, 12-24 (the recorded room of round 20 to 22): a pose of arm and hand clear of the room at 12 of 12 picks and places of these things there (left 12), from the middle of the line at 0 of all 12. No hand has done it in the simulator"
+  },
+  {
+   "verbs": [
+    "pick",
+    "place"
+   ],
+   "items": [
+    "bet_ref_alumina",
+    "crucible_2"
+   ],
+   "places": [
+    "mt_xpr204e:pan"
+   ],
+   "tasks": [
+    "l6_lab3_calcination"
+   ],
+   "env": "HOST2_H2PLUS_STANDS",
+   "first": "right",
+   "right": [
+    0.18,
+    0.24
+   ],
+   "left": [
+    0.18,
+    0.24
+   ],
+   "evidence": "OFFLINE ONLY so far, 12-24 (the recorded room of round 20 to 22): a pose of arm and hand clear of the room at 16 of 16 picks and places of these things there (left 4, right 12), from the middle of the line at 7 of all 30; left out: {'crucible_1': '6 of 8', 'waste_solid_powder': '3 of 6'}. No hand has done it in the simulator"
+  },
+  {
+   "verbs": [
+    "pick",
+    "place"
+   ],
+   "items": [
+    "waste_org_1"
+   ],
+   "places": [
+    "flammables_cabinet:S1-05"
+   ],
+   "tasks": [
+    "l6_lab4_sensitiser_qc_photoox"
+   ],
+   "env": "HOST2_H2PLUS_STANDS",
+   "first": "right",
+   "right": [
+    -0.14,
+    0.03
+   ],
+   "evidence": "OFFLINE ONLY so far, 12-24 (the recorded room of round 20 to 22): a pose of arm and hand clear of the room at 2 of 2 picks and places of these things there (right 2), from the middle of the line at 0 of all 2. No hand has done it in the simulator"
+  }
+ ]
+}

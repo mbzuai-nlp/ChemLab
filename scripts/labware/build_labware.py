@@ -106,13 +106,56 @@ def registries() -> dict:
     regs = {}
     import containers
     regs.update(containers.ALL_CONTAINER_BUILDERS)
-    for mod in ("sbs", "tools", "furniture", "consumables", "quantos", "racks"):
+    for mod in ("sbs", "tools", "furniture", "consumables", "quantos", "racks", "glassware", "microwave_vials", "rotavap_glass", "flash_ware", "glassware_cabinet", "filter_media", "reflux_ware", "moisture_pans", "syringes", "polarimeter_cells", "thermal_ware", "separatory_funnels", "props_ware", "powder_ware", "echem_ware", "digestion_ware", "storage_tubes", "sep_ware", "spectroscopy_cells", "heat_ware", "form_ware", "mix_ware", "poly_ware", "react_ware", "gasan_ware", "size_ware", "quant_ware", "chrom_ware", "photo_ware", "storage_holders", "calor_ware", "ce_trays", "e916_trays", "uv909_holders"):
         try:
             m = __import__(mod)
             regs.update(getattr(m, "BUILDERS"))
         except ModuleNotFoundError:
             pass
     return regs
+
+
+LABUTOPIA_REFERENCE = {
+    # the real product each LabUtopia vessel stands for (labware 11-02): the mesh decides the collision and the grasp; these are the gaps
+    "beaker_50ml": ("DURAN beaker, low form, with spout, 50 mL (DIN 12331 / ISO 3819)", 0.042, 0.060, None,
+                    "Hermes Labor catalogue, DURAN beakers low form, 211061706: 42 x 60 mm (https://katalog.hermeslab.sk/en/Beakers-glass-DURAN-sup-R-sup-low-form-p)"),
+    "beaker_100ml": ("DURAN beaker, low form, with spout, 100 mL (DIN 12331 / ISO 3819), DWK 211062402", 0.050, 0.070, None,
+                     "esslab / LabFriend DWK DURAN low form beaker 100 mL: 50 x 70 mm (https://www.labfriend.co.nz/dwk-duran-low-form-beaker-100ml)"),
+    "beaker_opaque_100ml": ("DURAN beaker, low form, with spout, 100 mL (DIN 12331 / ISO 3819), DWK 211062402", 0.050, 0.070, None,
+                            "the same LabUtopia mesh as beaker_100ml (shorter, opaque material); DWK 100 mL low form: 50 x 70 mm"),
+    "beaker_150ml": ("DURAN beaker, low form, with spout, 150 mL (DIN 12331 / ISO 3819)", 0.060, 0.080, None,
+                     "esslab 7200183 DURAN low form 150 mL: 60 x 80 mm (https://esslabshop.com/products/7200183-beakers-duran-low-form-white-grad)"),
+    "beaker_250ml": ("DURAN beaker, low form, with spout, 250 mL (DIN 12331 / ISO 3819)", 0.070, 0.095, None,
+                     "Carl Roth C114.1 DURAN low form 250 mL: 70 x 95 mm (https://www.carlroth.com/com/en/beakers/beaker-duran-low-form/p/c114.1)"),
+    "beaker_600ml": ("DURAN beaker, low form, with spout, 600 mL (DIN 12331 / ISO 3819)", 0.090, 0.125, None,
+                     "DURAN Super Duty low form 600 mL listing: 90 x 125 mm (distributor listing)"),
+    "erlenmeyer_100ml": ("DURAN Erlenmeyer flask, narrow neck, 100 mL (DIN ISO 1773)", 0.064, 0.105, 0.022,
+                         "Hermes Labor catalogue 9141024: base 64 mm, height 105 mm, neck 22 mm (https://katalog.hermeslab.sk/en/Erlenmeyer-flasks-narrow-neck-DURAN-sup-R-sup-p)"),
+    "erlenmeyer_250ml": ("DURAN Erlenmeyer flask, narrow neck, 250 mL (DIN ISO 1773)", 0.085, 0.145, 0.034,
+                         "LabFriend DWK DURAN 250 mL narrow neck: base 85 mm, height 145 mm, neck 34 mm (https://www.labfriend.co.za/dwk-duran-250ml-narrow-neck-erlenmeyer-flask)"),
+    "erlenmeyer_1000ml": ("DURAN Erlenmeyer flask, narrow neck, 1000 mL (DIN ISO 1773)", 0.131, 0.220, 0.042,
+                          "LabFriend DWK DURAN 1000 mL narrow neck: base 131 mm, height 220 mm, neck 42 mm (https://www.labfriend.co.za/dwk-duran-1000ml-narrow-neck-erlenmeyer-flask)"),
+}
+"""(name, outer diameter m, height m, neck outer diameter m or None, source).  Not identified: erlenmeyer_500ml (no DURAN table found in
+the sources checked), erlenmeyer_wide_1000ml (its mesh is the 500 mL flask's size, 113 x 197 mm, not a 1000 mL flask), the wide
+beakers and the graduated cylinder."""
+
+
+def _labutopia_grasp(name: str, e: dict) -> dict | None:
+    """The catalog grasp frame of a LabUtopia vessel from the index's mesh section at the grasp height (labware 11-02): without it
+    crosswalk.grip_width fell back to the bounding box's narrow side, lip and spout included (60.3 mm vs the 55.8 mm body)."""
+    gb = e.get("grasp_body")
+    if not gb:
+        return None
+    sx, sy, h = e["size_m"]
+    w = float(gb["width_max_contact_m"])     # what the pads meet over their contact range (a cone is wider at their lower edge)
+    neck = w < 0.7 * min(sx, sy)
+    return {"link": "base_link", "pos_m": [0.0, 0.0, gb["z_m"]], "rot_xyzw": [1.0, 0.0, 0.0, 0.0], "width_m": w,
+            "franka_ok": bool(w <= FRANKA_MAX_GRASP_M), "yaw_free": True, "hand_bottom_z_m": round(gb["z_m"] + HAND_ABOVE_TCP_M, 5),
+            "finger_contact_z_m": gb["contact_z_m"], "width_at_grasp_height_m": gb["width_m"], "width_min_at_grasp_height_m": gb["width_min_m"],
+            "holds": "neck" if neck else "body", "evidence": gb["source"],
+            "note_zh": ("俯抓%s：宽度为 LabUtopia 网格在指垫接触范围（抓取高度 ±9 mm）内、按闭合方向取最大的截面宽度；抓取高度处 %.1f mm"
+                        % ("瓶颈" if neck else "杯身", gb["width_m"] * 1000))}
 
 
 def labutopia_types() -> dict:
@@ -127,7 +170,7 @@ def labutopia_types() -> dict:
         if e.get("category") not in ("labware", "prop", "appliance"):
             continue
         sx, sy, h = e["size_m"]
-        entry = {"source": "labutopia", "licence": e.get("license", "MIT (LabUtopia)"), "reused": True,
+        entry = {"source": "labutopia", "licence": e.get("license", "CC BY-NC 4.0 (LabUtopia)"), "reused": True,
                  "usd": f"Matterix:source/matterix_assets/data/{e['usd']}", "name_en": name.replace("_", " "), "note_zh": e.get("note_zh", ""),
                  "size_m": e["size_m"], "empty_mass_kg": e.get("mass_kg"), "mass_evidence": "LabUtopia index value (not weighed)",
                  "frames_index": e.get("frames"), "grasp_height_m": e.get("grasp_height_m"), "category": e.get("category"),
@@ -141,6 +184,18 @@ def labutopia_types() -> dict:
                                        "note_zh": "与 Matterix chemsim_slots.labware_spec 相同的估计（外径 − 壁厚 2.5/1.5 mm，底 4 mm）；锥形瓶/量筒的实际内腔不是圆柱"},
                           "franka_grasp_ok": bool(min(sx, sy) <= FRANKA_MAX_GRASP_M) or name.startswith("erlenmeyer"),
                           "closure": None, "storage_class_hint": "labware (empty glassware: consumables cabinet / bench)"})
+            g = _labutopia_grasp(name, e)
+            if g:
+                entry["frames"] = {"grasp": g}
+                # the flag follows the grasp body, not the bounding box (lip and spout included): 11-02
+                entry["franka_grasp_ok"] = bool(g["width_m"] <= FRANKA_MAX_GRASP_M)
+            ref = LABUTOPIA_REFERENCE.get(name)
+            if ref and g:
+                body = float(e["grasp_body"]["width_m"])
+                entry["reference_product"] = {"name": ref[0], "outer_diameter_m": ref[1], "height_m": ref[2], "neck_outer_diameter_m": ref[3],
+                                              "source": ref[4],
+                                              "mesh_vs_product": {"height_m": [round(h, 4), ref[2]], "width_at_grasp_m": round(body, 4),
+                                                                  "note": "the LabUtopia mesh decides collision and grasp; the product is the closest catalogue size"}}
         out[f"labutopia.{name}"] = entry
     geo_p = MATTERIX_DATA / "chemsim" / "geometry_index.json"
     geo = json.loads(geo_p.read_text(encoding="utf-8")) if geo_p.exists() else {}
@@ -182,25 +237,101 @@ def manifest_entry(d: Path) -> dict:
     return e
 
 
+CATALOG_ALIASES = {
+    # alias type id -> the built type it names (same product built twice before; the alias keeps ids chemlab and its golds use)
+    "labware.bd_luer_lok_syringe_10ml_302995": "labware.bd_luerlok_syringe_10ml_302995",   # BD REF 302995 (round E2 fix)
+}
+
+
+MESH_GRASP_WIDTH = {
+    # type id -> what the pads meet, from the converted visual mesh over the long pads' span (labware-2 11-02, lead-approved): the catalogue
+    # width_m was wider than the product (the Metrohm vessel is O 15.6 mm).  Tapered crucibles keep their rim width: a raised grip's long
+    # pads span z 1.5-52 mm and meet the rim.
+    "labware.metrohm_quartz_vessel_12ml": (0.0156, "mesh width over the pads' span = the product's O 15.6 mm (Metrohm 6.2414.000)"),
+}
+GRASP_FRAME_OVERRIDE = {
+    # type id -> (grasp z, contact range on the item, why): a fingertip grip (the long pads reach 25 mm below the TCP) for an item that is
+    # taken out of a holder around its lower part
+    "labware.microtrac_turbiscan_vial_20ml": (0.085, [0.05955, 0.0725], "fingertip grip: TCP 12.5 mm over the rim, the long pads' tips 59.55 mm over the base (top 12.95 mm of the wall): how the vial is lowered into the TURBISCAN LAB's narrow chamber (bore ring r 15.2 mm, 60-66 mm over the seat; asset 1.2.5); labware-3 11-02, stations-2b"),
+    "labware.hellma_100_10_40_quartz_cuvette": (0.0515, [0.02605, 0.045], "fingertip grip: TCP 6.5 mm over the rim, the long pads' tips 26.05 mm over the base, over the deepest holder wall the cell is seated in (HACH DR6000 cuvette_slot walls 28.0 mm, JASCO FP-8350 holder posts 26.7 mm over the cell floor; Isaac a1 dr_c2: live 0.014 pick-out times out, 0.0515 OK); analysis-1 11-03, as Brand 759005"),
+    "labware.hellma_101_10_40_fluorescence_cell": (0.0515, [0.02605, 0.045], "fingertip grip: TCP 6.5 mm over the rim, the long pads' tips 26.05 mm over the base, over the deepest holder wall the cell is seated in (HACH DR6000 cuvette_slot walls 28.0 mm, JASCO FP-8350 holder posts 26.7 mm over the cell floor; Isaac a1 dr_c2: live 0.014 pick-out times out, 0.0515 OK); analysis-1 11-03, as Brand 759005"),
+    "labware.chi_chi104_gc_disk_3mm": (0.058, [0.03255, 0.055], "upper-end grip (11-03, labware-5; real dimensions new-208 11-13, CH Instruments brochure p.41: 6.35 mm Kel-F body 0-55 mm, 1.6 mm brass lead 55-80 mm): TCP 58 mm from the working tip = 3 mm over the top of the body, the long pads hold the top 22.4 mm of the 6.35 mm body, the brass lead stands free between them (was TCP 72 mm on the assumed 75 mm rod)"),
+    "labware.chi_chi150_sce": (0.09, [0.06455, 0.093], "upper-end grip (11-03, labware-5): TCP 90 mm from the working tip (L 93 mm - 3 mm), the long pads hold the pin and the top 22.4 mm of the 9 mm body; with the tip in a Gamry port (8 mm over the cell base) the fingertips are 72.55 mm over the cell base, 2.55 mm over the 70 mm rim of the real-size 100 mL DURAN cell beaker"),
+    "labware.chi_chi115_pt_wire_counter": (0.060, [0.03455, 0.057], "upper-end grip (11-03, labware-5; real dimensions new-208 11-13, CH Instruments brochure p.41: 0.5 mm Pt wire 0-32 mm, 6.35 mm Teflon body 32-57 mm, 1.3 mm pin 57-65 mm): TCP 60 mm from the wire's end = 3 mm over the top of the body, the long pads hold the top 22.4 mm of the 6.35 mm body, the pin stands free between them (was TCP 112 mm on the assumed 115 mm rod)"),
+    "labware.brand_ps_macro_cuvette_759005": (0.050, [0.0245, 0.045], "fingertip grip: TCP 5 mm over the rim, tips 24.5 mm over the base, above the "
+                                              "Litesizer DLS holder jaws (23 mm over the seat; manual D51IB001EN-C Fig. 9-3); stations-2b B11"),
+}
+
+
+def apply_grasp_frame_override(types: dict) -> list:
+    """frames.grasp and the frames that follow it (pre_grasp, post_grasp, place, pre_place) moved up to the override's grasp z."""
+    done = []
+    for tid, (z, contact, why) in GRASP_FRAME_OVERRIDE.items():
+        fr = (types.get(tid) or {}).get("frames") or {}
+        g = fr.get("grasp")
+        if not g:
+            continue
+        dz = z - float(g["pos_m"][2])
+        for n in ("grasp", "pre_grasp", "post_grasp", "place", "pre_place"):
+            if n in fr:
+                fr[n]["pos_m"] = [fr[n]["pos_m"][0], fr[n]["pos_m"][1], round(float(fr[n]["pos_m"][2]) + dz, 5)]
+        if g.get("hand_bottom_z_m") is not None:
+            g["hand_bottom_z_m"] = round(float(g["hand_bottom_z_m"]) + dz, 5)
+        g["finger_contact_z_m"] = contact
+        g["grasp_frame_evidence"] = why
+        done.append(tid)
+    return done
+
+
+def apply_mesh_grasp_width(types: dict) -> list:
+    """frames.grasp.width_m := MESH_GRASP_WIDTH (the old value kept as catalogue_width_m); franka_grasp_ok follows the grasp width."""
+    done = []
+    for tid, (w, why) in MESH_GRASP_WIDTH.items():
+        g = ((types.get(tid) or {}).get("frames") or {}).get("grasp")
+        if not g:
+            continue
+        g.setdefault("catalogue_width_m", g.get("width_m"))
+        g["width_m"] = w
+        g["width_evidence"] = why
+        types[tid]["franka_grasp_ok"] = bool(types[tid].get("franka_grasp_ok", True)) and w <= FRANKA_MAX_GRASP_M
+        done.append(tid)
+    return done
+
+
 def write_catalog() -> dict:
-    types, furniture = {}, {}
+    types, furniture, keyed = {}, {}, []
     for m in sorted(LABWARE_DIR.glob("*/*/geometry_manifest.json")):
         d = m.parent
         e = manifest_entry(d)
         tid = json.loads(m.read_text(encoding="utf-8"))["asset_type_id"]
-        (furniture if d.parent.name == "furniture" else types)[tid] = e
+        if d.parent.name == "furniture":
+            furniture[tid] = e
+        else:
+            keyed.append((m.as_posix(), tid, e))
+    by_id = {tid: (k, e) for k, tid, e in keyed}
+    for alias, target in CATALOG_ALIASES.items():
+        if target in by_id:
+            k, e = by_id[target]
+            # the alias takes the place its own directory would sort to (the catalog keeps the order it always had)
+            ak = k.replace("/" + target.split(".", 1)[1] + "/", "/" + alias.split(".", 1)[1] + "/")
+            keyed.append((ak, alias, dict(e, type_id=alias, alias_of=target,
+                                          alias_note="same product as %s (one model; this id kept for chemlab and its golds)" % target)))
+    for _, tid, e in sorted(keyed, key=lambda r: r[0]):
+        types[tid] = e
     types.update(labutopia_types())
+    apply_mesh_grasp_width(types)
+    apply_grasp_frame_override(types)
     places = {}
-    try:
-        import furniture as F
-        places = F.PLACE_MAP
-    except ModuleNotFoundError:
-        pass
+    for mod in ("furniture", "glassware_cabinet"):          # each furniture module contributes its place map
+        try:
+            places.update(getattr(__import__(mod), "PLACE_MAP", {}))
+        except ModuleNotFoundError:
+            pass
     cat = {
         "schema_version": "1.0.0",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "generator": "scripts/labware/build_labware.py",
-        "description_zh": "实验室容器、耗材、器具与存放家具目录：新建资产（assets/labware/，几何+合同+抓取坐标+内腔）与复用资产（LabUtopia MIT / Matterix）。"
+        "description_zh": "实验室容器、耗材、器具与存放家具目录：新建资产（assets/labware/，几何+合同+抓取坐标+内腔）与复用资产（LabUtopia CC BY-NC 4.0 / Matterix）。"
                           "chemlab 的 configs/inventory_default.json 用 type id 引用这里的类型，用 place id 引用 places。",
         "conventions": {"units": "SI (m, kg, m3, rad)", "up_axis": "+Z", "front": "-Y", "origin": "footprint centre, base at z = 0",
                         "quaternion": "(x, y, z, w)", "frames": "TCP target positions in the asset frame (closed state); rot (1,0,0,0) = top-down",

@@ -30,7 +30,7 @@ from pathlib import Path
 
 PROTOCOL_VERSION='1.0.0'
 ASSET_TYPE_ID='instrument.mt_hx204'
-ASSET_VERSION='1.3.0'
+ASSET_VERSION='1.3.1'
 CATALOG_ID='CHEM-002'
 ROOT=Path(__file__).resolve().parents[2]
 ASSET_DIR=ROOT/'assets/expansion_batch04/t4_measure/mt_hx204'
@@ -1888,6 +1888,7 @@ class MtHx204Runtime:
     def invoke(self,capability,**a):
         if capability not in CAPS: raise ActionRejected('UNKNOWN_CAPABILITY')
         validate(CAPS[capability][0],a)
+        if capability in ('thermal.set_temperature',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (switched off its controller takes no input)
         self._check_caller(capability,a)
         if capability in TERMINAL or capability in PANEL_CAPS:
             return self._terminal(capability,a)
@@ -2332,7 +2333,7 @@ def export_mt_hx204_contract_metadata():
          'acquisition.start':('供电、盖关闭、有样品、已重新初始化样品',['power.enabled','lid.position_m','sample.remaining_kg','cycle.phase'],'powered and lid_m<=1e-6 and remaining>=0.0001 and phase==idle'),
          'sample.configure':('盖打开且无采集，样品0.1–201g且模板存在',['lid.position_m','cycle.phase'],'lid_m>=0.1 and phase!=running; validate species/mass before mutation'),
          'method.configure':('采集时锁定方法',['cycle.phase'],'phase!=running'),
-         'thermal.set_temperature':('采集时锁定温度；摄氏度步进1度',['cycle.phase'],'phase!=running and integral_celsius'),
+         'thermal.set_temperature':('供电（待机/关机时终端不接受输入）；采集时锁定温度；摄氏度步进1度',['power.enabled','cycle.phase'],'powered and phase!=running and integral_celsius'),
          'lid.set_position':('供电且采集中不得开盖',['power.enabled','cycle.phase'],'powered and (position_m==0 or phase!=running)')}
         if key in conditions:
             description,states,check=conditions[key]

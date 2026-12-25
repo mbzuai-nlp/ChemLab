@@ -1,0 +1,1656 @@
+{
+ "dt_s": 0.005,
+ "device": "cpu",
+ "hand_armature": null,
+ "solver_iterations": [
+  8,
+  4
+ ],
+ "gains_rule": "stiffness = URDF effort limit / 0.05 rad, damping = stiffness * 0.05 s (sim/cfg.py)",
+ "e_mass_height": {
+  "mass_loaded_kg": 77.2383,
+  "mass_urdf_kg": 77.2383,
+  "mass_published_kg": "about 70 (H2)",
+  "n_bodies": 98,
+  "n_joints": 75,
+  "head_top_m": 1.8343,
+  "height_published_m": "about 1.82",
+  "pelvis_height_m": 1.0388,
+  "lowest_foot_point_m": -1e-05,
+  "joint_order_matches_urdf_names": true,
+  "joint_limits_differing_from_urdf": []
+ },
+ "a_free_standing": {
+  "t_tilt_10deg": 1.2,
+  "t_tilt_45deg": 1.81,
+  "t_pelvis_below_0.6m": 1.9,
+  "tilt_deg_at_5s": 87.25,
+  "pelvis_height_at_5s_m": 0.082,
+  "pelvis_xy_at_5s_m": [
+   -1.173,
+   0.001
+  ],
+  "every_0.1s": {
+   "t": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0,
+    1.1,
+    1.2,
+    1.3,
+    1.4,
+    1.5,
+    1.6,
+    1.7,
+    1.8,
+    1.9,
+    2.0,
+    2.1,
+    2.2,
+    2.3,
+    2.4,
+    2.5,
+    2.6,
+    2.7,
+    2.8,
+    2.9,
+    3.0,
+    3.1,
+    3.2,
+    3.3,
+    3.4,
+    3.5,
+    3.6,
+    3.7,
+    3.8,
+    3.9,
+    4.0,
+    4.1,
+    4.2,
+    4.3,
+    4.4,
+    4.5,
+    4.6,
+    4.7,
+    4.8,
+    4.9,
+    5.0
+   ],
+   "tilt_deg": [
+    0.18,
+    0.08,
+    0.14,
+    0.44,
+    0.85,
+    1.41,
+    2.14,
+    3.08,
+    4.27,
+    5.78,
+    7.67,
+    10.05,
+    12.97,
+    16.41,
+    20.82,
+    26.65,
+    34.31,
+    44.36,
+    57.43,
+    73.8,
+    84.64,
+    86.98,
+    87.21,
+    87.24,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25,
+    87.25
+   ],
+   "pelvis_z": [
+    1.038,
+    1.038,
+    1.038,
+    1.038,
+    1.037,
+    1.037,
+    1.036,
+    1.035,
+    1.033,
+    1.031,
+    1.027,
+    1.02,
+    1.01,
+    0.996,
+    0.975,
+    0.938,
+    0.876,
+    0.77,
+    0.597,
+    0.336,
+    0.079,
+    0.081,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082,
+    0.082
+   ]
+  },
+  "finite": true,
+  "note": "position hold at the standing pose only, no balance controller"
+ },
+ "b_held_rest_5s": {
+  "max_abs_joint_error_during_5s_rad": 0.00531,
+  "max_abs_joint_error_at_5s_rad": 0.00513,
+  "worst_joint_at_5s": "right_index_PIP",
+  "max_joint_speed_last_second_rad_s": 0.05527,
+  "max_joint_change_over_5s_rad": 0.00505,
+  "lowest_foot_point_m": -0.00013,
+  "pelvis_height_m": 1.03882,
+  "finite": true
+ },
+ "b2_held_rest_5s_self_collision_on": {
+  "max_abs_joint_error_during_5s_rad": 0.04927,
+  "max_abs_joint_error_at_5s_rad": 0.04709,
+  "worst_joint_at_5s": "left_thumb_CMC_AA",
+  "max_joint_speed_last_second_rad_s": 4.54707,
+  "max_joint_change_over_5s_rad": 0.0161,
+  "lowest_foot_point_m": -0.00013,
+  "pelvis_height_m": 1.03882,
+  "finite": true
+ },
+ "c_joint_targets": {
+  "targets": "15 % and 85 % of the URDF limit range, then back to the standing pose; one joint at a time, others held",
+  "waist": {
+   "settle_s": 1.5,
+   "joints": 3,
+   "targets_each": 3,
+   "max_abs_error_rad": 0.00868,
+   "worst_joint": "waist_pitch_joint",
+   "max_end_speed_rad_s": 0.0254,
+   "per_joint": {
+    "waist_yaw_joint": [
+     {
+      "cmd": -1.2217,
+      "got": -1.2217,
+      "err": -0.0,
+      "speed": 0.0009
+     },
+     {
+      "cmd": 1.2217,
+      "got": 1.2217,
+      "err": -0.0,
+      "speed": 0.0009
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0,
+      "err": -0.0,
+      "speed": 0.0009
+     }
+    ],
+    "waist_roll_joint": [
+     {
+      "cmd": -0.3665,
+      "got": -0.3734,
+      "err": -0.00683,
+      "speed": 0.018
+     },
+     {
+      "cmd": 0.3665,
+      "got": 0.3728,
+      "err": 0.00623,
+      "speed": 0.0167
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0003,
+      "err": -0.00032,
+      "speed": 0.0007
+     }
+    ],
+    "waist_pitch_joint": [
+     {
+      "cmd": -0.2923,
+      "got": -0.2958,
+      "err": -0.00348,
+      "speed": 0.0136
+     },
+     {
+      "cmd": 0.3796,
+      "got": 0.3883,
+      "err": 0.00868,
+      "speed": 0.0254
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0019,
+      "err": 0.00195,
+      "speed": 0.0037
+     }
+    ]
+   }
+  },
+  "head": {
+   "settle_s": 1.0,
+   "joints": 2,
+   "targets_each": 3,
+   "max_abs_error_rad": 0.00188,
+   "worst_joint": "head_pitch_joint",
+   "max_end_speed_rad_s": 0.0296,
+   "per_joint": {
+    "head_pitch_joint": [
+     {
+      "cmd": -0.3194,
+      "got": -0.3204,
+      "err": -0.00096,
+      "speed": 0.0191
+     },
+     {
+      "cmd": 0.6335,
+      "got": 0.6354,
+      "err": 0.00188,
+      "speed": 0.0296
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0,
+      "err": 3e-05,
+      "speed": 0.0023
+     }
+    ],
+    "head_yaw_joint": [
+     {
+      "cmd": -1.2217,
+      "got": -1.2217,
+      "err": -0.0,
+      "speed": 0.0007
+     },
+     {
+      "cmd": 1.2217,
+      "got": 1.2217,
+      "err": -2e-05,
+      "speed": 0.0
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0,
+      "err": -1e-05,
+      "speed": 0.0004
+     }
+    ]
+   }
+  },
+  "arms": {
+   "settle_s": 1.5,
+   "joints": 14,
+   "targets_each": 3,
+   "max_abs_error_rad": 0.01841,
+   "worst_joint": "left_shoulder_roll_joint",
+   "max_end_speed_rad_s": 0.0843,
+   "per_joint": {
+    "left_shoulder_pitch_joint": [
+     {
+      "cmd": -1.9503,
+      "got": -1.9385,
+      "err": 0.0119,
+      "speed": 0.0412
+     },
+     {
+      "cmd": 1.1653,
+      "got": 1.154,
+      "err": -0.01136,
+      "speed": 0.0449
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0022,
+      "err": 0.0022,
+      "speed": 0.0026
+     }
+    ],
+    "left_shoulder_roll_joint": [
+     {
+      "cmd": -0.0654,
+      "got": -0.0642,
+      "err": 0.0011,
+      "speed": 0.0025
+     },
+     {
+      "cmd": 2.0424,
+      "got": 2.0239,
+      "err": -0.01841,
+      "speed": 0.056
+     },
+     {
+      "cmd": 0.2,
+      "got": 0.196,
+      "err": -0.00399,
+      "speed": 0.0104
+     }
+    ],
+    "left_shoulder_yaw_joint": [
+     {
+      "cmd": -1.8326,
+      "got": -1.8322,
+      "err": 0.00044,
+      "speed": 0.0082
+     },
+     {
+      "cmd": 1.8326,
+      "got": 1.8314,
+      "err": -0.00117,
+      "speed": 0.0034
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0019,
+      "err": -0.00191,
+      "speed": 0.0012
+     }
+    ],
+    "left_elbow_joint": [
+     {
+      "cmd": -0.3774,
+      "got": -0.3684,
+      "err": 0.00907,
+      "speed": 0.0405
+     },
+     {
+      "cmd": 2.4625,
+      "got": 2.4546,
+      "err": -0.00784,
+      "speed": 0.0416
+     },
+     {
+      "cmd": 1.3,
+      "got": 1.3031,
+      "err": 0.00312,
+      "speed": 0.011
+     }
+    ],
+    "left_wrist_roll_joint": [
+     {
+      "cmd": -1.8326,
+      "got": -1.8337,
+      "err": -0.00107,
+      "speed": 0.0058
+     },
+     {
+      "cmd": 1.8326,
+      "got": 1.8318,
+      "err": -0.00078,
+      "speed": 0.0061
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0004,
+      "err": -0.00038,
+      "speed": 0.0052
+     }
+    ],
+    "left_wrist_pitch_joint": [
+     {
+      "cmd": -0.4032,
+      "got": -0.395,
+      "err": 0.00821,
+      "speed": 0.0446
+     },
+     {
+      "cmd": 0.4032,
+      "got": 0.4024,
+      "err": -0.00079,
+      "speed": 0.0294
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0041,
+      "err": 0.00406,
+      "speed": 0.012
+     }
+    ],
+    "left_wrist_yaw_joint": [
+     {
+      "cmd": -0.854,
+      "got": -0.8482,
+      "err": 0.0058,
+      "speed": 0.0831
+     },
+     {
+      "cmd": 0.854,
+      "got": 0.8457,
+      "err": -0.0083,
+      "speed": 0.066
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0019,
+      "err": -0.0019,
+      "speed": 0.0114
+     }
+    ],
+    "right_shoulder_pitch_joint": [
+     {
+      "cmd": -1.9503,
+      "got": -1.9385,
+      "err": 0.01186,
+      "speed": 0.0422
+     },
+     {
+      "cmd": 1.1653,
+      "got": 1.1541,
+      "err": -0.01124,
+      "speed": 0.0444
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0022,
+      "err": 0.00221,
+      "speed": 0.0003
+     }
+    ],
+    "right_shoulder_roll_joint": [
+     {
+      "cmd": -2.0424,
+      "got": -2.0241,
+      "err": 0.01829,
+      "speed": 0.0583
+     },
+     {
+      "cmd": 0.0654,
+      "got": 0.0643,
+      "err": -0.00108,
+      "speed": 0.0022
+     },
+     {
+      "cmd": -0.2,
+      "got": -0.196,
+      "err": 0.00399,
+      "speed": 0.0108
+     }
+    ],
+    "right_shoulder_yaw_joint": [
+     {
+      "cmd": -1.8326,
+      "got": -1.8315,
+      "err": 0.0011,
+      "speed": 0.0038
+     },
+     {
+      "cmd": 1.8326,
+      "got": 1.8323,
+      "err": -0.00035,
+      "speed": 0.0044
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0018,
+      "err": 0.00184,
+      "speed": 0.0033
+     }
+    ],
+    "right_elbow_joint": [
+     {
+      "cmd": -0.3774,
+      "got": -0.3684,
+      "err": 0.00908,
+      "speed": 0.0402
+     },
+     {
+      "cmd": 2.4625,
+      "got": 2.4547,
+      "err": -0.00774,
+      "speed": 0.0431
+     },
+     {
+      "cmd": 1.3,
+      "got": 1.3032,
+      "err": 0.00316,
+      "speed": 0.0085
+     }
+    ],
+    "right_wrist_roll_joint": [
+     {
+      "cmd": -1.8326,
+      "got": -1.832,
+      "err": 0.00056,
+      "speed": 0.0064
+     },
+     {
+      "cmd": 1.8326,
+      "got": 1.8338,
+      "err": 0.00122,
+      "speed": 0.0056
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0003,
+      "err": 0.0003,
+      "speed": 0.0041
+     }
+    ],
+    "right_wrist_pitch_joint": [
+     {
+      "cmd": -0.4032,
+      "got": -0.3951,
+      "err": 0.00806,
+      "speed": 0.0467
+     },
+     {
+      "cmd": 0.4032,
+      "got": 0.4025,
+      "err": -0.00072,
+      "speed": 0.0287
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.004,
+      "err": 0.00403,
+      "speed": 0.0135
+     }
+    ],
+    "right_wrist_yaw_joint": [
+     {
+      "cmd": -0.854,
+      "got": -0.8458,
+      "err": 0.00819,
+      "speed": 0.069
+     },
+     {
+      "cmd": 0.854,
+      "got": 0.8482,
+      "err": -0.00577,
+      "speed": 0.0843
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0019,
+      "err": 0.00186,
+      "speed": 0.0107
+     }
+    ]
+   }
+  },
+  "hands": {
+   "settle_s": 0.6,
+   "joints": 44,
+   "targets_each": 3,
+   "max_abs_error_rad": 0.00712,
+   "worst_joint": "left_pinky_PIP",
+   "max_end_speed_rad_s": 0.1401,
+   "per_joint": {
+    "left_thumb_CMC_FE": [
+     {
+      "cmd": 0.1397,
+      "got": 0.1403,
+      "err": 0.00067,
+      "speed": 0.0002
+     },
+     {
+      "cmd": 1.6057,
+      "got": 1.6065,
+      "err": 0.00076,
+      "speed": 0.0049
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0006,
+      "err": 0.00058,
+      "speed": 0.001
+     }
+    ],
+    "left_thumb_CMC_AA": [
+     {
+      "cmd": -0.2444,
+      "got": -0.2403,
+      "err": 0.00407,
+      "speed": 0.0636
+     },
+     {
+      "cmd": 0.2444,
+      "got": 0.2473,
+      "err": 0.00296,
+      "speed": 0.0433
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0036,
+      "err": 0.00363,
+      "speed": 0.0553
+     }
+    ],
+    "left_thumb_MCP_FE": [
+     {
+      "cmd": -0.2356,
+      "got": -0.2319,
+      "err": 0.00375,
+      "speed": 0.0302
+     },
+     {
+      "cmd": 1.1083,
+      "got": 1.1083,
+      "err": 3e-05,
+      "speed": 0.0187
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0033,
+      "err": 0.00335,
+      "speed": 0.0235
+     }
+    ],
+    "left_thumb_MCP_AA": [
+     {
+      "cmd": -0.2444,
+      "got": -0.2442,
+      "err": 0.00022,
+      "speed": 0.0025
+     },
+     {
+      "cmd": 0.2444,
+      "got": 0.2442,
+      "err": -0.00017,
+      "speed": 0.0015
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0,
+      "err": 3e-05,
+      "speed": 0.0021
+     }
+    ],
+    "left_thumb_IP": [
+     {
+      "cmd": 0.2618,
+      "got": 0.2616,
+      "err": -0.00018,
+      "speed": 0.0024
+     },
+     {
+      "cmd": 1.4835,
+      "got": 1.4826,
+      "err": -0.00086,
+      "speed": 0.0025
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0001,
+      "err": 0.0001,
+      "speed": 0.0023
+     }
+    ],
+    "left_index_MCP_FE": [
+     {
+      "cmd": 0.0873,
+      "got": 0.0873,
+      "err": 6e-05,
+      "speed": 0.004
+     },
+     {
+      "cmd": 1.309,
+      "got": 1.3036,
+      "err": -0.00543,
+      "speed": 0.1093
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0006,
+      "err": 0.00058,
+      "speed": 0.0037
+     }
+    ],
+    "left_index_MCP_AA": [
+     {
+      "cmd": -0.2444,
+      "got": -0.245,
+      "err": -0.0006,
+      "speed": 0.0074
+     },
+     {
+      "cmd": 0.2444,
+      "got": 0.2435,
+      "err": -0.00089,
+      "speed": 0.0001
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0008,
+      "err": -0.00076,
+      "speed": 0.0039
+     }
+    ],
+    "left_index_PIP": [
+     {
+      "cmd": 0.2618,
+      "got": 0.2642,
+      "err": 0.00238,
+      "speed": 0.0182
+     },
+     {
+      "cmd": 1.4835,
+      "got": 1.4774,
+      "err": -0.00607,
+      "speed": 0.1369
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.005,
+      "err": 0.00499,
+      "speed": 0.0168
+     }
+    ],
+    "left_index_DIP": [
+     {
+      "cmd": 0.2094,
+      "got": 0.2092,
+      "err": -0.00027,
+      "speed": 0.0015
+     },
+     {
+      "cmd": 1.1869,
+      "got": 1.1867,
+      "err": -0.00017,
+      "speed": 0.0561
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0,
+      "err": -1e-05,
+      "speed": 0.0003
+     }
+    ],
+    "left_middle_MCP_FE": [
+     {
+      "cmd": 0.0873,
+      "got": 0.0875,
+      "err": 0.00026,
+      "speed": 0.0056
+     },
+     {
+      "cmd": 1.309,
+      "got": 1.3035,
+      "err": -0.00549,
+      "speed": 0.1116
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0008,
+      "err": 0.00078,
+      "speed": 0.0021
+     }
+    ],
+    "left_middle_MCP_AA": [
+     {
+      "cmd": -0.2444,
+      "got": -0.2447,
+      "err": -0.00033,
+      "speed": 0.006
+     },
+     {
+      "cmd": 0.2444,
+      "got": 0.2437,
+      "err": -0.00068,
+      "speed": 0.001
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0005,
+      "err": -0.00052,
+      "speed": 0.0027
+     }
+    ],
+    "left_middle_PIP": [
+     {
+      "cmd": 0.2618,
+      "got": 0.2639,
+      "err": 0.00208,
+      "speed": 0.0153
+     },
+     {
+      "cmd": 1.4835,
+      "got": 1.477,
+      "err": -0.00648,
+      "speed": 0.1371
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0048,
+      "err": 0.00478,
+      "speed": 0.02
+     }
+    ],
+    "left_middle_DIP": [
+     {
+      "cmd": 0.2094,
+      "got": 0.2092,
+      "err": -0.00027,
+      "speed": 0.0011
+     },
+     {
+      "cmd": 1.1869,
+      "got": 1.1864,
+      "err": -0.00048,
+      "speed": 0.0516
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0,
+      "err": -1e-05,
+      "speed": 0.0002
+     }
+    ],
+    "left_ring_MCP_FE": [
+     {
+      "cmd": 0.0873,
+      "got": 0.0877,
+      "err": 0.00048,
+      "speed": 0.007
+     },
+     {
+      "cmd": 1.309,
+      "got": 1.3035,
+      "err": -0.00549,
+      "speed": 0.1141
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.001,
+      "err": 0.00101,
+      "speed": 0.0007
+     }
+    ],
+    "left_ring_MCP_AA": [
+     {
+      "cmd": -0.2444,
+      "got": -0.2444,
+      "err": -6e-05,
+      "speed": 0.0047
+     },
+     {
+      "cmd": 0.2444,
+      "got": 0.2439,
+      "err": -0.00044,
+      "speed": 0.0021
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0002,
+      "err": -0.00025,
+      "speed": 0.0014
+     }
+    ],
+    "left_ring_PIP": [
+     {
+      "cmd": 0.2618,
+      "got": 0.2636,
+      "err": 0.00179,
+      "speed": 0.0128
+     },
+     {
+      "cmd": 1.4835,
+      "got": 1.4767,
+      "err": -0.0068,
+      "speed": 0.1379
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0046,
+      "err": 0.00455,
+      "speed": 0.0232
+     }
+    ],
+    "left_ring_DIP": [
+     {
+      "cmd": 0.2094,
+      "got": 0.2092,
+      "err": -0.00022,
+      "speed": 0.0006
+     },
+     {
+      "cmd": 1.1869,
+      "got": 1.1862,
+      "err": -0.00062,
+      "speed": 0.0468
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0,
+      "err": -0.0,
+      "speed": 0.0001
+     }
+    ],
+    "left_pinky_CMC": [
+     {
+      "cmd": 0.0393,
+      "got": 0.0404,
+      "err": 0.00118,
+      "speed": 0.0054
+     },
+     {
+      "cmd": 0.2225,
+      "got": 0.2237,
+      "err": 0.00118,
+      "speed": 0.0056
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0012,
+      "err": 0.00117,
+      "speed": 0.0053
+     }
+    ],
+    "left_pinky_MCP_FE": [
+     {
+      "cmd": 0.0873,
+      "got": 0.0882,
+      "err": 0.00097,
+      "speed": 0.0095
+     },
+     {
+      "cmd": 1.309,
+      "got": 1.3036,
+      "err": -0.00537,
+      "speed": 0.1167
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0015,
+      "err": 0.00149,
+      "speed": 0.0015
+     }
+    ],
+    "left_pinky_MCP_AA": [
+     {
+      "cmd": -0.2444,
+      "got": -0.244,
+      "err": 0.00037,
+      "speed": 0.0028
+     },
+     {
+      "cmd": 0.2444,
+      "got": 0.2444,
+      "err": -0.0,
+      "speed": 0.004
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0002,
+      "err": 0.00019,
+      "speed": 0.0006
+     }
+    ],
+    "left_pinky_PIP": [
+     {
+      "cmd": 0.2618,
+      "got": 0.2631,
+      "err": 0.00131,
+      "speed": 0.0091
+     },
+     {
+      "cmd": 1.4835,
+      "got": 1.4764,
+      "err": -0.00712,
+      "speed": 0.1389
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.004,
+      "err": 0.00405,
+      "speed": 0.0279
+     }
+    ],
+    "left_pinky_DIP": [
+     {
+      "cmd": 0.2094,
+      "got": 0.2094,
+      "err": -4e-05,
+      "speed": 0.0004
+     },
+     {
+      "cmd": 1.1869,
+      "got": 1.1865,
+      "err": -0.0004,
+      "speed": 0.0345
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0001,
+      "err": 0.0001,
+      "speed": 0.0007
+     }
+    ],
+    "right_thumb_CMC_FE": [
+     {
+      "cmd": 0.1397,
+      "got": 0.1402,
+      "err": 0.00055,
+      "speed": 0.0025
+     },
+     {
+      "cmd": 1.6057,
+      "got": 1.6064,
+      "err": 0.00065,
+      "speed": 0.0053
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0005,
+      "err": 0.00048,
+      "speed": 0.0018
+     }
+    ],
+    "right_thumb_CMC_AA": [
+     {
+      "cmd": -0.2444,
+      "got": -0.2406,
+      "err": 0.00372,
+      "speed": 0.0624
+     },
+     {
+      "cmd": 0.2444,
+      "got": 0.2471,
+      "err": 0.00269,
+      "speed": 0.0426
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0033,
+      "err": 0.00332,
+      "speed": 0.0543
+     }
+    ],
+    "right_thumb_MCP_FE": [
+     {
+      "cmd": -0.2356,
+      "got": -0.2325,
+      "err": 0.00308,
+      "speed": 0.0229
+     },
+     {
+      "cmd": 1.1083,
+      "got": 1.1084,
+      "err": 0.0001,
+      "speed": 0.0148
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0028,
+      "err": 0.00276,
+      "speed": 0.0181
+     }
+    ],
+    "right_thumb_MCP_AA": [
+     {
+      "cmd": -0.2444,
+      "got": -0.2441,
+      "err": 0.00028,
+      "speed": 0.0026
+     },
+     {
+      "cmd": 0.2444,
+      "got": 0.2443,
+      "err": -9e-05,
+      "speed": 0.0021
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0001,
+      "err": 0.0001,
+      "speed": 0.0024
+     }
+    ],
+    "right_thumb_IP": [
+     {
+      "cmd": 0.2618,
+      "got": 0.2616,
+      "err": -0.00015,
+      "speed": 0.0015
+     },
+     {
+      "cmd": 1.4835,
+      "got": 1.4828,
+      "err": -0.0007,
+      "speed": 0.0032
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0001,
+      "err": 5e-05,
+      "speed": 0.001
+     }
+    ],
+    "right_index_MCP_FE": [
+     {
+      "cmd": 0.0873,
+      "got": 0.0872,
+      "err": -2e-05,
+      "speed": 0.0025
+     },
+     {
+      "cmd": 1.309,
+      "got": 1.3036,
+      "err": -0.00535,
+      "speed": 0.1103
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0005,
+      "err": 0.00049,
+      "speed": 0.0053
+     }
+    ],
+    "right_index_MCP_AA": [
+     {
+      "cmd": -0.2444,
+      "got": -0.245,
+      "err": -0.00062,
+      "speed": 0.0075
+     },
+     {
+      "cmd": 0.2444,
+      "got": 0.2435,
+      "err": -0.00087,
+      "speed": 0.0002
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0008,
+      "err": -0.00076,
+      "speed": 0.004
+     }
+    ],
+    "right_index_PIP": [
+     {
+      "cmd": 0.2618,
+      "got": 0.2644,
+      "err": 0.0026,
+      "speed": 0.0178
+     },
+     {
+      "cmd": 1.4835,
+      "got": 1.4777,
+      "err": -0.00585,
+      "speed": 0.1381
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0051,
+      "err": 0.00515,
+      "speed": 0.0172
+     }
+    ],
+    "right_index_DIP": [
+     {
+      "cmd": 0.2094,
+      "got": 0.2091,
+      "err": -0.00032,
+      "speed": 0.0024
+     },
+     {
+      "cmd": 1.1869,
+      "got": 1.1869,
+      "err": 3e-05,
+      "speed": 0.0596
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0,
+      "err": -1e-05,
+      "speed": 0.0003
+     }
+    ],
+    "right_middle_MCP_FE": [
+     {
+      "cmd": 0.0873,
+      "got": 0.0875,
+      "err": 0.00023,
+      "speed": 0.0046
+     },
+     {
+      "cmd": 1.309,
+      "got": 1.3036,
+      "err": -0.00539,
+      "speed": 0.1125
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0007,
+      "err": 0.00075,
+      "speed": 0.0032
+     }
+    ],
+    "right_middle_MCP_AA": [
+     {
+      "cmd": -0.2444,
+      "got": -0.2447,
+      "err": -0.00034,
+      "speed": 0.0056
+     },
+     {
+      "cmd": 0.2444,
+      "got": 0.2437,
+      "err": -0.00064,
+      "speed": 0.0013
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0005,
+      "err": -0.0005,
+      "speed": 0.0022
+     }
+    ],
+    "right_middle_PIP": [
+     {
+      "cmd": 0.2618,
+      "got": 0.264,
+      "err": 0.00225,
+      "speed": 0.0144
+     },
+     {
+      "cmd": 1.4835,
+      "got": 1.4772,
+      "err": -0.00626,
+      "speed": 0.1378
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0049,
+      "err": 0.0049,
+      "speed": 0.021
+     }
+    ],
+    "right_middle_DIP": [
+     {
+      "cmd": 0.2094,
+      "got": 0.2092,
+      "err": -0.00029,
+      "speed": 0.0018
+     },
+     {
+      "cmd": 1.1869,
+      "got": 1.1866,
+      "err": -0.00026,
+      "speed": 0.0534
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0,
+      "err": -1e-05,
+      "speed": 0.0002
+     }
+    ],
+    "right_ring_MCP_FE": [
+     {
+      "cmd": 0.0873,
+      "got": 0.0878,
+      "err": 0.00051,
+      "speed": 0.0066
+     },
+     {
+      "cmd": 1.309,
+      "got": 1.3036,
+      "err": -0.00536,
+      "speed": 0.1151
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.001,
+      "err": 0.00104,
+      "speed": 0.0012
+     }
+    ],
+    "right_ring_MCP_AA": [
+     {
+      "cmd": -0.2444,
+      "got": -0.2444,
+      "err": -4e-05,
+      "speed": 0.0038
+     },
+     {
+      "cmd": 0.2444,
+      "got": 0.244,
+      "err": -0.00038,
+      "speed": 0.0029
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0002,
+      "err": -0.00021,
+      "speed": 0.0005
+     }
+    ],
+    "right_ring_PIP": [
+     {
+      "cmd": 0.2618,
+      "got": 0.2637,
+      "err": 0.00192,
+      "speed": 0.0112
+     },
+     {
+      "cmd": 1.4835,
+      "got": 1.4769,
+      "err": -0.0066,
+      "speed": 0.1385
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0046,
+      "err": 0.00461,
+      "speed": 0.0249
+     }
+    ],
+    "right_ring_DIP": [
+     {
+      "cmd": 0.2094,
+      "got": 0.2092,
+      "err": -0.00021,
+      "speed": 0.001
+     },
+     {
+      "cmd": 1.1869,
+      "got": 1.1865,
+      "err": -0.00036,
+      "speed": 0.0467
+     },
+     {
+      "cmd": 0.0,
+      "got": -0.0,
+      "err": -0.0,
+      "speed": 0.0001
+     }
+    ],
+    "right_pinky_CMC": [
+     {
+      "cmd": 0.0393,
+      "got": 0.0405,
+      "err": 0.00125,
+      "speed": 0.0051
+     },
+     {
+      "cmd": 0.2225,
+      "got": 0.2238,
+      "err": 0.00124,
+      "speed": 0.0052
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0012,
+      "err": 0.00125,
+      "speed": 0.0051
+     }
+    ],
+    "right_pinky_MCP_FE": [
+     {
+      "cmd": 0.0873,
+      "got": 0.0883,
+      "err": 0.00103,
+      "speed": 0.0088
+     },
+     {
+      "cmd": 1.309,
+      "got": 1.3038,
+      "err": -0.0052,
+      "speed": 0.1177
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0015,
+      "err": 0.00153,
+      "speed": 0.0007
+     }
+    ],
+    "right_pinky_MCP_AA": [
+     {
+      "cmd": -0.2444,
+      "got": -0.244,
+      "err": 0.00035,
+      "speed": 0.0022
+     },
+     {
+      "cmd": 0.2444,
+      "got": 0.2444,
+      "err": 2e-05,
+      "speed": 0.0045
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0002,
+      "err": 0.0002,
+      "speed": 0.0011
+     }
+    ],
+    "right_pinky_PIP": [
+     {
+      "cmd": 0.2618,
+      "got": 0.2632,
+      "err": 0.0014,
+      "speed": 0.008
+     },
+     {
+      "cmd": 1.4835,
+      "got": 1.4766,
+      "err": -0.00691,
+      "speed": 0.1401
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0041,
+      "err": 0.00405,
+      "speed": 0.0291
+     }
+    ],
+    "right_pinky_DIP": [
+     {
+      "cmd": 0.2094,
+      "got": 0.2095,
+      "err": 3e-05,
+      "speed": 0.0001
+     },
+     {
+      "cmd": 1.1869,
+      "got": 1.1867,
+      "err": -0.00011,
+      "speed": 0.0339
+     },
+     {
+      "cmd": 0.0,
+      "got": 0.0001,
+      "err": 7e-05,
+      "speed": 0.0006
+     }
+    ]
+   }
+  },
+  "full_hand_close_open_self_collision_off": {
+   "close_80pct": {
+    "max_abs_error_rad": 0.00233,
+    "worst_joint": "left_pinky_MCP_FE",
+    "joints_within_0.02_rad": 44,
+    "of": 44,
+    "max_speed_last_0.5s_rad_s": 0.0436,
+    "finite": true
+   },
+   "open": {
+    "max_abs_error_rad": 0.00513,
+    "worst_joint": "right_index_PIP",
+    "joints_within_0.02_rad": 44,
+    "of": 44,
+    "max_speed_last_0.5s_rad_s": 0.0553,
+    "finite": true
+   }
+  },
+  "full_hand_close_open_self_collision_on": {
+   "close_80pct": {
+    "max_abs_error_rad": 0.98803,
+    "worst_joint": "left_index_PIP",
+    "joints_within_0.02_rad": 24,
+    "of": 44,
+    "max_speed_last_0.5s_rad_s": 14.666,
+    "finite": true
+   },
+   "open": {
+    "max_abs_error_rad": 0.04404,
+    "worst_joint": "left_thumb_CMC_AA",
+    "joints_within_0.02_rad": 42,
+    "of": 44,
+    "max_speed_last_0.5s_rad_s": 0.5927,
+    "finite": true
+   }
+  }
+ },
+ "d_squat": {
+  "pelvis_height_target_m": 0.43,
+  "pelvis_shift_target_m": 0.03,
+  "move_time_s": 6.0,
+  "ik_path_inside_limits": true,
+  "how": "the held root is moved with write_root_link_pose_to_sim_index every step; the 12 leg joints get the leg-IK targets (feet flat at their standing place) as position targets; floor contact is on",
+  "at_squat": {
+   "pelvis_height_m": 0.43,
+   "pelvis_x_m": 0.03,
+   "leg_targets_rad": {
+    "right_hip_pitch_joint": -1.5225,
+    "right_hip_roll_joint": 0.408,
+    "right_hip_yaw_joint": 0.4699,
+    "right_knee_joint": 2.5182,
+    "right_ankle_roll_joint": -0.0936,
+    "right_ankle_pitch_joint": -1.045
+   },
+   "leg_joint_error_rad": {
+    "left_hip_pitch_joint": 0.00324,
+    "left_hip_roll_joint": 0.00164,
+    "left_hip_yaw_joint": -0.0001,
+    "left_knee_joint": -0.00112,
+    "left_ankle_roll_joint": 0.00044,
+    "left_ankle_pitch_joint": -0.00226,
+    "right_hip_pitch_joint": 0.00323,
+    "right_hip_roll_joint": -0.00166,
+    "right_hip_yaw_joint": 0.00012,
+    "right_knee_joint": -0.00116,
+    "right_ankle_roll_joint": 0.00031,
+    "right_ankle_pitch_joint": -0.00233
+   },
+   "max_abs_leg_error_rad": 0.00324,
+   "max_leg_tracking_error_during_move_rad": 0.08108,
+   "feet": {
+    "left": {
+     "tilt_deg": 0.031,
+     "lowest_point_m": -0.00047,
+     "highest_sole_corner_m": -0.00042,
+     "moved_xy_m": [
+      -0.0004,
+      -0.0002
+     ]
+    },
+    "right": {
+     "tilt_deg": 0.012,
+     "lowest_point_m": -0.00047,
+     "highest_sole_corner_m": -0.00044,
+     "moved_xy_m": [
+      -0.0004,
+      0.0002
+     ]
+    }
+   },
+   "max_joint_speed_rad_s": 0.1246,
+   "finite": true
+  },
+  "back_at_standing": {
+   "pelvis_height_m": 1.0388,
+   "max_abs_leg_error_rad": 0.00035,
+   "feet": {
+    "left": {
+     "tilt_deg": 0.046,
+     "lowest_point_m": -0.00012,
+     "highest_sole_corner_m": 1e-05,
+     "moved_xy_m": [
+      -0.0,
+      0.0
+     ]
+    },
+    "right": {
+     "tilt_deg": 0.046,
+     "lowest_point_m": -0.00012,
+     "highest_sole_corner_m": 1e-05,
+     "moved_xy_m": [
+      -0.0,
+      -0.0
+     ]
+    }
+   }
+  }
+ },
+ "sim_steps": 37941,
+ "wall_s": 188.1,
+ "renders": {
+  "files": [
+   {
+    "file": "render_front.png",
+    "mean": 176.31,
+    "std": 69.6
+   },
+   {
+    "file": "render_side.png",
+    "mean": 175.95,
+    "std": 69.76
+   },
+   {
+    "file": "render_three_quarter.png",
+    "mean": 157.29,
+    "std": 72.31
+   }
+  ],
+  "ok": true
+ }
+}

@@ -795,5 +795,18 @@ class ZCoverage(unittest.TestCase):
             self.assertFalse(missing, sorted(missing))
 
 
+class EnvelopeScopeR4(unittest.TestCase):
+    """geometry (2026-10-27): the model's extents match the data sheet's envelope incl. fittings (p.3 drawing) within 2 %."""
+    def test_extents_match_envelope_incl_fittings(self):
+        import json, trimesh
+        A = Path(__file__).resolve().parents[1] / 'assets/expansion_batch04/t2_vacuum/binder_kbf115'
+        c = json.loads((A / 'asset.contract.json').read_text())
+        dims = c['components']['root']['properties']['dimensions_incl_fittings']['value']
+        self.assertEqual(dims, [0.9, 0.795, 1.05])
+        ext = trimesh.load(A / 'model.glb', force='scene').extents
+        for got, want in zip(ext, dims):
+            self.assertLess(abs(got - want) / want, 0.02, (list(ext), dims))
+
+
 if __name__ == '__main__':
     unittest.main()

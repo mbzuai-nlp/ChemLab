@@ -200,4 +200,25 @@ class TestFT4Powder(unittest.TestCase):
   for rid in ['in718_2022_powder','strathclyde_row_009','cipro2021_sodium_starch_glycolate']:self.rejected(h,'sample.load','INVALID_REFERENCE',**dict(rt.SAMPLE_EXAMPLE,reference_id=rid))
   h=setup('shear');call(h,'acquisition.start');r=finish(h);a=json.loads(r['reference_anchor_json']);self.assertTrue(a['engineering_inputs_only']);self.assertEqual(a['anchored_modes'],['dynamic'])
   h=setup();call(h,'acquisition.start');r=finish(h);a=json.loads(r['reference_anchor_json']);self.assertEqual(a['anchor']['measured_fields'],['basic_flowability_energy_j','specific_energy_j_kg'])
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled);
+    switched off they are refused with POWER_INTERLOCK and nothing changes."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.freeman_ft4powder import FreemanFt4powderRuntime as _Rt, ActionRejected as _Rej
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.freeman_ft4powder import FreemanFt4powderRuntime as _Rt, ActionRejected as _Rej
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch03/t4_measure/freeman_ft4powder/asset.contract.json').read_text())
+        h = _Rt()
+        for cap in ['gas.set_flow']:
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'POWER_INTERLOCK', cap)
+
+
 if __name__=='__main__':unittest.main()

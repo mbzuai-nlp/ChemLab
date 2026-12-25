@@ -1,0 +1,1 @@
+{"16": {"BLOCK_N": 16, "BLOCK_K": 256}, "128": {"BLOCK_N": 32, "BLOCK_K": 128, "num_warps": 8, "num_stages": 3}}

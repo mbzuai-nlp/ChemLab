@@ -4,7 +4,7 @@ import copy,importlib.util,json,math
 from pathlib import Path
 import numpy as np
 ROOT=Path(__file__).resolve().parents[2]
-SLUG='elementar_varioel';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-079';PROTOCOL_VERSION='1.0.0'
+ASSET_VERSION='1.0.4';SLUG='elementar_varioel';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-079';PROTOCOL_VERSION='1.0.0'
 TEMPLATE_REL='assets/expansion_batch04/t3_analytical/elementar_varioel/output_templates/library.json'
 BOOL={'type':'boolean'};TEXT={'type':'string'}
 class ActionRejected(ValueError):pass
@@ -138,6 +138,7 @@ class ElementarVarioelRuntime:
   self.carousel=0.;self.ball=0.;self.oxygen_angle=0.;self.phase='idle';self.stage='idle';self.elapsed_s=0.;self.warning='';self.operation_id='';self._op_count=0;self.queue=[];self.samples={};self._queue=[];self._index=0;self._current=None;self._active=None;self.completed_assays=[];self._stage_elapsed=0.;self._run_method=None;self._run_calibration={};self._run_key=None;self._blank=None;self._calibration={}
   self._registered=np.zeros(4);self._removed=np.zeros(4);self._exhaust=np.zeros(4);self._unselected=np.zeros(4);self._tails=np.zeros(4);self._retained=np.zeros(4);self._u_registered=0.;self._u_removed=0.;self._u_retained=0.;self._oxygen_initial=0.;self._oxygen_supply=0.;self._oxygen_chamber=0.;self._oxygen_consumed=0.;self._oxygen_vented=0.
   self._signal=None;self._last_point=None;self._next_detector=None;self._detector_start=None;self._pending_area=0.;self._baseline_samples=[];self._baseline=0.;self._baseline_count=0;self._release_index=0;self._release_order=[];self._active_element=''
+  self._analysis_per_element_s=0.;self._host_templates=set()
   self._rng=np.random.default_rng(0);self._principals={'__public_agent__':'agent'};self._requests={};self._owners={};self._operation_records={}
  def register_principal(self,principal_id,visibility='agent'):
   if visibility not in ('agent','debug','evaluator') or not isinstance(principal_id,str) or not principal_id:raise ActionRejected('INVALID_ARGUMENT')
@@ -147,6 +148,25 @@ class ElementarVarioelRuntime:
   if principal_id not in self._principals:raise ActionRejected('ACCESS_DENIED')
   return ElementarVarioelSession(self,principal_id)
  def describe(self):return self.session().describe(instance_id=self.instance_id)
+ def register_template_sample(self,*,template_id,element_mass_fractions,basis,evidence,name='host-registered sample'):
+  """1.0.2 trusted host method (not a capability): book a sample composition (C, H, N, S mass fractions, None = not reported) under
+  template_id for sample.load.  Host compositions are the lab's truth: template.read does not show them and calibration.fit does not
+  take them as standards (their evidence is host_registered, not measured)."""
+  if not isinstance(template_id,str) or not template_id or not isinstance(evidence,str) or not evidence.strip() or not isinstance(basis,str) or not basis:raise ActionRejected('INVALID_ARGUMENT')
+  f={e:element_mass_fractions.get(e) for e in ELEMENTS} if isinstance(element_mass_fractions,dict) else None
+  if f is None or set(element_mass_fractions)-set(ELEMENTS):raise ActionRejected('INVALID_ARGUMENT')
+  validate(FRACTIONS,f)
+  if all(v is None for v in f.values()) or sum(v for v in f.values() if v is not None)>1+1e-12:raise ActionRejected('SOURCE_COMPOSITION_RANGE')
+  if template_id in self.templates and template_id not in self._host_templates:raise ActionRejected('REQUEST_CONFLICT')
+  self.templates[template_id]=dict(substance_id=template_id,name=str(name),element_mass_fractions={e:(None if v is None else float(v)) for e,v in f.items()},unit='1',quantity='host_registered_element_mass_fraction_kg_per_kg',basis=basis,reported_elements=[e for e in ELEMENTS if f[e] is not None],supported_modes=[m for m,es in MODES.items() if all(f[e] is not None for e in es)],evidence='host_registered: '+evidence.strip(),source_measurement_percent={e:None for e in ELEMENTS})
+  self._host_templates.add(template_id);return {'registered':True,'template_id':template_id}
+ def set_analysis_time(self,*,per_element_s,evidence):
+  """1.0.2 trusted host method (not a capability): the lab time each element of a sample takes (N2 detection and the APT column
+  desorptions; product page: analysis time ~3-4 min per element).  0 = the engineering default (sub-second cycle).  Idle only."""
+  if self.phase=='running':raise ActionRejected('BUSY')
+  validate(number('s',0,3600),per_element_s)
+  if not isinstance(evidence,str) or not evidence.strip():raise ActionRejected('INVALID_ARGUMENT')
+  self._analysis_per_element_s=float(per_element_s);self._analysis_time_evidence=evidence.strip();return {'per_element_s':self._analysis_per_element_s}
  def debug_snapshot(self):return copy.deepcopy({k:v for k,v in self.__dict__.items() if k not in ['library','templates','_rng']})|{'_rng_state':copy.deepcopy(self._rng.bit_generator.state)}
  def _key(self):return json.dumps(dict(method=self.method,targets=self.targets.tolist()),sort_keys=True)
  def _blank_valid(self):return bool(self._blank and self._blank['key']==self._key())
@@ -275,6 +295,7 @@ class ElementarVarioelRuntime:
   if k=='calibration.fit':return self._fit(a)
   if k=='calibration.read':return dict(calibration_json=json.dumps(self._calibration,sort_keys=True,allow_nan=False),ready=self._calibration_ready())
   if k=='template.read':
+   if a['substance_id'] in self._host_templates:raise ActionRejected('UNKNOWN_REFERENCE')
    q=self._reference(a['substance_id']);return dict(substance_id=a['substance_id'],name=q['name'],template_json=json.dumps(q,sort_keys=True,allow_nan=False))
   if k=='product.read':return self._ledger()
   raise ActionRejected('UNKNOWN_CAPABILITY')
@@ -319,6 +340,7 @@ class ElementarVarioelRuntime:
   self._baseline_samples=[];self._active_element='';self._enter('carousel')
  def _enter(self,stage):
   self.stage=stage;self._stage_elapsed=0.;self._next_detector=None;self._pending_area=0.
+  if stage=='desorb':self._active_element=self._release_order[self._release_index]
   if stage in ['baseline','release']:
    self._detector_start=self.time_s;self._next_detector=self.time_s+self.plant['detector_period_s']
    if stage=='release':self._active_element=self._release_order[self._release_index];self._baseline_count=0
@@ -361,7 +383,7 @@ class ElementarVarioelRuntime:
   if s in ['baseline','release']:
    time=max(0.,self._next_detector-self.time_s)
    return min(time,max(0.,m['maximum_release_s']-self._stage_elapsed)) if s=='release' else time
-  return max(0.,{'oxygen':m['oxygen_admission_s'],'combustion':m['combustion_s'],'reduction':p['reduction_time_s']}[s]-self._stage_elapsed)
+  return max(0.,{'oxygen':m['oxygen_admission_s'],'combustion':m['combustion_s'],'reduction':p['reduction_time_s'],'desorb':self._analysis_per_element_s}[s]-self._stage_elapsed)
  def _event(self):
   if self.stage=='carousel':self._enter('baseline')
   elif self.stage=='baseline':
@@ -373,13 +395,14 @@ class ElementarVarioelRuntime:
   elif self.stage=='ball_close':self.oxygen_angle=math.pi/2;self._enter('oxygen')
   elif self.stage=='oxygen':self.oxygen_angle=0.;self._enter('combustion')
   elif self.stage=='combustion':self._enter('reduction')
+  elif self.stage=='desorb':self._enter('release')
   elif self.stage=='reduction':
-   self._release_order=[e for e in ORDER if e in MODES[self._run_method['mode']]];self._release_index=0;self._enter('release')
+   self._release_order=[e for e in ORDER if e in MODES[self._run_method['mode']]];self._release_index=0;self._enter('desorb' if self._analysis_per_element_s>0 else 'release')
   elif self.stage=='release':
    if self._next_detector<=self.time_s+1e-11:self._sample_detector()
    if self._stage_elapsed+1e-12>=self._run_method['minimum_release_s'] and self._baseline_count>=self._run_method['baseline_samples']:
     j=ELEMENTS.index(self._active_element);self._tails[j]+=self._current['trapped'][j];self._current['trapped'][j]=0.;self._release_index+=1
-    if self._release_index<len(self._release_order):self._enter('release')
+    if self._release_index<len(self._release_order):self._enter('desorb' if self._analysis_per_element_s>0 else 'release')
     else:self._finish_sample()
    elif self._stage_elapsed+1e-12>=self._run_method['maximum_release_s']:self._stop('APT_BASELINE_TIMEOUT',failed=True)
  def _sample_detector(self,baseline=False):
@@ -438,7 +461,7 @@ class ElementarVarioelSession:
         if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
         if instance_id is not None:self._target(instance_id)
         if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-        m=export_elementar_varioel_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.1',capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+        m=export_elementar_varioel_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
     def read(self,*,instance_id,state_ids=None):
         self._target(instance_id);h=self._host;v=h.read(self._role);ids=list(v) if state_ids is None else state_ids
         if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')

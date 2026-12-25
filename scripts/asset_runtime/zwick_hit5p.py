@@ -108,7 +108,7 @@ for k,u in [('truth.angular_velocity_rad_s','rad/s'),('truth.sample_absorbed_j',
 
 # ---- touch operating unit (approximate: brochure fp573 p.4-5, p.14 describe the workflow touch display, results and statistics on the
 # instrument and the failure type chosen after each test; the operating instructions are not public)
-ASSET_VERSION='1.1.2'
+ASSET_VERSION='1.1.3'
 FAILURE=enum(['C','H','P','N'])                                                   # ISO 179-1 types of failure: complete, hinge, partial, non-break
 UNITS=enum(['SI','Anglo-American'])                                               # brochure p.14: J / ft lbf, kJ/m2 / ft lbf/in2
 COUNT={'type':'integer','x-unit':'1'}
@@ -122,6 +122,7 @@ FRONT_CAPS=['series.set_failure','series.clear','display.set_units']
 slot('series.results',array(SERIES_ROW,0,1000),'1','derived','display_glass','当前系列各次冲击：校正吸收能J、占0.5J摆锤能量的分数、有效时的冲击强度J/m²、有效性与所选破坏类型')
 slot('series.stats',SERIES_STATS,'1','derived','display_glass','当前系列统计：有效冲击的能量与强度均值及样本标准差（n≥2）')
 slot('display.units',UNITS,'1','setpoint','display_glass','结果显示单位制')
+slot('method.remaining_area_m2',nullable(number('m^2')),'m^2','setpoint','display_glass','1.1.3：已设定的试样缺口处剩余截面积（触屏Test setup的厚度h×剩余宽度bN，或method.configure的remaining_area_prior_m2），冲击强度=校正吸收能/此面积；未设定方法或面积为null')
 
 def analyze_impact(release_angle_rad,rebound_angle_rad,friction_torque_nm,remaining_area_prior_m2,outcome):
     alpha=abs(release_angle_rad);beta=abs(rebound_angle_rad);raw=GRAVITY_COEFFICIENT_NM*(math.cos(beta)-math.cos(alpha));corrected=raw-friction_torque_nm*(alpha+beta)
@@ -154,7 +155,7 @@ class ZwickHit5pRuntime:
         t=self._temperature();ref=self.reference.get('reference_temperature_K');domain=self.reference.get('valid_temperature_range_K');tol=self.sample['temperature_tolerance_k']
         return (ref is None or abs(t-ref)<=tol+1e-9) and (not domain or abs(domain[1]-domain[0])<1e-9 or domain[0]<=t<=domain[1]) and abs(t-self.sample['initial_temperature_k'])<=tol+1e-9
     def read(self,visibility='agent'):
-        d={'clock.time_s':self.time_s,'plant.configured':self.plant is not None,'fixture.configured':self.fixture is not None,'method.configured':self.method is not None,'sample.present':self.sample is not None,'sample.broken':self.broken,'sample.spent':self.spent,'power.enabled':self.power,'pendulum.held':self.mechanical=='held','latch.engaged':self._latch(),'catch.requested':self.catch_requested,'calibration.valid':self.calibration is not None,'pendulum.angle_rad':self.theta,'pendulum.target_angle_rad':self.raise_target,'encoder.angle_rad':encoder(self.theta) if self.power else None,'shield.angle_rad':self.shield,'shield.target_angle_rad':self.shield_target,'latch.position_m':0. if self._latch() else .004,'power.angle_rad':.28 if self.power else 0.,'fragments.offset_m':.006 if self.broken and self.sample else 0.,'calibration.friction_torque_nm':self.calibration,'measurement.energy_j':self.last_energy if self.power else None,'measurement.validity':self._validity,'acquisition.phase':self.phase,'acquisition.elapsed_s':self.elapsed,'acquisition.points':len(self.rows),'series.results':self._series_rows(),'series.stats':self._series_stats(),'display.units':self.units,'truth.angular_velocity_rad_s':self.omega,'truth.sample_absorbed_j':self.absorbed,'truth.sample_temperature_k':self._temperature(),'truth.bearing_temperature_k':self.plant['ambient_k']+self.bearing_U/self.plant['bearing_heat_capacity_j_k'] if self.plant else 296.15,'truth.sample_mass_kg':self._mass()}
+        d={'clock.time_s':self.time_s,'plant.configured':self.plant is not None,'fixture.configured':self.fixture is not None,'method.configured':self.method is not None,'method.remaining_area_m2':(self.method or {}).get('remaining_area_prior_m2'),'sample.present':self.sample is not None,'sample.broken':self.broken,'sample.spent':self.spent,'power.enabled':self.power,'pendulum.held':self.mechanical=='held','latch.engaged':self._latch(),'catch.requested':self.catch_requested,'calibration.valid':self.calibration is not None,'pendulum.angle_rad':self.theta,'pendulum.target_angle_rad':self.raise_target,'encoder.angle_rad':encoder(self.theta) if self.power else None,'shield.angle_rad':self.shield,'shield.target_angle_rad':self.shield_target,'latch.position_m':0. if self._latch() else .004,'power.angle_rad':.28 if self.power else 0.,'fragments.offset_m':.006 if self.broken and self.sample else 0.,'calibration.friction_torque_nm':self.calibration,'measurement.energy_j':self.last_energy if self.power else None,'measurement.validity':self._validity,'acquisition.phase':self.phase,'acquisition.elapsed_s':self.elapsed,'acquisition.points':len(self.rows),'series.results':self._series_rows(),'series.stats':self._series_stats(),'display.units':self.units,'truth.angular_velocity_rad_s':self.omega,'truth.sample_absorbed_j':self.absorbed,'truth.sample_temperature_k':self._temperature(),'truth.bearing_temperature_k':self.plant['ambient_k']+self.bearing_U/self.plant['bearing_heat_capacity_j_k'] if self.plant else 296.15,'truth.sample_mass_kg':self._mass()}
         return {k:copy.deepcopy(v) for k,v in d.items() if visibility!='agent' or SLOTS[k]['visibility']=='agent'}
     # ---- touch operating unit: series of the impacts since the last new series
     def _series_rows(self):
@@ -429,7 +430,7 @@ class ZwickHit5pSession:
             return dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=None,status='unsupported' if str(exc)=='UNSUPPORTED' else 'rejected',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result={},observations={},error=dict(code=str(exc),message=str(exc),retryable=False,side_effects='none'))
     def _guard(self, capability_id, arguments):
         """Another agent's swing may not be stopped or read, nor its impact given a failure type (direct call or panel gesture alike).  The rear
-        rocker power switch (power.set) is a hard switch (lead rule 2026-10-19): never refused, the electronics react as to a power loss."""
+        rocker power switch (power.set) is a hard switch (rule 2026-10-19): never refused, the electronics react as to a power loss."""
         h=self._host
         if self._role!='agent': return
         if capability_id in ('acquisition.stop','acquisition.result') and h.operation_id and h._owners.get(h.operation_id)!=self._principal: raise ActionRejected('ACCESS_DENIED')
@@ -460,7 +461,7 @@ class ZwickHit5pSession:
 EFFECTS={
  'plant.configure':['plant.configured','truth.sample_temperature_k','truth.bearing_temperature_k'],
  'fixture.configure':['fixture.configured','calibration.valid','calibration.friction_torque_nm'],
- 'method.configure':['method.configured'],
+ 'method.configure':['method.configured','method.remaining_area_m2'],
  'sample.load':['sample.present','sample.broken','sample.spent','truth.sample_mass_kg','truth.sample_temperature_k','truth.sample_absorbed_j','fragments.offset_m'],
  'sample.remove':['sample.present','sample.broken','sample.spent','truth.sample_mass_kg','truth.sample_temperature_k','truth.sample_absorbed_j','fragments.offset_m'],
  'power.set':['power.enabled','power.angle_rad','encoder.angle_rad','measurement.energy_j','acquisition.phase'],

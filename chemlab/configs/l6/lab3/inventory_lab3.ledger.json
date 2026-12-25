@@ -1,0 +1,111 @@
+{
+ "about": "Ledger sidecar of inventory_lab3.json (read by Chemistry-Sim/chemlab/chemlab/lab_inventory.py when CHEMLAB_INVENTORY points at it; 2026-11-23). Adds the lab's waste containers as records, so what is poured to waste is kept in a record. Since 2026-11-24 each record is also a body in the 3D room: the library body of its catalog type, named by the record id, with a printed waste label, placed at its place by layout_lab3.py through l6/l6waste.py (poses in waste_placement.json); the records themselves stay only in this file, not in inventory_lab3.json. Container types are existing catalog products; positions are free positions of the places.",
+ "stations": {},
+ "task_ids": {
+  "electrolyte_mecn_stock": "electrolyte_mecn"
+ },
+ "task_ids_note": "electrolyte_mecn_stock (DURAN GL 45 250 mL clear, 0.1 M Et4NBF4 in MeCN) is the bottle cv_ferrocene adds as electrolyte_mecn (same type, same solution)",
+ "containers": [
+  {
+   "id": "waste_org_echem",
+   "type": "labware.duran_gl45_1000ml_amber",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "gamry_reference620"
+   ],
+   "waste": {
+    "stream": "non-halogenated organic waste (acetonitrile with supporting electrolyte, ferrocene) from the CV cell",
+    "max_fill_ml": 900
+   },
+   "source": "specific product: DWK DURAN GL 45 laboratory bottle 1000 mL amber, PP screw cap (DWK 218062405; catalog type labware.duran_gl45_1000ml_amber); collecting bottle at the electrochemistry place; <= 1 L flammable at a bench place; fill limit 90 % of the bottle (common waste-container rule)",
+   "location": {
+    "place": "ws_echem",
+    "position": "P6"
+   },
+   "label": "WASTE - organic solvents, non-halogenated, flammable",
+   "provenance": {
+    "source": "specific product: DWK DURAN GL 45 laboratory bottle 1000 mL amber, PP screw cap (DWK 218062405; catalog type labware.duran_gl45_1000ml_amber); collecting bottle at the electrochemistry place; <= 1 L flammable at a bench place (segregation rule S1 of check_inventory.py); fill limit 90 % of the bottle (common waste-container rule)",
+    "note": "where the record comes from; not shown by chemlab"
+   }
+  },
+  {
+   "id": "waste_aq_mixer",
+   "type": "labware.nalgene_nm_hdpe_1000ml",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "thinky_are310s",
+    "ohaus_spx2201"
+   ],
+   "waste": {
+    "stream": "aqueous waste (glycerol-water mixtures, rinse water)",
+    "max_fill_ml": 900
+   },
+   "source": "specific product: Thermo Scientific Nalgene narrow-mouth HDPE bottle 1000 mL, cat. 312089-0032 (catalog type labware.nalgene_nm_hdpe_1000ml; HDPE resists dilute acids / bases and water-miscible solvents); collecting bottle at the mixer place; fill limit 90 % of the bottle (common waste-container rule)",
+   "location": {
+    "place": "ws_mixer",
+    "position": "P6"
+   },
+   "label": "WASTE - aqueous"
+  },
+  {
+   "id": "waste_solid_powder",
+   "type": "labware.nalgene_wm_hdpe_1000ml",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "retsch_pm100",
+    "retsch_as200",
+    "nabertherm_l9",
+    "specac_atlasmanual"
+   ],
+   "waste": {
+    "stream": "non-hazardous solid waste (milled / sieved powder fractions, ash residues, KBr discs)",
+    "max_fill_ml": 900
+   },
+   "source": "specific product: Thermo Scientific Nalgene wide-mouth HDPE bottle 1000 mL, cat. 312189-0032 (catalog type labware.nalgene_wm_hdpe_1000ml; wide mouth for scraped solids); collecting jar for scraped powders at the powder place; fill limit 90 % of the bottle (common waste-container rule)",
+   "location": {
+    "place": "ws_powder",
+    "position": "P8"
+   },
+   "label": "WASTE - solids, non-hazardous"
+  },
+  {
+   "id": "waste_solid_heavy_metal",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "carbolite_tf1_12_60_300",
+    "nabertherm_l9"
+   ],
+   "waste": {
+    "stream": "heavy-metal solid waste: copper / copper(II) oxide residues tipped out of the combustion boats and crucibles (tube-furnace reductions); solids only - no liquids, no organics, no sharps",
+    "hazard": {
+     "pictograms": [
+      "GHS09"
+     ],
+     "hazard_codes": [
+      "H400",
+      "H410"
+     ],
+     "signal_word": "Warning",
+     "basis": "copper and copper(II) oxide: H400 / H410, GHS09, EU harmonised CLP Annex VI (assets/reactions/substances.json, PubChem CIDs 23978 / 164827)"
+    },
+    "waste_code": "EWC 16 05 06* laboratory chemicals consisting of or containing hazardous substances (EU List of Waste, Commission Decision 2000/532/EC); hazardous by HP14 ecotoxic (Council Regulation (EU) 2017/997)",
+    "max_fill_ml": 450
+   },
+   "source": "specific product: Thermo Scientific Nalgene wide-mouth HDPE packaging bottle 500 mL, cat. 312189-0016 (https://www.thermofisher.com/order/catalog/product/312189-0016; 73 mm x 168 mm, 44 mm inner neck, 53-415 PP closure; catalog type labware.nalgene_wm_hdpe_500ml, same product line as waste_solid_powder); wide mouth so a combustion boat (87 x 17 mm) can be tipped into it; HDPE is inert to copper and copper oxide; collecting jar for heavy-metal solids at the furnace table F3, kept apart from the non-hazardous solid waste (waste_solid_powder); fill limit 90 % of the bottle (common waste-container rule)",
+   "location": {
+    "place": "ws_furnace",
+    "position": "P6"
+   },
+   "label": "WASTE - heavy metals, solid (copper, copper oxide) - GHS09 (environment), H410 very toxic to aquatic life with long-lasting effects - no liquids, no organics",
+   "provenance": {
+    "added": "2026-11-23, approval: the lab 3 versions of tube_reduction tip the reduced copper from boat_1 into it (labtasks/l4_react.py RED_LABS)",
+    "note": "where the record comes from; not shown by chemlab"
+   }
+  }
+ ]
+}

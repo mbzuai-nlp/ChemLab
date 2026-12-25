@@ -1,0 +1,7 @@
+name: oracle__react__shell
+tasks: [l6_lab1_gc_monitored_ester]
+executor: oracle
+agent: react
+agent_cfg: {base_url: "http://127.0.0.1:30412/v1", model: Qwen3.5-4B, max_turns: 60, temperature: 0.7, top_p: 0.8, seed: 0}
+profile: shell
+workers: 5

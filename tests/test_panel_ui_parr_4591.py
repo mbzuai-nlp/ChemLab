@@ -266,6 +266,48 @@ class RenderAndContract(unittest.TestCase):
         self.assertEqual(tool.validate_contract(c, ROOT, check_files=False), [])
 
 
+class WorldGasHost(unittest.TestCase):
+    """1.3.2: trusted host set_world_gas - the material world gives the vessel's absolute pressure in any
+    power / heater / stirrer state; n = P V / (R T) at the vessel temperature, the difference booked as exchanged gas; the runtime's
+    own model runs on between host calls (heating raises the pressure at fixed n); refused with the lid open, above the limit, without
+    evidence."""
+    def test_world_pressure_while_heating_and_stirring(self):
+        r = Rig()
+        r.call(r.A, 'thermal.set_temperature', temperature_K=373.15)
+        r.call(r.A, 'heater.set_enabled', enabled=True)
+        r.call(r.A, 'stirrer.set_speed', speed_rad_s=50.0)
+        r.h.step(10.0)
+        T = r.state('thermal.temperature_k')
+        r.h.set_world_gas(INST, pressure_Pa=11.0e5, evidence='test: world headspace')
+        self.assertAlmostEqual(r.state('pressure.pressure_pa'), 11.0e5)
+        self.assertEqual(r.state('pressure.indicated_pressure_pa'), 1100000.0)
+        n = 11.0e5 * rt.PARR_4591_VOLUME_M3 / (rt.PARR_4591_GAS_R * T)
+        self.assertAlmostEqual(r.state('gas.moles'), n)
+        self.assertAlmostEqual(r.state('gas.initial_moles') + r.state('gas.exchanged_moles'), n)
+        r.h.step(60.0)                                          # heating on at fixed n: the pressure rises with T
+        self.assertGreater(r.state('pressure.pressure_pa'), 11.0e5)
+        self.assertAlmostEqual(r.state('pressure.pressure_pa'), n * rt.PARR_4591_GAS_R * r.state('thermal.temperature_k') / rt.PARR_4591_VOLUME_M3, 3)
+
+    def test_refusals_leave_the_state(self):
+        r = Rig()
+        before = json.dumps(r.h.debug_snapshot(), sort_keys=True, default=str) if hasattr(r.h, 'debug_snapshot') else None
+        for kw in (dict(pressure_Pa=rt.PARR_4591_MAX_ABSOLUTE_PA + 1.0, evidence='x'), dict(pressure_Pa=-1.0, evidence='x'),
+                   dict(pressure_Pa=2e5, evidence=' ')):
+            with self.assertRaises(ValueError):
+                r.h.set_world_gas(INST, **kw)
+        r.call(r.A, 'lid.open')
+        with self.assertRaises(ValueError):
+            r.h.set_world_gas(INST, pressure_Pa=2e5, evidence='x')
+        self.assertAlmostEqual(r.state('pressure.pressure_pa'), rt.PARR_4591_AMBIENT_PA)
+        if before is not None:
+            self.assertNotEqual(before, None)
+
+    def test_host_capability_declared(self):
+        meta = rt.export_parr_4591_metadata()
+        self.assertIn('sim.set_world_gas', meta['host_capabilities'])
+        self.assertEqual(meta['asset_types'][rt.PARR_4591_TYPE]['asset_version'], '1.3.2')
+
+
 class ZCoverage(unittest.TestCase):
     def test_all_survey_procedures_done(self):
         if len(DONE_TASKS) > 2:

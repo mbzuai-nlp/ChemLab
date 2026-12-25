@@ -1,0 +1,7 @@
+# what chemlab and the instrument programs in ../scripts import (tested with Python 3.12)
+numpy>=2.0,<2.4
+scipy>=1.13
+pillow>=10
+opencv-python-headless>=4.10
+CoolProp==7.2.0        # sft_sft110 and tousimis_autosamdri815
+psutil>=5.9            # chemlab.rl.pool.EnvPool.memory(), chemlab.rl.bench

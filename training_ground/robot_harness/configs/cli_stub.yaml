@@ -1,0 +1,6 @@
+name: oracle__cli-stub__shell
+tasks: [l6_lab1_gc_monitored_ester]
+executor: oracle
+agent: cli
+agent_cfg: {command: stub}
+profile: shell

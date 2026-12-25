@@ -1,0 +1,5 @@
+The .patch files in this folder change files of veRL (https://github.com/volcengine/verl, commit f4fb2b6).
+The changes were made by us, for this training; after apply.sh has run, the files of veRL named in each patch are no longer the original ones.
+
+veRL: Copyright 2023-2024 Bytedance Ltd. and/or its affiliates, Apache License 2.0; its text is in LICENSE-veRL.txt.
+Our changes are given under the same licence.

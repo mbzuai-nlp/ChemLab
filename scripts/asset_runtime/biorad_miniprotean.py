@@ -101,7 +101,7 @@ PANEL_KEYS = ['display_mode', 'up', 'down', 'stop', 'run_pause', 'constant']
 KEY_REPEAT_DELAY_S, KEY_REPEAT_HZ = 0.5, 5.0  # a held scroll key repeats after 0.5 s at 5 steps/s (engineering: the manual gives no timing)
 KEY_FAST_AFTER, KEY_FAST_STEP = 5, 10       # held for more than 5 units the scroll key steps by 10 (manual p.3-4)
 STOP_HOLD_S = 2.0                           # stop held ~2 s: Pfd on the time display, dE9 on the current display (manual p.5)
-ASSET_VERSION = '1.2.2'   # 1.2.2 (2026-10-22): gel.inspect lanes[].sample_id
+ASSET_VERSION = '1.2.4'   # 1.2.3 (2026-11-01): lid lead / jack collision (geometry only); 1.2.2 (2026-10-22): gel.inspect lanes[].sample_id
 
 
 class ActionRejected(ValueError):

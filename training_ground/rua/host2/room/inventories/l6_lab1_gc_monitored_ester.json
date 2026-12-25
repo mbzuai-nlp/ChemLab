@@ -1,0 +1,240 @@
+{
+ "task": "l6_lab1_gc_monitored_ester",
+ "carrier": "l4_reaction_monitor_gc_1/1/base",
+ "about": "The lab task's own inventory for the room scene (room/port.py): items = every container the task touches with its start place in the task's text world (L6 world seed 101); add = containers the carrier's build world lacks, added to the build's spec (spawn location = the L6 place when the build has it, else a free shelf of the build's flammables cabinet; room/place.py then puts each one at the room's body of the same id); bring = containers whose build home is a unit the room has no counterpart of (the build's glassware cabinet): they stand on the storage zone's room bench, front row. cyl_h2_1 is a gas-network cylinder: the build hosts it with its valve head (valvehead_cyl_h2_1), carried with its furniture's unit; valves_open_at_start = the text world's start state (gas network valve_open True). pads (round 3) = the zone pads the task's gold puts things on / takes them from (worklist v2 places_put_down_at): each stands free and inside the body's reach box from its zone's pads station (room/place.fit_task_pads). text_world_start (12-21 room round 4): containers whose lab-1 text-world start place the room does not have (the glassware cabinet's G29 / G51) start, in the text world too, on the bench spot where they physically stand (storage_pad P1 / P2, free at the start); run.py moves them in the text world before the first command; room/place.py stands them on the build's target of that spot.",
+ "items": {
+  "acetic_acid_100ml": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S2-02"
+   },
+   "cap": "on",
+   "family": "reagent_bottle"
+  },
+  "bottle_100ml_1": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "storage_pad",
+    "position": "P2"
+   },
+   "cap": "on",
+   "family": "reagent_bottle"
+  },
+  "cyl_h2_1": null,
+  "dodecane_100ml": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S3-04"
+   },
+   "cap": "on",
+   "family": "reagent_bottle"
+  },
+  "gc_cal_isoamyl_acetate": {
+   "type": "labware.duran_gl45_100ml_amber",
+   "location": {
+    "place": "fridge_4c",
+    "position": "S3-01"
+   },
+   "cap": "on",
+   "family": "reagent_bottle"
+  },
+  "h2so4_96_100ml": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S2-03"
+   },
+   "cap": "on",
+   "family": "reagent_bottle"
+  },
+  "hexane_250ml_gc": {
+   "type": "labware.duran_gl45_250ml_clear",
+   "location": {
+    "place": "ws_gc",
+    "position": "P2"
+   },
+   "cap": "on",
+   "family": "reagent_bottle"
+  },
+  "hs_vial_20ml_1": {
+   "type": "labware.agilent_hs_vial_20ml",
+   "location": {
+    "place": "storage_pad",
+    "position": "P1"
+   },
+   "cap": "on",
+   "family": "vial"
+  },
+  "isoamyl_alcohol_250ml": {
+   "type": "labware.duran_gl45_250ml_clear",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S3-02"
+   },
+   "cap": "on",
+   "family": "reagent_bottle"
+  },
+  "vial_2ml_1": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V1"
+   },
+   "cap": "on",
+   "family": "vial"
+  },
+  "vial_2ml_2": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V2"
+   },
+   "cap": "on",
+   "family": "vial"
+  },
+  "vial_2ml_3": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V3"
+   },
+   "cap": "on",
+   "family": "vial"
+  },
+  "vial_2ml_4": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V4"
+   },
+   "cap": "on",
+   "family": "vial"
+  },
+  "vial_2ml_5": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V5"
+   },
+   "cap": "on",
+   "family": "vial"
+  },
+  "vial_2ml_6": {
+   "type": "labware.agilent_vial_2ml_screw",
+   "location": {
+    "place": "vial_2ml_tray",
+    "position": "V6"
+   },
+   "cap": "on",
+   "family": "vial"
+  },
+  "waste_org_rotavap": {
+   "type": "labware.duran_gl45_1000ml_clear",
+   "location": {
+    "place": "ws_rotavap",
+    "position": "P6"
+   },
+   "cap": "on",
+   "family": "reagent_bottle"
+  }
+ },
+ "add": {
+  "dodecane_100ml": {
+   "type": "labware.duran_gl45_100ml_clear",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S3-04"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "flammables_cabinet",
+    "position": "S3-04"
+   }
+  },
+  "gc_cal_isoamyl_acetate": {
+   "type": "labware.duran_gl45_100ml_amber",
+   "location": {
+    "place": "fridge_4c",
+    "position": "S3-01"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "fridge_4c",
+    "position": "S3-01"
+   }
+  },
+  "hexane_250ml_gc": {
+   "type": "labware.duran_gl45_250ml_clear",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S3-05"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "ws_gc",
+    "position": "P2"
+   }
+  },
+  "waste_org_rotavap": {
+   "type": "labware.duran_gl45_1000ml_clear",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S2-05"
+   },
+   "cap": "on",
+   "family": "reagent_bottle",
+   "l6_location": {
+    "place": "ws_rotavap",
+    "position": "P6"
+   }
+  }
+ },
+ "bring": [
+  "bottle_100ml_1",
+  "hs_vial_20ml_1"
+ ],
+ "start_station": "pads_bench",
+ "valves_open_at_start": [
+  "cyl_h2_1"
+ ],
+ "pads": [
+  "hood_pad:P1",
+  "hood_pad:P2",
+  "hood_pad:P3",
+  "hood_pad:P4",
+  "analysis_pad:P1",
+  "analysis_pad:P2",
+  "analysis_pad:P3",
+  "analysis_pad:P4",
+  "analysis_pad:P5",
+  "analysis_pad:P6",
+  "bench_pad:P2"
+ ],
+ "text_world_start": {
+  "hs_vial_20ml_1": {
+   "place": "storage_pad",
+   "position": "P1"
+  },
+  "bottle_100ml_1": {
+   "place": "storage_pad",
+   "position": "P2"
+  }
+ },
+ "gold_changes": [
+  [
+   "r robot uncap $1\nr run agilent_gc8890b open",
+   "r run agilent_gc8890b open",
+   "the vial stays capped at the GC: the sampler's needle pierces the vial septum (Agilent 7693A manual G4513-90010, p. 126), vials are run with crimp or screw caps (p. 166)"
+  ],
+  [
+   "r robot place analysis_pad\nr robot recap $1\nr run agilent_gc8890b close",
+   "r robot place analysis_pad\nr run agilent_gc8890b close",
+   "it was never uncapped"
+  ]
+ ]
+}

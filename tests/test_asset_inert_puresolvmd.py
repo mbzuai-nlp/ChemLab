@@ -573,5 +573,27 @@ class ZCoverage(unittest.TestCase):
             self.assertFalse(missing, sorted(missing))
 
 
+class Round5A2mix(unittest.TestCase):
+    """material world, runtime 1.0.1: host_set_column_load gives a lab's column history; the ledger still closes."""
+
+    def test_host_column_history(self):
+        g = Rig()
+        g.prime()
+        with self.assertRaises(rt.ActionRejected):
+            g.h.host_set_column_load(channel=1, load_fraction=1.2)
+        out = g.h.host_set_column_load(channel=1, load_fraction=0.99, evidence='test')
+        self.assertEqual(out['load_fraction'], 0.99)
+        cap = g.truth(1)['column_water_capacity_kg']
+        self.assertAlmostEqual(g.truth(1)['column_load_fraction'][0], 0.99, places=12)
+        g.call(g.A, 'flask.attach', channel=1, volume_m3=0.002)
+        g.purge(1)
+        g.dispense(1, 60.0)
+        r = g.finish(1)
+        self.assertGreater(r['water_ppm'], 2.0 * rt.ENG['water_floor_ppm'])                                # broken through
+        _balance(self, g.ledger(), g)
+        self.assertEqual(rt.ASSET_VERSION, '1.0.3')     # 1.0.3 (2026-11-10): flask joint height (geometry only); 1.0.2 (2026-11-01): cabinet door hinge data only
+        self.assertGreater(cap[0], 0.0)
+
+
 if __name__ == '__main__':
     unittest.main()

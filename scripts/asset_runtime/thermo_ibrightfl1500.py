@@ -2732,7 +2732,7 @@ def _panel_engine():
 
 
 # ---------------------------------------------------------------- front panel: the touch screen (panel_ui.json) on the shared engine; panel.* stay out of CAPS
-ASSET_VERSION = '1.2.1'   # 1.2.1 (2026-10-22): no evaluator capability id in agent-visible texts
+ASSET_VERSION = '1.2.2'   # 1.2.1 (2026-10-22): no evaluator capability id in agent-visible texts
 _panel_ui = _panel_engine()
 PANEL_SPEC = None if os.environ.get('IBRIGHT_PANEL_BUILD') else _panel_ui.load_spec(ASSET_DIR / 'panel_ui.json', capabilities=set(CAPS))
 PANEL_CAPS = _panel_ui.capability_definitions(PANEL_SPEC) if PANEL_SPEC else {}

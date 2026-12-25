@@ -242,6 +242,24 @@
       "sample_id": "mix1"
      },
      "default": "standard"
+    },
+    {
+     "capability": "method.configure",
+     "arguments": {
+      "component": "detector",
+      "settings": {
+       "h2_on": true,
+       "air_on": true,
+       "makeup_on": true,
+       "flame_on": true
+      }
+     },
+     "default": "utility",
+     "why": "FID on: H2, air and makeup flows on and Flame On (manual p.80, p.95-96)"
+    },
+    {
+     "advance_s": 600.0,
+     "default": "utility"
     }
    ],
    "setup_source": "release panel bring-up (home screen) + the default lab (chemlab/default_world.py)"
@@ -384,6 +402,14 @@
     },
     {
      "advance_s": 10.0
+    },
+    {
+     "capability": "gas.select",
+     "arguments": {
+      "gas_id": "mix_air"
+     },
+     "default": "state",
+     "why": "factory calibration gas air active (manual p.18; device.factory_restore)"
     }
    ],
    "setup_source": "release panel bring-up (home screen) + the default lab (chemlab/default_world.py)",
@@ -1589,6 +1615,27 @@
       "instance_id": "azenta_automated_roll_heat_sealer_a4s"
      },
      "default": "consumable"
+    },
+    {
+     "capability": "panel.switch",
+     "arguments": {
+      "input_id": "power_switch",
+      "position": "off"
+     },
+     "default": "state"
+    },
+    {
+     "capability": "panel.switch",
+     "arguments": {
+      "input_id": "power_switch",
+      "position": "on"
+     },
+     "default": "state",
+     "why": "switched on with the seal roll threaded: no seal-loading prompt (manual p.22: the loading pop-ups appear only when no seal is detected)"
+    },
+    {
+     "advance_s": 30.0,
+     "default": "state"
     }
    ],
    "setup_source": "release panel bring-up (home screen) + the default lab (chemlab/default_world.py)"
@@ -1814,9 +1861,32 @@
     },
     {
      "advance_s": 5.0
+    },
+    {
+     "capability": "power.set",
+     "arguments": {
+      "enabled": true
+     },
+     "default": "state"
+    },
+    {
+     "capability": "pressure.set_setpoint",
+     "arguments": {
+      "pressure_Pa": 110000.0
+     },
+     "default": "state",
+     "why": "pressure set point at atmospheric (vent) as left after a drying run (manual p.53, range p.55)"
+    },
+    {
+     "capability": "power.set",
+     "arguments": {
+      "enabled": false
+     },
+     "default": "state",
+     "why": "standby when not in use (manual p.49); set points are kept"
     }
    ],
-   "setup_source": "release panel bring-up (home screen)"
+   "setup_source": "release panel bring-up (home screen) + the default lab (chemlab/default_world.py)"
   },
   {
    "id": "biolin_mediuml",
@@ -2909,16 +2979,16 @@
      "default": "utility"
     },
     {
-     "host": "set_boundary",
+     "host": "configure_plant",
      "kwargs": {
       "instance_id": "buchi_lyovapor_l250_pro",
-      "pressure_pa": 20.0,
-      "shelf_temperature_k": 253.15,
+      "ambient_temperature_k": 295.15,
+      "ambient_pressure_pa": 101325.0,
       "sample_temperature_k": 243.15,
-      "condenser_temperature_k": 188.15,
-      "evidence": "task world (evaporation): set up by the lab before the agent starts: measured boundary"
+      "evidence": "default lab: room 22 C (the material world ambient) at 1 atm; the instrument's own plant from Standby; the lab's pre-frozen product at -30 C (the evaporation world's measured value)"
      },
-     "default": "utility"
+     "default": "utility",
+     "why": "Standby, vented, at room temperature as a shut-down freeze dryer is left (manual p.54-55); plant constants p.19, p.40, p.45; the class layer keeps its pre-frozen product (material-world samples replace it on the shelves)"
     }
    ],
    "setup_source": "release panel bring-up (home screen) + the default lab (chemlab/default_world.py)"
@@ -4102,9 +4172,84 @@
     },
     {
      "advance_s": 600.0
+    },
+    {
+     "capability": "door.outer",
+     "arguments": {
+      "open": true
+     },
+     "default": "consumable"
+    },
+    {
+     "advance_s": 5.0,
+     "default": "consumable"
+    },
+    {
+     "capability": "door.latch",
+     "arguments": {
+      "open": true
+     },
+     "default": "consumable"
+    },
+    {
+     "advance_s": 5.0,
+     "default": "consumable"
+    },
+    {
+     "capability": "door.inner",
+     "arguments": {
+      "open": true
+     },
+     "default": "consumable"
+    },
+    {
+     "advance_s": 5.0,
+     "default": "consumable"
+    },
+    {
+     "capability": "water_tray.fill",
+     "arguments": {
+      "volume_m3": 0.002,
+      "temperature_k": 309.15
+     },
+     "default": "consumable",
+     "why": "humidity water tray: 2 L warm sterile distilled water (the contract example; 1.5-2.5 L)"
+    },
+    {
+     "capability": "door.inner",
+     "arguments": {
+      "open": false
+     },
+     "default": "consumable"
+    },
+    {
+     "advance_s": 5.0,
+     "default": "consumable"
+    },
+    {
+     "capability": "door.latch",
+     "arguments": {
+      "open": false
+     },
+     "default": "consumable"
+    },
+    {
+     "advance_s": 5.0,
+     "default": "consumable"
+    },
+    {
+     "capability": "door.outer",
+     "arguments": {
+      "open": false
+     },
+     "default": "consumable"
+    },
+    {
+     "advance_s": 60.0,
+     "default": "consumable"
     }
    ],
-   "setup_source": "release panel bring-up (home screen)"
+   "setup_source": "release panel bring-up (home screen) + the default lab (chemlab/default_world.py)"
   },
   {
    "id": "eppendorf_cryocubef570n",
@@ -4816,6 +4961,28 @@
      },
      "evaluator": false,
      "default": "standard"
+    },
+    {
+     "capability": "mode.set",
+     "arguments": {
+      "mode": "isoperibol_25"
+     },
+     "default": "standard",
+     "why": "Isoperibol 25 C: the mode the cooling water allows (manual 5.3 table) and the default C-value is for"
+    },
+    {
+     "advance_s": 90.0,
+     "default": "standard"
+    },
+    {
+     "capability": "panel.touch",
+     "arguments": {
+      "display_id": "screen",
+      "x": 200,
+      "y": 452
+     },
+     "default": "standard",
+     "why": "Confirm on the initial system test screen: the safety instructions are confirmed (manual 10.2)"
     }
    ],
    "setup_source": "release panel bring-up (home screen) + the default lab (chemlab/default_world.py)"
@@ -4983,8 +5150,8 @@
      "kwargs": {
       "instance_id": "ika_rv10_digital_v",
       "source_instance_id": "vacuubrand_pc3001_vario_select",
-      "pressure_pa": 17500.0,
-      "evidence": "task world (evaporation): set up by the lab before the agent starts: pump at 175 mbar"
+      "pressure_pa": 101325.0,
+      "evidence": "task world (evaporation): set up by the lab before the agent starts: pump hose connected, pump off (line at room pressure)"
      },
      "default": "utility"
     },
@@ -7679,12 +7846,12 @@
      "host": "host_configure_dosing",
      "kwargs": {
       "iid": "$instance",
-      "rate_kg_s": 5e-07,
-      "rate_evidence": "lab set-up: powder rate",
+      "rate_kg_s": 1.4084507042253522e-05,
+      "rate_evidence": "lab set-up: powder rate (Quantos brochure p.5, CaCO3 1000 mg in 71 s)",
       "observation_evidence": "lab set-up: ideal mass observation"
      },
      "default": "utility",
-     "why": "dosing rate 0.5 mg/s (dosing class world: about 20 s for 10 mg; manual p.102 gives 40 s typical for 50 mg CaCO3)"
+     "why": "dosing rate 1.41e-5 kg/s = 1000 mg CaCO3 in 71 s (Quantos powder-dosing brochure p.5, specification table; the runtime doses at a constant rate with Algo M, so doses below ~250 mg run faster than the table, which includes start-up and fine dosing: 10 mg 22 s, 50 mg 29 s)"
     }
    ],
    "setup_source": "release panel bring-up (home screen) + the default lab (chemlab/default_world.py)"

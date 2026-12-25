@@ -13,6 +13,7 @@ import inspect
 import json
 import sys
 import threading
+import time
 from pathlib import Path
 
 from . import recipes as R
@@ -20,7 +21,51 @@ from . import recipes as R
 CHEMSIM_ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS_DIR = CHEMSIM_ROOT / 'scripts'
 PROTOCOL_VERSION = '1.0.0'
+# runtimes whose host step sub-steps internally (<= 1 s) and can take merged clock steps (seconds per call, see RuntimeHost.flush):
+# agilent_gc8890b - AgilentGC8890B.host_step runs process.step in sub-steps of _G8_STEP_S = 1.0 s
+# (scripts/basic40_runtime_analytical.py), but copies its whole state once per call (~19 ms after warm-up)
+COALESCE_S = {'instrument.agilent_gc8890b': 600.0}
 _IMPORT_LOCK = threading.Lock()
+
+
+class CatchUp:
+    """wall time one lab spends catching its simulation up - queued clock steps the runtimes apply on their next
+    access (RuntimeHost.flush) and the world's steps of a wait (LabBackend.advance).  The agent's per-command wall limit
+    (rl/shell.py) does not count it: the first command after a long lab wait (e.g. a balance door after an hour in a vacuum
+    oven) applied that hour of the balance's 1 s clock steps and was killed at 30 s, though the command itself is quick.
+    Outermost section only (nested sections are not counted twice); written by the one thread that serves the lab."""
+
+    def __init__(self):
+        self.acc, self.depth, self.t0 = 0.0, 0, None
+
+    def __enter__(self):
+        if self.depth == 0:
+            self.t0 = time.monotonic()
+        self.depth += 1
+        return self
+
+    def __exit__(self, *exc):
+        self.depth -= 1
+        if self.depth == 0 and self.t0 is not None:
+            self.acc += time.monotonic() - self.t0
+            self.t0 = None
+        return False
+
+    def total(self):
+        """Seconds spent so far, including a section still running."""
+        t0 = self.t0
+        return self.acc + (time.monotonic() - t0 if t0 is not None else 0.0)
+
+
+class _NoCatchUp:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+_NO_CATCHUP = _NoCatchUp()
 
 
 def import_runtime(module):
@@ -238,7 +283,31 @@ class RuntimeHost:
             self.pending.append([dt, count])
 
     def flush(self):
-        """Run the queued clock steps.  A step that raises is recorded and its time still passes (as in Matterix)."""
+        """Run the queued clock steps (timed as simulation catch-up, see CatchUp)."""
+        if not self.pending:
+            return
+        with (getattr(self, 'catchup', None) or _NO_CATCHUP):
+            self._flush()
+
+    def _flush(self):
+        """Run the queued clock steps.  A step that raises is recorded and its time still passes (as in Matterix).
+
+        Runtimes in COALESCE_S sub-step internally in steps no longer than the lab's 1 s step, so queued steps are merged into
+        calls of up to COALESCE_S[id] seconds: the same sub-steps run in the same order, with far fewer whole-state copies."""
+        cap = COALESCE_S.get(self.asset_type_id)
+        if cap:
+            total = sum(dt * n for dt, n in self.pending)
+            self.pending = []
+            while total > 1e-9:
+                d = min(cap, total)
+                try:
+                    self.advance(d)
+                except Exception as exc:                                # noqa: BLE001
+                    self.local_s += d
+                    self.clock_errors.append('t=%.3f s %s: %s' % (self.t0 + self.local_s, type(exc).__name__, exc))
+                    del self.clock_errors[:-20]
+                total -= d
+            return
         while self.pending:
             dt, n = self.pending[0]
             for _ in range(n):

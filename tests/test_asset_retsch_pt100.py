@@ -20,6 +20,14 @@ class TestPt100(unittest.TestCase):
   r=prepared();r.invoke('hopper.set_gap',gap_m=.04);self.assertEqual(r.gap,.03);r.step(.1);self.assertAlmostEqual(r.gap,.032)
  def test_nominal_interlock(self):
   r=prepared();r.invoke('acquisition.start');r.step(1);self.assertEqual(r.remaining,r.initial);self.assertLess(r.speed,OMEGA);r.step(2);self.assertLess(sum(r.remaining),sum(r.initial));self.assertEqual(r.speed,OMEGA)
+ def test_head_turned_by_hand_only_when_stopped(self):
+  # 1.0.4 (D110): rotor.set_index - outlet i at the index position = rotor angle -i*2pi/N; BUSY while the head turns; the ledger is untouched
+  r=prepared();self.assertEqual(ASSET_VERSION,'1.0.4');out=r.invoke('rotor.set_index',outlet_index=1);self.assertAlmostEqual(out['angle_rad'],math.tau*(N-1)/N);self.assertAlmostEqual(r._values()['rotor.angle_rad'],math.tau*(N-1)/N)
+  before=copy.deepcopy(r.ledger);r.invoke('rotor.set_index',outlet_index=0);self.assertAlmostEqual(r._values()['rotor.angle_rad'],0.);self.assertEqual(before,r.ledger);r.invoke('acquisition.start');r.step(2)
+  with self.assertRaises(ActionRejected) as c:r.invoke('rotor.set_index',outlet_index=3)
+  self.assertEqual(c.exception.code if hasattr(c.exception,'code') else str(c.exception),'BUSY')
+  with self.assertRaises(Exception):prepared().invoke('rotor.set_index',outlet_index=N)
+  s=prepared().session();self.assertEqual(s.invoke(instance_id='pt100_01',capability_id='rotor.set_index',arguments={'outlet_index':2},request_id='t')['status'],'rejected')   # evaluator only: the agent's session is refused
  def test_fixed_speed(self):
   r=prepared();r.invoke('acquisition.start');r.step(3);r.invoke('feeder.set_intensity',intensity=99);r.step(1);self.assertEqual(r.speed,OMEGA)
  def test_pause_stops_feed_freezes_timer(self):
@@ -61,7 +69,7 @@ class TestPt100(unittest.TestCase):
  def test_collect_finite(self):
   r=prepared();r.invoke('acquisition.start');r.step(63);old=sum(r.ledger[0]);a=r.invoke('product.collect',recipient_index=0,fraction=.5,recipient_id='r');self.assertAlmostEqual(a['transferred_kg'],old/2);self.assertTrue(conserved(r))
  def test_external_weighing_not_truth(self):
-  r=prepared();self.assertIsNone(r.invoke('weighing.read')['recovery_fraction']);r.invoke('weighing.record',**CAPS['weighing.record'][6]);self.assertEqual(r.invoke('weighing.read')['recipient_mass_kg'],[.01]*10)
+  r=prepared();self.assertIsNone(r.invoke('weighing.read')['recovery_fraction']);r.invoke('weighing.record',**CAPS['weighing.record'][6]);self.assertEqual(r.invoke('weighing.read')['recipient_mass_kg'],[.01]*8)   # 2026-11-02: the 8-outlet head 42.793.0009 (was 10)
  def test_public_truth_filtered(self):
   r=prepared();s=r.session();self.assertFalse(any(k.startswith('truth.') for k in s.read(instance_id=r.instance_id)['observations']));self.assertEqual(s.invoke(instance_id=r.instance_id,capability_id='product.read',arguments={},request_id='x')['status'],'rejected')
  def test_instance_isolation(self):
@@ -75,4 +83,29 @@ class TestPt100(unittest.TestCase):
  def test_async_resume_owner(self):
   r=prepared();s=r.session();r.register_principal('other','agent');op=s.invoke(instance_id=r.instance_id,capability_id='acquisition.start',arguments={},request_id='s')['operation_id'];r.step(3);r.invoke('acquisition.pause');r.session('other').invoke(instance_id=r.instance_id,capability_id='acquisition.start',arguments={},request_id='resume');self.assertEqual(s.poll(op)['operation_id'],op)
   with self.assertRaises(ActionRejected):r.session('other').poll(op)
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled);
+    switched off they are refused with PRECONDITION_FAILED and nothing changes."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.retsch_pt100 import RetschPt100Runtime as _Rt, ActionRejected as _Rej
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.retsch_pt100 import RetschPt100Runtime as _Rt, ActionRejected as _Rej
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch03/t1_thermal/retsch_pt100/asset.contract.json').read_text())
+        h = _Rt()
+        for cap in ['feeder.set_power']:
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from mass_budget_r4_check import mass_budget_case
+class MassBudgetR4(mass_budget_case('assets/expansion_batch03/t1_thermal/retsch_pt100','outputs/expansion_batch03/t1_thermal/retsch_pt100',documented_kg=33.5)):
+ pass   # geometry (2026-10-27): URDF masses from the documented 33.5 kg incl. DR 100 (data sheet p.5, DR 100 manual) + accessory estimates
 if __name__=='__main__':unittest.main()

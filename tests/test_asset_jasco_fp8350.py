@@ -195,5 +195,54 @@ class TestFp8350(unittest.TestCase):
   before=h.read('evaluator');h.invoke('thermal.set_temperature',temperature_k=303.15);after=h.read('evaluator');changed={k for k in before if before[k]!=after[k]}
   self.assertLessEqual(changed,effects['immediate']);self.assertNotIn('thermal.temperature_k',effects['immediate']);self.assertNotIn('power.enabled',effects['immediate']);self.assertNotIn('lid.opened',effects['immediate']);self.assertEqual(before['thermal.temperature_k'],after['thermal.temperature_k'])
   h.step(.1);self.assertNotEqual(h.temperature_k,before['thermal.temperature_k']);self.assertIn('thermal.temperature_k',effects['on_step']);self.assertIn('scan.intensity',meta['capabilities']['process.measure']['observes']);self.assertEqual(meta['capabilities']['process.measure']['state_effects'],[])
+class PowerConflictR4(unittest.TestCase):
+    """geometry (2026-10-27): 290 VA (Japan, AC 100 V) kept, 270 VA (JASCO Inc. page) recorded; describe version = contract."""
+    def test_both_documented_values_recorded(self):
+        c=json.loads((Path(__file__).resolve().parents[1]/'assets/expansion_batch03/t3_analytical/jasco_fp8350/asset.contract.json').read_text())
+        rp=c['components']['root']['properties']
+        self.assertEqual((rp['apparent_power']['value'],rp['apparent_power_international']['value']),(290.0,270.0))
+        self.assertIn('jasco_inc_spec_local',rp['apparent_power_international']['source_ids'])
+        self.assertEqual(JascoFp8350Runtime().describe()['asset_version'],c['asset_version'])
+
+
+class WorldSolutionR5(unittest.TestCase):
+    """material world (2026-10-28): trusted-host register_world_solution - library absorbers at any concentration, inner filter."""
+    M=dict(METHOD_EXAMPLE,mode='emission',excitation_m=350e-9,start_m=430e-9,stop_m=470e-9,interval_m=5e-9,excitation_bandwidth_m=5e-9,emission_bandwidth_m=5e-9)
+    def peak(self,comps,world=True,solvent='0.05 M H2SO4'):
+        h=JascoFp8350Runtime();h.invoke('plant.configure',**FAST_PLANT);h.register_world_solution('b',[],solvent,3e-6)
+        h.invoke('sample.load',sample_id='b');h.invoke('method.configure',**self.M);h.invoke('lid.set',opened=False);h.invoke('power.set',enabled=True);h.invoke('lamp.set',enabled=True);h.step(3)
+        h.invoke('acquisition.start',kind='blank');h.step(5);h.invoke('lid.set',opened=True);h.invoke('sample.unload',recipient_id='r')
+        if world:h.register_world_solution('s',comps,solvent,3e-6)
+        else:h.invoke('solution.register',**dict(SAMPLE_EXAMPLE,sample_id='s',template_id=comps[0]['template_id'],concentration_mol_m3=comps[0]['concentration_mol_m3'],solvent_id=solvent,solvent_background_s_inv=40.))
+        h.invoke('sample.load',sample_id='s');h.invoke('lid.set',opened=False);h.invoke('acquisition.start',kind='sample');h.step(5)
+        self.assertEqual(h.phase,'succeeded');pts=[p['intensity'] for p in h.invoke('spectrum.read')['points']]
+        return pts if getattr(self,'whole',False) else max(pts)
+    def test_dilute_limit_equals_the_template_model(self):
+        q=[{'template_id':'pcad_080','concentration_mol_m3':.002}]
+        self.assertAlmostEqual(self.peak(q),self.peak(q,world=False),delta=1e-3*self.peak(q))
+    def test_inner_filter_bends_the_calibration(self):
+        f=lambda c:self.peak([{'template_id':'pcad_080','concentration_mol_m3':c}])
+        lo,mid,hi=f(.002),f(.1),f(.2)
+        self.assertGreater(mid/lo,.5*50)             # A350 0.56: about 70 % of linear
+        self.assertLess(mid/lo,.8*50)
+        self.assertLess(hi/mid,1.2)                  # A350 1.13: the signal barely grows (centre-of-cell inner filter)
+    def test_blank_and_refusals(self):
+        h=JascoFp8350Runtime();h.invoke('plant.configure',**FAST_PLANT)
+        self.assertEqual(h.register_world_solution('b',[],'cyclohexane',3e-6)['kind'],'blank')
+        with self.assertRaisesRegex(ActionRejected,'SOURCE_SOLVENT_MISMATCH'):h.register_world_solution('s',[{'template_id':'pcad_080','concentration_mol_m3':.01}],'water',3e-6)
+        with self.assertRaisesRegex(ActionRejected,'REQUEST_CONFLICT'):h.register_world_solution('b',[],'cyclohexane',3e-6)
+        with self.assertRaisesRegex(ActionRejected,'UNKNOWN_REFERENCE'):h.register_world_solution('x',[{'template_id':'nope','concentration_mol_m3':.01}],'cyclohexane',3e-6)
+    def test_two_fluorophores_add_when_dilute(self):
+        a=[{'template_id':'pcad_022','concentration_mol_m3':2e-4}];b=[{'template_id':'pcad_021','concentration_mol_m3':2e-4}]
+        M=self.M;self.M=dict(M,excitation_m=355e-9,start_m=405e-9,stop_m=445e-9)
+        self.whole=True
+        try:
+            ab,pa,pb=self.peak(a+b,solvent='cyclohexane'),self.peak(a,solvent='cyclohexane'),self.peak(b,solvent='cyclohexane')
+            for x,y,z in zip(ab,pa,pb):self.assertAlmostEqual(x,y+z,delta=.01*max(ab))
+        finally:self.M=M;self.whole=False
+    def test_version(self):
+        self.assertEqual(JascoFp8350Runtime().describe()['asset_version'],'1.0.3')
+
+
 if __name__=='__main__':unittest.main()
 

@@ -1,8 +1,81 @@
 # chemlab
 
-chemlab is a command line for LLM agents that operate the 203 simulated instruments of ChemLab-Assets. An agent works
-in a shell where `chemlab` is the only way to reach the lab. It lists instruments, reads their state, calls their
-functions, waits for simulated time to pass and reads their screens, much as a person would use a terminal.
+chemlab is a chemistry laboratory at the command line, and a training ground for language agents. An agent works in a shell
+where `chemlab` is the only way to reach the lab. It lists the 203 simulated instruments, reads their state, calls their functions,
+has a robot carry and pour, waits for simulated time to pass and reads the screens, much as a person would use a terminal. A program
+then checks what really happened in the lab and gives a score.
+
+## One task in five minutes
+
+No graphics card and no language model needed. On Linux, with Python 3.12 and a C compiler:
+
+```bash
+pip install -r requirements.txt                 # in this folder; from GitHub first: python ../tools/download_assets.py --data-only
+python -m chemlab.labtasks show l1_agilent_gc8890b__open-lid                       # the question
+echo 'chemlab run agilent_gc8890b open lid' > answer.sh                            # your answer: shell commands
+python -m chemlab.labtasks run l1_agilent_gc8890b__open-lid --solution answer.sh   # PASS, score 1.0
+python -m chemlab.labtasks run l4_identify_solid_1 --gold                          # a whole experiment, by its recorded solution
+```
+
+To work in a task's lab by hand, one command at a time:
+
+```bash
+python -m chemlab.labtasks session start l4_identify_solid_1 --dir build/try1
+python -m chemlab.labtasks session cmd --dir build/try1 -- 'chemlab list --inventory | head'
+python -m chemlab.labtasks session check --dir build/try1                          # PASS or FAIL for every check, and the score
+```
+
+## The six levels
+
+| level | what the agent does | for training | fixed tasks |
+|---|---|---|---|
+| L1 | one instruction to one instrument: a setting, a switch, a reading | 1,263 tasks | 54 to try things on |
+| L2 | a standard procedure on one instrument, with its report | 91 templates that draw new variants | 288 for testing |
+| L3 | something is wrong (power off, door open, out of range): find out from the error, put it right, finish the job | 77 templates that draw new variants | 258 for testing |
+| L4 | an experiment at several instruments with real amounts of material: weigh, dissolve, react, filter, analyse, report | 107 templates that draw new variants | 370 for testing |
+| L5 | a complete synthesis with work-up and analysis; the score is true yield times purity | none | 24 for testing |
+| L6 | a day's work in one of five whole laboratories, with its own stock, instruments and gas lines | none | 10 for testing |
+
+Every task comes with its question, its lab, a program that checks the result and a recorded solution. `python -m chemlab.labtasks list
+--level 4` lists the fixed ones; `show` and `run` also take a training task, such as `l4_identify_solid_s1000`, the variant with seed 1000. The five laboratories of L6 stand in `configs/l6/`. `show` and `run`
+switch the right one on by themselves; to list one, or to work in it, set `CHEMLAB_INVENTORY`:
+
+```bash
+CHEMLAB_INVENTORY=configs/l6/lab1v2/inventory_lab1v2.json python -m chemlab.labtasks list --level 6
+```
+
+**Test tasks: please do not train on these.** They are public so that everybody can check them. `chemlab/rl/data/splits.md` says for
+every task whether it is for training, for trying things out (dev) or for testing, and the files of the L4 to L6 tasks carry a canary
+string. How the split was made, which test sets are the cleanest to report on, and how to train:
+[chemlab/rl/README.md](chemlab/rl/README.md).
+
+## How good is my model?
+
+Any model behind an OpenAI-compatible address (vLLM, SGLang, a hosted service):
+
+```bash
+python -m chemlab.rl.play --url http://localhost:8000/v1 --model NAME --n 20 --workers 8
+```
+
+It plays 20 tasks of the clean test sets, eight labs at a time, and ends with a table: solved n of N by level, score, turns, minutes
+a task. A task counts as solved when every check passes. `--split`, `--levels` and `--n 0` (all) choose the tasks;
+`--talks FOLDER` keeps what the model wrote and what the lab answered.
+Start vLLM or SGLang with its tool-call parser (`--tool-call-parser ...`); without it, calls are read out of the model's text.
+
+## Train on it
+
+```python
+from chemlab.rl import ChemLabEnv
+from chemlab.rl.registry import Sampler
+env = ChemLabEnv(sampler=Sampler('train'))
+obs = env.reset(seed=1)                                 # the task, the time budget and the first look at the lab
+obs, reward, done, info = env.step('chemlab list')      # one shell command a step
+obs, reward, done, info = env.step('submit')            # the check: reward, info['result'], info['reward_parts']
+```
+
+`chemlab.rl.pool.EnvPool(n)` runs n labs side by side. [training/](training) trains Qwen3.5-9B with veRL and SGLang.
+
+## The command line
 
 It has two layers on top of the instrument runtimes in `scripts/`:
 
@@ -15,12 +88,17 @@ It has two layers on top of the instrument runtimes in `scripts/`:
 
 The lab runs on the fast simulation runtimes (Python, no physics engine). The default lab has all 203 instruments set up
 as at the start of a working day, with an inventory of bottles, standards, consumables and gas cylinders in their storage
-places. There are 276 acceptance tasks with automatic checkers.
+places.
+
+In a task's lab there is also a robot and a **material world**: every container has a book of what it holds, in kilograms of each
+substance. Reactions, evaporation, boiling, cooling, crystallization, filtration, two-phase extraction, gas lines and electrochemistry
+follow physical models, and 150 of the instruments measure and change what really stands in them. The agent sees labels, places and what an eye
+would see, and has to weigh and analyse to know more.
 
 ## Requirements
 
-* **Python 3.10+** with the runtime requirements of this repository (`pip install -r requirements.txt`; NumPy must be below
-  2.4, and two runtimes need CoolProp 7.2.0).
+* **Python 3.12** with `requirements.txt` of this folder (NumPy below 2.4; CoolProp 7.2.0 for the supercritical-fluid extractor and the
+  critical-point dryer).
 * **The dataset files.** chemlab reads the contracts and data in `assets/` and imports the runtimes in `scripts/`. The
   Hugging Face dataset contains everything. A clone of the GitHub repository needs the asset data first:
   `python tools/download_assets.py --data-only` (3D models are not needed).
@@ -41,7 +119,7 @@ Run everything from this `chemlab/` folder:
 cd chemlab
 python -m chemlab.gserve --only mt_xpr204e --run 'chemlab list'                 # one command in the sandbox
 python -m chemlab.gserve --only ika_plate_rctdigital mt_xpr204e --shell          # interactive sandboxed bash
-python -m chemlab.gserve --run 'chemlab list'                                    # all 203 instruments (ready in about 20 s)
+python -m chemlab.gserve --run 'chemlab list'                                    # all 203 instruments (ready in 20 to 40 s)
 python -m chemlab.gserve --only mt_xpr204e --mcp                                 # the generic commands as MCP tools on stdio
 python -m chemlab.gserve --only mt_xpr204e                                       # serve; prints CHEMLAB_SOCKET / CHEMLAB_TOKEN
 ```
@@ -80,6 +158,22 @@ there.
 
 Every command takes `--json`. `--request-id ID` makes a repeat of the same command return the first reply instead of
 running it again; the same id with a different command is refused.
+
+## The robot
+
+In task labs `chemlab robot` moves the containers. It has one gripper and drives between the bench, the fume hood, the work-up area, the
+analysis room and the store.
+
+| command | what it does |
+|---|---|
+| `robot status`, `robot stations`, `robot goto STATION` | where it is and what it holds; the stations; drive there |
+| `robot look C\|PLACE\|INST` | a container (label, lid, what it looks like) or a place (its positions and what stands on them) |
+| `robot pick C`, `robot place PLACE:POS\|INST:SLOT` | take a container of this station; put it on a pad, into a rack or into an instrument |
+| `robot uncap C`, `robot recap C` | open and close |
+| `robot pour --to C (--volume 40mL\|--all)`, `robot pipette --from A --to B --volume 2.5mL` | by eye; and 0.1 to 10 mL |
+| `robot swirl C`, `robot scrape --from A --to B [--mass 5mg]`, `robot fit-paper FUNNEL` | mix; move a solid with the spatula; prepare a filter |
+
+Every action takes lab time, and the instruments go on meanwhile. `chemlab robot` lists all verbs.
 
 ## Class verbs and native capabilities
 
@@ -141,8 +235,8 @@ a task world can switch groups off.
 
 `configs/inventory_default.json` lists the lab's containers, one record each: substance ids from
 `assets/reactions/substances.json`, amounts in physical units, storage places (cabinets, fridge, freezer, gas cylinder rack,
-bench shelf) and the labware types of `assets/labware/catalog.json`. Agents see it with `chemlab list --inventory`. Moving
-a container is a robot or human action, not a chemlab command. `configs/all203_quantos_powder.json` with
+bench shelf) and the labware types of `assets/labware/catalog.json`. Agents see it with `chemlab list --inventory`. In task labs
+`chemlab robot` moves them. `configs/all203_quantos_powder.json` with
 `inventory_task_quantos_powder.json` is a task-world variant (powder dosing with an empty Quantos).
 
 How each runtime host is built and clocked comes from `configs/host_recipes.json`. `python -m chemlab.make_config`
@@ -156,10 +250,10 @@ steps the next time it is read or called. The result is the same as stepping it 
 nothing. Verbs that say they wait (`weigh --stable`, `measure --wait`, `set-temp --wait`) move the clock themselves and
 report how long they waited.
 
-## Tasks
+## The class tasks
 
-The 276 acceptance tasks (5 to 14 per class) each come with a task world, an instruction, a reference solution and an
-automatic checker. The checker reads the evaluator view, the request log and the report files the instruction asks for.
+Besides the six levels, `chemlab.tasks` runs the 276 tasks that each instrument class is accepted by (5 to 14 per class; they are part of L2 to
+L4). They come with a task world, an instruction, a reference solution and an automatic checker. The checker reads the evaluator view, the request log and the report files the instruction asks for.
 
 ```bash
 python -m chemlab.tasks list [--class balance]                 # id, class, kind, instruments
@@ -187,7 +281,9 @@ cd chemlab/tests_generic && python -m unittest test_generic_core test_generic_sa
 cd chemlab/tests_generic && python -m unittest test_default_world                     # all 203 from the default lab, minutes
 cd chemlab/tests_compile && python -m unittest test_units test_framework test_framework_rules test_shared
 cd chemlab/tests_compile && python -m unittest test_class_balance                      # one class: mappings, lowering, acceptance
-cd chemlab && python -m unittest discover -s tests                                      # the Opentrons Flex pilot gate and sandbox
+cd chemlab && python -m unittest discover -s tests                                      # the Opentrons Flex and the sandbox
+cd chemlab/tests_world && python -m unittest test_twophase                              # one part of the material world
+cd chemlab && python -m unittest chemlab.rl.test_rl                                     # the training environment
 cd chemlab/tests_generic && python -m unittest test_all203                             # every capability of all 203, slow
 ```
 
@@ -198,7 +294,8 @@ same time.
 ## Limits
 
 * **Simulation, not hardware.** The runtimes are fast models of the instruments built from published specifications.
-  Readings, timings and failure modes follow those models, not a real device, and chemlab has no hardware back end.
+  Readings, timings and failure modes follow those models, not a real device. The shell is bridged to PerfectLight equipment, and tests
+  on the real machines are under way; the bridge code is coming soon.
 * **Sandbox.** The sandbox uses Landlock and seccomp, not a container. Landlock does not restrict `connect()` on UNIX
   sockets, so other same-user UNIX sockets stay reachable in principle. A hand-written shared library loaded with
   `LD_PRELOAD` into an allowed tool would still be confined, but could try those sockets. The shell shares the user id and
@@ -208,8 +305,8 @@ same time.
   `chemlab call`. Five one-of-a-kind instruments (thin class) have only the shared verbs. Some world changes (loading a
   sample into an instrument whose loading is not an agent action, swapping cells, placing loads on a balance pan) are done
   by the lab or a robot, not by chemlab commands.
-* **Inventory.** The inventory is the state at the start of the day. It does not follow containers that are moved during
-  a session.
+* **Inventory.** In a lab without the material world, the inventory is the state at the start of the day and does not follow
+  containers that are moved. In task labs it does.
 * **Text.** The English help is generated from the contract structure. Contract descriptions written in Chinese are shown
   as they are, marked `(zh)`.
 * **MCP.** The MCP server exposes the generic commands (list, describe, help, read, call, write, status, cancel, wait,

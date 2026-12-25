@@ -234,8 +234,10 @@ CASES = {
         ('load C6012-0001', []),                                                 # NOT_WAITING
         ('method name=BA_1 mass=1g', [('measurement.create', {'name': 'BA_1', 'sample_mass_kg': 0.001, 'kind': 'measurement', 'vessel_name': None,
                                                               'aids': []})]),
-        ('start', []),                                                           # MODE_MISMATCH (isoperibol_22 vs the cooling water)
-        ('method mode=isoperibol_25', [('mode.set', {'mode': 'isoperibol_25'})]),
+        ('method mode=isoperibol_22', [('mode.set', {'mode': 'isoperibol_22'})]),   # MODE_MISMATCH (22 vs the 25 C cooling water), refused
+        ('method mode=dynamic_25', [('mode.set', {'mode': 'dynamic_25'})]),     # the default lab runs isoperibol_25: change it
+        ('#wait 420', None),                                                    # the system test after the mode change
+        ('method mode=isoperibol_25', [('mode.set', {'mode': 'isoperibol_25'})]),   # and back (the vessel's C value is for isoperibol 25)
         ('start', []),                                                           # NOT_READY (system test after the mode change)
         ('#wait 420', None),
         ('start', [('measurement.start', {'measurement_id': 'm-1'})]),

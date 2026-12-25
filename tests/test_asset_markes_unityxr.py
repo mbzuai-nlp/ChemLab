@@ -82,4 +82,38 @@ class Tests(unittest.TestCase):
    with self.assertRaisesRegex(r.ActionRejected,'UNSUPPORTED'):h.invoke(k)
   for dt in [True,-1,float('nan'),float('inf')]:
    with self.assertRaises(r.ActionRejected):h.step(dt)
+class FixRoundR5EmptyTube(unittest.TestCase):
+ """1.0.1 (fixR5): an empty (clean / conditioned) tube loads (0 species): tube blanks (Sample Type blank, manual 6.1.3) and new-tube
+ conditioning (Tube Conditioning mode, manual 5.11.2) run; a blank after a sample shows only the system's carry-over."""
+ def test_tube_blank_and_conditioning_of_an_empty_tube(self):
+  blank=dict(r.SAMPLE_EXAMPLE,sample_id='blank_tube',species=[])
+  h=finish(setup(sample=blank));self.assertEqual(h.phase,'succeeded');self.assertEqual(h.triggers,1);self.assertFalse(h.output);Tests.ledger(self,h)
+  h=finish(setup(sample=blank,method={'mode':'tube_condition','recollect':False}));self.assertEqual(h.phase,'succeeded');self.assertEqual(h.triggers,0);Tests.ledger(self,h)
+ def test_blank_after_a_sample_reads_the_carry_over_only(self):
+  h=finish(setup());first=sum(h.output.values());self.assertGreater(first,0);call(h,'products.collect')
+  call(h,'lid.set',{'lift_m':.18});call(h,'sample_lever.set',{'angle_rad':1.1})
+  for _ in range(1200):
+   if h.T[0]<=h.plant['ambient_k']+5:break
+   h.step(.5)
+  call(h,'sample.unload');call(h,'sample.load',dict(r.SAMPLE_EXAMPLE,sample_id='blank_tube',species=[]))
+  call(h,'recollect_lever.set',{'angle_rad':1.1});call(h,'recollection.collect');call(h,'recollect_lever.set',{'angle_rad':0.});call(h,'sample_lever.set',{'angle_rad':0.});call(h,'lid.set',{'lift_m':0.})
+  finish(h);self.assertLess(sum(h.output.values()),1e-3*first);Tests.ledger(self,h)
+  self.assertEqual(h.describe()['capabilities']['sample.load']['input_schema']['properties']['species']['minItems'],0)
+class FixRoundR5LazyRecord(unittest.TestCase):
+ """1.0.2 (perf): the record of a finished operation is written when it can be seen - at the next invoke, before that invoke
+ can change the state or start a new operation - instead of on every 0.05 s tick (a deep copy of the whole, growing thermal trace each
+ tick: O(n^2) over a long idle).  The record still equals the result as of the last tick."""
+ def test_idle_ticks_do_not_copy_and_the_record_is_the_last_tick(self):
+  h=finish(setup());op=h.operation_id;n=[0];orig=h._result
+  def counted():
+   n[0]+=1;return orig()
+  h._result=counted;h.step(120.);self.assertEqual(n[0],0)
+  h._result=orig;want=copy.deepcopy(h._result());call(h,'ledger.read');self.assertEqual(h.records[op],want)
+  self.assertEqual(len(want['thermal_trace']),len(h.trace))
+  h.step(30.);self.assertEqual(h.records[op],want)                        # unchanged until it can be seen again
+  call(h,'process.measure');self.assertEqual(h.records[op],h._result());self.assertGreater(len(h.records[op]['thermal_trace']),len(want['thermal_trace']))
+ def test_a_new_operation_keeps_the_old_record_of_its_last_tick(self):
+  h=setup();call(h,'acquisition.start');until(h,'primary');h.step(20.);call(h,'acquisition.stop');op=h.operation_id
+  h.step(5.);want=copy.deepcopy(h._result());self.assertEqual(want['phase'],'cancelled')
+  call(h,'gc.ready',{'ready':False});self.assertEqual(h.records[op],want)
 if __name__=='__main__':unittest.main()

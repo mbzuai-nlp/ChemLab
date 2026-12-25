@@ -1,0 +1,24 @@
+{
+ "about": "Cameras of this body for the picture program (rua/host2/vision). Mount = pose of the camera in its link's frame (x forward, y left, z up), xyz in m, rpy in rad.",
+ "sources": {
+  "all mounts": "OUR CHOICE: the vendor model (H2_Plus.urdf) has no camera frame. Head camera on head_yaw_link looking forward and 47.6 deg down (the angle of the other body's vendor head camera); wrist cameras 7 cm off the last arm link, looking along the hand",
+  "field of view and picture size": "OUR CHOICE for this pilot (90 deg horizontal, 640x480); not taken from a product data sheet"
+ },
+ "cameras": [
+  {"name": "head", "link": "head_yaw_link", "xyz": [0.09, 0, 0.05], "rpy": [0, 0.83, 0], "hfov_deg": 90, "w": 640, "h": 480},
+  {"name": "left wrist", "link": "left_wrist_yaw_link", "xyz": [0, 0, 0.07], "rpy": [0, 0, 0], "hfov_deg": 90, "w": 640, "h": 480},
+  {"name": "right wrist", "link": "right_wrist_yaw_link", "xyz": [0, 0, 0.07], "rpy": [0, 0, 0], "hfov_deg": 90, "w": 640, "h": 480}
+ ],
+ "about own": "RUA_ROBOT_CAMERAS=own (default: \"cameras\" above): the places and lenses of the cameras on a real H2 of the maker, as he calibrated them.",
+ "sources own": {
+  "head": "Unitree's calibration of a real H2-D: github.com/unitreerobotics/unitree_sim_isaaclab calib/uniclib_calibration_h2_d.json (2026-12-01, commit e805fe1): left eye in head_yaw_link xyz .0858 .0306 .0110, looking level; 544 x 448, fx 128.4. The H2 and the H2 Plus have the same neck joints. HERE with the neck pitched all the way down (head_pitch 0.83 of 0.838 rad), written in torso_link, because the simulation keeps the neck level: with the neck level the bench is in the lower third of the picture",
+  "wrists": "the same file, left_wrist_yaw_link / right_wrist_yaw_link, 640 x 480, fx 302. MEASURED ON A ROBOT WITH GRIPPERS (Dex1): with the five-finger hands of this pack the back of the hand fills about half of the picture and hides the finger ends",
+  "what the maker says of the H2 Plus itself": "unitree.com/H2plus: head camera 140 x 102 deg (+-3), f 2.67 mm, global shutter; wrist cameras are an option (3 MP, 196 x 154 deg). No mounts and no head resolution are given there",
+  "not modelled": "the lens distortion (a wide lens gives more pixels at the edge and fewer in the middle than this flat picture), the second eye"
+ },
+ "own": [
+  {"name": "head", "link": "torso_link", "xyz": [0.1644, 0.0306, 0.456], "rpy": [0, 0.8252, -0.0251], "hfov_deg": 129.5, "w": 544, "h": 448},
+  {"name": "left wrist", "link": "left_wrist_yaw_link", "xyz": [0.1279, 0.005, 0.0547], "rpy": [0.0497, 0.5272, 0.0245], "hfov_deg": 93.2, "w": 640, "h": 480},
+  {"name": "right wrist", "link": "right_wrist_yaw_link", "xyz": [0.1273, -0.0054, -0.0583], "rpy": [-3.141, -0.4265, 0.0071], "hfov_deg": 93.2, "w": 640, "h": 480}
+ ]
+}

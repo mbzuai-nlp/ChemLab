@@ -5,6 +5,7 @@ import itertools
 
 from . import solid_prep_world as W
 from .common import run_suite
+from .strict_checks import calls, last_args, near
 
 PM, AS, PT, SP, LN = 'retsch_pm100', 'retsch_as200', 'retsch_pt100', 'specac_atlasmanual', 'malvern_leneo'
 RPM = 2 * 3.141592653589793 / 60
@@ -48,6 +49,8 @@ def c_sieve(c):
     c.near('sieved 2 min', res.get('driven_s'), 120.0, 0.5)
     c.near('amplitude 1.5 mm', e.get('sieving.target_total_lift_m'), 0.0015, 1e-9)
     c.near('driven.txt = driven time in s (±0.5)', c.number_file('driven.txt'), res.get('driven_s') or -1, 0.5)
+    m = last_args(c, AS, 'method.configure', before='acquisition.start') or {}
+    c.equal('continuous (interval off)', m.get('interval_enabled'), False)
 
 
 def c_sieve_pause(c):
@@ -55,8 +58,14 @@ def c_sieve_pause(c):
     res = ev_call(c, AS, 'sieving.measure') or {}
     c.equal('sieving finished', e.get('cycle.phase'), 'succeeded')
     c.near('sieved 2 min of drive time', res.get('driven_s'), 120.0, 0.5)
-    used = [(v, x) for i, v, x in c.verbs_used() if i == AS]
-    c.add('paused and resumed (pause on / pause off succeeded)', ('pause', 0) in used and used.count(('pause', 0)) >= 2, used)
+    st, pa, re_ = calls(c, AS, 'acquisition.start'), calls(c, AS, 'acquisition.pause'), calls(c, AS, 'acquisition.resume')
+    c.add('paused and resumed (pause on / pause off succeeded)', bool(pa) and any(r[0] > pa[0][0] for r in re_), (len(pa), len(re_)))
+    t_p = (pa[0][1] - st[-1][1]) if st and pa else None
+    t_r = next((r[1] - pa[0][1] for r in re_ if pa and r[0] > pa[0][0]), None)
+    c.add('paused about 30 s after the start (25-40 s) for about 20 s (15-30 s)', t_p is not None and t_r is not None and 25 <= t_p <= 40
+          and 15 <= t_r <= 30, (t_p, t_r))
+    m = last_args(c, AS, 'method.configure', before='acquisition.start') or {}
+    c.add('1.5 mm, continuous', near(m.get('total_lift_m'), 0.0015, 1e-9) and m.get('interval_enabled') is False, (m.get('total_lift_m'), m.get('interval_enabled')))
 
 
 def c_divide(c):
@@ -67,6 +76,8 @@ def c_divide(c):
     prod = ev_call(c, PT, 'product.read') or {}
     got = sum(sum(row) for row in prod.get('recipient_mass_kg') or [])
     c.add('material reached the bottles', got > 0.01, got)
+    m = last_args(c, PT, 'method.configure', before='acquisition.start') or {}
+    c.near('divided for 1 min', m.get('duration_s'), 60.0, 1e-6)
 
 
 def c_press(c):
@@ -75,7 +86,11 @@ def c_press(c):
     c.add('load released', (e.get('load.indicated_n') or 0) < 10, e.get('load.indicated_n'))
     c.add('front guard raised again for the die', (e.get('guard_front.lift_m') or 0) > 0.17, e.get('guard_front.lift_m'))
     res = ev_call(c, SP, 'press.measure') or {}
-    c.near('held for the method time (12 s)', res.get('hold_elapsed_s'), 12.0, 0.1)
+    # 85 kN for 30 s (was 68 kN / 12 s: the help example's pump --to 68kN); the 73 mm leadscrew is the world's die
+    c.near('held for the method time (30 s)', res.get('hold_elapsed_s'), 30.0, 0.1)
+    m = last_args(c, SP, 'method.configure', before='acquisition.start') or {}
+    c.add('85 kN held 30 s (method)', near(m.get('target_load_N'), 85000.0, 1.0) and near(m.get('hold_s'), 30.0, 1e-6), (m.get('target_load_N'), m.get('hold_s')))
+    c.near('leadscrew at 73 mm', e.get('screw.target_m'), 0.073, 1e-6)
 
 
 def c_fusion(c):
@@ -85,6 +100,9 @@ def c_fusion(c):
     c.near('programme 10 min + 9 min', res.get('elapsed_s'), 1140.0, 1.0)
     t = c.work_file('stage.txt') or ''
     c.add('stage.txt reports the final stage', 'cold_product' in t, t[:60])
+    m = last_args(c, LN, 'method.configure', before='acquisition.start') or {}
+    seg = [(round(x.get('duration_s') or 0, 3), round((x.get('end_temperature_K') or 0) - 273.15, 3)) for x in m.get('segments') or []]
+    c.equal('segments: 10 min to 1065 °C, then 9 min at 1065 °C', seg, [(600.0, 1065.0), (540.0, 1065.0)])
 
 
 def c_delayed(c):
@@ -95,6 +113,8 @@ def c_delayed(c):
     first = next((r['time_s'] for r in recs if (r.get('speed_rad_s') or 0) > 0), None)
     c.add('the drive started about 2 min after the command (delayed start)', first is not None and 115.0 <= first - t0 <= 130.0,
           (first, t0))
+    c.near('at 300 rpm', e.get('milling.target_rad_s'), 300 * RPM, 1e-6)
+    c.near('for 30 s', e.get('cycle.active_s'), 30.0, 0.5)
 
 
 # ------------------------------------------------------------------ gold solutions
@@ -148,7 +168,7 @@ chemlab wait "$(jq -r .job s.json)" --max 10min
 chemlab run $I result'''
 
 GOLD_PRESS = r'''I=specac_atlasmanual
-chemlab run $I method load=68kN hold=12s
+chemlab run $I method load=85kN hold=30s
 chemlab run $I leadscrew 73mm
 for i in 1 2 3; do
   chemlab run $I start --json > s.json && break
@@ -159,7 +179,7 @@ for i in 1 2 3; do
     *) exit 1 ;;
   esac
 done
-chemlab run $I pump --to 68kN --hold --max 10min
+chemlab run $I pump --to 85kN --hold --max 10min
 chemlab run $I result
 chemlab run $I valve open
 chemlab run $I open guard'''
@@ -202,7 +222,7 @@ TASKS = [
      'instruction': 'Divide the sample in the RETSCH PT 100 rotary divider (retsch_pt100) for 1 min with feeder intensity 60.',
      'gold': GOLD_DIVIDE},
     {'id': 'sp06_press_recover_guard_valve', 'kind': 'recovery: guard up, valve open', 'instruments': [SP], 'config': world(), 'check': c_press,
-     'instruction': 'Press a KBr pellet on the Specac Atlas 15T manual press (specac_atlasmanual): 68 kN held for 12 s. The leadscrew goes to '
+     'instruction': 'Press a KBr pellet on the Specac Atlas 15T manual press (specac_atlasmanual): 85 kN held for 30 s. The leadscrew goes to '
                     '73 mm to close the gap over the die. Afterwards release the load and raise the front guard so the die can be taken out.',
      'gold': GOLD_PRESS},
     {'id': 'sp07_fusion_recover_door', 'kind': 'recovery: door open (long job)', 'instruments': [LN], 'config': world(), 'check': c_fusion,

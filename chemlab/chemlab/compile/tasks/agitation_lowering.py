@@ -12,7 +12,8 @@ W2000G = math.sqrt(2000 * 9.80665 / 0.2)                     # 2000 x g on the l
 
 
 def cf(speed, duration, temp=K0 + 4):
-    return ('centrifuge.set_method', {'speed_rad_s': speed, 'temperature_k': temp, 'duration_s': duration, 'acceleration_level': 9, 'braking_level': 9})
+    # acceleration / braking kept from the set points accel / brake 9 (0-9 scale) = levels 10 (1-10 scale); was 9 (off by one)
+    return ('centrifuge.set_method', {'speed_rad_s': speed, 'temperature_k': temp, 'duration_s': duration, 'acceleration_level': 10, 'braking_level': 10})
 
 
 def vcx(amp, duration):
@@ -30,7 +31,8 @@ CASES = {
         ('unload --slot slot_2', [('sample.unload', {'slot_id': 'slot_2'})]),
         ('load tube_b --slot slot_2', [('sample.load', {'slot_id': 'slot_2', 'sample_id': 'tube_b'})]),
         ('speed 2000rpm --rcf 1000g', []),                            # BOTH_SPEEDS (usage)
-        ('speed --rcf 2000g --time 2min', [cf(W2000G, 120.0)]),       # temperature, acceleration, braking kept from the set points
+        ('speed --rcf 2000g --time 2min', [cf(W2000G, 120.0),         # temperature, acceleration, braking kept from the set points
+                                           ('centrifuge.set_point', {'settings': {'speed_mode': 'rcf'}, 'rcf': 2000.0})]),   # rcf mode
         ('set-temp 50C', []),                                         # OUT_OF_RANGE (-11..40 °C)
         ('set-temp 4C', [cf(W2000G, 120.0)]),
         ('close lid', [('lid.set_angle', {'angle_rad': 0})]),         # shared verb

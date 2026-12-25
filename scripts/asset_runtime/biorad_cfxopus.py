@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 
 PROTOCOL_VERSION = "1.0.0"
-ASSET_VERSION = '1.1.2'
+ASSET_VERSION = '1.1.3'
 ASSET_TYPE_ID = "instrument.biorad_cfxopus"
 CATALOG_ID = "CHEM-167"
 ROOT = Path(__file__).resolve().parents[2]

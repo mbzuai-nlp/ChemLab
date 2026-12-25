@@ -161,4 +161,75 @@ class TestTerminal(unittest.TestCase):
   h.invoke('system.shutdown');self.assertTrue(h.read()['system.shutdown'])
   with self.assertRaises(ActionRejected):h.invoke('run.setup',channel=0,settings=dict(comments='x'))
   h.invoke('power.set',enabled=False);h.invoke('power.set',enabled=True);self.assertTrue(h.read()['system.datetime'].startswith('2026-05-01'));self.assertFalse(h.read()['owner.unlocked'])
+class FixRoundF(unittest.TestCase):
+ """chemlab fix (2026-10-26): Biotage column table, host-registered UV references, plates per column, idle steps and history."""
+ def test_f1_column_types_follow_the_biotage_table(self):
+  # PPS497.V.2 p.16-17 Table 6 (CV, flow rate, 17 bar) and PPS385.V.10 p.7 (CV values, SFAR 60 micron)
+  lib={c['name']:c for c in BiotageSelektRuntime().read()['library.columns']}
+  want={'Sfar Silica D 5g':(9.,18.,'FSRD-0445-0005'),'Sfar Silica D 10g':(15.,40.,'FSRD-0445-0010'),'Sfar Silica D 25g':(42.,80.,'FSRD-0445-0025'),
+        'Sfar Silica D 50g':(80.,120.,'FSRD-0445-0050'),'Sfar Silica D 100g':(150.,120.,'FSRD-0445-0100'),'Sfar C18 D 12g':(17.,12.,'FSUD-0401-0012')}
+  for n,(cv,f,pn) in want.items():
+   self.assertEqual((lib[n]['cv_ml'],lib[n]['default_flow_ml_min'],lib[n]['max_pressure_bar'],lib[n]['part_number']),(cv,f,17.,pn))
+  h=TestTerminal.rig(self);h.invoke('column.scan',channel=0,column_type='Sfar Silica D 25g',column_id='SF25-1');self.assertEqual(h.read()['run.setups'][0]['flow_ml_min'],80)
+ def test_f2_register_reference_loads_a_new_species(self):
+  def run(sid,register):
+   h=configured(sample=dict(species=[dict(SAMPLE_EXAMPLE['species'][1])]),method={'collection_mode':'all'}) if not register else None
+   if register:
+    h=BiotageSelektRuntime();h.invoke('plant.configure',**EXAMPLE);h.invoke('tray.set_extension',extension_m=.12);h.invoke('rack.configure',positions=144,vessel_volume_m3=9e-6)
+    h.invoke('tray.set_extension',extension_m=0.);h.invoke('column.configure',**COLUMN_EXAMPLE);r=h.templates['pcad_034']
+    out=h.register_reference(substance_id=sid,wavelength_m=r['values']['wavelength_m'],epsilon_m2_mol=r['values']['molar_decadic_absorptivity_m2_mol'],evidence='test: copy of pcad_034')
+    self.assertEqual((out['added'],h.ns,h.ids[-1]),(True,61,sid))
+    for a in (h.colmol,h.fractionmol):self.assertEqual(a.shape[-2 if a.ndim==3 else 1],61)
+    h.invoke('sample.configure',**dict(SAMPLE_EXAMPLE,species=[dict(SAMPLE_EXAMPLE['species'][1],substance_id=sid)]))
+    h.invoke('method.configure',**dict(METHOD_EXAMPLE,collection_mode='all'));h.invoke('power.set',enabled=True)
+   finish(h);return h
+  a,b=run('pcad_034',False),run('host_dye_x',True)
+  ja,jb=a.ids.index('pcad_034'),b.ids.index('host_dye_x')
+  np.testing.assert_allclose(b.fractionmol[:,jb],a.fractionmol[:,ja],rtol=1e-12,atol=1e-18);np.testing.assert_allclose([x['uv1'] for x in b.history],[x['uv1'] for x in a.history],rtol=1e-12,atol=1e-15)
+  TestSelekt.ledger(self,b);self.assertEqual(b.invoke('product.read')['substance_ids'][-1],'host_dye_x')
+  v=b.invoke('reference.lookup',substance_id='host_dye_x',wavelength_m=350e-9);self.assertEqual(v['template_source'],'host_registered');self.assertIn('copy of pcad_034',v['evidence'])
+  r=b.templates['host_dye_x']['values'];old=b.debug_snapshot()
+  self.assertFalse(b.register_reference(substance_id='host_dye_x',wavelength_m=r['wavelength_m'],epsilon_m2_mol=r['molar_decadic_absorptivity_m2_mol'],evidence='test: copy of pcad_034')['added'])
+  for kw in [dict(substance_id='pcad_022'),dict(substance_id='host_dye_x',epsilon_m2_mol=[0.]*len(r['wavelength_m'])),dict(wavelength_m=[300e-9,300e-9]),dict(evidence=' '),
+             dict(wavelength_m=[3e-7,4e-7],epsilon_m2_mol=[1.]),dict(wavelength_m=[3e-7,4e-7],epsilon_m2_mol=[1.,-1.])]:
+   args=dict(dict(substance_id='host_dye_y',wavelength_m=[3e-7,4e-7],epsilon_m2_mol=[1.,2.],evidence='x'),**kw)
+   with self.assertRaises(ValueError):b.register_reference(**args)
+  self.assertEqual(old,b.debug_snapshot());self.assertEqual(b.ns,61)
+  self.assertGreater(r['wavelength_m'][0],200e-9)                                     # outside the registered range: refused as for the library
+  with self.assertRaises(ActionRejected) as e:b.invoke('reference.lookup',substance_id='host_dye_x',wavelength_m=200e-9)
+  self.assertEqual(str(e.exception),'REFERENCE_RANGE')
+ def test_f3_plates_per_column(self):
+  def spread(n):
+   h=configured(column=dict(plate_count=n) if n else None,method={'collection_mode':'all','fraction_volume_m3':1e-6});finish(h)
+   j=h.ids.index('pcad_034');w=h.fractionmol[:,j];x=np.arange(144);m=(w*x).sum()/w.sum();return h,math.sqrt((w*(x-m)**2).sum()/w.sum()),m
+  h12,s12,m12=spread(None);h92,s92,m92=spread(92)
+  self.assertEqual((h12.cells[0],h12.colfluid.shape[2],h92.cells[0],h92.colfluid.shape[2]),(12,12,92,92))
+  self.assertLess(s92,.6*s12);self.assertAlmostEqual(m92,m12,delta=.15*m12)            # sharper band, about the same retention
+  TestSelekt.ledger(self,h92)
+  self.assertEqual(PLATES_BY_PART,{'FSRD-0445-0005':73,'FSRD-0445-0010':92,'FSRD-0445-0025':123,'FSRD-0445-0050':132,'FSRD-0445-0100':262,'FSUD-0401-0012':183})
+  h=configured(column=dict(part_number='FSRD-0445-0025'),second=True);self.assertEqual(h.cells,[123,123]);self.assertEqual(h.columns[0]['plate_count'],123)
+  np.testing.assert_allclose(h.colfluid[0].sum(),COLUMN_EXAMPLE['void_volume_m3'],rtol=1e-12)
+  h=BiotageSelektRuntime();h.invoke('plant.configure',**EXAMPLE);old=h.debug_snapshot()
+  with self.assertRaises(ActionRejected):h.invoke('column.configure',**dict(COLUMN_EXAMPLE,part_number='NOT-A-PART'))
+  self.assertEqual(old,h.debug_snapshot())
+  h.invoke('column.configure',**dict(COLUMN_EXAMPLE,channel=1,plate_count=40));h.invoke('column.configure',**COLUMN_EXAMPLE);self.assertEqual(h.cells,[12,40])
+  h.invoke('sample.configure',**SAMPLE_EXAMPLE);h.invoke('sample.configure',**dict(SAMPLE_EXAMPLE,channel=1))
+  for i in (0,1):h.invoke('method.configure',**dict(METHOD_EXAMPLE,channel=i))
+  h.invoke('tray.set_extension',extension_m=.12);h.invoke('rack.configure',positions=144,vessel_volume_m3=9e-6);h.invoke('tray.set_extension',extension_m=0.);h.invoke('power.set',enabled=True)
+  finish(h);h.invoke('channel.select',channel=1);finish(h);TestSelekt.ledger(self,h);self.assertTrue(np.all(h.colmol[0,:,12:]==0.))
+ def test_f4_idle_steps_are_cheap_identical_and_not_recorded(self):
+  def scenario(full):
+   h=TestTerminal.rig(self)
+   if full:h._inert=lambda:False                                         # reference: every sub-step stepped in full
+   h.step(50.);TestTerminal.begin(self,h);h.step(20.);h.invoke('run.pause');h.step(300.);h.invoke('run.resume');TestTerminal.done(self,h)
+   for _ in range(500):h.step(1.)
+   h.step(3600.);h.step(.37);return h
+  a,b=scenario(True),scenario(False)
+  self.assertEqual(a.debug_snapshot(),b.debug_snapshot());self.assertEqual((a.time_s,a.revision),(b.time_s,b.revision))
+  self.assertTrue(all(x['stage']!='standby' and x['stage']!='finished_residual_solute' for x in b.history))
+  n=len(b.history);b.step(3600.);self.assertEqual(len(b.history),n)                     # idle: no records
+  self.assertTrue(any(x['stage']=='gradient' and x['fraction_number']==0 for x in b.history))  # the paused minutes are recorded
+  import time as _t;t=_t.perf_counter()
+  for _ in range(3600):b.step(1.)
+  self.assertLess((_t.perf_counter()-t)/3600,1e-3)                                     # ~0.015 ms per idle 1 s step (was ~0.1 ms)
 if __name__=='__main__':unittest.main()

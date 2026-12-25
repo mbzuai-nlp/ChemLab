@@ -1,6 +1,6 @@
 # NOTICE
 
-ChemLab-Assets, release 1.5.0 (October 2026). Copyright (c) 2026 Zirui Song, Jiadong Zhang, Jiahao Zhang, Xiaosong Ma, Xiaojun Chang, Xiuying Chen.
+ChemLab, release 2.0.0 (December 2026); called ChemLab-Assets until release 1.5.0. Copyright (c) 2026 Zirui Song, Jiadong Zhang, Jiahao Zhang, Xiaosong Ma, Xiaojun Chang, Xiuying Chen.
 
 * Code: MIT (`LICENSE`). Assets and data: CC BY-NC 4.0 (`LICENSE-ASSETS.md`).
 * Third-party data keep their own terms. This file lists the sources behind every data file that needs attribution.
@@ -12,8 +12,8 @@ ChemLab-Assets, release 1.5.0 (October 2026). Copyright (c) 2026 Zirui Song, Jia
 Instrument, product and company names (for example Agilent, Anton Paar, BINDER, BUCHI, Eppendorf, Esco, IKA,
 METTLER TOLEDO, Shimadzu and Thermo Fisher Scientific) are trademarks of their owners. They appear only to
 identify the instrument that an asset models. The 3D models, textures and screen designs were made by the authors
-from published specifications and are not manufacturer CAD or artwork. This project is not affiliated with or
-endorsed by any manufacturer.
+from published specifications and are not manufacturer CAD or artwork. Apart from the tests with PerfectLight,
+the makers took no part in this project, and none has endorsed it.
 
 ## Files under other licences
 
@@ -49,7 +49,7 @@ for example NIST Standard Reference Data (Chemistry WebBook SRD 69, JANAF SRD 13
 spectral library, ISODB, ThermoML), OMLC / PhotochemCAD and RRUFF spectra, the CRC Handbook of Chemistry and Physics,
 journal tables and manufacturer documents. They are included, with the citation of every record, so that the
 instrument models can be used for non-commercial research. These terms are not changed by this release. If you hold
-rights to any of this material and want it removed or changed, open an issue at https://github.com/mbzuai-nlp/ChemLab-Assets/issues and we will act on it.
+rights to any of this material and want it removed or changed, open an issue at https://github.com/mbzuai-nlp/ChemLab/issues and we will act on it.
 
 The files concerned are listed below with their sources.
 
@@ -462,8 +462,9 @@ specific commercial product, with a contract, geometry, grasp frames and interio
 * The safety signs and GHS pictograms on the storage furniture are public-domain images from Wikimedia Commons; each file's
   source page and licence are recorded in `assets/labware/_textures/signs/LICENCES.json`. Colours are RAL Classic
   approximations (values cited in the contracts).
-* `catalog.json` also lists 27 reused types from LabUtopia (MIT licence) and the Matterix simulation framework, marked
-  `external`. Their 3D files are not part of this release.
+* `catalog.json` also lists 27 reused types from LabUtopia (CC BY-NC 4.0) and the Matterix simulation framework, marked
+  `external`. Their 3D files are not in `assets/`. Since release 2.0.0 the training ground on Hugging Face holds some of
+  them, reshaped by us (last section of this file).
 
 
 ## Data added or updated in release 1.5.0
@@ -493,3 +494,82 @@ stated licence), the record carries a licence flag. Each line below summarises o
 * `assets/reactions/spectral_library/nmr.json` (updated in 1.5.0): 209 records; every record cites its source (see its source fields). Main sources: nmrshiftdb.nmr.uni-koeln.de.
 * `assets/reactions/spectral_library/uv_vis.json` (updated in 1.5.0): 209 records; every record cites its source (see its source fields). Main sources: see the file.
 * `assets/reactions/substances.json` (updated in 1.5.0): 239 records; every record cites its source (see its source fields). Main sources: pubchem.ncbi.nlm.nih.gov; gbiosciences.com.
+
+
+## Training ground added in release 2.0.0
+
+Release 2.0.0 adds the folder `training_ground/`: its code on GitHub, five labs on Hugging Face. What others made in it is
+listed, file by file or piece by piece, in the `NOTICE` of each half; the licence texts lie beside them in `licenses/`.
+
+* **LabUtopia** (https://github.com/Rui-li023/LabUtopia, CC BY-NC 4.0): benches, sinks, doors, shelves and cabinets of the
+  rooms, beakers and flasks, reshaped by us. They are in `training_ground/rooms/assets_ext/labutopia` and in
+  `training_ground/snapshot/matterix_root/source/matterix_assets/data/labutopia`.
+* **Matterix** and **Isaac Lab** (BSD-3-Clause): the lab framework, changed by us.
+* **NVIDIA SimReady** (CC BY 4.0), models from **Sketchfab** and **Amazon Berkeley Objects** (CC BY 4.0), **RoboWild**
+  (Apache-2.0), **Poly Haven** and **ambientCG** (CC0): furniture and other parts of the rooms, changed by us.
+* **Unitree** (BSD-3-Clause and Apache-2.0): the robots' descriptions and some drive values.
+* **X-Harness** (Apache-2.0): the frame in which a model's answers are run.
+* **veRL**, **Hugging Face transformers** and **SGLang** (Apache-2.0): some functions of the training code follow theirs.
+
+
+## Training ground for language agents added in release 2.0.0
+
+`chemlab/` is our own work (MIT). What others made in it:
+
+* **veRL** (https://github.com/volcengine/verl, Apache-2.0, Copyright 2023-2024 Bytedance Ltd. and/or its affiliates): the small patches in
+  `chemlab/training/patches/` change files of veRL and quote its lines; changed by us in 2026. They stay under Apache-2.0; its text lies
+  beside them.
+* **Matterix** (BSD-3-Clause, Copyright (c) 2022-2026, The Matterix Project Developers): `chemlab/chemlab/world/kinetics.py` follows its
+  reaction kinetics, rewritten by us for one container.
+* **molmass** by Christoph Gohlke (BSD-3-Clause): the isotope masses and abundances in `chemlab/chemlab/world/elements.py` were taken from
+  its table, which carries those of NIST.
+* **Discovery_of_column_chromatography** (https://github.com/woshixuhao/Discovery_of_column_chromatography, Apache-2.0): retention values
+  used by the flash chromatography.
+* Physical data in `chemlab/chemlab/world/` and `assets/reactions/` are single values from papers, handbooks and data sheets; the source,
+  or the word "assumption", stands in the comment or record beside them.
+
+
+## Labware added in release 2.0.0
+
+Release 2.0.0 adds 128 labware models to `assets/labware/` (now 203 kinds in `assets/labware/catalog.json`, 176 of them with 3D files here).
+Each new one is modelled on one specific commercial product. Dimensions, capacities and masses come from the makers'
+catalogues and data sheets (facts, cited per model in the `sources` of its contract). No maker's drawing, photo or text is
+reproduced. Product and company names identify the modelled product only.
+
+## Data added or updated in release 2.0.0
+
+Release 2.0.0 adds the tables of the material world (`material_properties.json`, `world_template_patches.json`,
+`world_vle_parameters.json`), extends the substance table from 239 to 305 substances and extends the spectral and template
+libraries. Every record in these files cites its source in its own source fields; where a source is not permissively licensed
+(CC BY-SA, CC BY-NC / NC-ND, publisher rights reserved or no stated licence), the record carries a licence flag. Each line
+below summarises one file.
+
+* `assets/labware/catalog.json` (updated in 2.0.0): 203 records; every record cites its source (see its source fields). Main sources: en.wikipedia.org; commons.wikimedia.org; dwk.com; biotage.com; labfriend.com.au; pineresearch.com. Licence notes found in the records: CC BY NC, PUBLIC DOMAIN.
+* `assets/reactions/antonpaar_abbematadvanced_refractive_library/templates.json` (updated in 2.0.0): 86 records; every record cites its source (see its source fields). Main sources: pubchem.ncbi.nlm.nih.gov; nlm.nih.gov.
+* `assets/reactions/hepatochem_photoredoxbox_absorption_library/templates.json` (updated in 2.0.0): 72 records; every record cites its source (see its source fields). Main sources: photochemcad.com; doi:10.1111/php.12860. Licence notes found in the records: COPYRIGHT, CC0.
+* `assets/reactions/ika_t25_dispersion_library/templates.json` (updated in 2.0.0): 79 records; every record cites its source (see its source fields). Main sources: webbook.nist.gov; doi:10.1063/1.1461829. Licence notes found in the records: CC0.
+* `assets/reactions/magritek_spinsolve80_nmr_library/templates.json` (updated in 2.0.0): 140 records; every record cites its source (see its source fields). Main sources: hmdb.ca; pubchem.ncbi.nlm.nih.gov; nmrshiftdb.nmr.uni-koeln.de; sourceforge.net; assets.thermofisher.com; doi:10.3390/molecules23092234; doi:10.1021/acsomega.8b01559; doi:10.1002/ptr.6097. Licence notes found in the records: NON COMMERCIAL.
+* `assets/reactions/material_properties.json` (added in 2.0.0): 83 records; every record cites its source (see its source fields). Main sources: pubchem.ncbi.nlm.nih.gov; webbook.nist.gov; archive.org; trc.nist.gov; raw.githubusercontent.com; doi:10.1021/ie50448a022; doi:10.1021/je60004a009; doi:10.6028/jres.035.009.
+* `assets/reactions/mt_mp70_thermal_library/templates.json` (updated in 2.0.0): 150 records; every record cites its source (see its source fields). Main sources: pubchem.ncbi.nlm.nih.gov; webbook.nist.gov; hmdb.ca; chemicalsafety.ilo.org; emhub1.energy.gov; eur-lex.europa.eu.
+* `assets/reactions/rigaku_miniflex600_xrd_library/templates.json` (updated in 2.0.0): 86 records; every record cites its source (see its source fields). Main sources: rruff.net; pubchem.ncbi.nlm.nih.gov; crystallography.net; doi:10.1007/s002690050246; doi:10.1107/s0108768103009017; doi:10.1103/physrevb.59.750; doi:10.1107/s0567740878005907. Licence notes found in the records: CC0.
+* `assets/reactions/sonics_vcx750_sonication_library/templates.json` (updated in 2.0.0): 79 records; every record cites its source (see its source fields). Main sources: webbook.nist.gov; doi:10.1063/1.1461829.
+* `assets/reactions/spectral_library/compounds.json` (updated in 2.0.0): 223 records; every record cites its source (see its source fields). Main sources: see the file.
+* `assets/reactions/spectral_library/fluorescence.json` (added in 2.0.0): 10 records; every record cites its source (see its source fields). Main sources: omlc.org; pmc.ncbi.nlm.nih.gov; doi:10.1021/ac062160k.
+* `assets/reactions/spectral_library/gc_retention.json` (updated in 2.0.0): 223 records; every record cites its source (see its source fields). Main sources: see the file.
+* `assets/reactions/spectral_library/hplc_uv.json` (updated in 2.0.0): 223 records; every record cites its source (see its source fields). Main sources: see the file.
+* `assets/reactions/spectral_library/ir_spectra.json` (updated in 2.0.0): 4 records; every record cites its source (see its source fields). Main sources: see the file.
+* `assets/reactions/spectral_library/ms_ei.json` (updated in 2.0.0): 223 records; every record cites its source (see its source fields). Main sources: see the file.
+* `assets/reactions/spectral_library/nmr.json` (updated in 2.0.0): 223 records; every record cites its source (see its source fields). Main sources: nmrshiftdb.nmr.uni-koeln.de; sourceforge.net; assets.thermofisher.com; stoltz2.caltech.edu; magritek.com; doi:10.3390/molecules23092234; doi:10.1021/acsomega.8b01559; doi:10.1002/ptr.6097. Licence notes found in the records: NON COMMERCIAL.
+* `assets/reactions/spectral_library/uv_vis.json` (updated in 2.0.0): 223 records; every record cites its source (see its source fields). Main sources: see the file.
+* `assets/reactions/substances.json` (updated in 2.0.0): 305 records; every record cites its source (see its source fields). Main sources: pubchem.ncbi.nlm.nih.gov; fishersci.co.uk; fao.org; carmeuse.com; gbiosciences.com; assets.fishersci.com; doi:10.1007/s13346-019-00699-y; doi:10.3390/pharmaceutics15030884.
+* `assets/reactions/thinky_are310s_mixing_library/templates.json` (updated in 2.0.0): 79 records; every record cites its source (see its source fields). Main sources: webbook.nist.gov; doi:10.1063/1.1461829.
+* `assets/reactions/world_template_patches.json` (added in 2.0.0): 12 records; every record cites its source (see its source fields). Main sources: srd.nist.gov; me.psu.edu; www3.epa.gov; spectroscopyonline.com; doi:10.1063/1.555572; doi:10.1246/bcsj.39.1837; doi:10.1021/acs.chemrev.1c00332; doi:10.3390/membranes16010025.
+* `assets/reactions/world_vle_parameters.json` (added in 2.0.0): 113 records; every record cites its source (see its source fields). Main sources: ddbst.com; raw.githubusercontent.com; en.wikipedia.org. Group interaction parameters: UNIFAC, published parameters (DDBST GmbH web page and the articles named there). Pair parameters: ChemSep interaction data as distributed with the DWSIM project. Azeotropes: tables of the Wikipedia article "Azeotrope tables" (CC BY-SA), values from Lange's Handbook and the CRC Handbook.
+
+
+## Pictures of the labs, release 2.0.0
+
+The pictures in `docs/media/labs/` (`media/labs/` on Hugging Face) and the headset picture in `docs/media/figs/` are our own renders. They show our models together with models
+by others: LabUtopia (CC BY-NC 4.0), CC BY 4.0, CC0 and Apache-2.0 models, the robot of Unitree Robotics (BSD-3-Clause), models from BlenderKit (https://www.blenderkit.com) under
+its Royalty Free licence, and three canisters from NVIDIA Omniverse content. Every one is named with its author in
+`docs/media/labs/CREDITS.md`. The BlenderKit Royalty Free and NVIDIA Omniverse files themselves are not part of this release.

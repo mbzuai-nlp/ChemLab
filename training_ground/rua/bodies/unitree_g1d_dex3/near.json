@@ -1,0 +1,757 @@
+{
+ "_doc": "Where this body's hand is when a later stage of a door, sash or valve verb or a pipetting begins (rua/host2/labtask/nearstart.py, training only), from hands-on solutions that were judged OK (a record of the project). In the action frame of the body standing at `base` (u, v) of the part's station (null: at the walk's own place): xyz = the palm grasp point (or the named finger's tip), ypr, back = the way it came from; way = the free way off, when that is another one; search_m = how far back along `back` the first free place is looked for.",
+ "body": "unitree_g1d_dex3",
+ "parts": [
+  {
+   "class": "door",
+   "unit": "flammables_cabinet",
+   "to": "open",
+   "base": [
+    0.1,
+    0.35
+   ],
+   "hand": "left",
+   "xyz": [
+    0.639,
+    0.148,
+    1.0
+   ],
+   "ypr": [
+    0,
+    0,
+    -90
+   ],
+   "back": [
+    0,
+    1,
+    0
+   ],
+   "search_m": [
+    0.0,
+    0.01,
+    0.02,
+    0.035,
+    0.05
+   ],
+   "shape": "hook",
+   "from": "flammables_open_hook: bent fingers behind the bar, before the turn"
+  },
+  {
+   "class": "door",
+   "unit": "acids_cabinet",
+   "to": "open",
+   "base": [
+    0.0,
+    0.42
+   ],
+   "hand": "left",
+   "xyz": [
+    0.677,
+    0.105,
+    1.0
+   ],
+   "ypr": [
+    0,
+    0,
+    -90
+   ],
+   "back": [
+    0,
+    1,
+    0
+   ],
+   "search_m": [
+    0.0,
+    0.01,
+    0.02,
+    0.035,
+    0.05
+   ],
+   "shape": "hook",
+   "from": "acids_open_hook"
+  },
+  {
+   "class": "door",
+   "unit": "gas_cabinet_flammable",
+   "to": "open",
+   "base": [
+    0.0,
+    0.44
+   ],
+   "hand": "left",
+   "xyz": [
+    0.7295,
+    0.068,
+    1.0
+   ],
+   "ypr": [
+    0,
+    0,
+    -90
+   ],
+   "back": [
+    0,
+    1,
+    0
+   ],
+   "search_m": [
+    0.0,
+    0.01,
+    0.02,
+    0.035,
+    0.05
+   ],
+   "shape": "hook",
+   "from": "gas_open_hook"
+  },
+  {
+   "class": "door",
+   "unit": "fridge_4c",
+   "to": "open",
+   "base": [
+    -0.31,
+    0.36
+   ],
+   "hand": "right",
+   "xyz": [
+    0.6507,
+    -0.0945,
+    1.05
+   ],
+   "ypr": [
+    0,
+    0,
+    90
+   ],
+   "back": [
+    0,
+    -1,
+    0
+   ],
+   "search_m": [
+    0.0,
+    0.01,
+    0.02,
+    0.035,
+    0.05
+   ],
+   "shape": "hook",
+   "from": "fridge_open_hook"
+  },
+  {
+   "class": "door",
+   "unit": "flammables_cabinet",
+   "to": "shut",
+   "base": [
+    -0.17,
+    0.46
+   ],
+   "hand": "left",
+   "xyz": [
+    0.3797,
+    0.447,
+    1.0
+   ],
+   "ypr": [
+    0,
+    0,
+    -90
+   ],
+   "back": [
+    -1,
+    0,
+    0
+   ],
+   "search_m": [
+    0.0,
+    0.02,
+    0.04,
+    0.06,
+    0.08,
+    0.1,
+    0.12,
+    0.15
+   ],
+   "shape": "open",
+   "from": "flammables_close_hook: beside the leaf's outer side, before the push"
+  },
+  {
+   "class": "door",
+   "unit": "acids_cabinet",
+   "to": "shut",
+   "base": [
+    -0.27,
+    0.53
+   ],
+   "hand": "left",
+   "xyz": [
+    0.4102,
+    0.4635,
+    1.0
+   ],
+   "ypr": [
+    0,
+    0,
+    -90
+   ],
+   "back": [
+    -1,
+    0,
+    0
+   ],
+   "search_m": [
+    0.0,
+    0.02,
+    0.04,
+    0.06,
+    0.08,
+    0.1,
+    0.12,
+    0.15
+   ],
+   "shape": "open",
+   "from": "acids_close_hook"
+  },
+  {
+   "class": "door",
+   "unit": "gas_cabinet_flammable",
+   "to": "shut",
+   "base": [
+    -0.27,
+    0.56
+   ],
+   "hand": "left",
+   "xyz": [
+    0.4457,
+    0.45,
+    1.0
+   ],
+   "ypr": [
+    0,
+    0,
+    -90
+   ],
+   "back": [
+    -1,
+    0,
+    0
+   ],
+   "search_m": [
+    0.0,
+    0.02,
+    0.04,
+    0.06,
+    0.08,
+    0.1,
+    0.12,
+    0.15
+   ],
+   "shape": "open",
+   "from": "gas_close_hook"
+  },
+  {
+   "class": "door",
+   "unit": "fridge_4c",
+   "to": "shut",
+   "base": [
+    0.05,
+    0.5
+   ],
+   "hand": "right",
+   "xyz": [
+    0.4857,
+    -0.4815,
+    1.05
+   ],
+   "ypr": [
+    0,
+    0,
+    90
+   ],
+   "back": [
+    -1,
+    0,
+    0
+   ],
+   "search_m": [
+    0.0,
+    0.02,
+    0.04,
+    0.06,
+    0.08,
+    0.1,
+    0.12,
+    0.15
+   ],
+   "shape": "open",
+   "from": "fridge_close_hook"
+  },
+  {
+   "class": "door",
+   "unit": "agilent_gc8890b",
+   "to": "open",
+   "base": [
+    0.0,
+    0.3
+   ],
+   "hand": "right",
+   "xyz": [
+    0.637,
+    -0.107,
+    0.923
+   ],
+   "ypr": [
+    0,
+    0,
+    90
+   ],
+   "back": [
+    -1,
+    0,
+    0
+   ],
+   "search_m": [
+    0.03,
+    0.035,
+    0.045
+   ],
+   "tip": "middle",
+   "from": "oven_open_hook: the middle finger before the latch button"
+  },
+  {
+   "class": "door",
+   "unit": "agilent_gc8890b",
+   "to": "shut",
+   "base": [
+    0.0,
+    0.3
+   ],
+   "hand": "left",
+   "xyz": [
+    0.363,
+    0.003,
+    1.1
+   ],
+   "ypr": [
+    0,
+    0,
+    -90
+   ],
+   "back": [
+    0,
+    1,
+    0
+   ],
+   "search_m": [
+    0.02,
+    0.04,
+    0.06,
+    0.08,
+    0.1,
+    0.12,
+    0.14,
+    0.16,
+    0.18,
+    0.2,
+    0.22,
+    0.24,
+    0.26,
+    0.28,
+    0.3,
+    0.32
+   ],
+   "shape": "open",
+   "from": "oven_close_hook: beside the leaf's outer side"
+  },
+  {
+   "class": "door",
+   "unit": "esco_efa5uduvw",
+   "to": "open",
+   "base": [
+    0.0,
+    0.3
+   ],
+   "hand": "right",
+   "xyz": [
+    0.5345,
+    -0.15,
+    0.905
+   ],
+   "ypr": [
+    0,
+    -45,
+    180
+   ],
+   "back": [
+    -0.83,
+    0,
+    -0.56
+   ],
+   "search_m": [
+    0.0,
+    0.01,
+    0.02,
+    0.035,
+    0.05
+   ],
+   "shape": "open",
+   "from": "sash_up: fingertips under the grip ledge"
+  },
+  {
+   "class": "door",
+   "unit": "esco_efa5uduvw",
+   "to": "shut",
+   "base": [
+    0.0,
+    0.3
+   ],
+   "hand": "right",
+   "xyz": [
+    0.575,
+    -0.15,
+    1.46
+   ],
+   "ypr": [
+    0,
+    45,
+    0
+   ],
+   "back": [
+    0,
+    0,
+    1
+   ],
+   "search_m": [
+    0.05,
+    0.055,
+    0.06,
+    0.065,
+    0.07,
+    0.08,
+    0.09,
+    0.1,
+    0.12
+   ],
+   "shape": "open",
+   "from": "sash_down: fingertips above the raised ledge",
+   "way": [
+    -1,
+    0,
+    0.2
+   ]
+  },
+  {
+   "class": "valve",
+   "unit": "cyl_h2_1",
+   "to": "close",
+   "base": [
+    -0.25,
+    0.02
+   ],
+   "hand": "right",
+   "xyz": [
+    0.6280715,
+    0.1376886,
+    1.7295
+   ],
+   "ypr": [
+    38,
+    0,
+    90
+   ],
+   "back": [
+    -0.788,
+    -0.616,
+    0
+   ],
+   "search_m": [
+    0.0,
+    0.01,
+    0.02,
+    0.035,
+    0.05
+   ],
+   "fingers": {
+    "right_hand_thumb_0_joint": -1.0,
+    "right_hand_thumb_1_joint": -1.0,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.0,
+    "right_hand_index_1_joint": 0.0,
+    "right_hand_middle_0_joint": 0.0,
+    "right_hand_middle_1_joint": 0.0
+   },
+   "from": "valve_close_rim: a straight finger along the rim"
+  }
+ ],
+ "_tools": "A hand round a tool that stands in its stand, relative to the tool's own frame (same words as `parts`); kind of tool = its scene name without the station.",
+ "tools": {
+  "tool_pipette10": [
+   {
+    "id": "tool_pipette10_left",
+    "hand": "left",
+    "xyz": [
+     -0.0172,
+     0.0777,
+     0.19
+    ],
+    "ypr": [
+     -180.0,
+     0,
+     90
+    ],
+    "back": [
+     -0.0,
+     1.0,
+     0.0
+    ],
+    "shape": "pinch",
+    "value": -0.0453,
+    "from": "dev_picks/evidence/pip_k181_bottle_vial_2ml_final_rule.json",
+    "close": -0.873,
+    "up_m": 0.006,
+    "out": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "out_m": 0.06
+   },
+   {
+    "id": "tool_pipette10_left",
+    "hand": "left",
+    "xyz": [
+     -0.0524,
+     0.0598,
+     0.323
+    ],
+    "ypr": [
+     -155.0,
+     0,
+     90
+    ],
+    "back": [
+     -0.423,
+     0.906,
+     0.0
+    ],
+    "shape": "pinch",
+    "value": 0.0342,
+    "from": "dev_picks/evidence/pip_k139_hexane_vial_2ml_2.json",
+    "close": -1.0,
+    "up_m": 0.021,
+    "out": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "out_m": 0.065
+   },
+   {
+    "id": "tool_pipette10_right",
+    "hand": "right",
+    "xyz": [
+     0.0172,
+     0.0777,
+     0.19
+    ],
+    "ypr": [
+     0.0,
+     0,
+     -90
+    ],
+    "back": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "shape": "pinch",
+    "value": -0.0453,
+    "from": "the other hand: mirrored in the pipette's plane x = 0 from dev_picks/evidence/pip_k181_bottle_vial_2ml_final_rule.json",
+    "close": -0.873,
+    "up_m": 0.006,
+    "out": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "out_m": 0.06
+   },
+   {
+    "id": "tool_pipette10_right",
+    "hand": "right",
+    "xyz": [
+     0.0524,
+     0.0598,
+     0.323
+    ],
+    "ypr": [
+     -25.0,
+     0,
+     -90
+    ],
+    "back": [
+     0.423,
+     0.906,
+     0.0
+    ],
+    "shape": "pinch",
+    "value": 0.0342,
+    "from": "the other hand: mirrored in the pipette's plane x = 0 from dev_picks/evidence/pip_k139_hexane_vial_2ml_2.json",
+    "close": -1.0,
+    "up_m": 0.021,
+    "out": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "out_m": 0.065
+   }
+  ],
+  "tool_pipette": [
+   {
+    "id": "tool_pipette_right",
+    "hand": "right",
+    "xyz": [
+     0.0409,
+     0.0677,
+     0.205
+    ],
+    "ypr": [
+     -15.0,
+     0,
+     -90
+    ],
+    "back": [
+     0.259,
+     0.966,
+     0.0
+    ],
+    "shape": "pinch",
+    "value": 0.0342,
+    "from": "dev_picks/evidence/pip_k37_h2so4.json",
+    "close": -1.0,
+    "up_m": 0.021,
+    "out": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "out_m": 0.065
+   },
+   {
+    "id": "tool_pipette_left",
+    "hand": "left",
+    "xyz": [
+     -0.0521,
+     0.0596,
+     0.205
+    ],
+    "ypr": [
+     -155.0,
+     0,
+     90
+    ],
+    "back": [
+     -0.423,
+     0.906,
+     0.0
+    ],
+    "shape": "pinch",
+    "value": 0.0342,
+    "from": "dev_picks/evidence/pip_k140_standard_vial_2ml_2.json",
+    "close": -1.0,
+    "up_m": 0.021,
+    "out": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "out_m": 0.065
+   }
+  ],
+  "tool_spatula": [
+   {
+    "id": "tool_spatula_left",
+    "hand": "left",
+    "xyz": [
+     0.139,
+     0.0259,
+     -0.0148
+    ],
+    "ypr": [
+     -123.8,
+     82.8,
+     -123.6
+    ],
+    "back": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "shape": "nip",
+    "value": 0.5,
+    "close": -1.0,
+    "turns": [
+     0
+    ],
+    "from": "a record of the project"
+   }
+  ],
+  "tool_longspatula": [
+   {
+    "id": "tool_longspatula_right",
+    "hand": "right",
+    "xyz": [
+     0.1316,
+     -0.0275,
+     -0.0085
+    ],
+    "ypr": [
+     180.0,
+     89.0,
+     180.0
+    ],
+    "back": [
+     1.0,
+     -0.0,
+     -0.0
+    ],
+    "shape": "nip",
+    "value": 0.5,
+    "close": -1.0,
+    "turns": [
+     0
+    ],
+    "from": "a record of the project"
+   }
+  ],
+  "tool_microspatula": [
+   {
+    "id": "tool_microspatula_right",
+    "hand": "right",
+    "xyz": [
+     0.1305,
+     -0.0275,
+     -0.0125
+    ],
+    "ypr": [
+     -179.9,
+     86.0,
+     -179.9
+    ],
+    "back": [
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "shape": "nip",
+    "value": 0.5,
+    "close": -1.0,
+    "turns": [
+     0
+    ],
+    "from": "a record of the project"
+   }
+  ]
+ }
+}

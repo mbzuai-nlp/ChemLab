@@ -183,7 +183,10 @@ class GamryTemplateTests(unittest.TestCase):
         res = self.ok("electrochem.template_cv", {"e_start_v": 1.1, "e_vertex_v": 0.45, "scan_rate_v_s": 0.1})
         self.assertTrue(matches(gt.CV_OUTPUT, res))
         expected = gt.randles_sevcik(1, 7.07e-6, 1.0, d_fe2, 0.1, 298.15)
-        self.assertAlmostEqual(res["randles_sevcik_peak_current_a"], -expected, delta=1e-12)
+        self.assertIsNone(res["randles_sevcik_peak_current_a"])     # 1.1.3: the analytic value (hidden concentration) is evaluator-only
+        judged = self.ok("electrochem.template_cv", {"e_start_v": 1.1, "e_vertex_v": 0.45, "scan_rate_v_s": 0.1}, session=self.judge)
+        self.assertAlmostEqual(judged["randles_sevcik_peak_current_a"], -expected, delta=1e-12)
+        self.assertAlmostEqual(judged["truth"]["randles_sevcik_peak_current_a"], -expected, delta=1e-12)
         self.assertAlmostEqual(res["cathodic_peak"]["current_a"] / -expected, 1.0, delta=0.01)
         self.assertAlmostEqual(res["cathodic_peak"]["potential_v"] - 0.771, -1.109 * RT_F, delta=0.0015)
         self.assertAlmostEqual(res["peak_separation_v"], 2.218 * RT_F, delta=0.003)
@@ -220,7 +223,7 @@ class GamryTemplateTests(unittest.TestCase):
         self.assertIn("missing", res["evidence"]["diffusion_coefficient"])
         self.host.host_load_template_cell("g_a", self.cell(couple_id="redox_fecn6m3_to_fecn6m4",
                                                            diffusion_override_m2_s={"oxidant": 7.6e-10, "reductant": 6.3e-10}))
-        res = self.ok("electrochem.template_cv", {"e_start_v": 0.8, "e_vertex_v": 0.0, "scan_rate_v_s": 0.1})
+        res = self.ok("electrochem.template_cv", {"e_start_v": 0.8, "e_vertex_v": 0.0, "scan_rate_v_s": 0.1}, session=self.judge)
         self.assertAlmostEqual(res["cathodic_peak"]["current_a"] / res["randles_sevcik_peak_current_a"], 1.0, delta=0.01)
         self.assertEqual(res["evidence"]["diffusion_coefficient"], "host_assumption")
         # E1/2 shifts by (RT/nF) ln sqrt(D_R/D_O)
@@ -607,6 +610,28 @@ class MetrohmOmnisTemplateTests(unittest.TestCase):
         report = self.ok("titration.template_report")
         self.assertFalse(report["template_backed"])
         self.assertTrue(report["synthetic"])
+
+    def test_round5_true_titrant_apart_from_the_declared_one(self):
+        """1.1.1: the curve follows the host's true titrant; the content uses the declared one (a wrong
+        declaration gives a wrong content); None restores the old behaviour."""
+        self.host.host_set_titrant("o_a", 95.0, evidence="test: aged 0.1 mol/L NaOH")
+        curve = self.titrate({"components": [{"substance_id": "acetic_acid", "amount_mol": 0.001}], "volume_m3": 2.5e-5,
+                              "titrant_id": "titrant_sodium_hydroxide"}, concentration=100.0, maximum=1.8e-5)
+        self.assertEqual(curve["status"], "completed")
+        self.assertAlmostEqual(curve["endpoint_volume_m3"], 1e-3 / 95.0, delta=0.02e-5)
+        content = self.ok("titration.calculate_content", sample_volume_m3=2.5e-5, stoichiometric_ratio=1)
+        self.assertAlmostEqual(content["content_mol_m3"], 1e-3 / 95.0 * 100.0 / 2.5e-5, delta=0.3)     # ~42.1, not the true 40
+        judged = self.ok("titration.template_report", session=self.judge)
+        self.assertEqual(judged["truth"]["titrant_in_cylinder_mol_m3"], 95.0)
+        self.assertNotIn("95", json.dumps(self.ok("titration.template_report")))
+        self.setUp()
+        self.host.host_set_titrant("o_a", 95.0)
+        self.host.host_set_titrant("o_a", None)
+        curve = self.titrate({"components": [{"substance_id": "acetic_acid", "amount_mol": 0.001}], "volume_m3": 2.5e-5,
+                              "titrant_id": "titrant_sodium_hydroxide"})
+        self.assertAlmostEqual(curve["endpoint_volume_m3"], 1.0e-5, delta=0.02e-5)
+        with self.assertRaises(ValueError):
+            self.host.host_set_titrant("o_a", -1.0)
 
 
 

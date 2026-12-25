@@ -47,6 +47,7 @@ import numpy as np
 
 ASSET_TYPE_ID = 'instrument.rigaku_xtalabsynergy'
 PROTOCOL_VERSION = '1.0.0'
+ASSET_VERSION = '1.0.3'   # 1.0.3 (2026-11-02): main door hinge damping 13.7 N.m.s/rad (URDF / Matterix scene only);  1.0.2 (2026-11-01, E2 handle round): door_right_handle added (geometry only);  1.0.1 (2026-10-27, fix, G4): strategy.calculate reports the Laue class / crystal system of the intensities
 CATALOG_ID = 'CHEM-161'
 SLUG = 'rigaku_xtalabsynergy'
 INSTANCE_ID = 'rigaku_xtalabsynergy_01'
@@ -1686,6 +1687,21 @@ def conventional_cell(A_red, ops):
     return A_red @ P, P.astype(int), system, cen
 
 
+def laue_label(A_red, laue):
+    """(Laue class symbol, crystal system) of a Laue group given as operations in the reduced basis (the names processing.reduce uses); (None, None)
+    when it has no conventional cell within the tolerance.  1.0.1 (2026-10-27, fix, G4)."""
+    try:
+        _, _, system, _ = conventional_cell(A_red, laue)
+    except ConventionalCellError:
+        return None, None
+    proper = [M for M in laue if round(np.linalg.det(M)) > 0]
+    has6 = any(rotation_order(M)[0] == 6 for M in proper)
+    name = {('triclinic', 1): '-1', ('monoclinic', 2): '2/m', ('orthorhombic', 4): 'mmm', ('tetragonal', 4): '4/m', ('tetragonal', 8): '4/mmm',
+            ('hexagonal', 3): '-3', ('hexagonal', 6): '6/m' if has6 else '-3m', ('hexagonal', 12): '6/mmm', ('cubic', 12): 'm-3',
+            ('cubic', 24): 'm-3m'}.get((system, len(proper)))
+    return name, system
+
+
 def canonical_keys(H, ops_T):
     """Canonical key of each reflection under the Laue group (ops_T: matrices acting on the indices, h' = W h; Friedel included)."""
     imgs = np.einsum('gij,nj->ngi', np.concatenate([ops_T, -ops_T]), H)
@@ -2432,16 +2448,21 @@ cap('strategy.calculate', obj(dict(record_id=TEXT, resolution_m=basis(number('m'
                                    redundancy=basis(ref(number('1', 1.0, 12.0), '目标冗余度'), ENG_LIMIT + '1–12'),
                                    exposure_low_s=RUN['properties']['exposure_s'], exposure_high_s=RUN['properties']['exposure_s'], frame_width_rad=FRAME_WIDTH,
                                    distance_m=POSE_IN['properties']['distance_m'])),
-    obj(dict(record_id=TEXT, runs=INT, predicted_completeness=number('1'), predicted_redundancy=number('1'), collection_time_s=number('s'))),
+    obj(dict(record_id=TEXT, runs=INT, predicted_completeness=number('1'), predicted_redundancy=number('1'), collection_time_s=number('s'),
+             laue_class=nullable(TEXT), crystal_system=nullable(TEXT))),
     dict(record_id='idx_0001', resolution_m=0.84e-10, completeness=1.0, redundancy=4.0, exposure_low_s=0.5, exposure_high_s=2.0, frame_width_rad=0.5 * DEG, distance_m=0.045),
     ['detector', 'omega_table', 'kappa_block', 'theta_arm'],
     'CrysAlisPro策略：用指标化记录的取向与劳厄群（对指标化所用记录——预实验或数据集——的强度做劳厄检验，赝对称或缺面晶格取较低者；该记录可积分的观测少于20个时以晶格对称为上限），在各θ、κ、φ设置下取碰撞模型允许的ω区间，'
     '只计完整记录的反射（离扫描两端≥2倍摇摆宽度），贪心选段直到达到目标分辨率下的完整度与冗余度；高角段曝光长'
-    '（用户说明：高角是低角的4倍）；写一条strategy记录', 'agent', 'analysis')
+    '（用户说明：高角是低角的4倍）；写一条strategy记录；结果给出所用劳厄群laue_class与其晶系crystal_system（1.0.1起；用户说明p.14：策略可按样品的劳厄群采集），'
+    '以晶格对称为上限时（可积分观测不足）给出度量晶格的劳厄群', 'agent', 'analysis')
 cap('processing.index', obj(dict(record_id=TEXT, threshold_i_sigma=basis(ref(number('1', 2.0, 100.0), '找峰阈值I/σ'), ENG_LIMIT + '2–100（常用5）'))),
     obj(dict(record_id=TEXT, indexed=BOOL, cell=nullable(CELL), indexation_ratio=nullable(number('1')), crystal_system=nullable(TEXT), centring=nullable(TEXT), peaks=INT)),
     dict(record_id='pre_0001', threshold_i_sigma=5.0), ['detector'],
-    '找峰（I/σ阈值）与指标化：一维FFT法找晶格、UB最小二乘、Niggli约化、晶格度量对称与常规晶胞；写一条indexing记录（失败时记录原因：峰太少、无晶格、指标化比例低）', 'agent', 'analysis')
+    '找峰（I/σ阈值）与指标化：一维FFT法找晶格、UB最小二乘、Niggli约化、晶格度量对称与常规晶胞；写一条indexing记录（失败时记录原因：峰太少、无晶格、指标化比例低）。'
+    'crystal_system与centring是晶格的度量对称（只由晶胞几何决定，如CrysAlisPro预实验给出的Bravais格子）：赝对称晶胞（如单斜a≈c的阿司匹林I型，'
+    'COD 4506597：11.268/6.5498/11.2646 Å、β 95.93°，度量上近C心正交）在此显示较高的晶格对称；劳厄群与晶系由强度决定：strategy.calculate给出预实验强度的劳厄群，'
+    'processing.reduce给出最终劳厄群与空间群（阿司匹林：2/m、P 1 21/c 1）。用户说明p.13–14：Lattice wizard可把正交设置改为单斜设置；p.18：数据还原时检查劳厄群', 'agent', 'analysis')
 cap('processing.reduce', obj(dict(record_id=TEXT, index_record_id=nullable(TEXT))),
     obj(dict(record_id=TEXT, laue_class=nullable(TEXT), space_group=nullable(TEXT), space_group_ambiguous=BOOL, completeness=nullable(number('1')),
              r_int=nullable(number('1')), resolution_m=nullable(number('m')))), dict(record_id='ds_0001', index_record_id=None), ['detector'],
@@ -3728,6 +3749,7 @@ class RigakuXtalabsynergyRuntime:
                         Iq, Sq = Iq1, Sq1
                 laue_ops, _ = laue_test(Hq, Iq, Sq, it['ops'])               # pseudo-symmetric or merohedral lattices: the lower Laue class
                 laue_from = 'Laue test of the ' + parent['kind'].replace('_', '-') + ' intensities'
+        laue_class, laue_system = laue_label(it['A_red'], laue_ops)          # 1.0.1 (G4): the Laue group the strategy uses, by name
         ops_idx = [np.round(np.linalg.inv(M).T).astype(int) for M in laue_ops]
         eta = idx['data']['result'].get('mosaicity_estimate_rad') or 0.5 * DEG                # measured mosaicity of the indexing (else 0.5 deg)
         sig_m = math.hypot(eta / 2.3548, self.divergence / 2.3548)
@@ -3736,12 +3758,13 @@ class RigakuXtalabsynergyRuntime:
         runs_public = [dict(omega_start_rad=float(r['omega_start']), omega_end_rad=float(r['omega_start'] + r['frames'] * frame_width_rad), kappa_rad=float(r['kappa']),
                             phi_rad=float(r['phi']), theta_rad=float(r['theta']), distance_m=float(r['distance']), exposure_s=float(r['exposure_s'])) for r in plan['runs']]
         res = dict(runs=runs_public, predicted_completeness=plan['predicted_completeness'], predicted_redundancy=plan['predicted_redundancy'],
-                   unique_reflections=plan['unique_reflections'], collection_time_s=plan['collection_time_s'], laue_order_assumed=len(laue_ops), laue_from=laue_from)
+                   unique_reflections=plan['unique_reflections'], collection_time_s=plan['collection_time_s'], laue_order_assumed=len(laue_ops), laue_from=laue_from,
+                   laue_class=laue_class, crystal_system=laue_system)
         rec = self._new_record('stg', 'strategy', [record_id], dict(resolution_m=resolution_m, completeness=completeness, redundancy=redundancy,
                                                                      frame_width_rad=frame_width_rad, distance_m=distance_m), res, {})
         rec['data']['runs_public'] = runs_public
         return dict(record_id=rec['record_id'], runs=len(runs_public), predicted_completeness=res['predicted_completeness'],
-                    predicted_redundancy=res['predicted_redundancy'], collection_time_s=res['collection_time_s'])
+                    predicted_redundancy=res['predicted_redundancy'], collection_time_s=res['collection_time_s'], laue_class=laue_class, crystal_system=laue_system)
 
     # ---------------------------------------------------------------- frames and results
     def _cmd_frame_read(self, record_id, run_index, frame_index, binning, region_px):
@@ -4071,7 +4094,7 @@ class RigakuXtalabsynergySession:
                 c['execution']['completion_state_ids'] = [x for x in c['execution']['completion_state_ids'] if x in slots]
             for m in meta['mechanisms'].values():
                 m['state_ids'] = [x for x in m['state_ids'] if x in slots]
-        return dict(protocol_version=PROTOCOL_VERSION, asset_type_id=ASSET_TYPE_ID, asset_version='1.0.0', capabilities=caps, state_slots=slots)
+        return dict(protocol_version=PROTOCOL_VERSION, asset_type_id=ASSET_TYPE_ID, asset_version=ASSET_VERSION, capabilities=caps, state_slots=slots)
 
     def _foreign(self, object_id):
         owner = self._host._owners.get(object_id)

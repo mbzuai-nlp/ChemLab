@@ -531,7 +531,7 @@ class TesterBase(ClassAdapter):
                              'max': Opt('with --wait: the longest wait (default 1 h)', kind='duration', metavar='TIME')},
                     preconditions=['set point within the contract range', 'the member\'s own conditions'],
                     errors=['OUT_OF_RANGE (usage)', 'NOT_REACHED (refused, with --wait)', 'member codes (refused)'],
-                    example='chemlab run INST set-temp 250C --wait', reference=ref)
+                    example='chemlab run INST set-temp 190C --wait', reference=ref)
 
     def run_verbs(self, ref, result_summary):
         return {

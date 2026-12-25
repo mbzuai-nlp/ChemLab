@@ -50,4 +50,29 @@ class TestCpc(unittest.TestCase):
   h=configured(duration_s=1000,collection_end_s=1000,fraction_volume_m3=1e-6);h.invoke('acquisition.start');h.step(1100);self.assertEqual(h.fault,'COLLECTOR_FULL');self.assertEqual(len(h.fractions),192);self.assertLedger(h)
  def test_14_step_only_clock(self):
   h=configured();before=h.time_s;h.invoke('cpc.measure');h.read();h.describe();self.assertEqual(h.time_s,before);h.step(0);self.assertEqual(h.time_s,before)
+class FixRoundI(unittest.TestCase):
+ # fix (2026-10-27, pilotH): the Loading / Elution Speed presets are readable as text (user guide LT309176-02 PDF p.27, p.17)
+ def test_speed_presets_slot(self):
+  import math
+  h=GilsonCpc250Runtime();p=h.read('agent')['rotor.speed_presets']
+  self.assertAlmostEqual(p['loading']['speed_rad_s']*30/math.pi,500.);self.assertAlmostEqual(p['elution']['speed_rad_s']*30/math.pi,1600.)
+  self.assertAlmostEqual(p['loading']['acceleration_m_s2']/9.80665,19.);self.assertAlmostEqual(p['elution']['acceleration_m_s2']/9.80665,195.)
+  m=export_gilson_cpc250_contract_metadata()['state_slots']['rotor.speed_presets'];self.assertEqual(m['visibility'],'agent')
+  self.assertIn('500 rpm',PANEL_SPEC['inputs']['key_loading']['name']);self.assertIn('1600 rpm',PANEL_SPEC['inputs']['key_elution']['name'])
+class FixRound5World(unittest.TestCase):
+ """1.2.2 (2026-10-28): host_reset_run - after a run the trusted host takes the fractions away and re-equilibrates the
+ column; a new method and sample (and run) can follow (sample.configure was once per runtime, a finished run refused every start)."""
+ def test_reset_after_a_run_allows_a_new_method_sample_and_run(self):
+  h=configured(duration_s=600,collection_end_s=600);h.invoke('acquisition.start')
+  with self.assertRaises(ActionRejected):h.step(1);h.host_reset_run()                 # not while it runs
+  h.step(700);self.assertEqual(h.phase,'succeeded')
+  initial=sum(x['mass_kg'] for x in h.sample['solutes'])
+  out=h.host_reset_run()
+  got=sum(sum(f['solute_masses_kg']) for f in out['fractions'])+sum(out['waste_solute_masses_kg'])+sum(out['column_solute_masses_kg'])+sum(out['loop_solute_masses_kg'])
+  self.assertAlmostEqual(got,initial,places=12)                                       # the inventory handed back is the whole sample
+  self.assertEqual((h.phase,h.stage,h.sample,h.fractions),('idle','standby',None,[]))
+  h.invoke('method.configure',**dict(METHOD_EXAMPLE,duration_s=300.,collection_end_s=300.))
+  h.invoke('sample.configure',**dict(SAMPLE_EXAMPLE,sample_id='second'));h.invoke('acquisition.start');h.step(400)
+  self.assertEqual(h.phase,'succeeded');self.assertGreater(len(h.fractions),0)
+  self.assertEqual(ASSET_VERSION,'1.2.2')
 if __name__=='__main__':unittest.main()

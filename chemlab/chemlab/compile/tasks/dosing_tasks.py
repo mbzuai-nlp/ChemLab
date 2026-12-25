@@ -38,6 +38,7 @@ def dosed_ok(target_kg, rel=0.011):
 def c_dose_report(c):
     dosed_ok(2e-05)(c)
     c.near('dosed.txt = the dosed quantity in mg (±0.02 mg)', c.number_file('dosed.txt'), (c.ev(Q).get('truth.actual_dosed_kg') or 0) * 1e6, 0.02)
+    c.near('tolerance 1 % (0.2 mg)', c.ev(Q).get('dosing.tolerance_kg'), 2e-07, 1e-12)
 
 
 def c_tolerance_sample(c):
@@ -57,9 +58,11 @@ def c_aborted(c):
     e = c.ev(Q)
     c.equal('the dosing was aborted', e.get('dosing.status'), 'cancelled')
     act = e.get('truth.actual_dosed_kg') or 0
-    c.add('it ran about a minute before the stop (15-60 mg dosed at 0.5 mg/s)', 1.5e-05 <= act <= 6e-05, act)
+    # 30-100 s at the dosing world's 14.1 mg/s (1 g / 71 s, brochure p.5: was 15-60 mg at 0.5 mg/s)
+    c.add('it ran about a minute before the stop (0.42-1.41 g dosed at 14.1 mg/s)', 4.2e-04 <= act <= 1.41e-03, act)
     t = c.work_file('abort.json') or ''
     c.add('abort.json saved with the partial result', '"status": "cancelled"' in t or '"cancelled"' in t, t[:120])
+    c.near('the dosing aimed at 1500 mg', e.get('dosing.target_mass_kg'), 1.5e-03, 1e-12)
 
 
 def c_busy_recovered(c):
@@ -87,7 +90,7 @@ fi'''
 GOLD_TOL = r'''chemlab run mt_quantos_q2_xpe206dr dose 5mg --tolerance 0.1mg --sample-id S-17 --wait
 chemlab run mt_quantos_q2_xpe206dr result --save-to dose.json'''
 
-GOLD_ABORT = r'''job=$(chemlab run mt_quantos_q2_xpe206dr dose 500mg --json | jq -r .job)
+GOLD_ABORT = r'''job=$(chemlab run mt_quantos_q2_xpe206dr dose 1500mg --json | jq -r .job)
 chemlab wait 60
 chemlab run mt_quantos_q2_xpe206dr stop
 chemlab run mt_quantos_q2_xpe206dr result --save-to abort.json'''
@@ -121,7 +124,7 @@ TASKS = [
      'gold': GOLD_TOL},
     {'id': 'd04_abort_after_a_minute', 'kind': 'long action (job) + stop + partial result', 'instruments': [Q], 'config': cfg_plus(),
      'check': c_aborted,
-     'instruction': 'Start dosing 500 mg into the vial of the Quantos dosing system (mt_quantos_q2_xpe206dr), let it run for about one '
+     'instruction': 'Start dosing 1500 mg into the vial of the Quantos dosing system (mt_quantos_q2_xpe206dr), let it run for about one '
                     'minute, then abort it and save the (partial) dosing result into abort.json.',
      'gold': GOLD_ABORT},
     {'id': 'd05_recover_left_running', 'kind': 'recovery: another user\'s dosing is running (BUSY, wait)', 'instruments': [Q],

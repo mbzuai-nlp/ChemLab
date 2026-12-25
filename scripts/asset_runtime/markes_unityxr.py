@@ -1,7 +1,11 @@
-"""CHEM-112 UNITY-xr finite thermal desorption, trap and split recollection."""
+"""CHEM-112 UNITY-xr finite thermal desorption, trap and split recollection.
+
+1.0.1 (2026-10-28, material world fix round fixR5): an empty (clean or conditioned) tube can be loaded - sample.load takes 0 species -
+so tube blanks (sequence Sample Type "blank", user manual QUI-1119 6.1.3 p.45; carry-over checks, sec. 5.11.3) and the conditioning of
+new tubes (Tube Conditioning mode, sec. 5.11.2 p.34: freshly packed tubes require conditioning) run like any tube."""
 from pathlib import Path
 import copy,math,json,importlib.util
-PROTOCOL_VERSION='1.0.0';SLUG='markes_unityxr';CATALOG_ID='CHEM-112';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION = '1.0.3';SLUG='markes_unityxr';CATALOG_ID='CHEM-112';ASSET_TYPE_ID='instrument.'+SLUG
 ROOT=Path(__file__).resolve().parents[2];ASSET=ROOT/'assets/expansion_batch03/t3_analytical'/SLUG
 class ActionRejected(ValueError):pass
 def number(unit='1',lo=None,hi=None):
@@ -42,7 +46,7 @@ PLANT_EXAMPLE=dict(ambient_k=293.15,ambient_pa=101325.,gas_reference_k=293.15,ga
 METHOD=obj({'mode':enum(['analyze','tube_condition','trap_condition']),'tube_k':number('K',308.15,698.15),'tube_hold_s':number('s',0,36000),'trap_low_k':number('K',243.15,323.15),'trap_high_k':number('K',308.15,698.15),'trap_hold_s':number('s',0,3600),'trap_heating':enum(['programmed','ballistic']),'trap_ramp_k_s':number('K/s',1,40),'valve_k':number('K',323.15,483.15),'line_k':number('K',323.15,523.15),'prepurge_s':number('s',0,3600),'trap_purge_s':number('s',0,3600),'purge_flow_m3_s':number('m^3/s',2e-6/60,500e-6/60),'trap_flow_m3_s':number('m^3/s',2e-6/60,500e-6/60),'inlet_split_m3_s':number('m^3/s',0,500e-6/60),'outlet_split_m3_s':number('m^3/s',0,500e-6/60),'column_flow_m3_s':number('m^3/s',.2e-6/60,20e-6/60),'recollect':BOOL})
 METHOD_EXAMPLE=dict(mode='analyze',tube_k=573.15,tube_hold_s=12.,trap_low_k=263.15,trap_high_k=573.15,trap_hold_s=12.,trap_heating='programmed',trap_ramp_k_s=40.,valve_k=463.15,line_k=473.15,prepurge_s=6.,trap_purge_s=6.,purge_flow_m3_s=20e-6/60,trap_flow_m3_s=20e-6/60,inlet_split_m3_s=20e-6/60,outlet_split_m3_s=20e-6/60,column_flow_m3_s=2.1e-6/60,recollect=True)
 ITEM=obj({'substance_id':TEXT,'mass_kg':number('kg',1e-15,1e-3),'adsorption_enthalpy_j_mol':number('J/mol',1e3,2e5)})
-SAMPLE=obj({'sample_id':TEXT,'sorbent_mass_kg':number('kg',.0001,.0003),'species':dict(arr(ITEM),minItems=1,maxItems=100),'accept_temperature_extrapolation':BOOL})
+SAMPLE=obj({'sample_id':TEXT,'sorbent_mass_kg':number('kg',.0001,.0003),'species':dict(arr(ITEM),minItems=0,maxItems=100),'accept_temperature_extrapolation':BOOL})
 SAMPLE_EXAMPLE=dict(sample_id='private_air',sorbent_mass_kg=.0002,species=[dict(substance_id='tenax_toluene',mass_kg=1e-8,adsorption_enthalpy_j_mol=65000.),dict(substance_id='tenax_hexane',mass_kg=5e-9,adsorption_enthalpy_j_mol=55000.)],accept_temperature_extrapolation=True)
 TRACE=obj({'time_s':number('s',0),'tube_k':number('K',0),'trap_k':number('K',0),'stage':TEXT,'gc_trigger':BOOL})
 RESULT=obj({'phase':PHASE,'stage':TEXT,'elapsed_s':number('s',0),'thermal_trace':arr(TRACE),'leak_result':TEXT,'quality':TEXT,'template_source':TEXT,'warnings':arr(TEXT)})
@@ -55,7 +59,7 @@ cap('plant.configure',PLANT,obj({'configured':BOOL}),['controller','cold_trap_bo
 cap('method.configure',METHOD,obj({'configured':BOOL}),['controller','tube_oven','cold_trap'],'两级解吸/吹扫/分流/再收集/管或阱调理方法','configuration','agent',METHOD_EXAMPLE,['method.configured'])
 cap('power.set',obj({'enabled':BOOL}),obj({'enabled':BOOL}),['controller','power_switch'],'逻辑电源；断电取消但保留库存与可感热',ex={'enabled':True},effects=['power.enabled','power.angle_rad'])
 for k,p,arg,hi in [('lid','top_lid','lift_m',.18),('rear','rear_cover','slide_m',.15),('shield','valve_guard','lift_m',.12),('sample_lever','sample_lever','angle_rad',1.1),('recollect_lever','recollect_lever','angle_rad',1.1)]:cap(k+'.set',obj({arg:number('rad' if 'lever' in k else 'm',0,hi)}),obj({arg:number('rad' if 'lever' in k else 'm',0,hi)}),[p],'人工盖板/封管杆操作；运行锁止与热安全检查',ex={arg:hi},effects=[k+'.'+arg])
-cap('sample.load',SAMPLE,obj({'loaded':BOOL}),['sample_tube'],'可信宿主装入已采样有限Tenax管，原表值和假定吸附焓分开','configuration','evaluator',SAMPLE_EXAMPLE,['sample.loaded'])
+cap('sample.load',SAMPLE,obj({'loaded':BOOL}),['sample_tube'],'可信宿主装入已采样有限Tenax管，原表值和假定吸附焓分开；也可装入空管（species为空：管空白、新管调理，手册5.11.2 p.34、6.1.3 p.45）','configuration','evaluator',SAMPLE_EXAMPLE,['sample.loaded'])
 cap('sample.unload',obj({}),obj({'species':arr(PACKET)}),['sample_tube'],'冷却且开杆后退回未解吸物料',vis='evaluator',effects=['sample.loaded'])
 cap('recollection.install',obj({'installed':BOOL}),obj({'installed':BOOL}),['recollection_tube'],'在开杆条件更换空回收管；有残留必须先领取',vis='evaluator',ex={'installed':True},effects=['recollection.installed'])
 cap('recollection.collect',obj({}),obj({'species':arr(PACKET),'evidence':TEXT}),['recollection_tube'],'冷却开杆后领取有限回收物料，不声称100%实测回收',vis='evaluator')
@@ -94,7 +98,12 @@ class MarkesUnityxrRuntime:
    fields={p+'_kg':getattr(self,p).get(k,0.) for p in ['tube','trap','recollect','waste','output','external','returned','archived']};rows.append(dict(substance_id=k,loaded_kg=n,residual_kg=n-sum(fields.values()),**fields))
   stored=sum(c*(t-self.plant['ambient_k']) for c,t in zip(self.plant['capacities_j_k'],self.T)) if self.plant else 0.
   return dict(species=rows,carrier_remaining_mol=self.carrier,carrier_flow_used_mol=self.carrier_used,leak_inventory_mol=self.leak_mol,leak_vent_mol=self.leak_vent,carrier_residual_mol=(self.plant['carrier_supply_mol'] if self.plant else 0.)-self.carrier-self.carrier_used-self.leak_mol-self.leak_vent,dry_remaining_mol=self.dry,dry_used_mol=self.dry_used,dry_residual_mol=(self.plant['dry_supply_mol'] if self.plant else 0.)-self.dry-self.dry_used,heater_j=self.heat,cooling_j=self.cooling,stored_j=stored,environment_j=self.env_heat,energy_residual_j=self.heat-self.cooling-stored-self.env_heat,peak_electrical_w=self.peak_power)
+ def _flush_record(self):
+  """1.0.2 (perf): the record of the current operation as of the last tick, written before an invoke can change it or start a new operation
+  (it was rewritten on every 0.05 s tick, a deep copy of the whole thermal trace each time)."""
+  if self.__dict__.pop('_record_due',False) and self.operation_id:self.records[self.operation_id]=self._result()
  def invoke(self,k,**a):
+  self._flush_record()
   if k not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
   if k in UNSUPPORTED:raise ActionRejected('UNSUPPORTED')
   validate(CAPS[k][0],a);before=copy.deepcopy({x:v for x,v in self.__dict__.items() if x!='library'})
@@ -250,7 +259,7 @@ class MarkesUnityxrRuntime:
     if self.hold_time+1e-9>=m['trap_hold_s']:self._goto('cool')
    elif self.stage=='cool' and self.T[0]<=323.15 and abs(self.T[1]-m['trap_low_k'])<1.:self.phase='succeeded'
   if int((self.time_s+1e-8)/DT)%20==0:self.trace.append(dict(time_s=self.time_s,tube_k=self.T[0],trap_k=self.T[1],stage=self.stage,gc_trigger=False))
-  if self.operation_id and self.phase!='running':self.records[self.operation_id]=self._result()
+  if self.operation_id and self.phase!='running':self._record_due=True   # 1.0.2 perf: the record is written when it can be seen (_flush_record)
  def step(self,dt_s):
   if isinstance(dt_s,bool) or not isinstance(dt_s,(int,float)) or not math.isfinite(dt_s) or dt_s<0 or dt_s>7200:raise ActionRejected('INVALID_ARGUMENT')
   self.pending+=dt_s
@@ -266,7 +275,7 @@ class MarkesUnityxrSession:
   if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
   if instance_id is not None:self._target(instance_id)
   if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-  m=export_markes_unityxr_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+  m=export_markes_unityxr_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
  def read(self,*,instance_id,state_ids=None):
   self._target(instance_id);h=self._host;v=h.read(self._role);ids=list(v) if state_ids is None else state_ids
   if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')

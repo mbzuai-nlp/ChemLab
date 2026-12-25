@@ -1,0 +1,52 @@
+{
+ "_doc": "Where a door that is to be opened stands in front of this body when the verb begins (rua/host2/labtask/stand_clear.py, setting HOST2_DOOR_STANDS): the point its hinge line passes through, [x ahead, y to the left] in m in the robot's axes, the body square to the station. The same in every lab, whatever the station's own zero is. Table 'shut': the same for a door that is to be shut. Each one is the place from which this body's hand opened (shut) that door, the lab's judge said OK (evidence). A door that is not named: the rule of stand_clear.py. Table 'by_switch': {switch: {open | shut: rows, with: another switch that has to be 1 too}}: its rows stand in place of those above while it is 1.",
+ "body": "unitree_g1d_dex3",
+ "open": {
+  "flammables_cabinet:door": {"hinge": [0.720, 0.622], "evidence": "lab 1 ester k 9, 56; lab 4 plga k 39 (12-22 21:54:50); lab 5 parr k 2, 158 (21:45:34, 21:58:52)"},
+  "acids_cabinet:door": {"hinge": [0.754, 0.618], "evidence": "lab 1 campaign (dev_doors/evidence/acids_open)"},
+  "gas_cabinet_flammable:door": {"hinge": [0.780, 0.617], "evidence": "lab 1 ester k 403 (dev_doors/evidence/gas_open)"},
+  "standards_cabinet:door": {"hinge": [0.723, 0.597], "evidence": "lab 3 calcination k 54"},
+  "glassware_cabinet:door": {"hinge": [0.720, 0.622], "evidence": "lab 3 calcination k 266 (12-22 22:14:32)"},
+  "fridge_4c:door": {"hinge": [0.798, -0.622], "evidence": "lab 1 ester k 101; lab 2 water k 2 (12-22 22:11:52); lab 4 plga k 14 (21:47:31); lab 5 parr k 15, 201 (21:47:28, 22:00:40)"},
+  "agilent_gc8890b:oven_door": {"hinge": [0.652, 0.149], "evidence": "lab 1 ester k 120, 126; lab 5 parr k 67, 70 (12-22 21:54:06, 21:57:42)"},
+  "cytiva_nanoassemblrignite:lid": {"hinge": [0.890, 0.044], "evidence": "lab 4 plga k 122 (12-22 23:52: from the walk's own place the hand is caught between flap and torso at 70 deg; done from 0.18 m further back)"}
+ },
+ "shut": {
+  "cytiva_nanoassemblrignite:lid": {"hinge": [0.890, 0.044], "evidence": "lab 4 plga k 121 (12-22 23:55: shut from that place, fingertips on the outer side, 7 steps)"}
+ },
+ "by_switch": {
+  "HOST2_RIGHT_LEAF": {
+   "open": {
+    "flammables_cabinet:door_right": {"hinge": [0.718, -0.572], "evidence": "lab 4 sensitiser k 94, 4 of 4 by hand; next_f1 settings: by hand and through the driver (lab4_8.txt, l4_d1.out)"},
+    "gas_cabinet_flammable:door_right": {"hinge": [0.720, -0.622], "evidence": "lab 5 parr k 112, 3 of 3; lab 1 ester k 349, by hand and through the driver (logs/lab1_8.txt, l1_d1.out)"},
+    "standards_cabinet:door_right": {"hinge": [0.723, -0.597], "evidence": "lab 2 water panel k 22, by hand and through the driver (l2_d1.out)"}
+   },
+   "shut": {
+    "flammables_cabinet:door_right": {"hinge": [0.988, -0.402], "evidence": "lab 4 sensitiser k 99, 4 of 4 by hand; next_f1 settings: by hand and through the driver (lab4_8.txt, l4_d1.out)"},
+    "gas_cabinet_flammable:door_right": {"hinge": [1.028, -0.402], "evidence": "lab 5 parr k 115, 4 of 4 (rs1_345.out); lab 1 ester k 351, by hand and through the driver (logs/lab1_8.txt, l1_d1.out)"},
+    "standards_cabinet:door_right": {"hinge": [0.988, -0.404], "evidence": "lab 2 water panel k 39, by hand and through the driver (l2_d1.out)"}
+   }
+  },
+  "HOST2_DOOR_STANDS5": {
+   "open": {
+    "fridge_4c:door": {"hinge": [0.838, -0.500], "evidence": "12-23 19:53 to 20:00 by hand, lab 4: k 22 5 of 5, k 155 3 of 3 (f838b); 40 mm further from the hinge than before, because the waiting left hand met the freezer; before, at [0.798, -0.500]: 12-23 by hand: lab 4 sensitiser k 22 (g2, g3: 3 of 3 at 89 deg); lab 5 parr k 15, lab 1 ester k 101 (l1a), lab 2 icp k 135 (l2a): 1 of 1 each, 2 to 3 blocks"}
+   }
+  },
+  "HOST2_DOOR_STANDS6": {
+   "with": "HOST2_TURN_LED",
+   "open": {
+    "standards_cabinet:door": {"hinge": [0.848, 0.372], "evidence": "a record of the project 12-23: see a record of the project"}
+   }
+  },
+  "HOST2_IC_STAND": {"open": {"thermo_dionexintegrion:main_door": {"hinge": [0.578, -0.382], "evidence": "12-23 23:00 by hand, lab 2 water panel k 51, next_g3 with its list: from here 5 of 5, one reply each (3 of 3); from the place of the rule [0.578, -0.186] 1 of 5: the way behind the free edge of the leaf ends out of the arm's reach or the torso meets the hand (k51h_1 to 3 / k51f_b, k51g_b)"}}}, "HOST2_SHUT_STANDS2": {"shut": {"standards_cabinet:door": {"hinge": [0.863, 0.150], "evidence": "12-24: the policy's own tries of run4 (rounds 41 to 61) and run5 (rounds 1 to 19): begun with the hinge at 0.126 to 0.153 to the left all shut (33 of 33 by one count, 32 of 32 by another), at 0.148 to 0.155 to the RIGHT (lab 2 ICP k 86 after the robot has put a bottle back by itself: the shut place is then out of reach of both hands) 1 of 3 and by the count 3 of 12; by hand 12-24, lab 2: from here 5 of 5, from 0.155 to the right 0 of 2 (rows/HOST2_SHUT_STANDS2.md)"}}}, "HOST2_L9_STAND": {"open": {"nabertherm_l9:door": {"hinge": [0.577, -0.005], "evidence": "12-24 by hand, lab 3 calcination k 2, run5's code: from the place of the rule ([0.608, -0.020]) one pull of the right hand (fingers up) ends at 82 to 86 of 90 deg, the head in the way of the leaf (run5 the same); from here both hands, fingers up and down, have the whole way in one pull. 4 mm nearer the left hand (fingers down) ends at 85 deg, the shoulder at the leaf"}}}, "HOST2_SHUT_STANDS": {
+   "shut": {
+    "fridge_4c:door": {"hinge": [0.948, -0.255], "evidence": "12-23 mirror by hand: lab 1 ester k 106 and lab 4 sensitiser k 31, 3 of 3 each in two replies"},
+    "acids_bases_cabinet:door": {"hinge": [0.917, 0.345], "evidence": "12-23 mirror by hand: lab 1 ester k 31, 3 of 3 (the scene's name of acids_cabinet: that is what the simulator asks by)"},
+    "glassware_cabinet:door": {"hinge": [0.908, 0.345], "evidence": "12-23 mirror by hand, lab 3 calcination k 284: 3 of 3 in 3 replies (20:38 to 20:40); from the place of the rule [0.933, 0.165] 0 of 1, 3.0 deg stay after 7 replies"},
+    "reagent_cabinet:door": {"hinge": [0.908, 0.345], "evidence": "12-23 mirror by hand: lab 1 campaign k 354, 3 of 3"},
+    "gas_cabinet_flammable:door": {"hinge": [0.888, 0.365], "evidence": "12-23 mirror by hand: lab 1 ester k 352, 3 of 3; run4 from this place 7 of 8"},
+    "gas_cabinet_flammable:door_right": {"hinge": [0.888, -0.365], "evidence": "12-23 mirror by hand: lab 1 ester k 351, 3 of 3"}
+   }
+  }
+ }
+}

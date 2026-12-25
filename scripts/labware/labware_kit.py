@@ -527,7 +527,7 @@ class LabwareAsset:
                     "mapping_zh": l.joint.get("note_zh") or "被动关节：由场景接触或宿主动作驱动，资产本身没有执行器。",
                     "authority": "none", "direction": "none", "sync_status": "unbound", "source_ids": [s for s in l.joint.get("source_ids", []) if s in self.sources]}
         contract = {
-            "schema_version": "1.0.0", "asset_type_id": self.asset_type_id, "asset_version": "1.0.0", "name_zh": self.name_zh,
+            "schema_version": "1.0.0", "asset_type_id": self.asset_type_id, "asset_version": getattr(self, "asset_version", "1.0.0"), "name_zh": self.name_zh,
             "category": self.category, "asset_kind": self.asset_kind, "coverage": "full", "description_zh": self.description_zh,
             "coordinate_system": {"status": "defined", "length_unit": "m", "angle_unit": "rad", "handedness": "right", "up_axis": "+Z",
                                   "frame": "资产根坐标：底面占地中心，z=0 为放置面；+X 向右，+Y 向后，正面朝 −Y；四元数按 (x, y, z, w)"},

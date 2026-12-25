@@ -265,8 +265,8 @@ CASES = {
         ('measure --wait', [('acquisition.start', {})]),
         ('spectrum', [('result.read', {})]),
         ('analyze kinetics', None),                                              # result.read + kinetics.fit (measured trace)
-        ('measure', []),                                                         # NEEDS_FLUSH
-        ('stop', []),
+        ('measure', [('acquisition.start', {})]),                                # a repeat shot from the same load (1.0.3: no flush)
+        ('stop', [('acquisition.stop', {})]),
         ('open', []), ('blank', []), ('set-temp 25C', []),                       # not supported
         ('power off', [('power.set', {'enabled': False})]),
     ]},
@@ -350,7 +350,8 @@ CASES = {
         ('load ethanol_01', []),                                                 # OCCUPIED
         ('measure', []),                                                         # NO_METHOD
         ('method nucleus=1H scans=4', [('acquisition.configure', ex('magritek_spinsolve80', 'acquisition.configure', scans=4))]),
-        ('measure', [('acquisition.start', {})]),                                # signals outside the window (runtime)
+        ('measure', [('acquisition.start', {})]),                                # signals outside the window fold (runtime 1.1.3)
+        ('#wait 10', None),
         ('method points=512', [('acquisition.configure', ex('magritek_spinsolve80', 'acquisition.configure', scans=4, points=512))]),
         ('measure', [('acquisition.start', {})]),
         ('#wait 10', None),
@@ -391,8 +392,8 @@ CASES = {
         ('analyze g-factor', None),                                              # spectrum.read + spectrum.analyze (measured trace)
     ]},
     'bruker_minispecmq20': {'steps': [
+        ('power on', [('power.set', {'enabled': True})]),                        # set points need power
         ('set-temp 30C', [('thermal.set_temperature', {'temperature_k': K0 + 30})]),
-        ('power on', [('power.set', {'enabled': True})]),
         ('measure', []),                                                         # LID_OPEN
         ('close', [('lid.set', {'opened': False})]),
         ('measure', []),                                                         # NO_METHOD

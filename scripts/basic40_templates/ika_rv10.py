@@ -222,11 +222,12 @@ def template_read(args):
 
 
 # ----------------------------------------------------------------------------- template-backed charge
-def configure_charge(host, instance_id, *, solvent_id, volume_m3, condensation_efficiency, heat_transfer_w_k, evidence):
-    """Trusted host: fill the flask with a library solvent (mass = rho*V).  Mirrors RV10Host.configure_evaporation."""
+def configure_charge(host, instance_id, *, solvent_id, volume_m3, condensation_efficiency, heat_transfer_w_k, evidence, any_time=False):
+    """Trusted host: fill the flask with a library solvent (mass = rho*V).  Mirrors RV10Host.configure_evaporation.  any_time (RV10Host.set_charge,
+    fix): also while the drive turns and the bath heats."""
     with host._lock:
         inst = host._instances[instance_id]
-        if inst.state["rotation.running"] or inst.state["thermal.enabled"]:
+        if not any_time and (inst.state["rotation.running"] or inst.state["thermal.enabled"]):
             raise ValueError("Stop rotation and heating before configuring a charge")
         rec = record(solvent_id)
         if rec is None or not rec["runtime_usable"]:

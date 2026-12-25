@@ -334,7 +334,7 @@ for k, u, c, m, ref in [('truth.barrel_temperature_k', 'K', 'heater', '料筒/�
 # ---------------------------------------------------------------- touch operating unit (approximate: product information p.1-3 and the product page
 # describe the 7 in touch display - guided test configuration, parameter sets, live MVR graph, results stored and exported to a USB stick, a user
 # density for the MVR / MFR conversion; the operating instructions are not public)
-ASSET_VERSION = '1.1.3'   # 1.1.3 (2026-10-22): the test weight goes on after the preheat (ISO 1133-1)
+ASSET_VERSION = '1.1.5'   # 1.1.4 (2026-11-02): loading funnel collides as stem / cone / rim, mouth open (collision only); 1.1.3 (2026-10-22): the test weight goes on after the preheat (ISO 1133-1)
 FRONT_ERRORS = ['METHOD_REQUIRED', 'UNKNOWN_PARAMETER_SET', 'TOO_MANY_PARAMETER_SETS', 'NO_USB_STICK']
 MAX_PARAMETER_SETS = 200                     # product information p.3: more than 100 parameter sets
 RESULT_ROW = obj(dict(n=INT, operation_id=TEXT, phase=PHASE, validity=VALIDITY, test_temperature_k=nullable(number('K')), test_load_kg=nullable(number('kg')),

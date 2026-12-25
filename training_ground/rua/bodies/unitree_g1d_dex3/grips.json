@@ -1,0 +1,4952 @@
+{
+ "_doc": "Grips the helper may set after a pick the robot did not manage (rua/host2/labtask/assist.py give; bodies.py take). Per kind of item (the lab's container type): the hand and its shape, where the upright item's root stands in the palm link's frame (p in m, q x y z w), the fingers' joint angles and drive targets (rad). They are only set once; whether the hand holds the item is asked of the body's own hold rule half a second later. hand_first: the hand that reached the item's places in runs judged OK (rua/rl_lab/doable/unitree_g1d_dex3.json): KIND or ITEM, with |off when it is open - then it is on its way to the waste bottle.",
+ "body": "unitree_g1d_dex3",
+ "hand_first": {
+  "bottle_100ml_1|off": "left",
+  "labware.agilent_vial_2ml_screw|off": "left",
+  "bottle_100ml_1": "right",
+  "gc_cal_isoamyl_acetate": "right",
+  "labware.agilent_vial_2ml_screw": "right",
+  "mannitol_1kg": "left",
+  "water_purified_1l": "right",
+  "feed_bottle_sd": "left",
+  "methanol_hplc_500ml": "left",
+  "pd_c_10": "right",
+  "waste_solid_powder": "right",
+  "acetanilide_mp_ref_5g": "left",
+  "acetic_anhydride_100ml": "left",
+  "aniline_100ml": "left",
+  "hs_vial_20ml_2": "right",
+  "hs_vial_20ml_3": "left"
+ },
+ "grips": [
+  {
+   "id": "vial2_tip_left_open",
+   "kinds": [
+    "labware.agilent_vial_2ml_screw"
+   ],
+   "cap": "off",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.09548,
+     -0.09475,
+     0.02678
+    ],
+    "q": [
+     -0.698859,
+     -0.099654,
+     0.100141,
+     0.701168
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5153,
+    "left_hand_thumb_1_joint": 0.8046,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -1.0223,
+    "left_hand_index_1_joint": -0.5913,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.8506,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -1.0737,
+    "left_hand_index_1_joint": -0.615,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 12.5,
+   "lean_deg": 1.3,
+   "note": "cap off; tip from above, pitch 15, pads 15 mm above the base (closed on the item held in the air, dev)",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed by the hand's own close control on the item held upright in the air, let go, held 0.75 s; the vial open; 8 of 8 times still held after the walk to ws_rotavap, a verb ended at once and the walk back; pour k 328 with it judged OK"
+  },
+  {
+   "id": "vial2_tip_right_open",
+   "kinds": [
+    "labware.agilent_vial_2ml_screw"
+   ],
+   "cap": "off",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.09433,
+     0.09508,
+     0.02601
+    ],
+    "q": [
+     0.695361,
+     -0.090101,
+     -0.091826,
+     0.707052
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5095,
+    "right_hand_thumb_1_joint": -0.8172,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0136,
+    "right_hand_index_1_joint": 0.5815,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.8649,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0683,
+    "right_hand_index_1_joint": 0.607,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 13.0,
+   "lean_deg": 1.0,
+   "note": "cap off; tip from above, pitch 15, pads 15 mm above the base (closed on the item held in the air, dev)",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed by the hand's own close control on the item held upright in the air, let go, held 0.75 s; the vial open"
+  },
+  {
+   "id": "vial2_tip_right",
+   "kinds": [
+    "labware.agilent_vial_2ml_screw"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.09509,
+     0.09857,
+     0.02552
+    ],
+    "q": [
+     0.694635,
+     -0.100728,
+     -0.10249,
+     0.704863
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5104,
+    "right_hand_thumb_1_joint": -0.8113,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0211,
+    "right_hand_index_1_joint": 0.5876,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.8557,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0733,
+    "right_hand_index_1_joint": 0.6119,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 12.4,
+   "lean_deg": 1.8,
+   "note": "tip from above, pitch 15, pads 18 mm above the base (closed on the item held in the air, dev)",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed by the hand's own close control on the item held upright in the air, let go, held 0.75 s; whole passes with no model: handed 8 times, held to the end every time, tilt when handed at most 2.2 deg"
+  },
+  {
+   "id": "vial2_tip_right_low4",
+   "kinds": [
+    "labware.agilent_vial_2ml_screw"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.09623,
+     0.1024,
+     0.02546
+    ],
+    "q": [
+     0.694635,
+     -0.100728,
+     -0.10249,
+     0.704863
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5104,
+    "right_hand_thumb_1_joint": -0.8113,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0211,
+    "right_hand_index_1_joint": 0.5876,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.8557,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0733,
+    "right_hand_index_1_joint": 0.6119,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 12.4,
+   "lean_deg": 1.8,
+   "note": "vial2_tip_right with the vial 4 mm lower along its own axis: the pads 22 to 23 mm above the base, so that the index finger ends above the hole of the GC sampler, not in its rim",
+   "evidence": "from the text's own starts of run5 and run6 before that hole (helper's grip, 19 mm) no pose at 0 and 1 mm lower, half at 2, all at 3, 4 and 6 mm; by hand: see the row",
+   "to": [
+    "agilent_gc8890b:vial"
+   ],
+   "env": "HOST2_GRIP_VIAL_GC"
+  },
+  {
+   "id": "vial2_tip_right_picked",
+   "kinds": [
+    "labware.agilent_vial_2ml_screw"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.09439,
+     0.09764,
+     0.02362
+    ],
+    "q": [
+     0.637901,
+     -0.091688,
+     -0.106843,
+     0.75714
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5068,
+    "right_hand_thumb_1_joint": -0.803,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0236,
+    "right_hand_index_1_joint": 0.5931,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.8504,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0757,
+    "right_hand_index_1_joint": 0.6175,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 12.1,
+   "lean_deg": 9.8,
+   "note": "tip from above, pitch 15, pads 18.5 mm above the support; picked from the vial tray",
+   "evidence": "recorded live 2026-12-22 after a real pick from the vial tray judged OK (pick vial_2ml_1, right hand), carried over a walk"
+  },
+  {
+   "id": "vial2_tip_left",
+   "kinds": [
+    "labware.agilent_vial_2ml_screw"
+   ],
+   "cap": "on",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.09621,
+     -0.09625,
+     0.02726
+    ],
+    "q": [
+     -0.711275,
+     -0.077191,
+     0.075064,
+     0.694618
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5375,
+    "left_hand_thumb_1_joint": 0.8461,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -0.9989,
+    "left_hand_index_1_joint": -0.5698,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.895,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -1.0686,
+    "left_hand_index_1_joint": -0.6025,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 15.2,
+   "lean_deg": 3.0,
+   "note": "tip from above, pitch 15, pads 16 mm above the base (closed on the item held in the air, dev); 12-23: for vials with the cap on only: an open one falls out of it on the first or second walk (5 lost of 6 handed), a closed one stays (0 of 4 over 3 walks)",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed by the hand's own close control on the item held upright in the air, let go, held 0.75 s"
+  },
+  {
+   "id": "hs20_tip_left",
+   "kinds": [
+    "labware.agilent_hs_vial_20ml"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.1011,
+     -0.12446,
+     0.02731
+    ],
+    "q": [
+     -0.700561,
+     -0.101359,
+     0.101304,
+     0.699055
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5091,
+    "left_hand_thumb_1_joint": 0.6937,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -0.9726,
+    "left_hand_index_1_joint": -0.5777,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.7417,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -1.0153,
+    "left_hand_index_1_joint": -0.5958,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 21.6,
+   "lean_deg": 1.5,
+   "note": "tip from above, pitch 15, pads 45 mm above the base (closed on the item held in the air, dev)",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed by the hand's own close control on the item held upright in the air, let go, held 0.75 s; whole passes with no model: handed 34 times, held to the end every time, tilt when handed at most 1.0 deg"
+  },
+  {
+   "id": "hs20_tip_right",
+   "kinds": [
+    "labware.agilent_hs_vial_20ml"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.10456,
+     0.12367,
+     0.03349
+    ],
+    "q": [
+     0.698056,
+     -0.101797,
+     -0.102523,
+     0.701316
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5195,
+    "right_hand_thumb_1_joint": -0.7652,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9448,
+    "right_hand_index_1_joint": 0.5429,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.8123,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0018,
+    "right_hand_index_1_joint": 0.5712,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 21.3,
+   "lean_deg": 1.6,
+   "note": "tip from above, pitch 15, pads 45 mm above the base (closed on the item held in the air, dev)",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed by the hand's own close control on the item held upright in the air, let go, held 0.75 s; whole passes with no model: handed 7 times, held to the end every time, tilt when handed at most 1.7 deg"
+  },
+  {
+   "id": "duran100_side_right",
+   "kinds": [
+    "labware.duran_gl45_100ml_amber"
+   ],
+   "cap": "on",
+   "hand": "right",
+   "shape": "pinch",
+   "item_in_palm": {
+    "p": [
+     0.03589,
+     0.09083,
+     -0.05765
+    ],
+    "q": [
+     5e-05,
+     -0.000218,
+     -0.165134,
+     0.986271
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": 0.0021,
+    "right_hand_thumb_1_joint": 0.6109,
+    "right_hand_thumb_2_joint": -0.7528,
+    "right_hand_index_0_joint": 1.4067,
+    "right_hand_index_1_joint": 0.5965,
+    "right_hand_middle_0_joint": 1.4082,
+    "right_hand_middle_1_joint": 0.5955
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": 0.4851,
+    "right_hand_thumb_2_joint": -0.8837,
+    "right_hand_index_0_joint": 1.5531,
+    "right_hand_index_1_joint": 0.6638,
+    "right_hand_middle_0_joint": 1.5556,
+    "right_hand_middle_1_joint": 0.6651
+   },
+   "opening_mm": 55.3,
+   "lean_deg": 0.0,
+   "note": "pinch turned a quarter about the forearm: the palm beside the bottle, facing in, 58 mm above the base",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed by the hand's own close control on the item held upright in the air, let go, held 0.75 s; the grip the fridge shelf leaves room for (doable: place gc_cal at fridge_4c:S3-01); whole passes with no model: handed 7 times, held to the end every time, tilt when handed at most 1.4 deg"
+  },
+  {
+   "id": "duran100_side_left",
+   "kinds": [
+    "labware.duran_gl45_100ml_amber"
+   ],
+   "cap": "on",
+   "hand": "left",
+   "shape": "pinch",
+   "item_in_palm": {
+    "p": [
+     0.03586,
+     -0.09072,
+     -0.05765
+    ],
+    "q": [
+     0.000765,
+     -0.000418,
+     0.165306,
+     0.986242
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.0068,
+    "left_hand_thumb_1_joint": -0.6109,
+    "left_hand_thumb_2_joint": 0.7488,
+    "left_hand_index_0_joint": -1.4062,
+    "left_hand_index_1_joint": -0.5959,
+    "left_hand_middle_0_joint": -1.4077,
+    "left_hand_middle_1_joint": -0.5961
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": -0.4859,
+    "left_hand_thumb_2_joint": 0.8835,
+    "left_hand_index_0_joint": -1.5519,
+    "left_hand_index_1_joint": -0.6632,
+    "left_hand_middle_0_joint": -1.5549,
+    "left_hand_middle_1_joint": -0.6644
+   },
+   "opening_mm": 55.5,
+   "lean_deg": 0.1,
+   "note": "pinch turned a quarter about the forearm: the palm beside the bottle, facing in, 58 mm above the base",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed by the hand's own close control on the item held upright in the air, let go, held 0.75 s"
+  },
+  {
+   "id": "duran100_top_left",
+   "kinds": [
+    "labware.duran_gl45_100ml_clear",
+    "labware.duran_gl45_100ml_amber"
+   ],
+   "cap": "on",
+   "hand": "left",
+   "shape": "pinch",
+   "item_in_palm": {
+    "p": [
+     0.08858,
+     -0.12633,
+     -0.00057
+    ],
+    "q": [
+     -0.691126,
+     -0.12034,
+     0.121882,
+     0.702146
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": 0.0011,
+    "left_hand_thumb_1_joint": -0.1832,
+    "left_hand_thumb_2_joint": 0.9419,
+    "left_hand_index_0_joint": -1.1111,
+    "left_hand_index_1_joint": -0.5484,
+    "left_hand_middle_0_joint": -1.1087,
+    "left_hand_middle_1_joint": -0.568
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": -0.0367,
+    "left_hand_thumb_2_joint": 0.9841,
+    "left_hand_index_0_joint": -1.2669,
+    "left_hand_index_1_joint": -0.6314,
+    "left_hand_middle_0_joint": -1.2657,
+    "left_hand_middle_1_joint": -0.6552
+   },
+   "opening_mm": 42.1,
+   "lean_deg": 1.2,
+   "note": "pinch from above, pitch 19, 50 mm, cap on (closed on the item held in the air, dev)",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed by the hand's own close control on the item held upright in the air, let go, held 0.75 s; whole passes with no model: handed 12 times, held to the end every time, tilt when handed at most 2.1 deg"
+  },
+  {
+   "id": "duran100_top_right",
+   "kinds": [
+    "labware.duran_gl45_100ml_clear",
+    "labware.duran_gl45_100ml_amber"
+   ],
+   "cap": "on",
+   "hand": "right",
+   "shape": "pinch",
+   "item_in_palm": {
+    "p": [
+     0.08705,
+     0.12682,
+     0.0004
+    ],
+    "q": [
+     0.700496,
+     -0.117127,
+     -0.115774,
+     0.694394
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": 0.0142,
+    "right_hand_thumb_1_joint": 0.2054,
+    "right_hand_thumb_2_joint": -0.9591,
+    "right_hand_index_0_joint": 1.1018,
+    "right_hand_index_1_joint": 0.608,
+    "right_hand_middle_0_joint": 1.1205,
+    "right_hand_middle_1_joint": 0.5591
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": 0.042,
+    "right_hand_thumb_2_joint": -0.9904,
+    "right_hand_index_0_joint": 1.2547,
+    "right_hand_index_1_joint": 0.6729,
+    "right_hand_middle_0_joint": 1.2728,
+    "right_hand_middle_1_joint": 0.6397
+   },
+   "opening_mm": 42.3,
+   "lean_deg": 0.5,
+   "note": "pinch from above, pitch 19, 50 mm, cap on (closed on the item held in the air, dev)",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed by the hand's own close control on the item held upright in the air, let go, held 0.75 s; whole passes with no model: handed 8 times, held to the end every time, tilt when handed at most 1.4 deg"
+  },
+  {
+   "id": "duran100_top_left_open",
+   "kinds": [
+    "labware.duran_gl45_100ml_clear",
+    "labware.duran_gl45_100ml_amber"
+   ],
+   "cap": "off",
+   "hand": "left",
+   "shape": "pinch",
+   "item_in_palm": {
+    "p": [
+     0.07583,
+     -0.13058,
+     0.0003
+    ],
+    "q": [
+     -0.702221,
+     -0.103023,
+     0.101865,
+     0.697062
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.002,
+    "left_hand_thumb_1_joint": -0.2808,
+    "left_hand_thumb_2_joint": 0.8477,
+    "left_hand_index_0_joint": -1.2432,
+    "left_hand_index_1_joint": -0.5504,
+    "left_hand_middle_0_joint": -1.2529,
+    "left_hand_middle_1_joint": -0.5432
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": -0.124,
+    "left_hand_thumb_2_joint": 0.9177,
+    "left_hand_index_0_joint": -1.3842,
+    "left_hand_index_1_joint": -0.6333,
+    "left_hand_middle_0_joint": -1.3917,
+    "left_hand_middle_1_joint": -0.624
+   },
+   "opening_mm": 41.8,
+   "lean_deg": 2.4,
+   "note": "pinch from above, pitch 19, 48 mm, cap off (closed on the item held in the air, dev)",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed by the hand's own close control on the item held upright in the air, let go, held 0.75 s; whole passes with no model: handed 4 times, held to the end every time, tilt when handed at most 0.2 deg"
+  },
+  {
+   "id": "duran100_top_right_open",
+   "kinds": [
+    "labware.duran_gl45_100ml_clear",
+    "labware.duran_gl45_100ml_amber"
+   ],
+   "cap": "off",
+   "hand": "right",
+   "shape": "pinch",
+   "item_in_palm": {
+    "p": [
+     0.07912,
+     0.12714,
+     5e-05
+    ],
+    "q": [
+     0.696486,
+     -0.109538,
+     -0.109886,
+     0.700596
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": 0.0034,
+    "right_hand_thumb_1_joint": 0.2383,
+    "right_hand_thumb_2_joint": -0.8461,
+    "right_hand_index_0_joint": 1.2077,
+    "right_hand_index_1_joint": 0.5541,
+    "right_hand_middle_0_joint": 1.2059,
+    "right_hand_middle_1_joint": 0.5568
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": 0.0774,
+    "right_hand_thumb_2_joint": -0.9133,
+    "right_hand_index_0_joint": 1.3472,
+    "right_hand_index_1_joint": 0.6312,
+    "right_hand_middle_0_joint": 1.3453,
+    "right_hand_middle_1_joint": 0.633
+   },
+   "opening_mm": 41.6,
+   "lean_deg": 1.3,
+   "note": "pinch from above, pitch 19, 48 mm, cap off (closed on the item held in the air, dev)",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed by the hand's own close control on the item held upright in the air, let go, held 0.75 s"
+  },
+  {
+   "id": "duran250_top_left",
+   "kinds": [
+    "labware.duran_gl45_250ml_clear",
+    "labware.duran_gl45_250ml_amber"
+   ],
+   "cap": "on",
+   "hand": "left",
+   "shape": "pinch",
+   "item_in_palm": {
+    "p": [
+     0.09665,
+     -0.16345,
+     -0.00106
+    ],
+    "q": [
+     -0.697472,
+     -0.110524,
+     0.1102,
+     0.69941
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.0047,
+    "left_hand_thumb_1_joint": -0.2891,
+    "left_hand_thumb_2_joint": 0.8951,
+    "left_hand_index_0_joint": -1.0187,
+    "left_hand_index_1_joint": -0.5547,
+    "left_hand_middle_0_joint": -1.0082,
+    "left_hand_middle_1_joint": -0.5496
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": -0.1324,
+    "left_hand_thumb_2_joint": 0.9478,
+    "left_hand_index_0_joint": -1.1628,
+    "left_hand_index_1_joint": -0.6346,
+    "left_hand_middle_0_joint": -1.1651,
+    "left_hand_middle_1_joint": -0.6357
+   },
+   "opening_mm": 58.1,
+   "lean_deg": 1.2,
+   "note": "pinch from above, pitch 19, 85 mm, cap on (closed on the item held in the air, dev)",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed by the hand's own close control on the item held upright in the air, let go, held 0.75 s; whole passes with no model: handed 7 times, held to the end every time, tilt when handed at most 1.0 deg"
+  },
+  {
+   "id": "duran250_top_right",
+   "kinds": [
+    "labware.duran_gl45_250ml_clear",
+    "labware.duran_gl45_250ml_amber"
+   ],
+   "cap": "on",
+   "hand": "right",
+   "shape": "pinch",
+   "item_in_palm": {
+    "p": [
+     0.09922,
+     0.16043,
+     -0.00161
+    ],
+    "q": [
+     0.691611,
+     -0.117181,
+     -0.118648,
+     0.702756
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": 0.0063,
+    "right_hand_thumb_1_joint": 0.2609,
+    "right_hand_thumb_2_joint": -0.8846,
+    "right_hand_index_0_joint": 0.9994,
+    "right_hand_index_1_joint": 0.5531,
+    "right_hand_middle_0_joint": 0.9912,
+    "right_hand_middle_1_joint": 0.5513
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": 0.1177,
+    "right_hand_thumb_2_joint": -0.9463,
+    "right_hand_index_0_joint": 1.1466,
+    "right_hand_index_1_joint": 0.6389,
+    "right_hand_middle_0_joint": 1.1501,
+    "right_hand_middle_1_joint": 0.642
+   },
+   "opening_mm": 57.8,
+   "lean_deg": 0.9,
+   "note": "pinch from above, pitch 19, 85 mm, cap on (closed on the item held in the air, dev)",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed by the hand's own close control on the item held upright in the air, let go, held 0.75 s"
+  },
+  {
+   "id": "falcon15_tip_on_right",
+   "kinds": [
+    "labware.falcon_tube_15ml"
+   ],
+   "cap": "on",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.10952,
+     0.15576,
+     0.02407
+    ],
+    "q": [
+     0.689495,
+     -0.091187,
+     -0.094639,
+     0.712268
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.511,
+    "right_hand_thumb_1_joint": -0.7624,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.993,
+    "right_hand_index_1_joint": 0.5781,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.8115,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0498,
+    "right_hand_index_1_joint": 0.6047,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 16.4,
+   "lean_deg": 1.9,
+   "note": "tip at 78 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; the thumb's end 2 mm below the top of the pads' tube holders; handed by the helper and still held after 3 walks, twice with each hand; whole passes with no model: handed 18 times, held to the end every time, tilt when handed at most 7.5 deg"
+  },
+  {
+   "id": "falcon15_tip_on_left",
+   "kinds": [
+    "labware.falcon_tube_15ml"
+   ],
+   "cap": "on",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.11419,
+     -0.15506,
+     0.02227
+    ],
+    "q": [
+     -0.680613,
+     -0.103656,
+     0.109329,
+     0.716986
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5152,
+    "left_hand_thumb_1_joint": 0.7591,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -0.9876,
+    "left_hand_index_1_joint": -0.5737,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.8176,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -1.0464,
+    "left_hand_index_1_joint": -0.5999,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 17.2,
+   "lean_deg": 3.8,
+   "note": "tip at 78 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; the thumb's end 2 mm below the top of the pads' tube holders; handed by the helper and still held after 3 walks, twice with each hand"
+  },
+  {
+   "id": "falcon15_tip_on_low_right",
+   "kinds": [
+    "labware.falcon_tube_15ml"
+   ],
+   "cap": "on",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.11076,
+     0.15065,
+     0.02682
+    ],
+    "q": [
+     0.700108,
+     -0.107724,
+     -0.107541,
+     0.697624
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5084,
+    "right_hand_thumb_1_joint": -0.7434,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9957,
+    "right_hand_index_1_joint": 0.5889,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.8072,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0548,
+    "right_hand_index_1_joint": 0.6144,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 16.6,
+   "lean_deg": 2.5,
+   "note": "tip at 73 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "falcon15_tip_on_low_left",
+   "kinds": [
+    "labware.falcon_tube_15ml"
+   ],
+   "cap": "on",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.11512,
+     -0.15161,
+     0.02897
+    ],
+    "q": [
+     -0.7094,
+     -0.116342,
+     0.112305,
+     0.686006
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.52,
+    "left_hand_thumb_1_joint": 0.7802,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -0.9759,
+    "left_hand_index_1_joint": -0.561,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.8348,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -1.0396,
+    "left_hand_index_1_joint": -0.5908,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 17.8,
+   "lean_deg": 4.1,
+   "note": "tip at 73 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "falcon15_tip_open_right",
+   "kinds": [
+    "labware.falcon_tube_15ml"
+   ],
+   "cap": "off",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.11946,
+     0.17541,
+     0.01974
+    ],
+    "q": [
+     0.67671,
+     -0.099668,
+     -0.105974,
+     0.721733
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5169,
+    "right_hand_thumb_1_joint": -0.77,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9797,
+    "right_hand_index_1_joint": 0.5787,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.8205,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0346,
+    "right_hand_index_1_joint": 0.6011,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 17.2,
+   "lean_deg": 4.1,
+   "note": "tip at 100 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; 10 mm under the rim: above a rack's bars; handed by the helper and still held after 3 walks, twice with each hand; whole passes with no model: handed 28 times, held to the end every time, tilt when handed at most 3.1 deg"
+  },
+  {
+   "id": "falcon15_tip_open_left",
+   "kinds": [
+    "labware.falcon_tube_15ml"
+   ],
+   "cap": "off",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.11946,
+     -0.17541,
+     0.01974
+    ],
+    "q": [
+     -0.67671,
+     -0.099668,
+     0.105974,
+     0.721734
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5169,
+    "left_hand_thumb_1_joint": 0.77,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -0.9797,
+    "left_hand_index_1_joint": -0.5787,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.8205,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -1.0346,
+    "left_hand_index_1_joint": -0.6011,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 17.2,
+   "lean_deg": 4.1,
+   "note": "tip at 100 mm above the base, the hand pitched 15 deg; mirrored from the right hand",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; 10 mm under the rim: above a rack's bars; handed by the helper and still held after 3 walks, twice with each hand"
+  },
+  {
+   "id": "falcon15_tip_open_low_right",
+   "kinds": [
+    "labware.falcon_tube_15ml"
+   ],
+   "cap": "off",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.1125,
+     0.15536,
+     0.02857
+    ],
+    "q": [
+     0.706927,
+     -0.097751,
+     -0.096072,
+     0.69388
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5178,
+    "right_hand_thumb_1_joint": -0.7651,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9839,
+    "right_hand_index_1_joint": 0.5708,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.8236,
+    "right_hand_thumb_2_joint": -0.0,
+    "right_hand_index_0_joint": 1.0475,
+    "right_hand_index_1_joint": 0.6001,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 17.4,
+   "lean_deg": 1.3,
+   "note": "tip at 78 mm above the base, the hand pitched 15 deg; mirrored from the left hand",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; the tube open; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "falcon15_tip_open_low_left",
+   "kinds": [
+    "labware.falcon_tube_15ml"
+   ],
+   "cap": "off",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.1125,
+     -0.15536,
+     0.02857
+    ],
+    "q": [
+     -0.706927,
+     -0.097751,
+     0.096072,
+     0.69388
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5178,
+    "left_hand_thumb_1_joint": 0.7651,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -0.9839,
+    "left_hand_index_1_joint": -0.5708,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.8236,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -1.0475,
+    "left_hand_index_1_joint": -0.6001,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 17.4,
+   "lean_deg": 1.3,
+   "note": "tip at 78 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; the tube open; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "falcon50_side_on_left",
+   "kinds": [
+    "labware.falcon_tube_50ml"
+   ],
+   "cap": "on",
+   "hand": "left",
+   "shape": "custom",
+   "env": "HOST2_TUBE_PAN",
+   "at": [
+    "quant_rack:*"
+   ],
+   "item_in_palm": {
+    "p": [
+     0.06692,
+     -0.03218,
+     -0.09626
+    ],
+    "q": [
+     -0.007657,
+     -0.012471,
+     0.712192,
+     0.701832
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.0125,
+    "left_hand_middle_0_joint": -0.9972,
+    "left_hand_index_0_joint": -1.264,
+    "left_hand_thumb_1_joint": 0.4805,
+    "left_hand_middle_1_joint": -0.5,
+    "left_hand_index_1_joint": -0.9,
+    "left_hand_thumb_2_joint": 1.3271
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_middle_0_joint": -1.0,
+    "left_hand_index_0_joint": -1.3,
+    "left_hand_thumb_1_joint": 0.8,
+    "left_hand_middle_1_joint": -0.5,
+    "left_hand_index_1_joint": -0.9,
+    "left_hand_thumb_2_joint": 1.4
+   },
+   "opening_mm": 26.5,
+   "lean_deg": 1.68,
+   "note": "50 mL tube, cap on: side hold of the left hand, palm upright, thumb on the cap, middle finger on the body, index finger curled over the cap; the tube as it settles in the hold (it leans in the palm; the place's facts name the turn that stands it upright)",
+   "evidence": "recorded live 2026-12-23 01:29 (lab 2 icp): the helper's first side hold with the index finger then curled over the cap by the hand's own fingers control, the tube as it settled (1.7 deg from upright with the palm upright); set into the basket with it and taken out again by hand: records of the project, tube_round4/verbs.jsonl"
+  },
+  {
+   "id": "falcon50_tip_on_right",
+   "kinds": [
+    "labware.falcon_tube_50ml"
+   ],
+   "cap": "on",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.11175,
+     0.15805,
+     0.0264
+    ],
+    "q": [
+     0.69902,
+     -0.109299,
+     -0.109065,
+     0.698233
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.508,
+    "right_hand_thumb_1_joint": -0.6341,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9494,
+    "right_hand_index_1_joint": 0.567,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.698,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0096,
+    "right_hand_index_1_joint": 0.5932,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 27.5,
+   "lean_deg": 2.8,
+   "note": "tip at 80 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; below the cap's skirt; handed by the helper and still held after 3 walks, twice with each hand; whole passes with no model: handed 4 times, held to the end every time, tilt when handed at most 1.3 deg"
+  },
+  {
+   "id": "falcon50_tip_on_left",
+   "kinds": [
+    "labware.falcon_tube_50ml"
+   ],
+   "cap": "on",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.11175,
+     -0.15805,
+     0.0264
+    ],
+    "q": [
+     -0.69902,
+     -0.109299,
+     0.109065,
+     0.698233
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.508,
+    "left_hand_thumb_1_joint": 0.6341,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -0.9494,
+    "left_hand_index_1_joint": -0.567,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.698,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -1.0096,
+    "left_hand_index_1_joint": -0.5932,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 27.5,
+   "lean_deg": 2.8,
+   "note": "tip at 80 mm above the base, the hand pitched 15 deg; mirrored from the right hand",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; below the cap's skirt; handed by the helper and still held after 3 walks, twice with each hand"
+  },
+  {
+   "id": "falcon50_tip_open_right",
+   "kinds": [
+    "labware.falcon_tube_50ml"
+   ],
+   "cap": "off",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.11727,
+     0.16494,
+     0.02554
+    ],
+    "q": [
+     0.693697,
+     -0.11358,
+     -0.11488,
+     0.701917
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5093,
+    "right_hand_thumb_1_joint": -0.6587,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9304,
+    "right_hand_index_1_joint": 0.5559,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.7112,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9797,
+    "right_hand_index_1_joint": 0.5767,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 27.7,
+   "lean_deg": 3.7,
+   "note": "tip at 88 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; the tube open, 15 mm under its rim; handed by the helper and still held after 3 walks, twice with each hand; whole passes with no model: handed 6 times, held to the end every time, tilt when handed at most 1.6 deg"
+  },
+  {
+   "id": "falcon50_tip_open_left",
+   "kinds": [
+    "labware.falcon_tube_50ml"
+   ],
+   "cap": "off",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.11727,
+     -0.16494,
+     0.02554
+    ],
+    "q": [
+     -0.693697,
+     -0.11358,
+     0.11488,
+     0.701916
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5093,
+    "left_hand_thumb_1_joint": 0.6587,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -0.9304,
+    "left_hand_index_1_joint": -0.5559,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.7112,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -0.9797,
+    "left_hand_index_1_joint": -0.5767,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 27.7,
+   "lean_deg": 3.7,
+   "note": "tip at 88 mm above the base, the hand pitched 15 deg; mirrored from the right hand",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; the tube open, 15 mm under its rim; handed by the helper and still held after 3 walks, twice with each hand"
+  },
+  {
+   "id": "crucible79mf6_pinch_right",
+   "kinds": [
+    "labware.haldenwanger_crucible_79mf6"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "pinch",
+   "item_in_palm": {
+    "p": [
+     0.08606,
+     0.0959,
+     -0.00049
+    ],
+    "q": [
+     0.685668,
+     -0.146928,
+     -0.165614,
+     0.693428
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": 0.0115,
+    "right_hand_thumb_1_joint": -0.0587,
+    "right_hand_thumb_2_joint": -0.8171,
+    "right_hand_index_0_joint": 1.1744,
+    "right_hand_index_1_joint": 0.5844,
+    "right_hand_middle_0_joint": 1.1783,
+    "right_hand_middle_1_joint": 0.5846
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0075,
+    "right_hand_thumb_1_joint": -0.1148,
+    "right_hand_thumb_2_joint": -0.8449,
+    "right_hand_index_0_joint": 1.1967,
+    "right_hand_index_1_joint": 0.5898,
+    "right_hand_middle_0_joint": 1.1996,
+    "right_hand_middle_1_joint": 0.59
+   },
+   "opening_mm": 23.0,
+   "lean_deg": 6.6,
+   "at": [
+    "desiccator_a2:*"
+   ],
+   "note": "thumb against index and middle round the wall, the palm level over it: the hand stands over the crucible, not beside it (tip: the wrist 27 mm to the side), so that it goes through a balance's open side",
+   "evidence": "recorded live 2026-12-22 on the lab's own item on bench_pad:P3, closed by the hand's own close control, lifted 150 mm, three ways of 0.5 m, held (16 / 15 / 13 N)",
+   "carry_q": [
+    -0.697409,
+    0.116706,
+    0.116706,
+    0.697409
+   ]
+  },
+  {
+   "id": "crucible79mf6_pinch_left",
+   "kinds": [
+    "labware.haldenwanger_crucible_79mf6"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "pinch",
+   "item_in_palm": {
+    "p": [
+     0.08606,
+     -0.0959,
+     -0.00049
+    ],
+    "q": [
+     -0.685668,
+     -0.146928,
+     0.165614,
+     0.693429
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": 0.0115,
+    "left_hand_thumb_1_joint": 0.0587,
+    "left_hand_thumb_2_joint": 0.8171,
+    "left_hand_index_0_joint": -1.1744,
+    "left_hand_index_1_joint": -0.5844,
+    "left_hand_middle_0_joint": -1.1783,
+    "left_hand_middle_1_joint": -0.5846
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0075,
+    "left_hand_thumb_1_joint": 0.1148,
+    "left_hand_thumb_2_joint": 0.8449,
+    "left_hand_index_0_joint": -1.1967,
+    "left_hand_index_1_joint": -0.5898,
+    "left_hand_middle_0_joint": -1.1996,
+    "left_hand_middle_1_joint": -0.59
+   },
+   "opening_mm": 23.0,
+   "lean_deg": 6.6,
+   "at": [
+    "desiccator_a2:*"
+   ],
+   "note": "thumb against index and middle round the wall, the palm level over it: the hand stands over the crucible, not beside it (tip: the wrist 27 mm to the side), so that it goes through a balance's open side; mirrored from the right hand",
+   "evidence": "recorded live 2026-12-22 on the lab's own item on bench_pad:P3, closed by the hand's own close control, lifted 150 mm, three ways of 0.5 m, held (16 / 15 / 13 N); mirrored",
+   "carry_q": [
+    0.697409,
+    0.116706,
+    -0.116706,
+    0.697409
+   ]
+  },
+  {
+   "id": "crucible79mf6_tip_right",
+   "kinds": [
+    "labware.haldenwanger_crucible_79mf6"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.0941,
+     0.1065,
+     0.0266
+    ],
+    "q": [
+     0.698948,
+     -0.094137,
+     -0.094416,
+     0.702635
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5125,
+    "right_hand_thumb_1_joint": -0.5625,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.854,
+    "right_hand_index_1_joint": 0.5473,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.607,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9028,
+    "right_hand_index_1_joint": 0.5684,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 40.5,
+   "lean_deg": 0.5,
+   "note": "tip at 26 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 38 times, held to the end every time, tilt when handed at most 0.4 deg"
+  },
+  {
+   "id": "crucible79mf6_tip_left",
+   "kinds": [
+    "labware.haldenwanger_crucible_79mf6"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.08824,
+     -0.10807,
+     0.02715
+    ],
+    "q": [
+     -0.702347,
+     -0.093414,
+     0.093373,
+     0.699474
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.4996,
+    "left_hand_thumb_1_joint": 0.4862,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -0.9337,
+    "left_hand_index_1_joint": -0.5499,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.5312,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -0.9786,
+    "left_hand_index_1_joint": -0.5688,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 40.0,
+   "lean_deg": 0.3,
+   "note": "tip at 26 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "wm250_top_right",
+   "kinds": [
+    "labware.nalgene_wm_hdpe_250ml"
+   ],
+   "cap": "on",
+   "hand": "right",
+   "shape": "pinch",
+   "item_in_palm": {
+    "p": [
+     0.0992,
+     0.15009,
+     0.00023
+    ],
+    "q": [
+     0.699115,
+     -0.115025,
+     -0.114567,
+     0.696334
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": 0.0104,
+    "right_hand_thumb_1_joint": 0.0858,
+    "right_hand_thumb_2_joint": -0.7648,
+    "right_hand_index_0_joint": 1.0029,
+    "right_hand_index_1_joint": 0.5776,
+    "right_hand_middle_0_joint": 1.005,
+    "right_hand_middle_1_joint": 0.5778
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.0962,
+    "right_hand_thumb_2_joint": -0.8575,
+    "right_hand_index_0_joint": 1.0753,
+    "right_hand_index_1_joint": 0.599,
+    "right_hand_middle_0_joint": 1.0803,
+    "right_hand_middle_1_joint": 0.5999
+   },
+   "opening_mm": 47.5,
+   "lean_deg": 0.4,
+   "note": "pinch from above, pitch 19, 83 mm above the base, cap on",
+   "evidence": "recorded live 2026-12-22 after a real pick judged OK (icp k 73, std_cu_1000 off bench_pad:P3, right hand), 50 mm above the pad",
+   "at": [
+    "bench_pad:P3",
+    "bench_pad:P4"
+   ]
+  },
+  {
+   "id": "wm250_top_left",
+   "kinds": [
+    "labware.nalgene_wm_hdpe_250ml"
+   ],
+   "cap": "on",
+   "hand": "left",
+   "shape": "pinch",
+   "item_in_palm": {
+    "p": [
+     0.0992,
+     -0.15009,
+     0.00023
+    ],
+    "q": [
+     -0.699115,
+     -0.115025,
+     0.114567,
+     0.696335
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": 0.0104,
+    "left_hand_thumb_1_joint": -0.0858,
+    "left_hand_thumb_2_joint": 0.7648,
+    "left_hand_index_0_joint": -1.0029,
+    "left_hand_index_1_joint": -0.5776,
+    "left_hand_middle_0_joint": -1.005,
+    "left_hand_middle_1_joint": -0.5778
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.0962,
+    "left_hand_thumb_2_joint": 0.8575,
+    "left_hand_index_0_joint": -1.0753,
+    "left_hand_index_1_joint": -0.599,
+    "left_hand_middle_0_joint": -1.0803,
+    "left_hand_middle_1_joint": -0.5999
+   },
+   "opening_mm": 47.5,
+   "lean_deg": 0.4,
+   "note": "pinch from above, pitch 19, 83 mm above the base, cap on; mirrored from the right hand",
+   "evidence": "recorded live 2026-12-22 after a real pick judged OK (icp k 73, std_cu_1000 off bench_pad:P3, right hand), 50 mm above the pad",
+   "at": [
+    "bench_pad:P3",
+    "bench_pad:P4"
+   ]
+  },
+  {
+   "id": "wm250_side_right",
+   "kinds": [
+    "labware.nalgene_wm_hdpe_250ml"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08195,
+     0.07037,
+     -0.05969
+    ],
+    "q": [
+     8.7e-05,
+     0.000483,
+     0.382602,
+     0.923913
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.0057,
+    "right_hand_thumb_1_joint": -0.1894,
+    "right_hand_thumb_2_joint": -0.4498,
+    "right_hand_index_0_joint": 0.4277,
+    "right_hand_index_1_joint": 1.2355,
+    "right_hand_middle_0_joint": 0.441,
+    "right_hand_middle_1_joint": 1.2418
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.459,
+    "right_hand_thumb_2_joint": -0.52,
+    "right_hand_index_0_joint": 0.52,
+    "right_hand_index_1_joint": 1.285,
+    "right_hand_middle_0_joint": 0.52,
+    "right_hand_middle_1_joint": 1.285
+   },
+   "opening_mm": 59.2,
+   "lean_deg": 0.1,
+   "note": "side grip of a wide bottle at 60 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 10 times, held to the end every time, tilt when handed at most 0.8 deg"
+  },
+  {
+   "id": "wm250_side_left",
+   "kinds": [
+    "labware.nalgene_wm_hdpe_250ml"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08205,
+     -0.07071,
+     -0.05954
+    ],
+    "q": [
+     0.000162,
+     -0.000387,
+     -0.382683,
+     0.923879
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": 0.0118,
+    "left_hand_thumb_1_joint": 0.1896,
+    "left_hand_thumb_2_joint": 0.4482,
+    "left_hand_index_0_joint": -0.4293,
+    "left_hand_index_1_joint": -1.2358,
+    "left_hand_middle_0_joint": -0.4406,
+    "left_hand_middle_1_joint": -1.2426
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.459,
+    "left_hand_thumb_2_joint": 0.52,
+    "left_hand_index_0_joint": -0.52,
+    "left_hand_index_1_joint": -1.285,
+    "left_hand_middle_0_joint": -0.52,
+    "left_hand_middle_1_joint": -1.285
+   },
+   "opening_mm": 59.2,
+   "lean_deg": 0.0,
+   "note": "side grip of a wide bottle at 60 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "gl45_1000_full_side_right",
+   "kinds": [
+    "labware.duran_gl45_1000ml_clear",
+    "labware.duran_gl45_1000ml_amber"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08674,
+     0.08183,
+     -0.11298
+    ],
+    "q": [
+     0.000258,
+     -0.002836,
+     0.383164,
+     0.923676
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": 0.0008,
+    "right_hand_thumb_1_joint": 0.1213,
+    "right_hand_thumb_2_joint": -0.5493,
+    "right_hand_index_0_joint": 0.245,
+    "right_hand_index_1_joint": 1.1008,
+    "right_hand_middle_0_joint": 0.2479,
+    "right_hand_middle_1_joint": 1.1133
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.232,
+    "right_hand_thumb_2_joint": -0.82,
+    "right_hand_index_0_joint": 0.52,
+    "right_hand_index_1_joint": 1.351,
+    "right_hand_middle_0_joint": 0.52,
+    "right_hand_middle_1_joint": 1.351
+   },
+   "opening_mm": 93.9,
+   "lean_deg": 0.0,
+   "note": "side grip of a full 1 L bottle at 113 mm above the base (its centre of mass at 103 mm), palm upright, thumb and fingers opposite each other, closed 0.2 rad further than on the empty one",
+   "evidence": "campaign k 211 handed over at the low bench, then the driver's walk k 212, the bottle 1438 g: right hand 6 of 6; the row below (88 mm, 0.2 rad less, recorded with the empty 490 g bottle, 32 N) 0 of 4. The full bottle's centre of mass stands 103 mm above its foot: gripped below it, it turns over in the hand. Three fingers together 42 N, a hand's own pick of it 44 N",
+   "env": "HOST2_CONTENT_MASS"
+  },
+  {
+   "id": "gl45_1000_full_side_left",
+   "kinds": [
+    "labware.duran_gl45_1000ml_clear",
+    "labware.duran_gl45_1000ml_amber"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08635,
+     -0.08104,
+     -0.11341
+    ],
+    "q": [
+     0.000496,
+     -0.002293,
+     -0.382763,
+     0.923844
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": 0.0092,
+    "left_hand_thumb_1_joint": -0.1226,
+    "left_hand_thumb_2_joint": 0.5493,
+    "left_hand_index_0_joint": -0.2437,
+    "left_hand_index_1_joint": -1.1025,
+    "left_hand_middle_0_joint": -0.2479,
+    "left_hand_middle_1_joint": -1.1114
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.232,
+    "left_hand_thumb_2_joint": 0.82,
+    "left_hand_index_0_joint": -0.52,
+    "left_hand_index_1_joint": -1.351,
+    "left_hand_middle_0_joint": -0.52,
+    "left_hand_middle_1_joint": -1.351
+   },
+   "opening_mm": 94.0,
+   "lean_deg": 0.0,
+   "note": "side grip of a full 1 L bottle at 113 mm above the base (its centre of mass at 103 mm), palm upright, thumb and fingers opposite each other, closed 0.2 rad further than on the empty one",
+   "evidence": "campaign k 211 handed over at the low bench, then the driver's walk k 212, the bottle 1438 g: left hand 5 of 5; the row below (88 mm, 0.2 rad less, recorded with the empty 490 g bottle, 32 N) 0 of 4. The full bottle's centre of mass stands 103 mm above its foot: gripped below it, it turns over in the hand. Three fingers together 42 N, a hand's own pick of it 44 N",
+   "env": "HOST2_CONTENT_MASS"
+  },
+  {
+   "id": "gl45_1000_side_right",
+   "kinds": [
+    "labware.duran_gl45_1000ml_clear",
+    "labware.duran_gl45_1000ml_amber"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08674,
+     0.08183,
+     -0.08798
+    ],
+    "q": [
+     0.000258,
+     -0.002836,
+     0.383164,
+     0.923676
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": 0.0008,
+    "right_hand_thumb_1_joint": 0.1213,
+    "right_hand_thumb_2_joint": -0.5493,
+    "right_hand_index_0_joint": 0.245,
+    "right_hand_index_1_joint": 1.1008,
+    "right_hand_middle_0_joint": 0.2479,
+    "right_hand_middle_1_joint": 1.1133
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.032,
+    "right_hand_thumb_2_joint": -0.62,
+    "right_hand_index_0_joint": 0.32,
+    "right_hand_index_1_joint": 1.151,
+    "right_hand_middle_0_joint": 0.32,
+    "right_hand_middle_1_joint": 1.151
+   },
+   "opening_mm": 93.9,
+   "lean_deg": 0.0,
+   "note": "side grip of a wide bottle at 90 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 25 times, held to the end every time, tilt when handed at most 0.2 deg"
+  },
+  {
+   "id": "gl45_1000_side_left",
+   "kinds": [
+    "labware.duran_gl45_1000ml_clear",
+    "labware.duran_gl45_1000ml_amber"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08635,
+     -0.08104,
+     -0.08841
+    ],
+    "q": [
+     0.000496,
+     -0.002293,
+     -0.382763,
+     0.923844
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": 0.0092,
+    "left_hand_thumb_1_joint": -0.1226,
+    "left_hand_thumb_2_joint": 0.5493,
+    "left_hand_index_0_joint": -0.2437,
+    "left_hand_index_1_joint": -1.1025,
+    "left_hand_middle_0_joint": -0.2479,
+    "left_hand_middle_1_joint": -1.1114
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.032,
+    "left_hand_thumb_2_joint": 0.62,
+    "left_hand_index_0_joint": -0.32,
+    "left_hand_index_1_joint": -1.151,
+    "left_hand_middle_0_joint": -0.32,
+    "left_hand_middle_1_joint": -1.151
+   },
+   "opening_mm": 94.0,
+   "lean_deg": 0.0,
+   "note": "side grip of a wide bottle at 90 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "hdpe1000_side_right",
+   "kinds": [
+    "labware.nalgene_nm_hdpe_1000ml",
+    "labware.nalgene_wm_hdpe_1000ml"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.0862,
+     0.07659,
+     -0.08959
+    ],
+    "q": [
+     -0.000321,
+     -0.000356,
+     0.382522,
+     0.923946
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.006,
+    "right_hand_thumb_1_joint": 0.0425,
+    "right_hand_thumb_2_joint": -0.555,
+    "right_hand_index_0_joint": 0.2377,
+    "right_hand_index_1_joint": 1.1595,
+    "right_hand_middle_0_joint": 0.2437,
+    "right_hand_middle_1_joint": 1.1655
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.12,
+    "right_hand_thumb_2_joint": -0.62,
+    "right_hand_index_0_joint": 0.32,
+    "right_hand_index_1_joint": 1.21,
+    "right_hand_middle_0_joint": 0.32,
+    "right_hand_middle_1_joint": 1.21
+   },
+   "opening_mm": 86.6,
+   "lean_deg": 0.0,
+   "note": "side grip of a wide bottle at 90 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks (on the narrow-mouth bottle; the wide-mouth one is 1 mm less across); whole passes with no model: handed 15 times, held to the end every time, tilt when handed at most 1.2 deg"
+  },
+  {
+   "id": "hdpe1000_side_left",
+   "kinds": [
+    "labware.nalgene_nm_hdpe_1000ml",
+    "labware.nalgene_wm_hdpe_1000ml"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.0862,
+     -0.07659,
+     -0.08959
+    ],
+    "q": [
+     0.000321,
+     -0.000356,
+     -0.382522,
+     0.923946
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.006,
+    "left_hand_thumb_1_joint": -0.0425,
+    "left_hand_thumb_2_joint": 0.555,
+    "left_hand_index_0_joint": -0.2377,
+    "left_hand_index_1_joint": -1.1595,
+    "left_hand_middle_0_joint": -0.2437,
+    "left_hand_middle_1_joint": -1.1655
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.12,
+    "left_hand_thumb_2_joint": 0.62,
+    "left_hand_index_0_joint": -0.32,
+    "left_hand_index_1_joint": -1.21,
+    "left_hand_middle_0_joint": -0.32,
+    "left_hand_middle_1_joint": -1.21
+   },
+   "opening_mm": 86.6,
+   "lean_deg": 0.0,
+   "note": "side grip of a wide bottle at 90 mm above the base, palm upright, thumb and fingers opposite each other; mirrored from the right hand",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks (on the narrow-mouth bottle; the wide-mouth one is 1 mm less across); whole passes with no model: handed 2 times, held to the end every time, tilt when handed at most 0.1 deg"
+  },
+  {
+   "id": "duran500_side_right",
+   "kinds": [
+    "labware.duran_gl45_500ml_clear",
+    "labware.duran_gl45_500ml_amber"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08214,
+     0.07257,
+     -0.07391
+    ],
+    "q": [
+     -0.000442,
+     -0.001352,
+     0.382683,
+     0.923879
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": 0.0001,
+    "right_hand_thumb_1_joint": 0.0021,
+    "right_hand_thumb_2_joint": -0.4657,
+    "right_hand_index_0_joint": 0.3308,
+    "right_hand_index_1_joint": 1.1297,
+    "right_hand_middle_0_joint": 0.3379,
+    "right_hand_middle_1_joint": 1.1365
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.163,
+    "right_hand_thumb_2_joint": -0.52,
+    "right_hand_index_0_joint": 0.42,
+    "right_hand_index_1_joint": 1.183,
+    "right_hand_middle_0_joint": 0.42,
+    "right_hand_middle_1_joint": 1.183
+   },
+   "opening_mm": 81.8,
+   "lean_deg": 0.0,
+   "note": "side grip of a wide bottle at 75 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks (the clear one; the amber one has the same body); whole passes with no model: handed 4 times, held to the end every time, tilt when handed at most 0.1 deg"
+  },
+  {
+   "id": "duran500_side_left",
+   "kinds": [
+    "labware.duran_gl45_500ml_clear",
+    "labware.duran_gl45_500ml_amber"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08234,
+     -0.07315,
+     -0.07363
+    ],
+    "q": [
+     -0.000195,
+     -0.001866,
+     -0.382924,
+     0.923778
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": 0.0083,
+    "left_hand_thumb_1_joint": -0.0008,
+    "left_hand_thumb_2_joint": 0.4652,
+    "left_hand_index_0_joint": -0.3318,
+    "left_hand_index_1_joint": -1.1306,
+    "left_hand_middle_0_joint": -0.3391,
+    "left_hand_middle_1_joint": -1.1374
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.163,
+    "left_hand_thumb_2_joint": 0.52,
+    "left_hand_index_0_joint": -0.42,
+    "left_hand_index_1_joint": -1.183,
+    "left_hand_middle_0_joint": -0.42,
+    "left_hand_middle_1_joint": -1.183
+   },
+   "opening_mm": 81.6,
+   "lean_deg": 0.0,
+   "note": "side grip of a wide bottle at 75 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks (the clear one; the amber one has the same body); whole passes with no model: handed 3 times, held to the end every time, tilt when handed at most 0.2 deg"
+  },
+  {
+   "id": "wm500_side_right",
+   "kinds": [
+    "labware.nalgene_wm_hdpe_500ml"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08185,
+     0.06881,
+     -0.07962
+    ],
+    "q": [
+     3.3e-05,
+     -0.000147,
+     0.382764,
+     0.923846
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.0077,
+    "right_hand_thumb_1_joint": -0.1172,
+    "right_hand_thumb_2_joint": -0.4465,
+    "right_hand_index_0_joint": 0.2345,
+    "right_hand_index_1_joint": 1.4253,
+    "right_hand_middle_0_joint": 0.2432,
+    "right_hand_middle_1_joint": 1.4313
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.309,
+    "right_hand_thumb_2_joint": -0.52,
+    "right_hand_index_0_joint": 0.32,
+    "right_hand_index_1_joint": 1.475,
+    "right_hand_middle_0_joint": 0.32,
+    "right_hand_middle_1_joint": 1.475
+   },
+   "opening_mm": 72.4,
+   "lean_deg": 0.0,
+   "note": "side grip of a wide bottle at 80 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "wm500_side_left",
+   "kinds": [
+    "labware.nalgene_wm_hdpe_500ml"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08192,
+     -0.06934,
+     -0.07947
+    ],
+    "q": [
+     -0.000528,
+     -0.000201,
+     -0.382603,
+     0.923913
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": 0.0125,
+    "left_hand_thumb_1_joint": 0.1176,
+    "left_hand_thumb_2_joint": 0.4457,
+    "left_hand_index_0_joint": -0.234,
+    "left_hand_index_1_joint": -1.4268,
+    "left_hand_middle_0_joint": -0.2443,
+    "left_hand_middle_1_joint": -1.4308
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.309,
+    "left_hand_thumb_2_joint": 0.52,
+    "left_hand_index_0_joint": -0.32,
+    "left_hand_index_1_joint": -1.475,
+    "left_hand_middle_0_joint": -0.32,
+    "left_hand_middle_1_joint": -1.475
+   },
+   "opening_mm": 72.4,
+   "lean_deg": 0.0,
+   "note": "side grip of a wide bottle at 80 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "boat87_nip_right",
+   "kinds": [
+    "labware.haldenwanger_alsint_boat_87x17x9"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08634,
+     0.0787,
+     0.02756
+    ],
+    "q": [
+     0.397967,
+     -0.584134,
+     0.397769,
+     0.58497
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.6109,
+    "right_hand_thumb_1_joint": -0.3086,
+    "right_hand_thumb_2_joint": -0.9534,
+    "right_hand_index_0_joint": 0.6571,
+    "right_hand_index_1_joint": 1.327,
+    "right_hand_middle_0_joint": 0.0,
+    "right_hand_middle_1_joint": 0.0
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5859,
+    "right_hand_thumb_1_joint": -0.3529,
+    "right_hand_thumb_2_joint": -0.9755,
+    "right_hand_index_0_joint": 0.7039,
+    "right_hand_index_1_joint": 1.3455,
+    "right_hand_middle_0_joint": 0.0,
+    "right_hand_middle_1_joint": 0.0
+   },
+   "opening_mm": 29.4,
+   "lean_deg": 0.4,
+   "note": "the very tips of thumb and index from above, 5 mm above the base, hand pitched 21 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 7 times, held to the end every time, tilt when handed at most 0.8 deg"
+  },
+  {
+   "id": "boat87_nip_left",
+   "kinds": [
+    "labware.haldenwanger_alsint_boat_87x17x9"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.0864,
+     -0.07805,
+     0.02805
+    ],
+    "q": [
+     -0.583252,
+     0.398416,
+     0.583816,
+     0.400301
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5947,
+    "left_hand_thumb_1_joint": 0.3051,
+    "left_hand_thumb_2_joint": 0.9579,
+    "left_hand_index_0_joint": -0.6547,
+    "left_hand_index_1_joint": -1.3217,
+    "left_hand_middle_0_joint": -0.0,
+    "left_hand_middle_1_joint": -0.0
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5859,
+    "left_hand_thumb_1_joint": 0.3529,
+    "left_hand_thumb_2_joint": 0.9755,
+    "left_hand_index_0_joint": -0.7039,
+    "left_hand_index_1_joint": -1.3455,
+    "left_hand_middle_0_joint": 0.0,
+    "left_hand_middle_1_joint": 0.0
+   },
+   "opening_mm": 29.4,
+   "lean_deg": 0.1,
+   "note": "the very tips of thumb and index from above, 5 mm above the base, hand pitched 21 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "dma_boat_nip_right",
+   "kinds": [
+    "labware.milestone_dma8347_quartz_boat"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.0841,
+     0.07755,
+     0.02769
+    ],
+    "q": [
+     0.407785,
+     -0.582382,
+     0.388732,
+     0.586028
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5892,
+    "right_hand_thumb_1_joint": -0.3653,
+    "right_hand_thumb_2_joint": -0.882,
+    "right_hand_index_0_joint": 0.7623,
+    "right_hand_index_1_joint": 1.251,
+    "right_hand_middle_0_joint": 0.0,
+    "right_hand_middle_1_joint": 0.0
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5669,
+    "right_hand_thumb_1_joint": -0.4054,
+    "right_hand_thumb_2_joint": -0.8998,
+    "right_hand_index_0_joint": 0.808,
+    "right_hand_index_1_joint": 1.2698,
+    "right_hand_middle_0_joint": 0.0,
+    "right_hand_middle_1_joint": 0.0
+   },
+   "opening_mm": 22.1,
+   "lean_deg": 1.7,
+   "note": "the very tips of thumb and index from above, 2 mm above the base, hand pitched 20 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "dma_boat_nip_left",
+   "kinds": [
+    "labware.milestone_dma8347_quartz_boat"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.0841,
+     -0.07755,
+     0.02769
+    ],
+    "q": [
+     -0.407785,
+     -0.582382,
+     -0.388732,
+     0.58603
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5892,
+    "left_hand_thumb_1_joint": 0.3653,
+    "left_hand_thumb_2_joint": 0.882,
+    "left_hand_index_0_joint": -0.7623,
+    "left_hand_index_1_joint": -1.251,
+    "left_hand_middle_0_joint": -0.0,
+    "left_hand_middle_1_joint": -0.0
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5669,
+    "left_hand_thumb_1_joint": 0.4054,
+    "left_hand_thumb_2_joint": 0.8998,
+    "left_hand_index_0_joint": -0.808,
+    "left_hand_index_1_joint": -1.2698,
+    "left_hand_middle_0_joint": -0.0,
+    "left_hand_middle_1_joint": -0.0
+   },
+   "opening_mm": 22.1,
+   "lean_deg": 1.7,
+   "note": "the very tips of thumb and index from above, 2 mm above the base, hand pitched 20 deg; mirrored from the right hand",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "cuvette10_tip_right",
+   "kinds": [
+    "labware.brand_ps_macro_cuvette_759005",
+    "labware.hellma_100_10_40_quartz_cuvette"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.09873,
+     0.11169,
+     0.0268
+    ],
+    "q": [
+     0.701285,
+     -0.099452,
+     -0.098009,
+     0.699073
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5195,
+    "right_hand_thumb_1_joint": -0.7971,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0125,
+    "right_hand_index_1_joint": 0.5878,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.8463,
+    "right_hand_thumb_2_joint": -0.0,
+    "right_hand_index_0_joint": 1.0675,
+    "right_hand_index_1_joint": 0.6124,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 13.7,
+   "lean_deg": 1.1,
+   "note": "tip at 32 mm above the base, the hand pitched 15 deg; mirrored from the left hand",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 19 times, held to the end every time, tilt when handed at most 9.2 deg"
+  },
+  {
+   "id": "cuvette10_tip_left",
+   "kinds": [
+    "labware.brand_ps_macro_cuvette_759005",
+    "labware.hellma_100_10_40_quartz_cuvette"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.09873,
+     -0.11169,
+     0.0268
+    ],
+    "q": [
+     -0.701285,
+     -0.099452,
+     0.098009,
+     0.699073
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5195,
+    "left_hand_thumb_1_joint": 0.7971,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -1.0125,
+    "left_hand_index_1_joint": -0.5878,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.8463,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -1.0675,
+    "left_hand_index_1_joint": -0.6124,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 13.7,
+   "lean_deg": 1.1,
+   "note": "tip at 32 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "turbiscan20_tip_right",
+   "kinds": [
+    "labware.microtrac_turbiscan_vial_20ml"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.10347,
+     0.12829,
+     0.02575
+    ],
+    "q": [
+     0.694291,
+     -0.098389,
+     -0.100615,
+     0.705802
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5086,
+    "right_hand_thumb_1_joint": -0.6733,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9341,
+    "right_hand_index_1_joint": 0.5517,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.724,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9822,
+    "right_hand_index_1_joint": 0.5722,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 26.6,
+   "lean_deg": 1.5,
+   "note": "tip at 48 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 4 times, held to the end every time, tilt when handed at most 1.2 deg"
+  },
+  {
+   "id": "turbiscan20_tip_left",
+   "kinds": [
+    "labware.microtrac_turbiscan_vial_20ml"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.09944,
+     -0.12797,
+     0.02668
+    ],
+    "q": [
+     -0.700839,
+     -0.098665,
+     0.09821,
+     0.699603
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5096,
+    "left_hand_thumb_1_joint": 0.6354,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -0.9682,
+    "left_hand_index_1_joint": -0.572,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.6847,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -1.0118,
+    "left_hand_index_1_joint": -0.5903,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 25.9,
+   "lean_deg": 1.0,
+   "note": "tip at 48 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "syringe10_flange_right",
+   "kinds": [
+    "labware.bd_luer_lok_syringe_10ml_302995"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "nip",
+   "item_in_palm": {
+    "p": [
+     0.10094,
+     0.09905,
+     -0.02433
+    ],
+    "q": [
+     -0.130691,
+     -0.212615,
+     0.968272,
+     0.012807
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5902,
+    "right_hand_thumb_1_joint": -0.3497,
+    "right_hand_thumb_2_joint": -0.8737,
+    "right_hand_index_0_joint": 0.7104,
+    "right_hand_index_1_joint": 1.2381,
+    "right_hand_middle_0_joint": 0.0,
+    "right_hand_middle_1_joint": 0.0
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5806,
+    "right_hand_thumb_1_joint": -0.3775,
+    "right_hand_thumb_2_joint": -0.8841,
+    "right_hand_index_0_joint": 0.743,
+    "right_hand_index_1_joint": 1.2541,
+    "right_hand_middle_0_joint": 0.0,
+    "right_hand_middle_1_joint": 0.0
+   },
+   "opening_mm": 15.0,
+   "lean_deg": 6.4,
+   "note": "thumb and index under the finger flange, palm down to the side (roll 65), grip point 60 mm above the tip: the plunger's disc is free for the other hand",
+   "evidence": "slot 81: a hand's own pick at form_drawer:X5 judged OK (PLGA 381), held on the walk to pads_storage, emptied there by the other hand's press judged OK (PLGA 383)",
+   "acts": [
+    "empty"
+   ],
+   "env": "HOST2_SYRINGE_PLUNGER"
+  },
+  {
+   "id": "syringe10_tip_right",
+   "kinds": [
+    "labware.bd_luer_lok_syringe_10ml_302995"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.10142,
+     0.12273,
+     0.02637
+    ],
+    "q": [
+     0.698918,
+     -0.098223,
+     -0.105365,
+     0.700545
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5168,
+    "right_hand_thumb_1_joint": -0.7494,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9986,
+    "right_hand_index_1_joint": 0.5839,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.8091,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0501,
+    "right_hand_index_1_joint": 0.6065,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 16.5,
+   "lean_deg": 1.6,
+   "note": "tip at 44 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 16 times, held to the end every time, tilt when handed at most 4.0 deg"
+  },
+  {
+   "id": "syringe10_tip_left",
+   "kinds": [
+    "labware.bd_luer_lok_syringe_10ml_302995"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.10335,
+     -0.12286,
+     0.02615
+    ],
+    "q": [
+     -0.690177,
+     -0.119346,
+     0.09711,
+     0.707094
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5235,
+    "left_hand_thumb_1_joint": 0.7685,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -0.9859,
+    "left_hand_index_1_joint": -0.575,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.8276,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -1.0526,
+    "left_hand_index_1_joint": -0.604,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 17.1,
+   "lean_deg": 2.9,
+   "note": "tip at 44 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "nxgen_nip_right",
+   "kinds": [
+    "labware.cytiva_nxgen_cartridge_nin0061"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "nip",
+   "item_in_palm": {
+    "p": [
+     0.08888,
+     0.07894,
+     0.02736
+    ],
+    "q": [
+     0.392527,
+     -0.588152,
+     0.392527,
+     0.588152
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.6084,
+    "right_hand_thumb_1_joint": -0.2305,
+    "right_hand_thumb_2_joint": -1.0654,
+    "right_hand_index_0_joint": 0.5203,
+    "right_hand_index_1_joint": 1.4354,
+    "right_hand_middle_0_joint": 0.0,
+    "right_hand_middle_1_joint": 0.0
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.6084,
+    "right_hand_thumb_1_joint": -0.2905,
+    "right_hand_thumb_2_joint": -1.0654,
+    "right_hand_index_0_joint": 0.5803,
+    "right_hand_index_1_joint": 1.4354,
+    "right_hand_middle_0_joint": 0.0,
+    "right_hand_middle_1_joint": 0.0
+   },
+   "opening_mm": 25.0,
+   "lean_deg": 0.0,
+   "note": "the very tips of thumb and index 25 mm apart, 8 mm above the base (hand pitched 23 deg)",
+   "evidence": "worked out on the hand's model, not recorded: accepted only if the hold rule says so when it is handed; whole passes with no model: handed 4 times, held to the end every time, tilt when handed at most 1.2 deg"
+  },
+  {
+   "id": "nxgen_nip_left",
+   "kinds": [
+    "labware.cytiva_nxgen_cartridge_nin0061"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "nip",
+   "item_in_palm": {
+    "p": [
+     0.08888,
+     -0.07894,
+     0.02736
+    ],
+    "q": [
+     -0.588152,
+     0.392527,
+     0.588152,
+     0.392527
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.6084,
+    "left_hand_thumb_1_joint": 0.2305,
+    "left_hand_thumb_2_joint": 1.0654,
+    "left_hand_index_0_joint": -0.5203,
+    "left_hand_index_1_joint": -1.4354,
+    "left_hand_middle_0_joint": -0.0,
+    "left_hand_middle_1_joint": -0.0
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.6084,
+    "left_hand_thumb_1_joint": 0.2905,
+    "left_hand_thumb_2_joint": 1.0654,
+    "left_hand_index_0_joint": -0.5803,
+    "left_hand_index_1_joint": -1.4354,
+    "left_hand_middle_0_joint": -0.0,
+    "left_hand_middle_1_joint": -0.0
+   },
+   "opening_mm": 25.0,
+   "lean_deg": 0.0,
+   "note": "the very tips of thumb and index 25 mm apart, 8 mm above the base (hand pitched 23 deg)",
+   "evidence": "worked out on the hand's model, not recorded: accepted only if the hold rule says so when it is handed"
+  },
+  {
+   "id": "nxgen_tip_right",
+   "kinds": [
+    "labware.cytiva_nxgen_cartridge_nin0061"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.09298,
+     0.09017,
+     0.02666
+    ],
+    "q": [
+     0.418582,
+     -0.566045,
+     0.429061,
+     0.56594
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.4966,
+    "right_hand_thumb_1_joint": -0.6881,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9413,
+    "right_hand_index_1_joint": 0.5483,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.7411,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9865,
+    "right_hand_index_1_joint": 0.5688,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 24.9,
+   "lean_deg": 1.4,
+   "note": "tip at 10 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "nxgen_tip_left",
+   "kinds": [
+    "labware.cytiva_nxgen_cartridge_nin0061"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.09388,
+     -0.08601,
+     0.02661
+    ],
+    "q": [
+     -0.570154,
+     0.41744,
+     0.556248,
+     0.437328
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.506,
+    "left_hand_thumb_1_joint": 0.7233,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -0.918,
+    "left_hand_index_1_joint": -0.5388,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.7684,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -0.9689,
+    "left_hand_index_1_joint": -0.5636,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 25.1,
+   "lean_deg": 0.6,
+   "note": "tip at 6 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "xrd_holder_tip_right",
+   "kinds": [
+    "labware.rigaku_glass_holder_0p2mm"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.08758,
+     0.08342,
+     0.02681
+    ],
+    "q": [
+     0.425047,
+     -0.56379,
+     0.431683,
+     0.561361
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.4954,
+    "right_hand_thumb_1_joint": -0.5781,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9272,
+    "right_hand_index_1_joint": 0.5332,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.6263,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9731,
+    "right_hand_index_1_joint": 0.5555,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 34.0,
+   "lean_deg": 0.5,
+   "note": "tip at 2 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 2 times, held to the end every time, tilt when handed at most 0.1 deg"
+  },
+  {
+   "id": "xrd_holder_nip_right",
+   "kinds": [
+    "labware.rigaku_glass_holder_0p2mm"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08681,
+     0.06885,
+     0.02758
+    ],
+    "q": [
+     0.594272,
+     0.380102,
+     -0.595786,
+     0.383931
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.6516,
+    "right_hand_thumb_1_joint": -0.1616,
+    "right_hand_thumb_2_joint": -1.1662,
+    "right_hand_index_0_joint": 0.37,
+    "right_hand_index_1_joint": 1.5321,
+    "right_hand_middle_0_joint": 0.0,
+    "right_hand_middle_1_joint": 0.0
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.6383,
+    "right_hand_thumb_1_joint": -0.2074,
+    "right_hand_thumb_2_joint": -1.1852,
+    "right_hand_index_0_joint": 0.4157,
+    "right_hand_index_1_joint": 1.5552,
+    "right_hand_middle_0_joint": -0.0,
+    "right_hand_middle_1_joint": -0.0
+   },
+   "opening_mm": 46.9,
+   "lean_deg": 0.3,
+   "note": "the very tips of thumb and index from above, 1 mm above the base, hand pitched 25 deg; mirrored from the left hand",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "xrd_holder_nip_left",
+   "kinds": [
+    "labware.rigaku_glass_holder_0p2mm"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08681,
+     -0.06885,
+     0.02758
+    ],
+    "q": [
+     -0.594272,
+     0.380102,
+     0.595786,
+     0.383929
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.6516,
+    "left_hand_thumb_1_joint": 0.1616,
+    "left_hand_thumb_2_joint": 1.1662,
+    "left_hand_index_0_joint": -0.37,
+    "left_hand_index_1_joint": -1.5321,
+    "left_hand_middle_0_joint": -0.0,
+    "left_hand_middle_1_joint": -0.0
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.6383,
+    "left_hand_thumb_1_joint": 0.2074,
+    "left_hand_thumb_2_joint": 1.1852,
+    "left_hand_index_0_joint": -0.4157,
+    "left_hand_index_1_joint": -1.5552,
+    "left_hand_middle_0_joint": 0.0,
+    "left_hand_middle_1_joint": 0.0
+   },
+   "opening_mm": 46.9,
+   "lean_deg": 0.3,
+   "note": "the very tips of thumb and index from above, 1 mm above the base, hand pitched 25 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "autosorb_tube_side_right_give",
+   "kinds": [
+    "instrument_part.autosorb_tube_1",
+    "instrument_part.autosorb_tube_2"
+   ],
+   "env": "HOST2_AUTOSORB_STEM_GIVE",
+   "at": [
+    "*"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08416,
+     0.07185,
+     -0.19985
+    ],
+    "q": [
+     0.000232,
+     0.000336,
+     0.382603,
+     0.923913
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.0218,
+    "right_hand_thumb_1_joint": -0.6964,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.2877,
+    "right_hand_index_1_joint": -0.0,
+    "right_hand_middle_0_joint": 1.2899,
+    "right_hand_middle_1_joint": -0.0
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.769,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.322,
+    "right_hand_index_1_joint": 0.0,
+    "right_hand_middle_0_joint": 1.322,
+    "right_hand_middle_1_joint": 0.0
+   },
+   "opening_mm": 10.6,
+   "lean_deg": 0.1,
+   "note": "a thin tube from the side at 200 mm above the base: the thumb on one side, the two fingers 28 mm above and below it on the other; 12-23: the same grip as autosorb_tube_side_right, first everywhere while HOST2_AUTOSORB_STEM_GIVE is on: held by two fingertips at its top end (autosorb_tube_tip_*) the cell hangs 286 mm under the hand and leaves the fingers when the hand turns it (pours of run3 + run4: 1 OK of 12, the held start made 0 times of 9); held here the hand turns it level and it stays",
+   "evidence": "12-23 22:04-22:14, lab 3 calcination, slot 69: handed with this grip, pours k 319 and k 348 by hand 4 OK of 4 in the simulator's own record (two from the far start in 4 calls, two from the host's own held start, made 2 times of 2), tilt followed to 95 deg"
+  },
+  {
+   "id": "autosorb_tube_side_left_give",
+   "kinds": [
+    "instrument_part.autosorb_tube_1",
+    "instrument_part.autosorb_tube_2"
+   ],
+   "env": "HOST2_AUTOSORB_STEM_GIVE",
+   "at": [
+    "*"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08713,
+     -0.07243,
+     -0.19984
+    ],
+    "q": [
+     0.00378,
+     -0.004691,
+     -0.382499,
+     0.923936
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": 0.0043,
+    "left_hand_thumb_1_joint": 0.694,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -1.2933,
+    "left_hand_index_1_joint": 0.0,
+    "left_hand_middle_0_joint": -1.285,
+    "left_hand_middle_1_joint": 0.0
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.769,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -1.322,
+    "left_hand_index_1_joint": 0.0,
+    "left_hand_middle_0_joint": -1.322,
+    "left_hand_middle_1_joint": 0.0
+   },
+   "opening_mm": 10.6,
+   "lean_deg": 0.7,
+   "note": "a thin tube from the side at 200 mm above the base: the thumb on one side, the two fingers 28 mm above and below it on the other; 12-23: the same grip as autosorb_tube_side_left, first everywhere while HOST2_AUTOSORB_STEM_GIVE is on: held by two fingertips at its top end (autosorb_tube_tip_*) the cell hangs 286 mm under the hand and leaves the fingers when the hand turns it (pours of run3 + run4: 1 OK of 12, the held start made 0 times of 9); held here the hand turns it level and it stays",
+   "evidence": "12-23 22:04-22:14, lab 3 calcination, slot 69: handed with this grip, pours k 319 and k 348 by hand 4 OK of 4 in the simulator's own record (two from the far start in 4 calls, two from the host's own held start, made 2 times of 2), tilt followed to 95 deg; the left one is the mirror image, not run tonight"
+  },
+  {
+   "id": "autosorb_tube_side_right_port",
+   "kinds": [
+    "instrument_part.autosorb_tube_1",
+    "instrument_part.autosorb_tube_2"
+   ],
+   "env": "HOST2_AUTOSORB_HOLD",
+   "at": [
+    "*"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08416,
+     0.07185,
+     -0.19985
+    ],
+    "q": [
+     0.000232,
+     0.000336,
+     0.382603,
+     0.923913
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.0218,
+    "right_hand_thumb_1_joint": -0.6964,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.2877,
+    "right_hand_index_1_joint": -0.0,
+    "right_hand_middle_0_joint": 1.2899,
+    "right_hand_middle_1_joint": -0.0
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.769,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.322,
+    "right_hand_index_1_joint": 0.0,
+    "right_hand_middle_0_joint": 1.322,
+    "right_hand_middle_1_joint": 0.0
+   },
+   "opening_mm": 10.6,
+   "lean_deg": 0.1,
+   "note": "a thin tube from the side at 200 mm above the base: the thumb on one side, the two fingers 28 mm above and below it on the other; 12-23: the same grip, first everywhere while HOST2_AUTOSORB_HOLD is on: a cell goes up into its port under the head, which a hand at the cell's top cannot do (the palm would be 45 mm inside the head)",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "autosorb_tube_side_left_port",
+   "kinds": [
+    "instrument_part.autosorb_tube_1",
+    "instrument_part.autosorb_tube_2"
+   ],
+   "env": "HOST2_AUTOSORB_HOLD",
+   "at": [
+    "*"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08713,
+     -0.07243,
+     -0.19984
+    ],
+    "q": [
+     0.00378,
+     -0.004691,
+     -0.382499,
+     0.923936
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": 0.0043,
+    "left_hand_thumb_1_joint": 0.694,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -1.2933,
+    "left_hand_index_1_joint": 0.0,
+    "left_hand_middle_0_joint": -1.285,
+    "left_hand_middle_1_joint": 0.0
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.769,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -1.322,
+    "left_hand_index_1_joint": 0.0,
+    "left_hand_middle_0_joint": -1.322,
+    "left_hand_middle_1_joint": 0.0
+   },
+   "opening_mm": 10.6,
+   "lean_deg": 0.7,
+   "note": "a thin tube from the side at 200 mm above the base: the thumb on one side, the two fingers 28 mm above and below it on the other; 12-23: the same grip, first everywhere while HOST2_AUTOSORB_HOLD is on: a cell goes up into its port under the head, which a hand at the cell's top cannot do (the palm would be 45 mm inside the head)",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "autosorb_tube_tip_right",
+   "kinds": [
+    "instrument_part.autosorb_tube_1",
+    "instrument_part.autosorb_tube_2"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.17519,
+     0.35251,
+     0.05002
+    ],
+    "q": [
+     0.728922,
+     -0.10856,
+     -0.102553,
+     0.66811
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5189,
+    "right_hand_thumb_1_joint": -0.7964,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0158,
+    "right_hand_index_1_joint": 0.5534,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.874,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.11,
+    "right_hand_index_1_joint": 0.6,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 14.7,
+   "lean_deg": 5.4,
+   "note": "tip at 272 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 5 times, held to the end every time, tilt when handed at most 0.8 deg"
+  },
+  {
+   "id": "autosorb_tube_tip_left",
+   "kinds": [
+    "instrument_part.autosorb_tube_1",
+    "instrument_part.autosorb_tube_2"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.17519,
+     -0.35251,
+     0.05002
+    ],
+    "q": [
+     -0.728922,
+     -0.10856,
+     0.102553,
+     0.668109
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5189,
+    "left_hand_thumb_1_joint": 0.7964,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -1.0158,
+    "left_hand_index_1_joint": -0.5534,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.874,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -1.11,
+    "left_hand_index_1_joint": -0.6,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 14.7,
+   "lean_deg": 5.4,
+   "note": "tip at 272 mm above the base, the hand pitched 15 deg; mirrored from the right hand",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 1 times, held to the end every time, tilt when handed at most 1.1 deg"
+  },
+  {
+   "id": "autosorb_tube_side_right",
+   "kinds": [
+    "instrument_part.autosorb_tube_1",
+    "instrument_part.autosorb_tube_2"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08416,
+     0.07185,
+     -0.19985
+    ],
+    "q": [
+     0.000232,
+     0.000336,
+     0.382603,
+     0.923913
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.0218,
+    "right_hand_thumb_1_joint": -0.6964,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.2877,
+    "right_hand_index_1_joint": -0.0,
+    "right_hand_middle_0_joint": 1.2899,
+    "right_hand_middle_1_joint": -0.0
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.769,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.322,
+    "right_hand_index_1_joint": 0.0,
+    "right_hand_middle_0_joint": 1.322,
+    "right_hand_middle_1_joint": 0.0
+   },
+   "opening_mm": 10.6,
+   "lean_deg": 0.1,
+   "note": "a thin tube from the side at 200 mm above the base: the thumb on one side, the two fingers 28 mm above and below it on the other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "autosorb_tube_side_left",
+   "kinds": [
+    "instrument_part.autosorb_tube_1",
+    "instrument_part.autosorb_tube_2"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08713,
+     -0.07243,
+     -0.19984
+    ],
+    "q": [
+     0.00378,
+     -0.004691,
+     -0.382499,
+     0.923936
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": 0.0043,
+    "left_hand_thumb_1_joint": 0.694,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -1.2933,
+    "left_hand_index_1_joint": 0.0,
+    "left_hand_middle_0_joint": -1.285,
+    "left_hand_middle_1_joint": 0.0
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.769,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -1.322,
+    "left_hand_index_1_joint": 0.0,
+    "left_hand_middle_0_joint": -1.322,
+    "left_hand_middle_1_joint": 0.0
+   },
+   "opening_mm": 10.6,
+   "lean_deg": 0.7,
+   "note": "a thin tube from the side at 200 mm above the base: the thumb on one side, the two fingers 28 mm above and below it on the other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "beaker100_side_right",
+   "kinds": [
+    "labutopia.beaker_100ml"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08802,
+     0.06725,
+     -0.03383
+    ],
+    "q": [
+     -4.3e-05,
+     -0.000171,
+     0.382603,
+     0.923913
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": 0.0061,
+    "right_hand_thumb_1_joint": -0.3373,
+    "right_hand_thumb_2_joint": -0.4482,
+    "right_hand_index_0_joint": 0.2355,
+    "right_hand_index_1_joint": 1.5109,
+    "right_hand_middle_0_joint": 0.2483,
+    "right_hand_middle_1_joint": 1.5201
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.659,
+    "right_hand_thumb_2_joint": -0.52,
+    "right_hand_index_0_joint": 0.32,
+    "right_hand_index_1_joint": 1.558,
+    "right_hand_middle_0_joint": 0.32,
+    "right_hand_middle_1_joint": 1.558
+   },
+   "opening_mm": 54.3,
+   "lean_deg": 0.0,
+   "note": "side grip of a wide bottle at 34 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 14 times, held to the end every time, tilt when handed at most 0.1 deg"
+  },
+  {
+   "id": "beaker100_side_left",
+   "kinds": [
+    "labutopia.beaker_100ml"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08802,
+     -0.06725,
+     -0.03383
+    ],
+    "q": [
+     4.3e-05,
+     -0.000171,
+     -0.382603,
+     0.923913
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": 0.0061,
+    "left_hand_thumb_1_joint": 0.3373,
+    "left_hand_thumb_2_joint": 0.4482,
+    "left_hand_index_0_joint": -0.2355,
+    "left_hand_index_1_joint": -1.5109,
+    "left_hand_middle_0_joint": -0.2483,
+    "left_hand_middle_1_joint": -1.5201
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.659,
+    "left_hand_thumb_2_joint": 0.52,
+    "left_hand_index_0_joint": -0.32,
+    "left_hand_index_1_joint": -1.558,
+    "left_hand_middle_0_joint": -0.32,
+    "left_hand_middle_1_joint": -1.558
+   },
+   "opening_mm": 54.3,
+   "lean_deg": 0.0,
+   "note": "side grip of a wide bottle at 34 mm above the base, palm upright, thumb and fingers opposite each other; mirrored from the right hand",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "beaker100_rim_right",
+   "kinds": [
+    "labutopia.beaker_100ml"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08955,
+     0.13248,
+     0.00031
+    ],
+    "q": [
+     0.701905,
+     -0.087136,
+     -0.097395,
+     0.700179
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.0037,
+    "right_hand_middle_0_joint": 1.0582,
+    "right_hand_index_0_joint": 1.0448,
+    "right_hand_thumb_1_joint": 0.0421,
+    "right_hand_middle_1_joint": 0.5877,
+    "right_hand_index_1_joint": 0.5827,
+    "right_hand_thumb_2_joint": -0.7785
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_middle_0_joint": 1.1199,
+    "right_hand_index_0_joint": 1.1181,
+    "right_hand_thumb_1_joint": -0.1302,
+    "right_hand_middle_1_joint": 0.5999,
+    "right_hand_index_1_joint": 0.5998,
+    "right_hand_thumb_2_joint": -0.8684
+   },
+   "opening_mm": 40.3,
+   "lean_deg": 2.11,
+   "note": "pinch round the wall below the rim, palm down, the hand pitched 15 deg, 63 mm above the base: into the ice bath",
+   "at": [
+    "bench_pad:P1",
+    "hood_pad:P3"
+   ],
+   "env": "HOST2_GRIP_ICE_BATH",
+   "evidence": "(out/bath6_*.out; slot 72, lab 1): recorded after a pick out of the ice bath by hand (the hold); handed over by the helper at hood_pad:P3 and set into ice_bath:B by hand 3 of 3, let go 4 mm over its place. Counts only with HOST2_GRIP_ICE_BATH, and only where the beaker is taken from bench_pad:P1 or hood_pad:P3 (the bath is next)"
+  },
+  {
+   "id": "watch_glass60_rim_right",
+   "kinds": [
+    "labware.duran_watch_glass_60mm"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "pinch",
+   "item_in_palm": {
+    "p": [
+     0.08533,
+     0.09801,
+     6e-05
+    ],
+    "q": [
+     0.697531,
+     -0.116542,
+     -0.116594,
+     0.697334
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.0009,
+    "right_hand_thumb_1_joint": 0.0148,
+    "right_hand_thumb_2_joint": -0.732,
+    "right_hand_index_0_joint": 0.9788,
+    "right_hand_index_1_joint": 0.5926,
+    "right_hand_middle_0_joint": 0.9791,
+    "right_hand_middle_1_joint": 0.5927
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.0146,
+    "right_hand_thumb_2_joint": -0.747,
+    "right_hand_index_0_joint": 0.9938,
+    "right_hand_index_1_joint": 0.6,
+    "right_hand_middle_0_joint": 0.9938,
+    "right_hand_middle_1_joint": 0.6
+   },
+   "opening_mm": 44.8,
+   "lean_deg": 0.0,
+   "note": "pinch from above, hand pitched 19 deg, pads 22.5 mm above the base, a light squeeze (asked 41 mm): the finger ends hold the rim; recorded from a real pick off the bench",
+   "evidence": "recorded live 2026-12-22 from a real pick of the lab's own glass off the bench (closed to an asked 41 mm, lifted, held 1 s); handed by the helper and still held after 3 walks (right 3 of 3, mirrored left 2 of 3)"
+  },
+  {
+   "id": "watch_glass60_rim_left",
+   "kinds": [
+    "labware.duran_watch_glass_60mm"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "pinch",
+   "item_in_palm": {
+    "p": [
+     0.08533,
+     -0.09801,
+     6e-05
+    ],
+    "q": [
+     -0.697531,
+     -0.116542,
+     0.116594,
+     0.697334
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.0009,
+    "left_hand_thumb_1_joint": -0.0148,
+    "left_hand_thumb_2_joint": 0.732,
+    "left_hand_index_0_joint": -0.9788,
+    "left_hand_index_1_joint": -0.5926,
+    "left_hand_middle_0_joint": -0.9791,
+    "left_hand_middle_1_joint": -0.5927
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.0146,
+    "left_hand_thumb_2_joint": 0.747,
+    "left_hand_index_0_joint": -0.9938,
+    "left_hand_index_1_joint": -0.6,
+    "left_hand_middle_0_joint": -0.9938,
+    "left_hand_middle_1_joint": -0.6
+   },
+   "opening_mm": 44.8,
+   "lean_deg": 0.0,
+   "note": "pinch from above, hand pitched 19 deg, pads 22.5 mm above the base, a light squeeze (asked 41 mm): the finger ends hold the rim; recorded from a real pick off the bench; mirrored from the right hand",
+   "evidence": "recorded live 2026-12-22 from a real pick of the lab's own glass off the bench (closed to an asked 41 mm, lifted, held 1 s); handed by the helper and still held after 3 walks (right 3 of 3, mirrored left 2 of 3)"
+  },
+  {
+   "id": "buchner55_side_right",
+   "kinds": [
+    "labware.haldenwanger_buchner_127c1_55mm"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08833,
+     0.06562,
+     -0.10262
+    ],
+    "q": [
+     -0.000309,
+     -0.002361,
+     0.38252,
+     0.923944
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.0031,
+    "right_hand_thumb_1_joint": -0.2281,
+    "right_hand_thumb_2_joint": -0.4518,
+    "right_hand_index_0_joint": 0.3366,
+    "right_hand_index_1_joint": 1.1423,
+    "right_hand_middle_0_joint": 0.3357,
+    "right_hand_middle_1_joint": 1.1445
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.443,
+    "right_hand_thumb_2_joint": -0.52,
+    "right_hand_index_0_joint": 0.42,
+    "right_hand_index_1_joint": 1.19,
+    "right_hand_middle_0_joint": 0.42,
+    "right_hand_middle_1_joint": 1.19
+   },
+   "opening_mm": 64.4,
+   "lean_deg": 0.2,
+   "note": "side grip of a wide bottle at 103 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 5 times, held to the end every time, tilt when handed at most 0.1 deg"
+  },
+  {
+   "id": "buchner55_side_left",
+   "kinds": [
+    "labware.haldenwanger_buchner_127c1_55mm"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08818,
+     -0.06871,
+     -0.10224
+    ],
+    "q": [
+     -0.000372,
+     -0.00078,
+     -0.382683,
+     0.923879
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": 0.0136,
+    "left_hand_thumb_1_joint": 0.2141,
+    "left_hand_thumb_2_joint": 0.4449,
+    "left_hand_index_0_joint": -0.3389,
+    "left_hand_index_1_joint": -1.1496,
+    "left_hand_middle_0_joint": -0.3446,
+    "left_hand_middle_1_joint": -1.1523
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.443,
+    "left_hand_thumb_2_joint": 0.52,
+    "left_hand_index_0_joint": -0.42,
+    "left_hand_index_1_joint": -1.19,
+    "left_hand_middle_0_joint": -0.42,
+    "left_hand_middle_1_joint": -1.19
+   },
+   "opening_mm": 65.2,
+   "lean_deg": 0.0,
+   "note": "side grip of a wide bottle at 103 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "rbf50_neck_right",
+   "kinds": [
+    "labware.radleys_rr99070_rbf_50ml"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.11226,
+     0.16286,
+     0.02669
+    ],
+    "q": [
+     0.700159,
+     -0.097865,
+     -0.09824,
+     0.700392
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5049,
+    "right_hand_thumb_1_joint": -0.6563,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9415,
+    "right_hand_index_1_joint": 0.5473,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.7042,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9855,
+    "right_hand_index_1_joint": 0.5675,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 27.2,
+   "lean_deg": 0.9,
+   "note": "tip at 85 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 4 times, held to the end every time, tilt when handed at most 0.6 deg"
+  },
+  {
+   "id": "rbf50_neck_left",
+   "kinds": [
+    "labware.radleys_rr99070_rbf_50ml"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.10855,
+     -0.16362,
+     0.02609
+    ],
+    "q": [
+     -0.699907,
+     -0.096795,
+     0.096943,
+     0.700973
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5073,
+    "left_hand_thumb_1_joint": 0.6168,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -0.9736,
+    "left_hand_index_1_joint": -0.5726,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.6641,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -1.0165,
+    "left_hand_index_1_joint": -0.5917,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 26.8,
+   "lean_deg": 0.7,
+   "note": "tip at 85 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "reflux_tube_tip_right",
+   "kinds": [
+    "labware.radleys_rr99918_1_reflux_tube"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.11333,
+     0.16551,
+     0.02658
+    ],
+    "q": [
+     0.701614,
+     -0.099745,
+     -0.099674,
+     0.698465
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5056,
+    "right_hand_thumb_1_joint": -0.6854,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9626,
+    "right_hand_index_1_joint": 0.5684,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.7345,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0045,
+    "right_hand_index_1_joint": 0.5855,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 23.1,
+   "lean_deg": 1.2,
+   "note": "tip at 88 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 2 times, held to the end every time, tilt when handed at most 0.1 deg"
+  },
+  {
+   "id": "reflux_tube_tip_left",
+   "kinds": [
+    "labware.radleys_rr99918_1_reflux_tube"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.11193,
+     -0.16085,
+     0.02572
+    ],
+    "q": [
+     -0.69405,
+     -0.101938,
+     0.103683,
+     0.70509
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.51,
+    "left_hand_thumb_1_joint": 0.6801,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -0.9688,
+    "left_hand_index_1_joint": -0.5696,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.7258,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -1.0095,
+    "left_hand_index_1_joint": -0.5874,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 23.0,
+   "lean_deg": 1.9,
+   "note": "tip at 80 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "filter_flask250_side_right",
+   "kinds": [
+    "labware.duran_filter_flask_250ml"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08914,
+     0.07238,
+     -0.04985
+    ],
+    "q": [
+     -0.006142,
+     0.010458,
+     0.387354,
+     0.921851
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": 0.0111,
+    "right_hand_thumb_1_joint": -0.2022,
+    "right_hand_thumb_2_joint": -0.4384,
+    "right_hand_index_0_joint": 0.1558,
+    "right_hand_index_1_joint": 1.6666,
+    "right_hand_middle_0_joint": 0.2381,
+    "right_hand_middle_1_joint": 1.1691
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.399,
+    "right_hand_thumb_2_joint": -0.52,
+    "right_hand_index_0_joint": 0.22,
+    "right_hand_index_1_joint": 1.698,
+    "right_hand_middle_0_joint": 0.32,
+    "right_hand_middle_1_joint": 1.212
+   },
+   "opening_mm": 69.5,
+   "lean_deg": 1.4,
+   "note": "side grip of a wide bottle at 50 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 5 times, held to the end every time, tilt when handed at most 0.1 deg"
+  },
+  {
+   "id": "filter_flask250_side_left",
+   "kinds": [
+    "labware.duran_filter_flask_250ml"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08914,
+     -0.07238,
+     -0.04985
+    ],
+    "q": [
+     0.006142,
+     0.010458,
+     -0.387354,
+     0.921851
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": 0.0111,
+    "left_hand_thumb_1_joint": 0.2022,
+    "left_hand_thumb_2_joint": 0.4384,
+    "left_hand_index_0_joint": -0.1558,
+    "left_hand_index_1_joint": -1.6666,
+    "left_hand_middle_0_joint": -0.2381,
+    "left_hand_middle_1_joint": -1.1691
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.399,
+    "left_hand_thumb_2_joint": 0.52,
+    "left_hand_index_0_joint": -0.22,
+    "left_hand_index_1_joint": -1.698,
+    "left_hand_middle_0_joint": -0.32,
+    "left_hand_middle_1_joint": -1.212
+   },
+   "opening_mm": 69.5,
+   "lean_deg": 1.4,
+   "note": "side grip of a wide bottle at 50 mm above the base, palm upright, thumb and fingers opposite each other; mirrored from the right hand",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "filter_flask250_side_b_right",
+   "kinds": [
+    "labware.duran_filter_flask_250ml"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08801,
+     0.07162,
+     -0.04952
+    ],
+    "q": [
+     -0.000347,
+     -0.000169,
+     0.382487,
+     0.923961
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.0167,
+    "right_hand_thumb_1_joint": -0.19,
+    "right_hand_thumb_2_joint": -0.4414,
+    "right_hand_index_0_joint": 0.4124,
+    "right_hand_index_1_joint": 1.1858,
+    "right_hand_middle_0_joint": 0.2754,
+    "right_hand_middle_1_joint": 1.1181
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.443,
+    "right_hand_thumb_2_joint": -0.52,
+    "right_hand_index_0_joint": 0.42,
+    "right_hand_index_1_joint": 1.19,
+    "right_hand_middle_0_joint": 0.42,
+    "right_hand_middle_1_joint": 1.19
+   },
+   "opening_mm": 67.1,
+   "lean_deg": 0.0,
+   "note": "side grip of a wide bottle at 50 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s"
+  },
+  {
+   "id": "filter_flask250_side_b_left",
+   "kinds": [
+    "labware.duran_filter_flask_250ml"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08808,
+     -0.072,
+     -0.04946
+    ],
+    "q": [
+     -0.000363,
+     -0.000696,
+     -0.382742,
+     0.923855
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.007,
+    "left_hand_thumb_1_joint": 0.1882,
+    "left_hand_thumb_2_joint": 0.4412,
+    "left_hand_index_0_joint": -0.4128,
+    "left_hand_index_1_joint": -1.1862,
+    "left_hand_middle_0_joint": -0.2751,
+    "left_hand_middle_1_joint": -1.1173
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.443,
+    "left_hand_thumb_2_joint": 0.52,
+    "left_hand_index_0_joint": -0.42,
+    "left_hand_index_1_joint": -1.19,
+    "left_hand_middle_0_joint": -0.42,
+    "left_hand_middle_1_joint": -1.19
+   },
+   "opening_mm": 67.2,
+   "lean_deg": 0.0,
+   "note": "side grip of a wide bottle at 50 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s"
+  },
+  {
+   "id": "erlenmeyer100_side_right",
+   "kinds": [
+    "labutopia.erlenmeyer_100ml"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.09004,
+     0.07174,
+     -0.04461
+    ],
+    "q": [
+     0.000188,
+     -0.000395,
+     0.382603,
+     0.923913
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": 0.0221,
+    "right_hand_thumb_1_joint": -0.2558,
+    "right_hand_thumb_2_joint": -0.4465,
+    "right_hand_index_0_joint": 0.2427,
+    "right_hand_index_1_joint": 1.6442,
+    "right_hand_middle_0_joint": 0.2426,
+    "right_hand_middle_1_joint": 1.1968
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.47,
+    "right_hand_thumb_2_joint": -0.52,
+    "right_hand_index_0_joint": 0.32,
+    "right_hand_index_1_joint": 1.683,
+    "right_hand_middle_0_joint": 0.32,
+    "right_hand_middle_1_joint": 1.24
+   },
+   "opening_mm": 62.7,
+   "lean_deg": 0.0,
+   "note": "side grip of a wide bottle at 45 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 7 times, held to the end every time, tilt when handed at most 0.1 deg"
+  },
+  {
+   "id": "erlenmeyer100_side_left",
+   "kinds": [
+    "labutopia.erlenmeyer_100ml"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.09005,
+     -0.07279,
+     -0.04463
+    ],
+    "q": [
+     -0.000179,
+     -0.000392,
+     -0.382603,
+     0.923913
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": 0.0272,
+    "left_hand_thumb_1_joint": 0.249,
+    "left_hand_thumb_2_joint": 0.4431,
+    "left_hand_index_0_joint": -0.2479,
+    "left_hand_index_1_joint": -1.6485,
+    "left_hand_middle_0_joint": -0.2419,
+    "left_hand_middle_1_joint": -1.1985
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.47,
+    "left_hand_thumb_2_joint": 0.52,
+    "left_hand_index_0_joint": -0.32,
+    "left_hand_index_1_joint": -1.683,
+    "left_hand_middle_0_joint": -0.32,
+    "left_hand_middle_1_joint": -1.24
+   },
+   "opening_mm": 63.2,
+   "lean_deg": 0.0,
+   "note": "side grip of a wide bottle at 45 mm above the base, palm upright, thumb and fingers opposite each other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "erlenmeyer100_neck_right",
+   "kinds": [
+    "labutopia.erlenmeyer_100ml"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.10058,
+     0.17102,
+     0.00038
+    ],
+    "q": [
+     0.700425,
+     -0.096978,
+     -0.087666,
+     0.701652
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": 0.0021,
+    "right_hand_middle_0_joint": 1.2128,
+    "right_hand_index_0_joint": 1.2047,
+    "right_hand_thumb_1_joint": -0.0243,
+    "right_hand_middle_1_joint": 0.5774,
+    "right_hand_index_1_joint": 0.5738,
+    "right_hand_thumb_2_joint": -0.796
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_middle_0_joint": 1.2802,
+    "right_hand_index_0_joint": 1.2776,
+    "right_hand_thumb_1_joint": -0.1962,
+    "right_hand_middle_1_joint": 0.5999,
+    "right_hand_index_1_joint": 0.5998,
+    "right_hand_thumb_2_joint": -0.8896
+   },
+   "opening_mm": 23.9,
+   "lean_deg": 1.81,
+   "note": "pinch round the neck, palm down, the hand pitched 15 deg, 104 mm above the base: into the ice bath",
+   "at": [
+    "bench_pad:P1"
+   ],
+   "env": "HOST2_GRIP_ICE_BATH",
+   "evidence": "(out/bath6_*.out; slot 72, lab 1): recorded after a pick out of the ice bath by hand (the hold); handed over by the helper at bench_pad:P1 and set into ice_bath:A by hand, let go 0 to 2 mm over its place. The side holds get no lower than 90 mm over it: the palm meets the bath's wall. Counts only with HOST2_GRIP_ICE_BATH, and only where the flask is taken from bench_pad:P1 (the bath is next)"
+  },
+  {
+   "id": "scint20_tip_right",
+   "kinds": [
+    "labware.wheaton_scint_vial_20ml_986546"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.09794,
+     0.11155,
+     0.02633
+    ],
+    "q": [
+     0.697592,
+     -0.098868,
+     -0.099515,
+     0.702629
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5041,
+    "right_hand_thumb_1_joint": -0.6672,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9427,
+    "right_hand_index_1_joint": 0.5523,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.7171,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 0.9885,
+    "right_hand_index_1_joint": 0.5725,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 26.2,
+   "lean_deg": 1.2,
+   "note": "tip at 32 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; whole passes with no model: handed 2 times, held to the end every time, tilt when handed at most 0.0 deg"
+  },
+  {
+   "id": "scint20_tip_left",
+   "kinds": [
+    "labware.wheaton_scint_vial_20ml_986546"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.09548,
+     -0.11662,
+     0.02664
+    ],
+    "q": [
+     -0.700105,
+     -0.099216,
+     0.098297,
+     0.700248
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5077,
+    "left_hand_thumb_1_joint": 0.6264,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -0.9768,
+    "left_hand_index_1_joint": -0.5779,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.6771,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -1.0203,
+    "left_hand_index_1_joint": -0.5959,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 25.7,
+   "lean_deg": 1.1,
+   "note": "tip at 36 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; whole passes with no model: handed 1 times, held to the end every time, tilt when handed at most 0.1 deg"
+  },
+  {
+   "id": "nmr5_tip_right",
+   "kinds": [
+    "labware.norell_nmr_tube_5mm_7in"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.12319,
+     0.23988,
+     0.02831
+    ],
+    "q": [
+     0.70324,
+     -0.073851,
+     -0.073974,
+     0.703227
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5121,
+    "right_hand_thumb_1_joint": -0.8421,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.0614,
+    "right_hand_index_1_joint": 0.583,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.895,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.11,
+    "right_hand_index_1_joint": 0.6,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 10.2,
+   "lean_deg": 0.0,
+   "note": "thumb and index at 163 mm above the base, the hand pitched 12 deg; the tube hangs from the two pads",
+   "evidence": "recorded live 2026-12-22 on the lab's own item standing in its rack, closed by the hand's own close control, lifted 160 mm, held (tilt 4.6 deg)"
+  },
+  {
+   "id": "nmr5_side_high_right",
+   "kinds": [
+    "labware.norell_nmr_tube_5mm_7in"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.07284,
+     0.08513,
+     -0.15005
+    ],
+    "q": [
+     -0.002283,
+     0.001017,
+     0.382605,
+     0.923909
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": 0.0034,
+    "right_hand_thumb_1_joint": -0.1951,
+    "right_hand_thumb_2_joint": -0.7826,
+    "right_hand_index_0_joint": 1.2684,
+    "right_hand_index_1_joint": 0.5886,
+    "right_hand_middle_0_joint": 1.2691,
+    "right_hand_middle_1_joint": 0.589
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.2457,
+    "right_hand_thumb_2_joint": -0.8042,
+    "right_hand_index_0_joint": 1.2947,
+    "right_hand_index_1_joint": 0.6,
+    "right_hand_middle_0_joint": 1.2947,
+    "right_hand_middle_1_joint": 0.6
+   },
+   "opening_mm": 7.9,
+   "lean_deg": 0.3,
+   "note": "a thin tube from the side at 140 mm above the base: the thumb on one side, the two fingers 28 mm above and below it on the other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; moved 10 mm down in the hand (the hand clears the rack); whole passes with no model: handed 17 times, held to the end every time, tilt when handed at most 4.3 deg"
+  },
+  {
+   "id": "nmr5_side_high_left",
+   "kinds": [
+    "labware.norell_nmr_tube_5mm_7in"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08137,
+     -0.07592,
+     -0.1502
+    ],
+    "q": [
+     -0.002245,
+     -0.001165,
+     -0.382844,
+     0.923809
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.006,
+    "left_hand_thumb_1_joint": 0.3297,
+    "left_hand_thumb_2_joint": 0.8177,
+    "left_hand_index_0_joint": -1.1558,
+    "left_hand_index_1_joint": -0.5889,
+    "left_hand_middle_0_joint": -1.1556,
+    "left_hand_middle_1_joint": -0.5883
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.3891,
+    "left_hand_thumb_2_joint": 0.8401,
+    "left_hand_index_0_joint": -1.1856,
+    "left_hand_index_1_joint": -0.6,
+    "left_hand_middle_0_joint": -1.1856,
+    "left_hand_middle_1_joint": -0.6
+   },
+   "opening_mm": 9.2,
+   "lean_deg": 0.3,
+   "note": "a thin tube from the side at 140 mm above the base: the thumb on one side, the two fingers 28 mm above and below it on the other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; moved 10 mm down in the hand (the hand clears the rack)"
+  },
+  {
+   "id": "syringe2_tip_right",
+   "kinds": [
+    "labware.antonpaar_syringe_2ml_luer_51974"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.1063,
+     0.124,
+     0.02329
+    ],
+    "q": [
+     0.686318,
+     -0.123252,
+     -0.127085,
+     0.705426
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5018,
+    "right_hand_thumb_1_joint": -0.7862,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.016,
+    "right_hand_index_1_joint": 0.5916,
+    "right_hand_middle_0_joint": 1.57,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_thumb_1_joint": -0.8159,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.037,
+    "right_hand_index_1_joint": 0.6,
+    "right_hand_middle_0_joint": 1.57,
+    "right_hand_middle_1_joint": 1.745
+   },
+   "opening_mm": 13.0,
+   "lean_deg": 5.6,
+   "note": "tip at 50 mm above the base, the hand pitched 15 deg",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks; whole passes with no model: handed 1 times, held to the end every time, tilt when handed at most 0.5 deg"
+  },
+  {
+   "id": "syringe2_tip_left",
+   "kinds": [
+    "labware.antonpaar_syringe_2ml_luer_51974"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.1063,
+     -0.124,
+     0.02329
+    ],
+    "q": [
+     -0.686318,
+     -0.123252,
+     0.127085,
+     0.705426
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5018,
+    "left_hand_thumb_1_joint": 0.7862,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -1.016,
+    "left_hand_index_1_joint": -0.5916,
+    "left_hand_middle_0_joint": -1.57,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_thumb_1_joint": 0.8159,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -1.037,
+    "left_hand_index_1_joint": -0.6,
+    "left_hand_middle_0_joint": -1.57,
+    "left_hand_middle_1_joint": -1.745
+   },
+   "opening_mm": 13.0,
+   "lean_deg": 5.6,
+   "note": "tip at 50 mm above the base, the hand pitched 15 deg; mirrored from the right hand",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "syringe2_side_right",
+   "kinds": [
+    "labware.antonpaar_syringe_2ml_luer_51974"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08619,
+     0.07294,
+     -0.04486
+    ],
+    "q": [
+     -0.008411,
+     -0.00769,
+     0.382538,
+     0.92387
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": 0.0168,
+    "right_hand_thumb_1_joint": -0.7089,
+    "right_hand_thumb_2_joint": 0.0,
+    "right_hand_index_0_joint": 1.2922,
+    "right_hand_index_1_joint": -0.0,
+    "right_hand_middle_0_joint": 1.2957,
+    "right_hand_middle_1_joint": -0.0
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.76,
+    "right_hand_thumb_2_joint": -0.0,
+    "right_hand_index_0_joint": 1.324,
+    "right_hand_index_1_joint": -0.0,
+    "right_hand_middle_0_joint": 1.324,
+    "right_hand_middle_1_joint": -0.0
+   },
+   "opening_mm": 9.8,
+   "lean_deg": 1.3,
+   "note": "a thin tube from the side at 45 mm above the base: the thumb on one side, the two fingers 28 mm above and below it on the other; mirrored from the left hand",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "syringe2_side_left",
+   "kinds": [
+    "labware.antonpaar_syringe_2ml_luer_51974"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08619,
+     -0.07294,
+     -0.04486
+    ],
+    "q": [
+     0.008411,
+     -0.00769,
+     -0.382538,
+     0.923869
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": 0.0168,
+    "left_hand_thumb_1_joint": 0.7089,
+    "left_hand_thumb_2_joint": -0.0,
+    "left_hand_index_0_joint": -1.2922,
+    "left_hand_index_1_joint": 0.0,
+    "left_hand_middle_0_joint": -1.2957,
+    "left_hand_middle_1_joint": 0.0
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.76,
+    "left_hand_thumb_2_joint": 0.0,
+    "left_hand_index_0_joint": -1.324,
+    "left_hand_index_1_joint": 0.0,
+    "left_hand_middle_0_joint": -1.324,
+    "left_hand_middle_1_joint": 0.0
+   },
+   "opening_mm": 9.8,
+   "lean_deg": 1.3,
+   "note": "a thin tube from the side at 45 mm above the base: the thumb on one side, the two fingers 28 mm above and below it on the other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s; handed by the helper and still held after 3 walks"
+  },
+  {
+   "id": "nmr5_side_right",
+   "kinds": [
+    "labware.norell_nmr_tube_5mm_7in"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.07284,
+     0.08518,
+     -0.14005
+    ],
+    "q": [
+     -0.002283,
+     0.001017,
+     0.382605,
+     0.923909
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": 0.0034,
+    "right_hand_thumb_1_joint": -0.1951,
+    "right_hand_thumb_2_joint": -0.7826,
+    "right_hand_index_0_joint": 1.2684,
+    "right_hand_index_1_joint": 0.5886,
+    "right_hand_middle_0_joint": 1.2691,
+    "right_hand_middle_1_joint": 0.589
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0,
+    "right_hand_thumb_1_joint": -0.2457,
+    "right_hand_thumb_2_joint": -0.8042,
+    "right_hand_index_0_joint": 1.2947,
+    "right_hand_index_1_joint": 0.6,
+    "right_hand_middle_0_joint": 1.2947,
+    "right_hand_middle_1_joint": 0.6
+   },
+   "opening_mm": 7.9,
+   "lean_deg": 0.3,
+   "note": "a thin tube from the side at 140 mm above the base: the thumb on one side, the two fingers 28 mm above and below it on the other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s"
+  },
+  {
+   "id": "nmr5_side_left",
+   "kinds": [
+    "labware.norell_nmr_tube_5mm_7in"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.08137,
+     -0.07587,
+     -0.1402
+    ],
+    "q": [
+     -0.002245,
+     -0.001165,
+     -0.382844,
+     0.923809
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.006,
+    "left_hand_thumb_1_joint": 0.3297,
+    "left_hand_thumb_2_joint": 0.8177,
+    "left_hand_index_0_joint": -1.1558,
+    "left_hand_index_1_joint": -0.5889,
+    "left_hand_middle_0_joint": -1.1556,
+    "left_hand_middle_1_joint": -0.5883
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": 0.0,
+    "left_hand_thumb_1_joint": 0.3891,
+    "left_hand_thumb_2_joint": 0.8401,
+    "left_hand_index_0_joint": -1.1856,
+    "left_hand_index_1_joint": -0.6,
+    "left_hand_middle_0_joint": -1.1856,
+    "left_hand_middle_1_joint": -0.6
+   },
+   "opening_mm": 9.2,
+   "lean_deg": 0.3,
+   "note": "a thin tube from the side at 140 mm above the base: the thumb on one side, the two fingers 28 mm above and below it on the other",
+   "evidence": "recorded live 2026-12-22 on the lab's own item: closed on the item held upright in the air, let go, held 0.75 s"
+  },
+  {
+   "id": "rbf50_tube_level_left",
+   "kinds": [
+    "labware.radleys_rr99070_rbf_50ml"
+   ],
+   "cap": "any",
+   "fitted": true,
+   "at": [
+    "hood_pad:R1"
+   ],
+   "hand": "left",
+   "shape": "pinch",
+   "item_in_palm": {
+    "p": [
+     0.06701,
+     -0.07664,
+     -0.07211
+    ],
+    "q": [
+     0.005429,
+     0.01674,
+     0.181555,
+     0.983223
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.019,
+    "left_hand_middle_0_joint": -1.0437,
+    "left_hand_index_0_joint": -1.0919,
+    "left_hand_thumb_1_joint": 0.0354,
+    "left_hand_middle_1_joint": -0.6847,
+    "left_hand_index_1_joint": -0.5644,
+    "left_hand_thumb_2_joint": 0.8256
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.0004,
+    "left_hand_middle_0_joint": -1.1396,
+    "left_hand_index_0_joint": -1.1775,
+    "left_hand_thumb_1_joint": 0.2152,
+    "left_hand_middle_1_joint": -0.7238,
+    "left_hand_index_1_joint": -0.5991,
+    "left_hand_thumb_2_joint": 0.8957
+   },
+   "opening_mm": 31.2,
+   "lean_deg": 0.32,
+   "note": "the reflux tube is on the flask: thumb and middle on the neck, index on the tube's connecting cap, palm level",
+   "evidence": "recorded live 2026-12-22 (slot 88, verb 32 of level 2 judged OK) on the lab's own flask with its reflux tube, held in the air"
+  },
+  {
+   "id": "rbf50_tube_slant_right",
+   "kinds": [
+    "labware.radleys_rr99070_rbf_50ml"
+   ],
+   "cap": "any",
+   "fitted": true,
+   "at": [
+    "radleys_mya4:zone_*"
+   ],
+   "hand": "right",
+   "shape": "pinch",
+   "item_in_palm": {
+    "p": [
+     0.08792,
+     0.13069,
+     -0.05129
+    ],
+    "q": [
+     0.220612,
+     -0.35138,
+     0.586612,
+     0.69552
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.0061,
+    "right_hand_middle_0_joint": 1.086,
+    "right_hand_index_0_joint": 1.1851,
+    "right_hand_thumb_1_joint": -0.0472,
+    "right_hand_middle_1_joint": 0.6863,
+    "right_hand_index_1_joint": 0.5864,
+    "right_hand_thumb_2_joint": -0.8125
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": 0.0002,
+    "right_hand_middle_0_joint": 1.1836,
+    "right_hand_index_0_joint": 1.2359,
+    "right_hand_thumb_1_joint": -0.2246,
+    "right_hand_middle_1_joint": 0.7223,
+    "right_hand_index_1_joint": 0.5997,
+    "right_hand_thumb_2_joint": -0.8986
+   },
+   "opening_mm": 25.5,
+   "lean_deg": 0.05,
+   "note": "the reflux tube is on the flask: thumb and middle on the neck, index on the tube's connecting cap, the hand comes from above right (palm 40 deg down)",
+   "evidence": "recorded live 2026-12-22 (slot 88, verb 86 of level 2 judged OK) on the lab's own flask with its reflux tube, held in the air"
+  },
+  {
+   "id": "sprayvessel_side_right",
+   "kinds": [
+    "instrument_part.minispray_collection_vessel"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "env": "HOST2_SPRAY_VESSEL",
+   "item_in_palm": {
+    "p": [
+     0.08669,
+     0.07531,
+     -0.04881
+    ],
+    "q": [
+     -2e-06,
+     -0.001285,
+     0.71327,
+     0.700888
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.0065,
+    "right_hand_middle_0_joint": 0.4529,
+    "right_hand_index_0_joint": 0.4522,
+    "right_hand_thumb_1_joint": 0.07,
+    "right_hand_middle_1_joint": 0.5477,
+    "right_hand_index_1_joint": 0.5469,
+    "right_hand_thumb_2_joint": -0.4686
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.0001,
+    "right_hand_middle_0_joint": 0.5305,
+    "right_hand_index_0_joint": 0.5302,
+    "right_hand_thumb_1_joint": -0.1352,
+    "right_hand_middle_1_joint": 0.5766,
+    "right_hand_index_1_joint": 0.5766,
+    "right_hand_thumb_2_joint": -0.5426
+   },
+   "opening_mm": 98.0,
+   "lean_deg": 0.13,
+   "note": "the open glass gripped level at half height from the robot's side: palm ahead, thumb on one side, index and middle on the other",
+   "evidence": "recorded live 2026-12-23 (slot 51, episode L2a74ac0000e: the pick judged OK, then the walk, the pour judged OK and the place judged OK with this same hold); counts only with HOST2_SPRAY_VESSEL"
+  },
+  {
+   "id": "falcon15_tip_open_beside_sample_left",
+   "kinds": [
+    "labware.falcon_tube_15ml"
+   ],
+   "cap": "off",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.09139,
+     -0.08124,
+     -0.02258
+    ],
+    "q": [
+     0.012737,
+     -0.009582,
+     0.198773,
+     0.979916
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5053,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_index_0_joint": -0.9835,
+    "left_hand_thumb_1_joint": 0.7443,
+    "left_hand_middle_1_joint": -1.745,
+    "left_hand_index_1_joint": -0.5827,
+    "left_hand_thumb_2_joint": -0.0
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_index_0_joint": -1.0196,
+    "left_hand_thumb_1_joint": 0.7779,
+    "left_hand_middle_1_joint": -1.745,
+    "left_hand_index_1_joint": -0.5999,
+    "left_hand_thumb_2_joint": 0.0
+   },
+   "opening_mm": 17.5,
+   "lean_deg": 1.85,
+   "note": "tip at 50 mm above the base, fingers forward, palm right: the hand beside the tube, not over it (the hold of an earlier check)",
+   "carry_q": [
+    0.0,
+    0.0,
+    -0.173648,
+    0.984808
+   ],
+   "to": [
+    "cytiva_nanoassemblrignite:sample_tube"
+   ],
+   "env": "HOST2_GRIP_IGNITE",
+   "evidence": "recorded live 2026-12-24 (slot 76, k 224) from the hand that had just taken the tube over. Handed over by the helper and set into the clip at the pose the text names (yaw 10), let go, straight out: k 116 1 of 1 (played twice, the second an exact replay; one more from another carrying turn OK), k 224 2 of 3 judged OK, the tube stood straight; the third stopped 33 mm before the clip (in_the_way, the planned way keeps its distance) and was not tried again; another that stopped so (the text named yaw 25 that time) went in at yaw 10 with path straight. At yaw 15 the thumb drew the tube aside on the way out, 0 of 3 straight. carry_q: carried with the hand turned by -20 deg, from there the text names a turn that is clear and lets the hand out again"
+  },
+  {
+   "id": "falcon15_tip_open_beside_waste_left",
+   "kinds": [
+    "labware.falcon_tube_15ml"
+   ],
+   "cap": "off",
+   "hand": "left",
+   "shape": "tip",
+   "item_in_palm": {
+    "p": [
+     0.09139,
+     -0.08124,
+     -0.02258
+    ],
+    "q": [
+     0.012737,
+     -0.009582,
+     0.198773,
+     0.979916
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5053,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_index_0_joint": -0.9835,
+    "left_hand_thumb_1_joint": 0.7443,
+    "left_hand_middle_1_joint": -1.745,
+    "left_hand_index_1_joint": -0.5827,
+    "left_hand_thumb_2_joint": -0.0
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_index_0_joint": -1.0196,
+    "left_hand_thumb_1_joint": 0.7779,
+    "left_hand_middle_1_joint": -1.745,
+    "left_hand_index_1_joint": -0.5999,
+    "left_hand_thumb_2_joint": 0.0
+   },
+   "opening_mm": 17.5,
+   "lean_deg": 1.85,
+   "note": "tip at 50 mm above the base, fingers forward, palm right: the hand beside the tube, not over it (the hold of an earlier check)",
+   "carry_q": [
+    0.0,
+    0.0,
+    -0.130526,
+    0.991445
+   ],
+   "to": [
+    "cytiva_nanoassemblrignite:waste_tube"
+   ],
+   "env": "HOST2_GRIP_IGNITE",
+   "evidence": "recorded live 2026-12-24 (slot 76, k 224) from the hand that had just taken the tube over. Handed over by the helper and set into the clip by one move to the pose the text names (yaw 30), let go, straight out: k 124 2 of 2, k 232 2 of 2 judged OK; at yaw 40 the wrist met the instrument. carry_q: carried with the hand turned by -15 deg, from there the text names a turn that is clear and lets the hand out again"
+  },
+  {
+   "id": "hs20_high_left",
+   "kinds": [
+    "labware.agilent_hs_vial_20ml"
+   ],
+   "cap": "any",
+   "hand": "left",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.10368,
+     -0.13073,
+     0.02432
+    ],
+    "q": [
+     -0.697686,
+     -0.115056,
+     0.069217,
+     0.703708
+    ]
+   },
+   "joints": {
+    "left_hand_thumb_0_joint": -0.5058,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_index_0_joint": -0.9485,
+    "left_hand_thumb_1_joint": 0.7132,
+    "left_hand_middle_1_joint": -1.745,
+    "left_hand_index_1_joint": -0.5829,
+    "left_hand_thumb_2_joint": -0.0
+   },
+   "targets": {
+    "left_hand_thumb_0_joint": -0.5,
+    "left_hand_middle_0_joint": -1.5708,
+    "left_hand_index_0_joint": -0.9853,
+    "left_hand_thumb_1_joint": 0.7508,
+    "left_hand_middle_1_joint": -1.745,
+    "left_hand_index_1_joint": -0.5998,
+    "left_hand_thumb_2_joint": 0.0
+   },
+   "opening_mm": 21.9,
+   "lean_deg": 4.05,
+   "note": "tip from above, pitch 15, pads 50 mm above the base, at the top of the straight wall (picked by hand at hood_pad:P1)",
+   "at": [
+    "hood_pad:P1"
+   ],
+   "env": "HOST2_GRIP_MYA",
+   "evidence": "(mya_place_row_1.json, _7.json, _8.json, mya_place_given_4.json .. _6.json; slot 85, solid hands): picked by hand at hood_pad:P1 with the left hand from above, pitched 15 deg, pads 50 mm above the base. Handed over by the helper 6 of 6; the vial then set into radleys_mya4:zone_2 by hand, judged OK 6 of 6 (3 with the stand row HOST2_MYA_STAND putting the body, 3 driven there in the verb); with hs20_tip_left from the same stand 3 of 5. counts only with HOST2_GRIP_MYA, and only where the vial is taken from hood_pad:P1"
+  },
+  {
+   "id": "crucible79mf6_tip_pitched_right",
+   "kinds": [
+    "labware.haldenwanger_crucible_79mf6"
+   ],
+   "cap": "any",
+   "hand": "right",
+   "shape": "custom",
+   "item_in_palm": {
+    "p": [
+     0.11084,
+     0.09775,
+     0.02817
+    ],
+    "q": [
+     0.261798,
+     0.656841,
+     -0.649612,
+     -0.279332
+    ]
+   },
+   "joints": {
+    "right_hand_thumb_0_joint": -0.5117,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_index_0_joint": 0.8108,
+    "right_hand_thumb_1_joint": -0.5863,
+    "right_hand_middle_1_joint": 1.745,
+    "right_hand_index_1_joint": 0.556,
+    "right_hand_thumb_2_joint": 0.0
+   },
+   "targets": {
+    "right_hand_thumb_0_joint": -0.5,
+    "right_hand_middle_0_joint": 1.5708,
+    "right_hand_index_0_joint": 0.8951,
+    "right_hand_thumb_1_joint": -0.6622,
+    "right_hand_middle_1_joint": 1.745,
+    "right_hand_index_1_joint": 0.6,
+    "right_hand_thumb_2_joint": 0.0
+   },
+   "opening_mm": 41.7,
+   "lean_deg": 2.62,
+   "note": "tip at 26 mm above the base, the hand pitched 45 deg, pressed (picked by hand at ws_furnace:P2)",
+   "carry_q": [
+    0.653281,
+    -0.270598,
+    -0.270598,
+    -0.653281
+   ],
+   "at": [
+    "nabertherm_l9:hearth_*"
+   ],
+   "env": "HOST2_GRIP_DESICCATOR",
+   "evidence": "(des_place_6.json .. _8.json, des1_place_1.json, _2.json; slot 85, solid hands): picked by hand at ws_furnace:P2 with the right hand, thumb and index across the wall 26 mm above the base, the hand pitched 45 deg, pressed (8 N a finger). Handed over by the helper at the furnace 5 of 5; set into desiccator_a2:P1-02 (3) and P1-01 (2) by hand at the pose the text names, judged OK 5 of 5 at the first ask. carry_q: the hand as recorded (yaw 0, pitch 45). counts only with HOST2_GRIP_DESICCATOR, and only where the crucible is taken from a hearth of the furnace"
+  }
+ ]
+}

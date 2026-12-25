@@ -1183,7 +1183,7 @@ class SyncAudit20261019(unittest.TestCase):
 
 class Sweep20261019(unittest.TestCase):
     """2026-10-19 consistency sweep: another agent's refused gestures on a run (Abort) show the device's dialog with the reason in the frame and
-    leave the run unchanged; the mains switch is a hard switch (lead clarification 10-19): another agent may switch it off and the run is
+    leave the run unchanged; the mains switch is a hard switch (clarification 10-19): another agent may switch it off and the run is
     aborted as on a power loss."""
 
     def test_refusals_of_another_agents_run_are_shown(self):
@@ -1220,7 +1220,60 @@ class FixRoundB(unittest.TestCase):
         self.assertIn('No solvent bottle is assigned to inlet S1', e['message'])
         self.assertEqual(r.h._instances[INST].state, before)
         self.assertEqual(r.call(r.A, 'run.prime', expect='rejected', inlet='S1', volume_m3=30e-6)['error']['code'], 'INVALID_ARGUMENT')  # schema
-        self.assertEqual(rt.EXTRAHERA_ASSET_VERSION, '1.3.1')
+        self.assertEqual(rt.EXTRAHERA_ASSET_VERSION, '1.3.4')
+
+
+class FixRound5World(unittest.TestCase):
+    """1.3.2 (2026-10-28): trusted-host world entry points - the host sets the deck positions' liquid from its world,
+    reads back every transfer in order with the method phase, and empties the collection / flow-through it took away."""
+
+    def test_world_sources_transfer_record_and_empty(self):
+        h = rt.ExtraheraHost()
+        h.create_instance('spe')
+        h.register_principal('agent')
+        s = h.session('agent')
+        n = iter(range(100))
+
+        def ok(cap, **a):
+            r = s.invoke(instance_id='spe', capability_id=cap, arguments=a, request_id='w%d' % next(n))
+            self.assertIn(r['status'], ('succeeded', 'accepted'), r)
+            return r
+        ok('power.set', enabled=True)
+        ok('deck.configure', format='cartridges24', cartridge_volume_m3=3e-6, collection_plate='a', solvent_positions=['load', 'wash', 'elute'])
+        h.connect_vacuum_source('spe', 'pc3001')
+        h.set_utilities('spe', vacuum_ready=True, compressed_air_ready=True, nitrogen_ready=True, evidence='test')
+        h.world_attach('spe')
+        self.assertFalse(h.world_liquids('spe')['initialized'])
+        h.world_set_sources('spe', {'load': 2e-6, 'wash': 1e-6, 'elute': 1e-6}, evidence='test: world tubes')   # first call initializes
+        liq = h.world_liquids('spe')
+        self.assertTrue(liq['initialized'])
+        self.assertEqual(liq['sources'], {'load': 2e-6, 'wash': 1e-6, 'elute': 1e-6})
+        ok('manifold.set_position', z_m=0.0)
+        ok('pressure.set', pressure_pa=100000)
+        ok('method.configure', steps=[{'phase': p, 'solvent_position': p, 'volume_m3': 1e-6, 'flow_m3_s': 1e-7, 'drain_flow_m3_s': 1e-7,
+                                       'repetitions': 2 if p == 'load' else 1} for p in ('load', 'wash', 'elute')])
+        ok('method.start')
+        for _ in range(200):
+            h.step(1.0)
+        log = h.world_take_log('spe')
+        self.assertEqual(h.world_take_log('spe'), [])                                       # emptied by the take
+        pairs = [(x[0], x[1]) for i, x in enumerate(log) if i == 0 or (x[0], x[1]) != (log[i - 1][0], log[i - 1][1])]   # runs of one sub-phase
+        self.assertEqual(pairs[:3], [('source:load', 'pipette'), ('pipette', 'extraction'), ('extraction', 'waste')])
+        self.assertEqual({x[3] for x in log if x[0] == 'source:wash'}, {'wash'})
+        self.assertEqual([x[1] for x in log if x[0] == 'extraction'][-1], 'collection')
+        self.assertAlmostEqual(sum(x[2] for x in log if x[1] == 'collection'), 1e-6, delta=1e-15)
+        st = s.read(instance_id='spe', state_ids=['method.status'])['observations']['method.status']['value']
+        self.assertEqual(st, 'completed')
+        with self.assertRaises(ValueError):
+            h.world_empty('spe', ['pipette'], evidence='test')
+        out = h.world_empty('spe', ['collection', 'waste'], evidence='test: tube taken')
+        self.assertAlmostEqual(out['collection'], 1e-6, delta=1e-15)
+        self.assertAlmostEqual(out['waste'], 3e-6, delta=1e-15)
+        liq = h.world_liquids('spe')
+        self.assertEqual((liq['collection'], liq['waste']), (0.0, 0.0))
+        inst = h._instances['spe']
+        total = sum(inst.sources.values()) + sum(inst.state['fluid.%s_m3' % k] for k in ('pipette', 'extraction', 'waste', 'collection'))
+        self.assertAlmostEqual(total, inst.state['fluid.initial_total_m3'], delta=1e-17)          # conservation follows the host changes
 
 
 if __name__ == '__main__':

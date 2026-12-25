@@ -121,7 +121,7 @@ class BioassayAdapter(StepAdapter):
                            positionals=[Arg('ITEM', 'which one (default: what is loaded)', required=False)],
                            preconditions=['no run in progress', 'something is loaded'], errors=['NOTHING_LOADED, RUN_ACTIVE (refused)'],
                            example='chemlab run INST unload', reference=REF),
-            'method': Verb('method', 'set the assay method: KEY=VALUE ... (class keys take units; see the module help)', self.h_method,
+            'method': Verb('method', 'set the assay method: KEY=VALUE ... (class keys take units; the keys of this instrument are in the notes and the example below)', self.h_method,
                            variadic=('KEY=VALUE', 'a setting'), preconditions=['no run in progress', 'values within the contract ranges'],
                            errors=['UNKNOWN_SETTING, OUT_OF_RANGE, MISSING_SETTING (usage)', 'RUN_ACTIVE (refused)'],
                            example='chemlab run INST method mode=abs_endpoint wells=A1:H12 wl=450nm', reference=REF),

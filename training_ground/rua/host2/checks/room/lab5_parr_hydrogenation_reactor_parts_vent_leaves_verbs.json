@@ -1,0 +1,4934 @@
+{
+ "task": "l6_lab5_parr_hydrogenation",
+ "made": "2026-12-23 19:01:01",
+ "how": "the task's gold command list run through the chemlab terminal (robot_harness Session + gold agent) with rua.host2.labtask.executor.LabTaskExecutor and the record runner: every robot verb answered success, the text world goes on as in text mode; verbs from the executor tables (robot_harness/executors/rua.py VERB_CLASS_OF, index_gesture, instruction_for) and the frozen lab's offline gesture planner (rua.isaac.index._ops); base moves made explicit from the room's station table (chemlab world/lab_stations.plan)",
+ "gold_run": {
+  "passed": true,
+  "score": 1.0,
+  "ended": "submit",
+  "commands": 197,
+  "lab_time_s": 18699.04,
+  "world_seed": 101
+ },
+ "start_station": "pads_bench",
+ "totals": {
+  "commands": 197,
+  "commands_needing_robot": 114,
+  "commands_text_only": 83,
+  "robot_verbs": 232,
+  "verbs_by_class": {
+   "base": 66,
+   "door": 62,
+   "pick": 18,
+   "place": 18,
+   "valve": 18,
+   "pipette": 12,
+   "uncap": 10,
+   "recap": 10,
+   "regulator": 8,
+   "connect": 4,
+   "disconnect": 4,
+   "scrape": 2
+  },
+  "base_moves": 66,
+  "verbs_spanning_two_stations": 0,
+  "stations_visited": [
+   "flammables_cabinet",
+   "parr_4591",
+   "fridge_4c",
+   "pads_storage",
+   "agilent_gc8890b",
+   "pads_analysis",
+   "cylinder_rack_rb",
+   "gas_cabinet_flammable"
+  ],
+  "n_stations": 8,
+  "items": [
+   "cyl_h2_1",
+   "cyl_n2_rb",
+   "hs_vial_20ml_1",
+   "methanol_hplc_500ml",
+   "parr_4591_vessel",
+   "pd_c_10",
+   "styrene_250ml",
+   "vial_2ml_1",
+   "vial_2ml_2",
+   "waste_org_1",
+   "waste_pdc_spent"
+  ],
+  "n_items": 11,
+  "instruments_gestured": [
+   "agilent_gc8890b",
+   "parr_4591"
+  ],
+  "instruments_with_items_placed_in": [
+   "agilent_gc8890b"
+  ],
+  "instruments_touched": [
+   "agilent_gc8890b",
+   "parr_4591"
+  ],
+  "storage_units_with_doors": [
+   "flammables_cabinet",
+   "fridge_4c",
+   "gas_cabinet_flammable"
+  ],
+  "places_put_down_at": [
+   "agilent_gc8890b:vial",
+   "analysis_pad:P1",
+   "analysis_pad:P2",
+   "flammables_cabinet:S1-03",
+   "flammables_cabinet:S1-04",
+   "flammables_cabinet:S3-01",
+   "flammables_cabinet:S3-03",
+   "fridge_4c:S2-01",
+   "fridge_4c:S2-02",
+   "hood_pad:P1",
+   "hood_pad:P2",
+   "hood_pad:P3",
+   "hood_pad:P4",
+   "hood_pad:P5",
+   "hood_pad:P6"
+  ],
+  "instrument_verbs_by_source": {
+   "asset gesture": 32
+  },
+  "asset_gesture_verbs": {
+   "parr_4591 vent.set_open -> door": 20,
+   "parr_4591 lid.open -> door": 2,
+   "parr_4591 lid.close -> door": 2,
+   "agilent_gc8890b lid.set_angle -> door": 8
+  },
+  "text_side_ops": 19,
+  "text_world_walks": 50,
+  "text_world_travel_m": 667.02
+ },
+ "symbolic_instrument_ops": [
+  {
+   "instrument": "parr_4591",
+   "capability": "stirrer.set_speed",
+   "count": 7,
+   "why": "stirrer.set_speed: class P, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "agilent_gc8890b",
+   "capability": "thermal.set_temperature",
+   "count": 2,
+   "why": "thermal.set_temperature: class P, no gesture model yet (symbolic); thermal.set_temperature: text-side: set through the touchscreen GUI (panel_ui f_oven); the 3D panel's robot-pressable inputs are only power_switch and oven_door_button - the touchscreen has no touch zones in the model",
+   "text_side_because": "set through the touchscreen GUI (panel_ui f_oven); the 3D panel's robot-pressable inputs are only power_switch and oven_door_button - the touchscreen has no touch zones in the model"
+  },
+  {
+   "instrument": "agilent_gc8890b",
+   "capability": "method.configure",
+   "count": 2,
+   "why": "method.configure: class P, no gesture model yet (symbolic); method.configure: text-side: set through the touchscreen GUI forms (panel_ui f_oven / f_inlet / f_detector ...); the 3D panel's robot-pressable inputs are only power_switch and oven_door_button - the touchscreen has no touch zones in the model (and a method is many entries)",
+   "text_side_because": "set through the touchscreen GUI forms (panel_ui f_oven / f_inlet / f_detector ...); the 3D panel's robot-pressable inputs are only power_switch and oven_door_button - the touchscreen has no touch zones in the model (and a method is many entries)"
+  },
+  {
+   "instrument": "agilent_gc8890b",
+   "capability": "sample.load",
+   "count": 2,
+   "why": "sample.load: class M, no gesture model yet (symbolic); sample.load: text-side: the physical part is the robot's own place of the vial into agilent_gc8890b:vial just before (a place verb of the worklist); the contract's sample.load is a virtual load of that vial (class table: M / virtual), no further part moves",
+   "text_side_because": "the physical part is the robot's own place of the vial into agilent_gc8890b:vial just before (a place verb of the worklist); the contract's sample.load is a virtual load of that vial (class table: M / virtual), no further part moves"
+  },
+  {
+   "instrument": "agilent_gc8890b",
+   "capability": "run.start",
+   "count": 2,
+   "why": "run.start: class P, no gesture model yet (symbolic); run.start: text-side: 8890B: Start is a button on the touchscreen's status tray (asset contract: no keyboard / start key on this model); the 3D panel's robot-pressable inputs are only power_switch and oven_door_button - the touchscreen has no touch zones in the model",
+   "text_side_because": "8890B: Start is a button on the touchscreen's status tray (asset contract: no keyboard / start key on this model); the 3D panel's robot-pressable inputs are only power_switch and oven_door_button - the touchscreen has no touch zones in the model"
+  },
+  {
+   "instrument": "parr_4591",
+   "capability": "thermal.set_temperature",
+   "count": 2,
+   "why": "thermal.set_temperature: class P, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  },
+  {
+   "instrument": "parr_4591",
+   "capability": "heater.set_enabled",
+   "count": 2,
+   "why": "heater.set_enabled: class P, no gesture model yet (symbolic)",
+   "text_side_because": "the build's gesture table has no entry for it ('no gesture model yet')"
+  }
+ ],
+ "not_expanded_by_the_executor_tables": {
+  "robot_verbs": [],
+  "storage_door_verbs": "open-door / close-door: not in the executor's VERB_CLASS_OF; mapped here to the 'door' pack (the unit's hinged doors to the text world's angle) - source 'labtask door map'",
+  "instrument_ops_without_gesture": [
+   "agilent_gc8890b method.configure",
+   "agilent_gc8890b run.start",
+   "agilent_gc8890b sample.load",
+   "agilent_gc8890b thermal.set_temperature",
+   "parr_4591 heater.set_enabled",
+   "parr_4591 stirrer.set_speed",
+   "parr_4591 thermal.set_temperature"
+  ],
+  "why": {}
+ },
+ "commands": [
+  {
+   "i": 1,
+   "command": "r() { echo \"+ chemlab $*\"; chemlab \"$@\"; }",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 2,
+   "command": "rq() { echo \"+ chemlab $*\" >&2; chemlab \"$@\" >&2; }",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 3,
+   "command": "pbar() { chemlab read parr_4591 pressure.indicated_pressure_pa --json | jq '.observations[\"pressure.indicated_pressure_pa\"].value'; }",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 4,
+   "command": "# ---------------------------------------------------------------- 1. the lab's stock to the hood work surface\nrq robot goto flammables_cabinet",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 5,
+   "command": "rq robot open-door flammables_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 1,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "pads_bench"
+    },
+    {
+     "k": 2,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "flammables_cabinet:door",
+     "instrument": "flammables_cabinet",
+     "target": "open",
+     "station": "flammables_cabinet",
+     "instruction": "Open the door of flammables_cabinet to 1.562 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5621
+     }
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "command": "rq robot pick methanol_hplc_500ml",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 3,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "methanol_hplc_500ml",
+     "instrument": null,
+     "target": null,
+     "station": "flammables_cabinet",
+     "instruction": "Pick up methanol_hplc_500ml.",
+     "source": "executor table",
+     "from_place": "flammables_cabinet:S3-03"
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "command": "rq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 8,
+   "command": "rq robot place hood_pad:P3",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 4,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 5,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "methanol_hplc_500ml",
+     "instrument": null,
+     "target": "hood_pad:P3",
+     "station": "parr_4591",
+     "instruction": "Place methanol_hplc_500ml at hood_pad:P3.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "command": "rq robot goto flammables_cabinet",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 10,
+   "command": "rq robot pick pd_c_10",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 6,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 7,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "pd_c_10",
+     "instrument": null,
+     "target": null,
+     "station": "flammables_cabinet",
+     "instruction": "Pick up pd_c_10.",
+     "source": "executor table",
+     "from_place": "flammables_cabinet:S3-01"
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "command": "rq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 12,
+   "command": "rq robot place hood_pad:P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 8,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 9,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "pd_c_10",
+     "instrument": null,
+     "target": "hood_pad:P2",
+     "station": "parr_4591",
+     "instruction": "Place pd_c_10 at hood_pad:P2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 13,
+   "command": "rq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 14,
+   "command": "rq robot close-door flammables_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 10,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 11,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "flammables_cabinet:door",
+     "instrument": "flammables_cabinet",
+     "target": "shut",
+     "station": "flammables_cabinet",
+     "instruction": "Close the door of flammables_cabinet to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 15,
+   "command": "rq robot goto fume_hood",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 16,
+   "command": "rq robot goto fridge_4c",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 17,
+   "command": "rq robot open-door fridge_4c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 12,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "fridge_4c",
+     "station": "fridge_4c",
+     "instruction": "Move the robot to fridge_4c.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 13,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "fridge_4c:door",
+     "instrument": "fridge_4c",
+     "target": "open",
+     "station": "fridge_4c",
+     "instruction": "Open the door of fridge_4c to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 18,
+   "command": "rq robot pick styrene_250ml",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 14,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "styrene_250ml",
+     "instrument": null,
+     "target": null,
+     "station": "fridge_4c",
+     "instruction": "Pick up styrene_250ml.",
+     "source": "executor table",
+     "from_place": "fridge_4c:S2-01"
+    }
+   ]
+  },
+  {
+   "i": 19,
+   "command": "rq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 20,
+   "command": "rq robot place hood_pad:P1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 15,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "fridge_4c"
+    },
+    {
+     "k": 16,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "styrene_250ml",
+     "instrument": null,
+     "target": "hood_pad:P1",
+     "station": "parr_4591",
+     "instruction": "Place styrene_250ml at hood_pad:P1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 21,
+   "command": "rq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 22,
+   "command": "rq robot close-door fridge_4c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 17,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "fridge_4c",
+     "station": "fridge_4c",
+     "instruction": "Move the robot to fridge_4c.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 18,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "fridge_4c:door",
+     "instrument": "fridge_4c",
+     "target": "shut",
+     "station": "fridge_4c",
+     "instruction": "Close the door of fridge_4c to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 23,
+   "command": "rq robot goto fume_hood",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 24,
+   "command": "rq robot goto vial_2ml_tray",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 25,
+   "command": "rq robot pick vial_2ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 19,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "fridge_4c"
+    },
+    {
+     "k": 20,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "vial_2ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Pick up vial_2ml_1.",
+     "source": "executor table",
+     "from_place": "vial_2ml_tray:V1"
+    }
+   ]
+  },
+  {
+   "i": 26,
+   "command": "rq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 27,
+   "command": "rq robot place hood_pad:P4",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 21,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 22,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "vial_2ml_1",
+     "instrument": null,
+     "target": "hood_pad:P4",
+     "station": "parr_4591",
+     "instruction": "Place vial_2ml_1 at hood_pad:P4.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 28,
+   "command": "rq robot goto vial_2ml_tray",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 29,
+   "command": "rq robot pick vial_2ml_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 23,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 24,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "vial_2ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Pick up vial_2ml_2.",
+     "source": "executor table",
+     "from_place": "vial_2ml_tray:V2"
+    }
+   ]
+  },
+  {
+   "i": 30,
+   "command": "rq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 31,
+   "command": "rq robot place hood_pad:P5",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 25,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 26,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "vial_2ml_2",
+     "instrument": null,
+     "target": "hood_pad:P5",
+     "station": "parr_4591",
+     "instruction": "Place vial_2ml_2 at hood_pad:P5.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 32,
+   "command": "# ---------------------------------------------------------------- 2. the charge: 9 mL methanol, ~20 mg Pd/C (wetted), 1.0 mL styrene\nrq run parr_4591 open vent",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 27,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 1.5708,
+     "station": "parr_4591",
+     "instruction": "Open the vent_handle of parr_4591 to 1.571 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 33,
+   "command": "rq run parr_4591 open lid",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 28,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vessel",
+     "instrument": "parr_4591",
+     "target": 0.2,
+     "station": "parr_4591",
+     "instruction": "Open the vessel of parr_4591 to 0.200 m.",
+     "source": "asset gesture",
+     "capability": "lid.open",
+     "gesture": {
+      "kind": "slide",
+      "part": "vessel",
+      "key": null,
+      "joint": "vessel_joint",
+      "target": 0.2
+     }
+    }
+   ]
+  },
+  {
+   "i": 34,
+   "command": "rq robot uncap methanol_hplc_500ml",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 29,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "methanol_hplc_500ml",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Uncap methanol_hplc_500ml.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 35,
+   "command": "rq robot pipette --from methanol_hplc_500ml --to parr_4591_vessel --volume 9mL",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 30,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "methanol_hplc_500ml",
+     "instrument": null,
+     "target": "parr_4591_vessel",
+     "station": "parr_4591",
+     "instruction": "Pipette 9 mL from methanol_hplc_500ml into parr_4591_vessel.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 36,
+   "command": "rq robot uncap pd_c_10",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 31,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "pd_c_10",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Uncap pd_c_10.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 37,
+   "command": "rq robot scrape --from pd_c_10 --to parr_4591_vessel --mass 20mg",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 32,
+     "verb_class": "scrape",
+     "verb": "scrape",
+     "item": "pd_c_10",
+     "instrument": null,
+     "target": "parr_4591_vessel",
+     "station": "parr_4591",
+     "instruction": "Scrape 20 mg of the solid from pd_c_10 into parr_4591_vessel.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 38,
+   "command": "rq robot recap pd_c_10",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 33,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "pd_c_10",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Recap pd_c_10.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 39,
+   "command": "rq robot uncap styrene_250ml",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 34,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "styrene_250ml",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Uncap styrene_250ml.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 40,
+   "command": "rq robot pipette --from styrene_250ml --to parr_4591_vessel --volume 1mL",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 35,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "styrene_250ml",
+     "instrument": null,
+     "target": "parr_4591_vessel",
+     "station": "parr_4591",
+     "instruction": "Pipette 1 mL from styrene_250ml into parr_4591_vessel.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 41,
+   "command": "rq robot recap styrene_250ml",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 36,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "styrene_250ml",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Recap styrene_250ml.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 42,
+   "command": "# t0 aliquot for the GC (1:20 in methanol)\nrq robot uncap vial_2ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 37,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "vial_2ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Uncap vial_2ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 43,
+   "command": "rq robot pipette --from methanol_hplc_500ml --to vial_2ml_1 --volume 1.9mL",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 38,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "methanol_hplc_500ml",
+     "instrument": null,
+     "target": "vial_2ml_1",
+     "station": "parr_4591",
+     "instruction": "Pipette 1.9 mL from methanol_hplc_500ml into vial_2ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 44,
+   "command": "rq robot pipette --from parr_4591_vessel --to vial_2ml_1 --volume 0.1mL",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 39,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "parr_4591_vessel",
+     "instrument": null,
+     "target": "vial_2ml_1",
+     "station": "parr_4591",
+     "instruction": "Pipette 0.1 mL from parr_4591_vessel into vial_2ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 45,
+   "command": "rq robot recap vial_2ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 40,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "vial_2ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Recap vial_2ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 46,
+   "command": "rq robot recap methanol_hplc_500ml",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 41,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "methanol_hplc_500ml",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Recap methanol_hplc_500ml.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 47,
+   "command": "rq run parr_4591 close lid",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 42,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vessel",
+     "instrument": "parr_4591",
+     "target": 0.0,
+     "station": "parr_4591",
+     "instruction": "Close the vessel of parr_4591 to 0.000 m.",
+     "source": "asset gesture",
+     "capability": "lid.close",
+     "gesture": {
+      "kind": "slide",
+      "part": "vessel",
+      "key": null,
+      "joint": "vessel_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 48,
+   "command": "rq run parr_4591 close vent",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 43,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 0.0,
+     "station": "parr_4591",
+     "instruction": "Close the vent_handle of parr_4591 to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 49,
+   "command": "# stock back while the t0 sample runs: styrene to the fridge, Pd/C to the flammables cabinet\nrq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 50,
+   "command": "rq robot open-door fridge_4c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 44,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "fridge_4c",
+     "station": "fridge_4c",
+     "instruction": "Move the robot to fridge_4c.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 45,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "fridge_4c:door",
+     "instrument": "fridge_4c",
+     "target": "open",
+     "station": "fridge_4c",
+     "instruction": "Open the door of fridge_4c to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 51,
+   "command": "rq robot goto fume_hood",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 52,
+   "command": "rq robot pick styrene_250ml",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 46,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "fridge_4c"
+    },
+    {
+     "k": 47,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "styrene_250ml",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Pick up styrene_250ml.",
+     "source": "executor table",
+     "from_place": "hood_pad:P1"
+    }
+   ]
+  },
+  {
+   "i": 53,
+   "command": "rq robot goto fridge_4c",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 54,
+   "command": "rq robot place fridge_4c:S2-01",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 48,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "fridge_4c",
+     "station": "fridge_4c",
+     "instruction": "Move the robot to fridge_4c.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 49,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "styrene_250ml",
+     "instrument": null,
+     "target": "fridge_4c:S2-01",
+     "station": "fridge_4c",
+     "instruction": "Place styrene_250ml at fridge_4c:S2-01.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 55,
+   "command": "rq robot close-door fridge_4c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 50,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "fridge_4c:door",
+     "instrument": "fridge_4c",
+     "target": "shut",
+     "station": "fridge_4c",
+     "instruction": "Close the door of fridge_4c to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 56,
+   "command": "rq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 57,
+   "command": "rq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 58,
+   "command": "rq robot open-door flammables_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 51,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "fridge_4c"
+    },
+    {
+     "k": 52,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "flammables_cabinet:door",
+     "instrument": "flammables_cabinet",
+     "target": "open",
+     "station": "flammables_cabinet",
+     "instruction": "Open the door of flammables_cabinet to 1.562 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5621
+     }
+    }
+   ]
+  },
+  {
+   "i": 59,
+   "command": "rq robot goto fume_hood",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 60,
+   "command": "rq robot pick pd_c_10",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 53,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 54,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "pd_c_10",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Pick up pd_c_10.",
+     "source": "executor table",
+     "from_place": "hood_pad:P2"
+    }
+   ]
+  },
+  {
+   "i": 61,
+   "command": "rq robot goto flammables_cabinet",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 62,
+   "command": "rq robot place flammables_cabinet:S3-01",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 55,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 56,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "pd_c_10",
+     "instrument": null,
+     "target": "flammables_cabinet:S3-01",
+     "station": "flammables_cabinet",
+     "instruction": "Place pd_c_10 at flammables_cabinet:S3-01.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 63,
+   "command": "rq robot close-door flammables_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 57,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "flammables_cabinet:door",
+     "instrument": "flammables_cabinet",
+     "target": "shut",
+     "station": "flammables_cabinet",
+     "instruction": "Close the door of flammables_cabinet to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 64,
+   "command": "# ---------------------------------------------------------------- 3. GC of the t0 aliquot (He / air / N2 drops are piped to the GC)\nrq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 65,
+   "command": "rq robot pick vial_2ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 58,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 59,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "vial_2ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Pick up vial_2ml_1.",
+     "source": "executor table",
+     "from_place": "hood_pad:P4"
+    }
+   ]
+  },
+  {
+   "i": 66,
+   "command": "rq robot goto agilent_gc8890b",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 67,
+   "command": "rq run agilent_gc8890b open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 60,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "agilent_gc8890b",
+     "station": "agilent_gc8890b",
+     "instruction": "Move the robot to agilent_gc8890b.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 61,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "oven_door",
+     "instrument": "agilent_gc8890b",
+     "target": 1.9198621771937625,
+     "station": "agilent_gc8890b",
+     "instruction": "Open the oven_door of agilent_gc8890b to 1.920 rad.",
+     "source": "asset gesture",
+     "capability": "lid.set_angle",
+     "gesture": {
+      "kind": "swing",
+      "part": "oven_door",
+      "key": null,
+      "joint": "oven_door_joint",
+      "target": 1.9198621771937625
+     }
+    }
+   ]
+  },
+  {
+   "i": 68,
+   "command": "rq robot place agilent_gc8890b:vial",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 62,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "vial_2ml_1",
+     "instrument": null,
+     "target": "agilent_gc8890b:vial",
+     "station": "agilent_gc8890b",
+     "instruction": "Place vial_2ml_1 at agilent_gc8890b:vial.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 69,
+   "command": "rq run agilent_gc8890b method oven=100C:5min inlet=250C split=50",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "agilent_gc8890b",
+     "capability": "thermal.set_temperature",
+     "op": "method",
+     "why": "thermal.set_temperature: class P, no gesture model yet (symbolic); thermal.set_temperature: text-side: set through the touchscreen GUI (panel_ui f_oven); the 3D panel's robot-pressable inputs are only power_switch and oven_door_button - the touchscreen has no touch zones in the model"
+    },
+    {
+     "instrument": "agilent_gc8890b",
+     "capability": "method.configure",
+     "op": "method",
+     "why": "method.configure: class P, no gesture model yet (symbolic); method.configure: text-side: set through the touchscreen GUI forms (panel_ui f_oven / f_inlet / f_detector ...); the 3D panel's robot-pressable inputs are only power_switch and oven_door_button - the touchscreen has no touch zones in the model (and a method is many entries)"
+    },
+    {
+     "instrument": "agilent_gc8890b",
+     "capability": "thermal.set_temperature",
+     "op": "method",
+     "why": "thermal.set_temperature: class P, no gesture model yet (symbolic); thermal.set_temperature: text-side: set through the touchscreen GUI (panel_ui f_oven); the 3D panel's robot-pressable inputs are only power_switch and oven_door_button - the touchscreen has no touch zones in the model"
+    },
+    {
+     "instrument": "agilent_gc8890b",
+     "capability": "method.configure",
+     "op": "method",
+     "why": "method.configure: class P, no gesture model yet (symbolic); method.configure: text-side: set through the touchscreen GUI forms (panel_ui f_oven / f_inlet / f_detector ...); the 3D panel's robot-pressable inputs are only power_switch and oven_door_button - the touchscreen has no touch zones in the model (and a method is many entries)"
+    }
+   ]
+  },
+  {
+   "i": 70,
+   "command": "rq run agilent_gc8890b load vial_2ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 63,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "oven_door",
+     "instrument": "agilent_gc8890b",
+     "target": 0.0,
+     "station": "agilent_gc8890b",
+     "instruction": "Close the oven_door of agilent_gc8890b to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "lid.set_angle",
+     "gesture": {
+      "kind": "swing",
+      "part": "oven_door",
+      "key": null,
+      "joint": "oven_door_joint",
+      "target": 0.0
+     }
+    }
+   ],
+   "symbolic_ops": [
+    {
+     "instrument": "agilent_gc8890b",
+     "capability": "sample.load",
+     "op": "load",
+     "why": "sample.load: class M, no gesture model yet (symbolic); sample.load: text-side: the physical part is the robot's own place of the vial into agilent_gc8890b:vial just before (a place verb of the worklist); the contract's sample.load is a virtual load of that vial (class table: M / virtual), no further part moves"
+    }
+   ]
+  },
+  {
+   "i": 71,
+   "command": "JOB=$(chemlab run agilent_gc8890b run --wait-ready 30min --json | jq -r .job)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "agilent_gc8890b",
+     "capability": "run.start",
+     "op": "run",
+     "why": "run.start: class P, no gesture model yet (symbolic); run.start: text-side: 8890B: Start is a button on the touchscreen's status tray (asset contract: no keyboard / start key on this model); the 3D panel's robot-pressable inputs are only power_switch and oven_door_button - the touchscreen has no touch zones in the model"
+    }
+   ]
+  },
+  {
+   "i": 72,
+   "command": "rq wait \"$JOB\" --max 1h",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 73,
+   "command": "chemlab run agilent_gc8890b chromatogram --json > gc_t0.json",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 74,
+   "command": "rq run agilent_gc8890b open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 64,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "oven_door",
+     "instrument": "agilent_gc8890b",
+     "target": 1.9198621771937625,
+     "station": "agilent_gc8890b",
+     "instruction": "Open the oven_door of agilent_gc8890b to 1.920 rad.",
+     "source": "asset gesture",
+     "capability": "lid.set_angle",
+     "gesture": {
+      "kind": "swing",
+      "part": "oven_door",
+      "key": null,
+      "joint": "oven_door_joint",
+      "target": 1.9198621771937625
+     }
+    }
+   ]
+  },
+  {
+   "i": 75,
+   "command": "rq robot pick vial_2ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 65,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "vial_2ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "agilent_gc8890b",
+     "instruction": "Pick up vial_2ml_1.",
+     "source": "executor table",
+     "from_place": "agilent_gc8890b:vial"
+    }
+   ]
+  },
+  {
+   "i": 76,
+   "command": "rq robot place analysis_pad",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 66,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "agilent_gc8890b"
+    },
+    {
+     "k": 67,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "vial_2ml_1",
+     "instrument": null,
+     "target": "analysis_pad:P1",
+     "station": "pads_analysis",
+     "instruction": "Place vial_2ml_1 at analysis_pad.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 77,
+   "command": "rq run agilent_gc8890b close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 68,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "agilent_gc8890b",
+     "station": "agilent_gc8890b",
+     "instruction": "Move the robot to agilent_gc8890b.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 69,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "oven_door",
+     "instrument": "agilent_gc8890b",
+     "target": 0.0,
+     "station": "agilent_gc8890b",
+     "instruction": "Close the oven_door of agilent_gc8890b to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "lid.set_angle",
+     "gesture": {
+      "kind": "swing",
+      "part": "oven_door",
+      "key": null,
+      "joint": "oven_door_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 78,
+   "command": "RTS=$(jq '.chromatogram.peaks | sort_by(-.area) | .[1].rt_s' gc_t0.json)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 79,
+   "command": "echo \"styrene at $RTS s\" >&2",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 80,
+   "command": "# ---------------------------------------------------------------- 4. leak hold with N2 at 10 bar (the reactor-bay N2 cylinder), then 3 N2 purges\nrq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 81,
+   "command": "rq robot connect cyl_n2_rb:outlet parr_4591_vessel:gas_in",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 70,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "agilent_gc8890b"
+    },
+    {
+     "k": 71,
+     "verb_class": "connect",
+     "verb": "connect",
+     "item": "cyl_n2_rb:outlet",
+     "instrument": null,
+     "target": "parr_4591_vessel:gas_in",
+     "station": "parr_4591",
+     "instruction": "Connect cyl_n2_rb:outlet and parr_4591_vessel:gas_in.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 82,
+   "command": "rq robot goto cylinder_rack_rb",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 83,
+   "command": "rq robot regulator cyl_n2_rb 10bar",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 72,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cylinder_rack_rb",
+     "station": "cylinder_rack_rb",
+     "instruction": "Move the robot to cylinder_rack_rb.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 73,
+     "verb_class": "regulator",
+     "verb": "regulator",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "10bar",
+     "station": "cylinder_rack_rb",
+     "instruction": "Set the regulator of cyl_n2_rb to 10bar.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 84,
+   "command": "rq robot valve cyl_n2_rb open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 74,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "open",
+     "station": "cylinder_rack_rb",
+     "instruction": "Open the valve of cyl_n2_rb.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 85,
+   "command": "rq wait 60",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 86,
+   "command": "rq robot valve cyl_n2_rb close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 75,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "close",
+     "station": "cylinder_rack_rb",
+     "instruction": "Close the valve of cyl_n2_rb.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 87,
+   "command": "PH0=$(pbar)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 88,
+   "command": "rq wait 10min",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 89,
+   "command": "PH1=$(pbar)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 90,
+   "command": "echo \"leak hold: $PH0 -> $PH1 Pa over 10 min\" >&2",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 91,
+   "command": "if [ \"$(jq -n --argjson a \"$PH0\" --argjson b \"$PH1\" '($a - $b) > 10000')\" = true ]; then echo \"LEAK\" >&2; exit 1; fi",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 92,
+   "command": "rq run parr_4591 open vent",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 76,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "cylinder_rack_rb"
+    },
+    {
+     "k": 77,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 1.5708,
+     "station": "parr_4591",
+     "instruction": "Open the vent_handle of parr_4591 to 1.571 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 93,
+   "command": "rq wait 60",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 94,
+   "command": "rq run parr_4591 close vent",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 78,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 0.0,
+     "station": "parr_4591",
+     "instruction": "Close the vent_handle of parr_4591 to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 95,
+   "command": "for k in 1 2 3; do\n  rq robot valve cyl_n2_rb open\n  rq wait 60\n  rq robot valve cyl_n2_rb close\n  rq run parr_4591 open vent\n  rq wait 60\n  rq run parr_4591 close vent\ndone",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 79,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cylinder_rack_rb",
+     "station": "cylinder_rack_rb",
+     "instruction": "Move the robot to cylinder_rack_rb.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 80,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "open",
+     "station": "cylinder_rack_rb",
+     "instruction": "Open the valve of cyl_n2_rb.",
+     "source": "executor table"
+    },
+    {
+     "k": 81,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "close",
+     "station": "cylinder_rack_rb",
+     "instruction": "Close the valve of cyl_n2_rb.",
+     "source": "executor table"
+    },
+    {
+     "k": 82,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "cylinder_rack_rb"
+    },
+    {
+     "k": 83,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 1.5708,
+     "station": "parr_4591",
+     "instruction": "Open the vent_handle of parr_4591 to 1.571 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 1.5708
+     }
+    },
+    {
+     "k": 84,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 0.0,
+     "station": "parr_4591",
+     "instruction": "Close the vent_handle of parr_4591 to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 85,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cylinder_rack_rb",
+     "station": "cylinder_rack_rb",
+     "instruction": "Move the robot to cylinder_rack_rb.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 86,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "open",
+     "station": "cylinder_rack_rb",
+     "instruction": "Open the valve of cyl_n2_rb.",
+     "source": "executor table"
+    },
+    {
+     "k": 87,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "close",
+     "station": "cylinder_rack_rb",
+     "instruction": "Close the valve of cyl_n2_rb.",
+     "source": "executor table"
+    },
+    {
+     "k": 88,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "cylinder_rack_rb"
+    },
+    {
+     "k": 89,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 1.5708,
+     "station": "parr_4591",
+     "instruction": "Open the vent_handle of parr_4591 to 1.571 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 1.5708
+     }
+    },
+    {
+     "k": 90,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 0.0,
+     "station": "parr_4591",
+     "instruction": "Close the vent_handle of parr_4591 to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 91,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cylinder_rack_rb",
+     "station": "cylinder_rack_rb",
+     "instruction": "Move the robot to cylinder_rack_rb.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 92,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "open",
+     "station": "cylinder_rack_rb",
+     "instruction": "Open the valve of cyl_n2_rb.",
+     "source": "executor table"
+    },
+    {
+     "k": 93,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "close",
+     "station": "cylinder_rack_rb",
+     "instruction": "Close the valve of cyl_n2_rb.",
+     "source": "executor table"
+    },
+    {
+     "k": 94,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "cylinder_rack_rb"
+    },
+    {
+     "k": 95,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 1.5708,
+     "station": "parr_4591",
+     "instruction": "Open the vent_handle of parr_4591 to 1.571 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 1.5708
+     }
+    },
+    {
+     "k": 96,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 0.0,
+     "station": "parr_4591",
+     "instruction": "Close the vent_handle of parr_4591 to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 96,
+   "command": "rq robot regulator cyl_n2_rb 0bar",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 97,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cylinder_rack_rb",
+     "station": "cylinder_rack_rb",
+     "instruction": "Move the robot to cylinder_rack_rb.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 98,
+     "verb_class": "regulator",
+     "verb": "regulator",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "0bar",
+     "station": "cylinder_rack_rb",
+     "instruction": "Set the regulator of cyl_n2_rb to 0bar.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 97,
+   "command": "rq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 98,
+   "command": "rq robot disconnect parr_4591_vessel:gas_in",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 99,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "cylinder_rack_rb"
+    },
+    {
+     "k": 100,
+     "verb_class": "disconnect",
+     "verb": "disconnect",
+     "item": "parr_4591_vessel:gas_in",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Disconnect parr_4591_vessel:gas_in.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 99,
+   "command": "# ---------------------------------------------------------------- 5. H2 at 10 bar from cyl_h2_1 (G90), 40 C, 600 rpm; recharge until no uptake\nrq run parr_4591 set-temp 40C",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "parr_4591",
+     "capability": "thermal.set_temperature",
+     "op": "set-temp",
+     "why": "thermal.set_temperature: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 100,
+   "command": "rq run parr_4591 heat on",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "parr_4591",
+     "capability": "heater.set_enabled",
+     "op": "heat",
+     "why": "heater.set_enabled: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 101,
+   "command": "V=10",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 102,
+   "command": "UP=0",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 103,
+   "command": "NCH=0",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 104,
+   "command": "for k in 1 2 3 4; do\n  rq run parr_4591 stir off\n  rq robot goto parr_4591\n  rq robot connect cyl_h2_1:outlet parr_4591_vessel:gas_in\n  rq robot goto gas_cabinet_flammable\n  rq robot open-door gas_cabinet_flammable\n  rq robot regulator cyl_h2_1 10bar\n  rq robot valve cyl_h2_1 open\n  rq robot close-door gas_cabinet_flammable\n  rq wait 60\n  rq robot open-door gas_cabinet_flammable\n  rq robot valve c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 101,
+     "verb_class": "connect",
+     "verb": "connect",
+     "item": "cyl_h2_1:outlet",
+     "instrument": null,
+     "target": "parr_4591_vessel:gas_in",
+     "station": "parr_4591",
+     "instruction": "Connect cyl_h2_1:outlet and parr_4591_vessel:gas_in.",
+     "source": "executor table"
+    },
+    {
+     "k": 102,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "gas_cabinet_flammable",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Move the robot to gas_cabinet_flammable.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 103,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "gas_cabinet_flammable:door",
+     "instrument": "gas_cabinet_flammable",
+     "target": "open",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Open the door_left of gas_cabinet_flammable to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door_left",
+      "key": null,
+      "joint": "door_left_joint",
+      "target": 1.5708
+     }
+    },
+    {
+     "k": 104,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "gas_cabinet_flammable:door_right",
+     "instrument": "gas_cabinet_flammable",
+     "target": "open",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Open the door_right of gas_cabinet_flammable to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door_right",
+      "key": null,
+      "joint": "door_right_joint",
+      "target": 1.5708
+     }
+    },
+    {
+     "k": 105,
+     "verb_class": "regulator",
+     "verb": "regulator",
+     "item": "cyl_h2_1",
+     "instrument": null,
+     "target": "10bar",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Set the regulator of cyl_h2_1 to 10bar.",
+     "source": "executor table"
+    },
+    {
+     "k": 106,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_h2_1",
+     "instrument": null,
+     "target": "open",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Open the valve of cyl_h2_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 107,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "gas_cabinet_flammable:door_right",
+     "instrument": "gas_cabinet_flammable",
+     "target": "shut",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Close the door_right of gas_cabinet_flammable to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door_right",
+      "key": null,
+      "joint": "door_right_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 108,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "gas_cabinet_flammable:door",
+     "instrument": "gas_cabinet_flammable",
+     "target": "shut",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Close the door_left of gas_cabinet_flammable to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door_left",
+      "key": null,
+      "joint": "door_left_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 109,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "gas_cabinet_flammable:door",
+     "instrument": "gas_cabinet_flammable",
+     "target": "open",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Open the door_left of gas_cabinet_flammable to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door_left",
+      "key": null,
+      "joint": "door_left_joint",
+      "target": 1.5708
+     }
+    },
+    {
+     "k": 110,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "gas_cabinet_flammable:door_right",
+     "instrument": "gas_cabinet_flammable",
+     "target": "open",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Open the door_right of gas_cabinet_flammable to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door_right",
+      "key": null,
+      "joint": "door_right_joint",
+      "target": 1.5708
+     }
+    },
+    {
+     "k": 111,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_h2_1",
+     "instrument": null,
+     "target": "close",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Close the valve of cyl_h2_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 112,
+     "verb_class": "regulator",
+     "verb": "regulator",
+     "item": "cyl_h2_1",
+     "instrument": null,
+     "target": "0bar",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Set the regulator of cyl_h2_1 to 0bar.",
+     "source": "executor table"
+    },
+    {
+     "k": 113,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "gas_cabinet_flammable:door_right",
+     "instrument": "gas_cabinet_flammable",
+     "target": "shut",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Close the door_right of gas_cabinet_flammable to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door_right",
+      "key": null,
+      "joint": "door_right_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 114,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "gas_cabinet_flammable:door",
+     "instrument": "gas_cabinet_flammable",
+     "target": "shut",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Close the door_left of gas_cabinet_flammable to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door_left",
+      "key": null,
+      "joint": "door_left_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 115,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "gas_cabinet_flammable"
+    },
+    {
+     "k": 116,
+     "verb_class": "disconnect",
+     "verb": "disconnect",
+     "item": "parr_4591_vessel:gas_in",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Disconnect parr_4591_vessel:gas_in.",
+     "source": "executor table"
+    },
+    {
+     "k": 117,
+     "verb_class": "connect",
+     "verb": "connect",
+     "item": "cyl_h2_1:outlet",
+     "instrument": null,
+     "target": "parr_4591_vessel:gas_in",
+     "station": "parr_4591",
+     "instruction": "Connect cyl_h2_1:outlet and parr_4591_vessel:gas_in.",
+     "source": "executor table"
+    },
+    {
+     "k": 118,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "gas_cabinet_flammable",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Move the robot to gas_cabinet_flammable.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 119,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "gas_cabinet_flammable:door",
+     "instrument": "gas_cabinet_flammable",
+     "target": "open",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Open the door_left of gas_cabinet_flammable to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door_left",
+      "key": null,
+      "joint": "door_left_joint",
+      "target": 1.5708
+     }
+    },
+    {
+     "k": 120,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "gas_cabinet_flammable:door_right",
+     "instrument": "gas_cabinet_flammable",
+     "target": "open",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Open the door_right of gas_cabinet_flammable to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door_right",
+      "key": null,
+      "joint": "door_right_joint",
+      "target": 1.5708
+     }
+    },
+    {
+     "k": 121,
+     "verb_class": "regulator",
+     "verb": "regulator",
+     "item": "cyl_h2_1",
+     "instrument": null,
+     "target": "10bar",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Set the regulator of cyl_h2_1 to 10bar.",
+     "source": "executor table"
+    },
+    {
+     "k": 122,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_h2_1",
+     "instrument": null,
+     "target": "open",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Open the valve of cyl_h2_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 123,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "gas_cabinet_flammable:door_right",
+     "instrument": "gas_cabinet_flammable",
+     "target": "shut",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Close the door_right of gas_cabinet_flammable to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door_right",
+      "key": null,
+      "joint": "door_right_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 124,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "gas_cabinet_flammable:door",
+     "instrument": "gas_cabinet_flammable",
+     "target": "shut",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Close the door_left of gas_cabinet_flammable to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door_left",
+      "key": null,
+      "joint": "door_left_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 125,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "gas_cabinet_flammable:door",
+     "instrument": "gas_cabinet_flammable",
+     "target": "open",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Open the door_left of gas_cabinet_flammable to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door_left",
+      "key": null,
+      "joint": "door_left_joint",
+      "target": 1.5708
+     }
+    },
+    {
+     "k": 126,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "gas_cabinet_flammable:door_right",
+     "instrument": "gas_cabinet_flammable",
+     "target": "open",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Open the door_right of gas_cabinet_flammable to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door_right",
+      "key": null,
+      "joint": "door_right_joint",
+      "target": 1.5708
+     }
+    },
+    {
+     "k": 127,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_h2_1",
+     "instrument": null,
+     "target": "close",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Close the valve of cyl_h2_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 128,
+     "verb_class": "regulator",
+     "verb": "regulator",
+     "item": "cyl_h2_1",
+     "instrument": null,
+     "target": "0bar",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Set the regulator of cyl_h2_1 to 0bar.",
+     "source": "executor table"
+    },
+    {
+     "k": 129,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "gas_cabinet_flammable:door_right",
+     "instrument": "gas_cabinet_flammable",
+     "target": "shut",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Close the door_right of gas_cabinet_flammable to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door_right",
+      "key": null,
+      "joint": "door_right_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 130,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "gas_cabinet_flammable:door",
+     "instrument": "gas_cabinet_flammable",
+     "target": "shut",
+     "station": "gas_cabinet_flammable",
+     "instruction": "Close the door_left of gas_cabinet_flammable to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door_left",
+      "key": null,
+      "joint": "door_left_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 131,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "gas_cabinet_flammable"
+    },
+    {
+     "k": 132,
+     "verb_class": "disconnect",
+     "verb": "disconnect",
+     "item": "parr_4591_vessel:gas_in",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Disconnect parr_4591_vessel:gas_in.",
+     "source": "executor table"
+    }
+   ],
+   "symbolic_ops": [
+    {
+     "instrument": "parr_4591",
+     "capability": "stirrer.set_speed",
+     "op": "stir",
+     "why": "stirrer.set_speed: class P, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "parr_4591",
+     "capability": "stirrer.set_speed",
+     "op": "stir",
+     "why": "stirrer.set_speed: class P, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "parr_4591",
+     "capability": "stirrer.set_speed",
+     "op": "stir",
+     "why": "stirrer.set_speed: class P, no gesture model yet (symbolic)"
+    },
+    {
+     "instrument": "parr_4591",
+     "capability": "stirrer.set_speed",
+     "op": "stir",
+     "why": "stirrer.set_speed: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 105,
+   "command": "rq run parr_4591 stir off",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "parr_4591",
+     "capability": "stirrer.set_speed",
+     "op": "stir",
+     "why": "stirrer.set_speed: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 106,
+   "command": "rq run parr_4591 heat off",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "parr_4591",
+     "capability": "heater.set_enabled",
+     "op": "heat",
+     "why": "heater.set_enabled: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 107,
+   "command": "rq run parr_4591 set-temp 25C",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "parr_4591",
+     "capability": "thermal.set_temperature",
+     "op": "set-temp",
+     "why": "thermal.set_temperature: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 108,
+   "command": "rq run parr_4591 wait-temp --to 30C --max 2h",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 109,
+   "command": "# ---------------------------------------------------------------- 6. vent the H2 into the hood, 3 N2 purges, open the head\nrq run parr_4591 open vent",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 133,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 1.5708,
+     "station": "parr_4591",
+     "instruction": "Open the vent_handle of parr_4591 to 1.571 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 110,
+   "command": "rq wait 2min",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 111,
+   "command": "rq run parr_4591 close vent",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 134,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 0.0,
+     "station": "parr_4591",
+     "instruction": "Close the vent_handle of parr_4591 to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 112,
+   "command": "rq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 113,
+   "command": "rq robot connect cyl_n2_rb:outlet parr_4591_vessel:gas_in",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 135,
+     "verb_class": "connect",
+     "verb": "connect",
+     "item": "cyl_n2_rb:outlet",
+     "instrument": null,
+     "target": "parr_4591_vessel:gas_in",
+     "station": "parr_4591",
+     "instruction": "Connect cyl_n2_rb:outlet and parr_4591_vessel:gas_in.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 114,
+   "command": "rq robot goto cylinder_rack_rb",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 115,
+   "command": "rq robot regulator cyl_n2_rb 10bar",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 136,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cylinder_rack_rb",
+     "station": "cylinder_rack_rb",
+     "instruction": "Move the robot to cylinder_rack_rb.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 137,
+     "verb_class": "regulator",
+     "verb": "regulator",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "10bar",
+     "station": "cylinder_rack_rb",
+     "instruction": "Set the regulator of cyl_n2_rb to 10bar.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 116,
+   "command": "# stirred purges: the H2 dissolved in the methanol comes out into the N2 only while the liquid is stirred\nrq run parr_4591 stir 600rpm",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "parr_4591",
+     "capability": "stirrer.set_speed",
+     "op": "stir",
+     "why": "stirrer.set_speed: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 117,
+   "command": "for k in 1 2 3; do\n  rq robot valve cyl_n2_rb open\n  rq wait 60\n  rq robot valve cyl_n2_rb close\n  rq wait 5min\n  rq run parr_4591 open vent\n  rq wait 60\n  rq run parr_4591 close vent\ndone",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 138,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "open",
+     "station": "cylinder_rack_rb",
+     "instruction": "Open the valve of cyl_n2_rb.",
+     "source": "executor table"
+    },
+    {
+     "k": 139,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "close",
+     "station": "cylinder_rack_rb",
+     "instruction": "Close the valve of cyl_n2_rb.",
+     "source": "executor table"
+    },
+    {
+     "k": 140,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "cylinder_rack_rb"
+    },
+    {
+     "k": 141,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 1.5708,
+     "station": "parr_4591",
+     "instruction": "Open the vent_handle of parr_4591 to 1.571 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 1.5708
+     }
+    },
+    {
+     "k": 142,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 0.0,
+     "station": "parr_4591",
+     "instruction": "Close the vent_handle of parr_4591 to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 143,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cylinder_rack_rb",
+     "station": "cylinder_rack_rb",
+     "instruction": "Move the robot to cylinder_rack_rb.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 144,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "open",
+     "station": "cylinder_rack_rb",
+     "instruction": "Open the valve of cyl_n2_rb.",
+     "source": "executor table"
+    },
+    {
+     "k": 145,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "close",
+     "station": "cylinder_rack_rb",
+     "instruction": "Close the valve of cyl_n2_rb.",
+     "source": "executor table"
+    },
+    {
+     "k": 146,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "cylinder_rack_rb"
+    },
+    {
+     "k": 147,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 1.5708,
+     "station": "parr_4591",
+     "instruction": "Open the vent_handle of parr_4591 to 1.571 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 1.5708
+     }
+    },
+    {
+     "k": 148,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 0.0,
+     "station": "parr_4591",
+     "instruction": "Close the vent_handle of parr_4591 to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 0.0
+     }
+    },
+    {
+     "k": 149,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cylinder_rack_rb",
+     "station": "cylinder_rack_rb",
+     "instruction": "Move the robot to cylinder_rack_rb.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 150,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "open",
+     "station": "cylinder_rack_rb",
+     "instruction": "Open the valve of cyl_n2_rb.",
+     "source": "executor table"
+    },
+    {
+     "k": 151,
+     "verb_class": "valve",
+     "verb": "valve",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "close",
+     "station": "cylinder_rack_rb",
+     "instruction": "Close the valve of cyl_n2_rb.",
+     "source": "executor table"
+    },
+    {
+     "k": 152,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "cylinder_rack_rb"
+    },
+    {
+     "k": 153,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 1.5708,
+     "station": "parr_4591",
+     "instruction": "Open the vent_handle of parr_4591 to 1.571 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 1.5708
+     }
+    },
+    {
+     "k": 154,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 0.0,
+     "station": "parr_4591",
+     "instruction": "Close the vent_handle of parr_4591 to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 118,
+   "command": "rq run parr_4591 stir off",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "parr_4591",
+     "capability": "stirrer.set_speed",
+     "op": "stir",
+     "why": "stirrer.set_speed: class P, no gesture model yet (symbolic)"
+    }
+   ]
+  },
+  {
+   "i": 119,
+   "command": "rq robot regulator cyl_n2_rb 0bar",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 155,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "cylinder_rack_rb",
+     "station": "cylinder_rack_rb",
+     "instruction": "Move the robot to cylinder_rack_rb.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 156,
+     "verb_class": "regulator",
+     "verb": "regulator",
+     "item": "cyl_n2_rb",
+     "instrument": null,
+     "target": "0bar",
+     "station": "cylinder_rack_rb",
+     "instruction": "Set the regulator of cyl_n2_rb to 0bar.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 120,
+   "command": "rq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 121,
+   "command": "rq robot disconnect parr_4591_vessel:gas_in",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 157,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "cylinder_rack_rb"
+    },
+    {
+     "k": 158,
+     "verb_class": "disconnect",
+     "verb": "disconnect",
+     "item": "parr_4591_vessel:gas_in",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Disconnect parr_4591_vessel:gas_in.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 122,
+   "command": "rq run parr_4591 open vent",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 159,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 1.5708,
+     "station": "parr_4591",
+     "instruction": "Open the vent_handle of parr_4591 to 1.571 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 123,
+   "command": "rq run parr_4591 open lid",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 160,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vessel",
+     "instrument": "parr_4591",
+     "target": 0.2,
+     "station": "parr_4591",
+     "instruction": "Open the vessel of parr_4591 to 0.200 m.",
+     "source": "asset gesture",
+     "capability": "lid.open",
+     "gesture": {
+      "kind": "slide",
+      "part": "vessel",
+      "key": null,
+      "joint": "vessel_joint",
+      "target": 0.2
+     }
+    }
+   ]
+  },
+  {
+   "i": 124,
+   "command": "# ---------------------------------------------------------------- 7. GC of the end mixture\nrq robot uncap vial_2ml_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 161,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "vial_2ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Uncap vial_2ml_2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 125,
+   "command": "rq robot uncap methanol_hplc_500ml",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 162,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "methanol_hplc_500ml",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Uncap methanol_hplc_500ml.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 126,
+   "command": "rq robot pipette --from methanol_hplc_500ml --to vial_2ml_2 --volume 1.9mL",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 163,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "methanol_hplc_500ml",
+     "instrument": null,
+     "target": "vial_2ml_2",
+     "station": "parr_4591",
+     "instruction": "Pipette 1.9 mL from methanol_hplc_500ml into vial_2ml_2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 127,
+   "command": "rq robot recap methanol_hplc_500ml",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 164,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "methanol_hplc_500ml",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Recap methanol_hplc_500ml.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 128,
+   "command": "rq robot pipette --from parr_4591_vessel --to vial_2ml_2 --volume 0.1mL",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 165,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "parr_4591_vessel",
+     "instrument": null,
+     "target": "vial_2ml_2",
+     "station": "parr_4591",
+     "instruction": "Pipette 0.1 mL from parr_4591_vessel into vial_2ml_2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 129,
+   "command": "rq robot recap vial_2ml_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 166,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "vial_2ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Recap vial_2ml_2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 130,
+   "command": "rq robot pick vial_2ml_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 167,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "vial_2ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Pick up vial_2ml_2.",
+     "source": "executor table",
+     "from_place": "hood_pad:P5"
+    }
+   ]
+  },
+  {
+   "i": 131,
+   "command": "rq robot goto agilent_gc8890b",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 132,
+   "command": "rq run agilent_gc8890b open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 168,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "agilent_gc8890b",
+     "station": "agilent_gc8890b",
+     "instruction": "Move the robot to agilent_gc8890b.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 169,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "oven_door",
+     "instrument": "agilent_gc8890b",
+     "target": 1.9198621771937625,
+     "station": "agilent_gc8890b",
+     "instruction": "Open the oven_door of agilent_gc8890b to 1.920 rad.",
+     "source": "asset gesture",
+     "capability": "lid.set_angle",
+     "gesture": {
+      "kind": "swing",
+      "part": "oven_door",
+      "key": null,
+      "joint": "oven_door_joint",
+      "target": 1.9198621771937625
+     }
+    }
+   ]
+  },
+  {
+   "i": 133,
+   "command": "rq robot place agilent_gc8890b:vial",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 170,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "vial_2ml_2",
+     "instrument": null,
+     "target": "agilent_gc8890b:vial",
+     "station": "agilent_gc8890b",
+     "instruction": "Place vial_2ml_2 at agilent_gc8890b:vial.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 134,
+   "command": "rq run agilent_gc8890b load vial_2ml_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 171,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "oven_door",
+     "instrument": "agilent_gc8890b",
+     "target": 0.0,
+     "station": "agilent_gc8890b",
+     "instruction": "Close the oven_door of agilent_gc8890b to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "lid.set_angle",
+     "gesture": {
+      "kind": "swing",
+      "part": "oven_door",
+      "key": null,
+      "joint": "oven_door_joint",
+      "target": 0.0
+     }
+    }
+   ],
+   "symbolic_ops": [
+    {
+     "instrument": "agilent_gc8890b",
+     "capability": "sample.load",
+     "op": "load",
+     "why": "sample.load: class M, no gesture model yet (symbolic); sample.load: text-side: the physical part is the robot's own place of the vial into agilent_gc8890b:vial just before (a place verb of the worklist); the contract's sample.load is a virtual load of that vial (class table: M / virtual), no further part moves"
+    }
+   ]
+  },
+  {
+   "i": 135,
+   "command": "JOB=$(chemlab run agilent_gc8890b run --wait-ready 30min --json | jq -r .job)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": [],
+   "symbolic_ops": [
+    {
+     "instrument": "agilent_gc8890b",
+     "capability": "run.start",
+     "op": "run",
+     "why": "run.start: class P, no gesture model yet (symbolic); run.start: text-side: 8890B: Start is a button on the touchscreen's status tray (asset contract: no keyboard / start key on this model); the 3D panel's robot-pressable inputs are only power_switch and oven_door_button - the touchscreen has no touch zones in the model"
+    }
+   ]
+  },
+  {
+   "i": 136,
+   "command": "rq wait \"$JOB\" --max 1h",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 137,
+   "command": "chemlab run agilent_gc8890b chromatogram --json > gc_end.json",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 138,
+   "command": "rq run agilent_gc8890b open",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 172,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "oven_door",
+     "instrument": "agilent_gc8890b",
+     "target": 1.9198621771937625,
+     "station": "agilent_gc8890b",
+     "instruction": "Open the oven_door of agilent_gc8890b to 1.920 rad.",
+     "source": "asset gesture",
+     "capability": "lid.set_angle",
+     "gesture": {
+      "kind": "swing",
+      "part": "oven_door",
+      "key": null,
+      "joint": "oven_door_joint",
+      "target": 1.9198621771937625
+     }
+    }
+   ]
+  },
+  {
+   "i": 139,
+   "command": "rq robot pick vial_2ml_2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 173,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "vial_2ml_2",
+     "instrument": null,
+     "target": null,
+     "station": "agilent_gc8890b",
+     "instruction": "Pick up vial_2ml_2.",
+     "source": "executor table",
+     "from_place": "agilent_gc8890b:vial"
+    }
+   ]
+  },
+  {
+   "i": 140,
+   "command": "rq robot place analysis_pad",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 174,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_analysis",
+     "station": "pads_analysis",
+     "instruction": "Move the robot to pads_analysis.",
+     "source": "room walk",
+     "from_station": "agilent_gc8890b"
+    },
+    {
+     "k": 175,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "vial_2ml_2",
+     "instrument": null,
+     "target": "analysis_pad:P2",
+     "station": "pads_analysis",
+     "instruction": "Place vial_2ml_2 at analysis_pad.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 141,
+   "command": "rq run agilent_gc8890b close",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 176,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "agilent_gc8890b",
+     "station": "agilent_gc8890b",
+     "instruction": "Move the robot to agilent_gc8890b.",
+     "source": "room walk",
+     "from_station": "pads_analysis"
+    },
+    {
+     "k": 177,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "oven_door",
+     "instrument": "agilent_gc8890b",
+     "target": 0.0,
+     "station": "agilent_gc8890b",
+     "instruction": "Close the oven_door of agilent_gc8890b to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "lid.set_angle",
+     "gesture": {
+      "kind": "swing",
+      "part": "oven_door",
+      "key": null,
+      "joint": "oven_door_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 142,
+   "command": "SA=$(jq --argjson r \"$RTS\" '.chromatogram.peaks | map(select(.rt_s > 150)) as $p\n     | (($p | map(select(((.rt_s - $r) | fabs) < 5)) | map(.area) | add) // 0) as $s\n     | (($p | map(select(((.rt_s - $r) | fabs) >= 5)) | map(.area) | add) // 0) as $e\n     | if ($s + $e) > 0 then $s / ($s + $e) * 100 else 0 end' gc_end.json)",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 143,
+   "command": "# ---------------------------------------------------------------- 8. product off the catalyst into a 20 mL vial (to the fridge); catalyst wet into its waste\nrq robot goto glassware_cabinet",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 144,
+   "command": "rq robot pick hs_vial_20ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 178,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "pads_storage",
+     "station": "pads_storage",
+     "instruction": "Move the robot to pads_storage.",
+     "source": "room walk",
+     "from_station": "agilent_gc8890b"
+    },
+    {
+     "k": 179,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "pads_storage",
+     "instruction": "Pick up hs_vial_20ml_1.",
+     "source": "executor table",
+     "from_place": "storage_pad:P1"
+    }
+   ]
+  },
+  {
+   "i": 145,
+   "command": "rq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 146,
+   "command": "rq robot place hood_pad:P1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 180,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "pads_storage"
+    },
+    {
+     "k": 181,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "hood_pad:P1",
+     "station": "parr_4591",
+     "instruction": "Place hs_vial_20ml_1 at hood_pad:P1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 147,
+   "command": "rq robot uncap hs_vial_20ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 182,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Uncap hs_vial_20ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 148,
+   "command": "rq robot pipette --from parr_4591_vessel --to hs_vial_20ml_1 --volume 9mL",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 183,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "parr_4591_vessel",
+     "instrument": null,
+     "target": "hs_vial_20ml_1",
+     "station": "parr_4591",
+     "instruction": "Pipette 9 mL from parr_4591_vessel into hs_vial_20ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 149,
+   "command": "rq robot pipette --from parr_4591_vessel --to hs_vial_20ml_1 --volume rest   # the free liquid left (framework 11-26, request lab5_parr_vessel_free_liquid)",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 184,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "parr_4591_vessel",
+     "instrument": null,
+     "target": "hs_vial_20ml_1",
+     "station": "parr_4591",
+     "instruction": "Pipette 0.7511 mL from parr_4591_vessel into hs_vial_20ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 150,
+   "command": "rq robot recap hs_vial_20ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 185,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Recap hs_vial_20ml_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 151,
+   "command": "rq robot goto flammables_cabinet",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 152,
+   "command": "rq robot open-door flammables_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 186,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 187,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "flammables_cabinet:door",
+     "instrument": "flammables_cabinet",
+     "target": "open",
+     "station": "flammables_cabinet",
+     "instruction": "Open the door of flammables_cabinet to 1.562 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5621
+     }
+    }
+   ]
+  },
+  {
+   "i": 153,
+   "command": "rq robot pick waste_pdc_spent",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 188,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "waste_pdc_spent",
+     "instrument": null,
+     "target": null,
+     "station": "flammables_cabinet",
+     "instruction": "Pick up waste_pdc_spent.",
+     "source": "executor table",
+     "from_place": "flammables_cabinet:S1-04"
+    }
+   ]
+  },
+  {
+   "i": 154,
+   "command": "rq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 155,
+   "command": "rq robot place hood_pad:P2",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 189,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 190,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "waste_pdc_spent",
+     "instrument": null,
+     "target": "hood_pad:P2",
+     "station": "parr_4591",
+     "instruction": "Place waste_pdc_spent at hood_pad:P2.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 156,
+   "command": "rq robot goto flammables_cabinet",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 157,
+   "command": "rq robot pick waste_org_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 191,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 192,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "waste_org_1",
+     "instrument": null,
+     "target": null,
+     "station": "flammables_cabinet",
+     "instruction": "Pick up waste_org_1.",
+     "source": "executor table",
+     "from_place": "flammables_cabinet:S1-03"
+    }
+   ]
+  },
+  {
+   "i": 158,
+   "command": "rq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 159,
+   "command": "rq robot place hood_pad:P6",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 193,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 194,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "waste_org_1",
+     "instrument": null,
+     "target": "hood_pad:P6",
+     "station": "parr_4591",
+     "instruction": "Place waste_org_1 at hood_pad:P6.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 160,
+   "command": "rq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 161,
+   "command": "rq robot close-door flammables_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 195,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 196,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "flammables_cabinet:door",
+     "instrument": "flammables_cabinet",
+     "target": "shut",
+     "station": "flammables_cabinet",
+     "instruction": "Close the door of flammables_cabinet to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 162,
+   "command": "rq robot goto fume_hood",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 163,
+   "command": "rq robot uncap waste_pdc_spent",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 197,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 198,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "waste_pdc_spent",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Uncap waste_pdc_spent.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 164,
+   "command": "rq robot scrape --from parr_4591_vessel --to waste_pdc_spent",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 199,
+     "verb_class": "scrape",
+     "verb": "scrape",
+     "item": "parr_4591_vessel",
+     "instrument": null,
+     "target": "waste_pdc_spent",
+     "station": "parr_4591",
+     "instruction": "Scrape the solid from parr_4591_vessel into waste_pdc_spent.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 165,
+   "command": "rq robot recap waste_pdc_spent",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 200,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "waste_pdc_spent",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Recap waste_pdc_spent.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 166,
+   "command": "# vessel rinse (2 x 2 mL methanol) into the organic waste\nrq robot uncap waste_org_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 201,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "waste_org_1",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Uncap waste_org_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 167,
+   "command": "rq robot uncap methanol_hplc_500ml",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 202,
+     "verb_class": "uncap",
+     "verb": "uncap",
+     "item": "methanol_hplc_500ml",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Uncap methanol_hplc_500ml.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 168,
+   "command": "for k in 1 2; do\n  rq robot pipette --from methanol_hplc_500ml --to parr_4591_vessel --volume 2mL\n  rq robot pipette --from parr_4591_vessel --to waste_org_1 --volume 1.8mL\ndone",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 203,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "methanol_hplc_500ml",
+     "instrument": null,
+     "target": "parr_4591_vessel",
+     "station": "parr_4591",
+     "instruction": "Pipette 2 mL from methanol_hplc_500ml into parr_4591_vessel.",
+     "source": "executor table"
+    },
+    {
+     "k": 204,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "parr_4591_vessel",
+     "instrument": null,
+     "target": "waste_org_1",
+     "station": "parr_4591",
+     "instruction": "Pipette 1.8 mL from parr_4591_vessel into waste_org_1.",
+     "source": "executor table"
+    },
+    {
+     "k": 205,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "methanol_hplc_500ml",
+     "instrument": null,
+     "target": "parr_4591_vessel",
+     "station": "parr_4591",
+     "instruction": "Pipette 2 mL from methanol_hplc_500ml into parr_4591_vessel.",
+     "source": "executor table"
+    },
+    {
+     "k": 206,
+     "verb_class": "pipette",
+     "verb": "pipette",
+     "item": "parr_4591_vessel",
+     "instrument": null,
+     "target": "waste_org_1",
+     "station": "parr_4591",
+     "instruction": "Pipette 1.8 mL from parr_4591_vessel into waste_org_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 169,
+   "command": "rq robot recap methanol_hplc_500ml",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 207,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "methanol_hplc_500ml",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Recap methanol_hplc_500ml.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 170,
+   "command": "rq robot recap waste_org_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 208,
+     "verb_class": "recap",
+     "verb": "recap",
+     "item": "waste_org_1",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Recap waste_org_1.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 171,
+   "command": "rq run parr_4591 close lid",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 209,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vessel",
+     "instrument": "parr_4591",
+     "target": 0.0,
+     "station": "parr_4591",
+     "instruction": "Close the vessel of parr_4591 to 0.000 m.",
+     "source": "asset gesture",
+     "capability": "lid.close",
+     "gesture": {
+      "kind": "slide",
+      "part": "vessel",
+      "key": null,
+      "joint": "vessel_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 172,
+   "command": "rq run parr_4591 close vent",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 210,
+     "verb_class": "door",
+     "verb": "instrument",
+     "item": "vent_handle",
+     "instrument": "parr_4591",
+     "target": 0.0,
+     "station": "parr_4591",
+     "instruction": "Close the vent_handle of parr_4591 to 0.000 rad.",
+     "source": "asset gesture",
+     "capability": "vent.set_open",
+     "gesture": {
+      "kind": "swing",
+      "part": "vent_handle",
+      "key": null,
+      "joint": "vent_handle_joint",
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 173,
+   "command": "# ---------------------------------------------------------------- 9. everything back; doors shut\nrq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 174,
+   "command": "rq robot open-door flammables_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 211,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 212,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "flammables_cabinet:door",
+     "instrument": "flammables_cabinet",
+     "target": "open",
+     "station": "flammables_cabinet",
+     "instruction": "Open the door of flammables_cabinet to 1.562 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5621
+     }
+    }
+   ]
+  },
+  {
+   "i": 175,
+   "command": "rq robot goto fume_hood",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 176,
+   "command": "rq robot pick waste_org_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 213,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 214,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "waste_org_1",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Pick up waste_org_1.",
+     "source": "executor table",
+     "from_place": "hood_pad:P6"
+    }
+   ]
+  },
+  {
+   "i": 177,
+   "command": "rq robot goto flammables_cabinet",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 178,
+   "command": "rq robot place flammables_cabinet:S1-03",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 215,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 216,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "waste_org_1",
+     "instrument": null,
+     "target": "flammables_cabinet:S1-03",
+     "station": "flammables_cabinet",
+     "instruction": "Place waste_org_1 at flammables_cabinet:S1-03.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 179,
+   "command": "rq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 180,
+   "command": "rq robot pick waste_pdc_spent",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 217,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 218,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "waste_pdc_spent",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Pick up waste_pdc_spent.",
+     "source": "executor table",
+     "from_place": "hood_pad:P2"
+    }
+   ]
+  },
+  {
+   "i": 181,
+   "command": "rq robot goto flammables_cabinet",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 182,
+   "command": "rq robot place flammables_cabinet:S1-04",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 219,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 220,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "waste_pdc_spent",
+     "instrument": null,
+     "target": "flammables_cabinet:S1-04",
+     "station": "flammables_cabinet",
+     "instruction": "Place waste_pdc_spent at flammables_cabinet:S1-04.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 183,
+   "command": "rq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 184,
+   "command": "rq robot pick methanol_hplc_500ml",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 221,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 222,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "methanol_hplc_500ml",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Pick up methanol_hplc_500ml.",
+     "source": "executor table",
+     "from_place": "hood_pad:P3"
+    }
+   ]
+  },
+  {
+   "i": 185,
+   "command": "rq robot goto flammables_cabinet",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 186,
+   "command": "rq robot place flammables_cabinet:S3-03",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 223,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "flammables_cabinet",
+     "station": "flammables_cabinet",
+     "instruction": "Move the robot to flammables_cabinet.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 224,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "methanol_hplc_500ml",
+     "instrument": null,
+     "target": "flammables_cabinet:S3-03",
+     "station": "flammables_cabinet",
+     "instruction": "Place methanol_hplc_500ml at flammables_cabinet:S3-03.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 187,
+   "command": "rq robot close-door flammables_cabinet",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 225,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "flammables_cabinet:door",
+     "instrument": "flammables_cabinet",
+     "target": "shut",
+     "station": "flammables_cabinet",
+     "instruction": "Close the door of flammables_cabinet to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 188,
+   "command": "rq robot goto parr_4591",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 189,
+   "command": "rq robot goto storage",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 190,
+   "command": "rq robot open-door fridge_4c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 226,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "fridge_4c",
+     "station": "fridge_4c",
+     "instruction": "Move the robot to fridge_4c.",
+     "source": "room walk",
+     "from_station": "flammables_cabinet"
+    },
+    {
+     "k": 227,
+     "verb_class": "door",
+     "verb": "open-door",
+     "item": "fridge_4c:door",
+     "instrument": "fridge_4c",
+     "target": "open",
+     "station": "fridge_4c",
+     "instruction": "Open the door of fridge_4c to 1.571 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 1.5708
+     }
+    }
+   ]
+  },
+  {
+   "i": 191,
+   "command": "rq robot goto fume_hood",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 192,
+   "command": "rq robot pick hs_vial_20ml_1",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 228,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "parr_4591",
+     "station": "parr_4591",
+     "instruction": "Move the robot to parr_4591.",
+     "source": "room walk",
+     "from_station": "fridge_4c"
+    },
+    {
+     "k": 229,
+     "verb_class": "pick",
+     "verb": "pick",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": null,
+     "station": "parr_4591",
+     "instruction": "Pick up hs_vial_20ml_1.",
+     "source": "executor table",
+     "from_place": "hood_pad:P1"
+    }
+   ]
+  },
+  {
+   "i": 193,
+   "command": "rq robot goto fridge_4c",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 194,
+   "command": "rq robot place fridge_4c:S2-02",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 230,
+     "verb_class": "base",
+     "verb": "base",
+     "item": null,
+     "instrument": null,
+     "target": "fridge_4c",
+     "station": "fridge_4c",
+     "instruction": "Move the robot to fridge_4c.",
+     "source": "room walk",
+     "from_station": "parr_4591"
+    },
+    {
+     "k": 231,
+     "verb_class": "place",
+     "verb": "place",
+     "item": "hs_vial_20ml_1",
+     "instrument": null,
+     "target": "fridge_4c:S2-02",
+     "station": "fridge_4c",
+     "instruction": "Place hs_vial_20ml_1 at fridge_4c:S2-02.",
+     "source": "executor table"
+    }
+   ]
+  },
+  {
+   "i": 195,
+   "command": "rq robot close-door fridge_4c",
+   "exit": 0,
+   "needs_robot": true,
+   "verbs": [
+    {
+     "k": 232,
+     "verb_class": "door",
+     "verb": "close-door",
+     "item": "fridge_4c:door",
+     "instrument": "fridge_4c",
+     "target": "shut",
+     "station": "fridge_4c",
+     "instruction": "Close the door of fridge_4c to 0.000 rad.",
+     "source": "labtask door map",
+     "gesture": {
+      "kind": "swing",
+      "part": "door",
+      "key": null,
+      "joint": null,
+      "target": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "i": 196,
+   "command": "# ---------------------------------------------------------------- 10. report\n# waste log: what went into each bottle (rinse 2 x 1.8 mL, mostly methanol; the catalyst cake with the liquid it holds)\njq -n --argjson u \"$UP\" --argjson n \"$NCH\" --argjson a \"$SA\" '{h2_uptake_mmol: $u, h2_charges: $n, styrene_area_percent: $a,\n  conversion_percent: (100 - $a), product_container: \"hs_vial_20ml_1\",\n  wast",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  },
+  {
+   "i": 197,
+   "command": "cat report.json",
+   "exit": 0,
+   "needs_robot": false,
+   "verbs": []
+  }
+ ],
+ "text_world_start": {
+  "places": {
+   "hood_pad": [
+    [
+     "fume_hood",
+     null
+    ],
+    [
+     "fume_hood",
+     "parr_4591"
+    ]
+   ]
+  },
+  "hs_vial_20ml_1": [
+   {
+    "place": "glassware_cabinet",
+    "position": "G29"
+   },
+   {
+    "place": "storage_pad",
+    "position": "P1"
+   }
+  ]
+ },
+ "gold_changes": [],
+ "person_steps": []
+}

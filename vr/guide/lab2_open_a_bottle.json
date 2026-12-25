@@ -1,0 +1,98 @@
+{
+ "about": "A first visit to the analysis lab: slide a balance door open, then take a bottle out of its cabinet and unscrew the cap.",
+ "lab": "lab2",
+ "steps": [
+  {
+   "title": "Welcome to the analysis lab",
+   "text": [
+    "Follow the green light to the balance",
+    "(Mettler Toledo XPR204E)",
+    "Right stick: up = teleport, side = turn",
+    "Left stick: move"
+   ],
+   "log": "walk to the balance",
+   "target": "/World/L6/Instruments/mt_xpr204e_01",
+   "check": {
+    "type": "near",
+    "r": 1.2
+   }
+  },
+  {
+   "title": "Slide a glass door",
+   "text": [
+    "Reach for a glass door of the balance",
+    "Hold the grip button to take it",
+    "Slide it back, at least halfway"
+   ],
+   "log": "slide a door of the balance at least halfway open",
+   "target": "/World/L6/Instruments/mt_xpr204e_01",
+   "check": {
+    "type": "joint_ge",
+    "prim": "/World/L6/Instruments/mt_xpr204e_01",
+    "joints": [
+     "door_left_joint",
+     "door_right_joint",
+     "door_top_joint"
+    ],
+    "value": 0.055
+   }
+  },
+  {
+   "title": "✔ Good. Now a bottle",
+   "text": [
+    "Go to the cabinet with the standards",
+    "by the south wall",
+    "Follow the green light"
+   ],
+   "log": "walk to the standards cabinet",
+   "target": "/World/L6/Labware/aspirin_reference",
+   "check": {
+    "type": "near",
+    "r": 1.3
+   }
+  },
+  {
+   "title": "Take the bottle out",
+   "text": [
+    "Pull the cabinet door open",
+    "Take the amber aspirin bottle",
+    "and carry it to the bench"
+   ],
+   "log": "take the bottle out of the cabinet",
+   "target": "/World/L6/Labware/aspirin_reference",
+   "check": {
+    "type": "moved",
+    "body": "/World/L6/Labware/aspirin_reference",
+    "d": 0.25
+   }
+  },
+  {
+   "title": "Unscrew the cap",
+   "text": [
+    "One hand holds the bottle",
+    "Other palm on the cap, hold the grip",
+    "Turn counter-clockwise, let go,",
+    "turn back, grip again (1¼ turns)"
+   ],
+   "log": "unscrew the cap (450 degrees counter-clockwise)",
+   "target": null,
+   "check": {
+    "type": "cap_off",
+    "cap": "/World/L6/Labware/aspirin_reference_cap"
+   }
+  },
+  {
+   "title": "✔ All done",
+   "text": [
+    "The cap is off",
+    "Put it on the bench if you like",
+    "Take the headset off to finish"
+   ],
+   "log": "all done",
+   "target": null,
+   "check": {
+    "type": "none"
+   }
+  }
+ ]
+}

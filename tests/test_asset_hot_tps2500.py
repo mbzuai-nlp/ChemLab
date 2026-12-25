@@ -79,7 +79,13 @@ class TpsTests(unittest.TestCase):
         h=make();h.invoke('acquisition.start');h.step(100.);self.assertEqual(h._heat_input,.75);self.assertEqual(h.elapsed,1.5);self.assertEqual(h.phase,'succeeded');self.assertEqual(len(h.rows),61)
         self.assertIsNone(h.read()['truth.sensor_k']);self.assertIsNone(h.read()['measurement.indicated_k']);self.assertEqual(h.model_fault,'POSTPULSE_FINITE_BOUNDARY_DOMAIN')
     def test_11_small_domain_atomic_rejection(self):
-        h=make(method={'duration_s':5.});before=copy.deepcopy(h.__dict__);self.assertRaisesRegex(r.ActionRejected,'FINITE_BOUNDARY_DOMAIN',h.invoke,'acquisition.start');self.assertEqual(h.__dict__,before)
+        h=make(method={'duration_s':40.});before=copy.deepcopy(h.__dict__);self.assertRaisesRegex(r.ActionRejected,'FINITE_BOUNDARY_DOMAIN',h.invoke,'acquisition.start');self.assertEqual(h.__dict__,before)   # round H: probing depth 2sqrt(alpha t) > 20 mm half thickness
+    def test_fix_round_h_probing_depth_rule(self):
+        # round H (2026-10-27): Hot Disk probing depth 2*sqrt(alpha*t) <= min(half thickness, R - a) (TPS 2500 S brochure 2026 p.8: 316L, 10 s, 12.2 mm)
+        h=make(method={'duration_s':10.});alpha=h.sample['alpha'];self.assertAlmostEqual(2*math.sqrt(alpha*10.)*1e3,12.2,delta=0.2)
+        self.assertAlmostEqual(h._domain_time(),min(.02,.03-r.PROBE_EXAMPLE['radius_m'])**2/(4*alpha),12)
+        h.invoke('acquisition.start');h.step(10.);self.assertEqual(h.phase,'succeeded');self.assertIsNotNone(h.rows[-1])
+        self.assertEqual(h.describe()['asset_version'] if 'asset_version' in h.describe() else r.ASSET_VERSION,r.ASSET_VERSION)
         h=make(plant={'maximum_rise_k':.001});before=copy.deepcopy(h.__dict__);self.assertRaisesRegex(r.ActionRejected,'SMALL_RISE_DOMAIN',h.invoke,'acquisition.start');self.assertEqual(h.__dict__,before)
     def test_12_sensor_saturation_not_fake_success(self):
         h=make(plant={'sensor_maximum_k':296.151});out=finish(h);self.assertEqual(out['phase'],'failed');self.assertEqual(out['error_code'],'SENSOR_RANGE');self.assertIsNone(out['fit']);self.assertTrue(any(x['temperature_k'] is None for x in out['rows']));self.assertEqual(h._heat_input,.75)

@@ -170,7 +170,7 @@
      "status_slot": "sash.status",
      "stops": {
       "close": 0.0,
-      "safe": 0.175,
+      "safe": 0.19,
       "open": 0.47
      },
      "tolerance_m": 0.005,
@@ -394,7 +394,7 @@
    },
    "notes": {
     "sash": [
-     "positions: close (UV mode), safe (175 mm working height), open (470 mm, cleaning; alarms while the blower runs); the motor moves stop by stop and the verb waits"
+     "positions: close (UV mode), safe (190 mm working height), open (470 mm, cleaning; alarms while the blower runs); the motor moves stop by stop and the verb waits"
     ],
     "fan": [
      "fan on starts the warm-up (about 3 min); --wait waits until the airflow is OK"

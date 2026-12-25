@@ -82,4 +82,41 @@ class TestAsiaFllex(unittest.TestCase):
   self.assertEqual(old,h.debug_snapshot())
  def test_21_native_cancellation_owner(self):
   h=configured();a=h.session();r=a.invoke(instance_id=h.instance_id,capability_id='acquisition.start',arguments={},request_id='start');h.step(50);mass=h.mass.copy();a.cancel(r['operation_id'],'cancel');self.assertEqual(a.poll(r['operation_id'])['status'],'cancelled');h.step(5);np.testing.assert_array_equal(mass,h.mass);self.ledger(h)
+class FixRoundF(unittest.TestCase):
+ """chemlab fix (2026-10-26): the membrane change of manual 6.1.4 (membrane.replace) after a wetting failure, and refusals that
+ name their limit (METHOD_ENVELOPE, GAS_PRESSURE_MARGIN)."""
+ def call(self,h,cap,**a):
+  h.register_principal('fixf_eval','evaluator') if 'fixf_eval' not in h._principals else None
+  self.n=getattr(self,'n',0)+1;return h.session('fixf_eval').invoke(instance_id=h.instance_id,capability_id=cap,arguments=a,request_id='f13_%d'%self.n)
+ def test_method_envelope_names_the_limit(self):
+  h=SyrrisAsiaFllexRuntime();h.invoke('plant.configure',**EXAMPLE)
+  r=self.call(h,'method.configure',**dict(METHOD_EXAMPLE,aqueous_flow_m3_s=500e-9/60))
+  self.assertEqual(r['error']['code'],'METHOD_ENVELOPE');self.assertIn('500 uL/min',r['error']['message']);self.assertIn('250 uL/min',r['error']['message']);self.assertIn('p.26-27',r['error']['message'])
+  r=self.call(h,'method.configure',**dict(METHOD_EXAMPLE,duration_s=600.,timeout_s=300.))
+  self.assertEqual(r['error']['code'],'METHOD_ENVELOPE');self.assertIn('timeout',r['error']['message'])
+  r=self.call(h,'method.configure',**dict(METHOD_EXAMPLE,bpr_gauge_pa=6e5))
+  self.assertEqual(r['error']['code'],'GAS_PRESSURE_MARGIN');self.assertIn('at most 5.0 bar',r['error']['message'])
+ def test_membrane_change_after_wetting_lets_the_run_go_on(self):
+  h=finish(configured(method={'cross_membrane_pa':4e4}));self.assertEqual((h.phase,h.fault,h.wetted),('failed','MEMBRANE_WETTING',True))
+  r=self.call(h,'membrane.replace');self.assertEqual(r['error']['code'],'PRESSURIZED');self.assertIn('release it first',r['error']['message'])
+  self.assertTrue(h.wetted)
+  h.invoke('pressure.release')
+  for _ in range(4000):
+   if h.phase!='running':break
+   h.step(.25)
+  self.assertEqual(h.phase,'succeeded');self.assertLess(h.bpr,1000.)
+  r=self.call(h,'membrane.replace');self.assertEqual(r['status'],'succeeded',r);self.assertEqual(r['result'],{'replaced':True})
+  self.assertFalse(h.wetted);self.assertEqual(h.phase,'succeeded')                    # the run had ended by the release: stays ended
+  h2=configured(method={'cross_membrane_pa':4e4});h2.invoke('acquisition.start')       # a wetting stop, then the change without venting the run
+  for _ in range(20000):
+   if h2.phase!='running':break
+   h2.step(.25)
+  self.assertEqual(h2.fault,'MEMBRANE_WETTING')
+  h2.invoke('pressure.setpoint',setpoint='main',value_pa=0.)                          # main pressure 0.0 bar: pressure off and vented (manual p.24)
+  for _ in range(200):h2.step(.25)
+  self.assertLess(max(h2.bpr,h2.cmp),1000.)
+  self.assertEqual(self.call(h2,'membrane.replace')['status'],'succeeded')
+  self.assertEqual((h2.phase,h2.fault,h2.wetted),('cancelled','',False))
+  h2.invoke('pressure.setpoint',setpoint='main',value_pa=2e5);h2.invoke('pressure.setpoint',setpoint='cmp',value_pa=1e4);done=h2.processed_s
+  finish(h2);self.assertEqual(h2.phase,'succeeded');self.assertGreater(h2.processed_s,done);TestAsiaFllex.ledger(self,h2)
 if __name__=='__main__':unittest.main()

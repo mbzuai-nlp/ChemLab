@@ -1,0 +1,16 @@
+# Evolution episodes (B3 rua/evolve) on TRAIN step tasks of the Isaac host; diagnostics allowed (train only); 4-8 rounds per class
+# with SelectionGate(max_regressions=0).  Truth/placeholder = plumbing.
+kind: step_train
+backend: isaac
+host: {url: "http://127.0.0.1:18970", guard: rua/isaac_guard.sh}
+model: {name: claude-opus-5-5, effort: medium}
+perception: truth
+frames: placeholder
+split: train
+classes: [pick, place, press, door]
+step_index: rua/isaac/data/step_tasks.jsonl
+rounds: {min: 4, max: 8}
+gate: {max_regressions: 0, tie_break: progress}
+model_calls_max: {write: 4, evolve: 32, rescue_train: 16}
+programs_dir: rua/results/1205_1525/programs
+rows: rua/results/1205_1525/steps.jsonl

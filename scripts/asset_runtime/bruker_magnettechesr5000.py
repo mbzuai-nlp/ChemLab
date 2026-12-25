@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy,hashlib,importlib.util,json,math
 from pathlib import Path
 import numpy as np
+ASSET_VERSION='1.0.3'   # 1.0.3 (2026-10-28): trusted-host add_world_radicals (stable radicals of the lab, e.g. TEMPO)   # fix (2026-10-26): the version as a constant (describe used a literal)
 ROOT=Path(__file__).resolve().parents[2];SLUG='bruker_magnettechesr5000';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-069';PROTOCOL_VERSION='1.0.0'
 TEMPLATE_REL='assets/reactions/bruker_magnettechesr5000_epr_library/templates.json'
 BOOL={'type':'boolean'};TEXT={'type':'string'}
@@ -120,6 +121,27 @@ class BrukerMagnettechesr5000Runtime:
  def describe(self):return self.session().describe(instance_id=self.instance_id)
  def debug_snapshot(self):
   v=copy.deepcopy({k:x for k,x in self.__dict__.items() if k not in ['templates','_rng']});v['_rng_state']=copy.deepcopy(self._rng.bit_generator.state);return v
+ # ------------------------------------------------------------------ material world (2026-10-28): stable radicals of the lab
+ # The chemlab material world adds cited isotropic records of the lab's stable radicals (shared spectral_library/esr_radicals.json: TEMPO
+ # 14N coupling per solvent, Shenderovich, Molecules 2024, 29, 5032, Tables 2-3) as liquid templates (one per solvent: the source-solvent
+ # rule of sample.register applies); a record with one nucleus (14N) is kept as [aN, 0.0] - the model's second coupling then adds nothing.
+ def add_world_radicals(self,records):
+  """Trusted host: add liquid radical templates {'substance_id','name','hyperfine_t','nuclei','nuclear_spins','equivalent_counts',
+  'g_iso','source_linewidth_pp_t','conditions':{'solvent_code',...},'source','evidence'}; an id present must be identical."""
+  added=[]
+  for r in records:
+   need=('substance_id','name','hyperfine_t','g_iso','source_linewidth_pp_t','conditions','source','evidence')
+   if not all(k in r for k in need) or not isinstance(r['conditions'],dict) or not r['conditions'].get('solvent_code'):raise ActionRejected('INVALID_ARGUMENT')
+   hf=list(r['hyperfine_t'])+[0.]*(2-len(r['hyperfine_t']))
+   if len(hf)!=2 or any(not isinstance(v,(int,float)) or not 0<=v<.01 for v in hf) or (r['g_iso'] is not None and not 1.5<=r['g_iso']<=3.):raise ActionRejected('INVALID_ARGUMENT')
+   rec=dict(copy.deepcopy(r),hyperfine_t=hf,world_reference=True,data_kind=r.get('data_kind','reported_isotropic_constants'))
+   rec.setdefault('raw_field_t',None);rec.setdefault('raw_signal',None);rec.setdefault('limitations',[])
+   old=self.templates.get(r['substance_id'])
+   if old is not None:
+    if old.get('hyperfine_t')!=hf or old.get('g_iso')!=r['g_iso'] or old.get('conditions')!=r['conditions']:raise ActionRejected('REQUEST_CONFLICT')
+    continue
+   self.templates[r['substance_id']]=rec;added.append(r['substance_id'])
+  return {'added':added}
  def _sample(self):return self.samples.get(self.active)
  def _spins(self,s):return s['volume_m3']*s['concentration_mol_m3']*AVOGADRO if s['material_phase']=='liquid' else s['solid_spin_count']
  def _ledger(self):
@@ -193,6 +215,7 @@ class BrukerMagnettechesr5000Runtime:
  def invoke(self,capability_id,**arguments):
   if capability_id not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
   validate(CAPS[capability_id][0],arguments)
+  if capability_id in ('thermal.set_temperature',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (contract precondition power.enabled)
   if capability_id in UNSUPPORTED:raise ActionRejected('UNSUPPORTED')
   if CAPS[capability_id][4] in ['query','analysis']:return copy.deepcopy(self._invoke(capability_id,copy.deepcopy(arguments)))
   old={k:copy.deepcopy(v) for k,v in self.__dict__.items() if k!='templates'};templates=self.templates
@@ -339,7 +362,7 @@ class BrukerMagnettechesr5000Session:
         if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
         if instance_id is not None:self._target(instance_id)
         if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-        m=export_bruker_magnettechesr5000_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.1',capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+        m=export_bruker_magnettechesr5000_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
     def read(self,*,instance_id,state_ids=None):
         self._target(instance_id);h=self._host;v=h.read(self._role);ids=list(v) if state_ids is None else state_ids
         if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')

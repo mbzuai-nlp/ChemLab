@@ -2024,15 +2024,18 @@ class MagritekSpinsolve80RuntimeTests(unittest.TestCase):
         self.assertTrue(all(a["frequency_offset_hz"] < b["frequency_offset_hz"] for a, b in zip(spectrum["samples"], spectrum["samples"][1:])))
 
     def test_carbon_is_synthetic_and_unknown_carrier_stays_null(self):
+        # 1.1.3 (fix, G2): the 13C observe frequency is 80 MHz x Xi(13C) (IUPAC) and the spectrum has a ppm axis (was null / Hz only)
         self.prepare(nucleus="13C", scans=1)
         self.ok("acquisition.start")
         self.host.host_step(1.5)
         response = self.ok("nmr.read_spectrum")["result"]
         self.assertEqual(response["nucleus"], "13C")
-        self.assertIsNone(response["carrier_frequency_hz"])
-        self.assertEqual(max(response["samples"], key=lambda p: p["amplitude"])["frequency_offset_hz"], -12)
+        self.assertAlmostEqual(response["carrier_frequency_hz"], 80e6 * 0.25145020, places=3)
+        top = max(response["samples"], key=lambda p: p["amplitude"])
+        self.assertEqual(top["frequency_offset_hz"], -12)
+        self.assertAlmostEqual(top["chemical_shift_ppm"], 110.0 - 12 / 20.116016, places=6)
+        self.assertEqual((response["reference_shift_ppm"], response["sample_id"]), (110.0, "tube_01"))
         self.assertTrue(response["synthetic"])
-        self.assertNotIn("ppm", json.dumps(response))
 
     def test_stop_partial_scan_preserves_complete_scans(self):
         self.prepare(scans=3)
@@ -2074,21 +2077,30 @@ class MagritekSpinsolve80RuntimeTests(unittest.TestCase):
             self.assertEqual(self.invoke(cap, **args)["error"]["code"], "BUSY")
             self.assertEqual(self.state(), before)
         self.host.host_step(3)
+        fid = self.value("measurement.fid")
         self.ok("sample.remove")
         self.assertIsNone(self.value("slot.sample_tube.connection_id"))
         self.assertEqual(self.value("sample.insertion_fraction"), 0)
+        self.assertEqual(self.value("measurement.fid"), fid)                 # 1.1.3 (G2): the data stay readable after the tube is out
+        self.assertEqual(self.value("acquisition.status"), "completed")
+        self.ok("sample.insert", sample_id="tube_01")                        # a new tube starts a new experiment
         self.assertEqual(self.value("measurement.fid"), [])
         self.assertEqual(self.value("acquisition.status"), "idle")
+        self.ok("sample.remove")
         self.assertEqual(self.invoke("sample.insert", sample_id="unregistered")["error"]["code"], "PRECONDITION_FAILED")
 
     def test_numerical_integral_uses_observed_spectrum_with_clipped_endpoints(self):
         self.prepare(scans=1)
         self.ok("acquisition.start")
         self.host.host_step(1.5)
-        spectrum = self.value("measurement.spectrum")
-        p = next(p for p in spectrum if p["frequency_offset_hz"] == 8)
-        q = next(p for p in spectrum if p["frequency_offset_hz"] == 10)
-        expected = (p["amplitude"] + q["amplitude"]) / 2
+        # fix (2026-10-26): the integral is taken on the processed absorption spectrum (first-point correction, zero filling,
+        # real part, baseline), no longer on |S|; clipped endpoints are interpolated as before
+        import numpy as _np
+        import basic40_runtime_measure as _rt
+        freq, absorption = _rt._sp80_absorption(self.host._instances["nmr_a"])
+        inside = (freq > 8.5) & (freq < 9.5)
+        xs = _np.concatenate(([8.5], freq[inside], [9.5]))
+        expected = float(_np.trapezoid(_np.interp(xs, freq, absorption), xs))
         state, calls, clock = self.state(), len(self.calls), self.host.time_s
         area = self.ok("nmr.integrate", frequency_min_hz=8.5, frequency_max_hz=9.5)["result"]
         self.assertAlmostEqual(area["integral_hz"], expected)
@@ -2214,7 +2226,8 @@ class MagritekSpinsolve80RuntimeTests(unittest.TestCase):
         self.ok("sample.remove")
         self.host.register_sample("nmr_a", "aliased", self.fixture(proton=64))
         self.ok("sample.insert", sample_id="aliased")
-        self.assertEqual(self.invoke("acquisition.start")["error"]["code"], "PRECONDITION_FAILED")
+        self.ok("acquisition.start")                                         # 1.1.3 (G2): acquired, the line folds back (no refusal)
+        self.host.host_step(self.host.time_s + 3.0)
         self.ok("sample.remove")
         self.ok("sample.insert", sample_id="tube_01")
         self.host.host_step(1e308)
@@ -2372,8 +2385,8 @@ def _sp80_test_fix_round_b_precondition_refusals_name_the_cause(self):
     self.assertIn("No acquisition is configured", why("acquisition.start"))
     self.assertIn("no spectrum yet", why("nmr.integrate", frequency_min_hz=-10, frequency_max_hz=10))
     self.ok("acquisition.configure", **self.method(points=32, acquisition_time_s=2.0))  # window +-8 Hz, the proton signal sits at 8 Hz
-    self.assertIn("spectral window", why("acquisition.start"))
-    self.assertEqual(export_magritek_spinsolve80_contract_metadata()["asset_types"][SPINSOLVE80_TYPE]["asset_version"], "1.1.1")
+    self.ok("acquisition.start")                       # 1.1.3 (G2): a line outside the window no longer refuses the start (it folds)
+    self.assertGreaterEqual(tuple(map(int, export_magritek_spinsolve80_contract_metadata()["asset_types"][SPINSOLVE80_TYPE]["asset_version"].split("."))), (1, 1, 1))   # 1.1.2: fix
 
 
 MagritekSpinsolve80RuntimeTests.test_fix_round_b_precondition_refusals_name_the_cause = _sp80_test_fix_round_b_precondition_refusals_name_the_cause
@@ -3005,3 +3018,202 @@ class GamryReference620ClockRegressionTests(unittest.TestCase):
             host.step(1e308)
         self.assertEqual(before, host.debug_snapshot())
         self.assertEqual(fraction_before, host._time_fraction)
+
+
+class Spinsolve80FixRoundG(unittest.TestCase):
+    """2026-10-27, 1.1.3 (fix, G2): ppm axis; data kept after the tube is taken out; lines outside the window fold back."""
+
+    def setUp(self):
+        self.host = MagritekSpinsolve80Runtime()
+        self.host.create_instance("nmr")
+        self.host.register_template_sample("nmr", "etoh", [{"substance_id": "ethanol", "amount_mol": 1e-4}], solvent="CDCl3")
+        self.a = self.host.session("__public_agent__")
+        self.n = 0
+
+    def call(self, cap, **args):
+        self.n += 1
+        r = self.a.invoke(instance_id="nmr", capability_id=cap, arguments=args, request_id="g%d" % self.n)
+        self.assertEqual(r["status"], "succeeded", r)
+        return r["result"]
+
+    def acquire(self, points, time_s=0.5):
+        self.call("acquisition.configure", nucleus="1H", pulse_sequence="single_pulse", scans=1, relaxation_delay_s=1.0,
+                  acquisition_time_s=time_s, points=points, decoupling=False, gradient_enabled=False)
+        self.call("acquisition.start")
+        self.host.host_step(self.host.time_s + 2.0)
+        return self.call("nmr.read_spectrum")
+
+    def test_ppm_axis_and_folding(self):
+        self.call("power.set", enabled=True)
+        self.call("sample.insert", sample_id="etoh")
+        wide = self.acquire(512)                        # +-512 Hz = 6 +- 6.4 ppm: the CH3 triplet near 1.2 ppm in place
+        self.assertEqual((wide["observe_frequency_hz"], wide["reference_shift_ppm"], wide["sample_id"]), (80e6, 6.0, "etoh"))
+        for p in wide["samples"]:
+            self.assertAlmostEqual(p["chemical_shift_ppm"], 6.0 + p["frequency_offset_hz"] / 80.0, places=9)
+        top = max(wide["samples"], key=lambda p: p["amplitude"])
+        self.assertAlmostEqual(top["chemical_shift_ppm"], 1.2, delta=0.15)
+        narrow = self.acquire(64)                       # +-64 Hz = 5.2..6.8 ppm: before 1.1.3 refused; now the lines fold into the window
+        self.assertEqual(len(narrow["samples"]), 64)
+        top = max(narrow["samples"], key=lambda p: p["amplitude"])
+        self.assertTrue(5.2 <= top["chemical_shift_ppm"] <= 6.8)       # the CH3 line (-384 Hz) folds to about 0 Hz (+3 x 128 Hz)
+        self.assertLess(abs(top["frequency_offset_hz"]), 10.0)
+
+    def test_spectrum_stays_readable_after_the_tube_is_taken_out(self):
+        self.call("power.set", enabled=True)
+        self.call("sample.insert", sample_id="etoh")
+        before = self.acquire(512)
+        self.call("sample.remove")
+        after = self.call("nmr.read_spectrum")
+        self.assertEqual(after["samples"], before["samples"])
+        self.assertEqual(after["sample_id"], "etoh")
+        self.assertIsNotNone(self.call("nmr.integrate", frequency_min_hz=-420.0, frequency_max_hz=-340.0)["integral_hz"])
+
+    def test_constants_match_the_template_library(self):
+        from basic40_templates import magritek_spinsolve80 as tpl
+        import basic40_runtime_measure as rtm
+        self.assertEqual(rtm.SP80_REFERENCE_SHIFT_PPM, tpl.REFERENCE_SHIFT_PPM)
+        self.assertEqual(rtm.SP80_OBSERVE_FREQUENCY_HZ, tpl.OBSERVE_FREQUENCY_HZ)
+
+
+class GamryFixRoundG(unittest.TestCase):
+    """2026-10-27, 1.1.2 (fix, G3): the waveform playback (configure_waveform / start / read_series) records the current of a
+    host-loaded template cell (before: measured_current_a null at every point, response_model null)."""
+    CELL = {"couple_id": "redox_fep3_to_fep2", "oxidant_concentration_mol_m3": 1.0, "reductant_concentration_mol_m3": 0.0,
+            "electrode_area_m2": 7.07e-06, "reference_electrode_id": "refel_she"}
+
+    def setUp(self):
+        from basic40_runtime_measure import GamryReference620Runtime
+        self.host = GamryReference620Runtime()
+        self.host.create_instance("g")
+        self.a = self.host.session("__public_agent__")
+        self.n = 0
+
+    def call(self, cap, **args):
+        self.n += 1
+        r = self.a.invoke(instance_id="g", capability_id=cap, arguments=args, request_id="g%d" % self.n)
+        self.assertEqual(r["status"], "succeeded", r)
+        return r["result"]
+
+    def run_program(self, program):
+        self.call("power.set", enabled=True)
+        for port, cid in (("working_electrode", "we"), ("reference_electrode", "re"), ("counter_electrode", "ce"), ("cell", "cell")):
+            self.call("slot.set_connection", port_id=port, connection_id=cid)
+        self.call("electrochem.configure_waveform", program=program)
+        self.call("electrochem.start")
+        self.host.step(len(program["values"]) * program["sample_interval_s"] + 1.0)
+        return self.call("electrochem.read_series")
+
+    def cv(self, e0=1.1, e1=0.5, rate=0.05, steps=300):
+        span = e1 - e0
+        values = [e0 + span * k / steps for k in range(steps + 1)] + [e1 - span * k / steps for k in range(1, steps + 1)]
+        return {"mode": "potential", "sample_interval_s": abs(span) / rate / steps, "values": [round(v, 12) for v in values]}
+
+    def test_cv_playback_records_the_template_current(self):
+        self.host.host_load_template_cell("g", dict(self.CELL))
+        series = self.run_program(self.cv())
+        cur = [s["measured_current_a"] for s in series["samples"]]
+        self.assertTrue(all(isinstance(c, float) for c in cur))
+        self.assertEqual([s["measured_potential_v"] for s in series["samples"]], [s["commanded_potential_v"] for s in series["samples"]])
+        ref = self.call("electrochem.template_cv", e_start_v=1.1, e_vertex_v=0.5, scan_rate_v_s=0.05, points_per_segment=300)
+        self.assertAlmostEqual(min(cur), ref["cathodic_peak"]["current_a"], delta=1e-12)          # the same reversible model
+        from basic40_templates import gamry_ref620 as _gt                                         # Randles-Sevcik (1.1.3: not in agent results)
+        self.assertAlmostEqual(min(cur) / -_gt.randles_sevcik(1, 7.07e-06, 1.0, 7.19e-10, 0.05, 298.15), 1.0, delta=0.01)
+        self.assertEqual(series["response_model"]["kind"], "template_cell_reversible_planar_diffusion")
+        self.assertNotIn("fep", json.dumps(series))                                                # the couple stays hidden
+
+    def test_no_cell_or_current_program_keeps_null(self):
+        series = self.run_program(self.cv(steps=10))
+        self.assertTrue(all(s["measured_current_a"] is None for s in series["samples"]))
+        self.assertIsNone(series["response_model"])
+        self.host.host_load_template_cell("g", dict(self.CELL))
+        self.call("electrochem.configure_waveform", program={"mode": "current", "sample_interval_s": 0.1, "values": [1e-6, 2e-6]})
+        self.call("electrochem.start")
+        self.host.step(1.0)
+        self.assertTrue(all(s["measured_current_a"] is None for s in self.call("electrochem.read_series")["samples"]))
+
+
+class GamryFixRound5Echem(GamryFixRoundG):
+    """2026-10-28, 1.1.3 (material world: the trusted host can load a blank cell (couple_id null: double-layer current only, no
+    peaks) and take the template cell out again (host_unload_template_cell)."""
+    BLANK = {"couple_id": None, "oxidant_concentration_mol_m3": 0.0, "reductant_concentration_mol_m3": 0.0, "electrode_area_m2": 7.07e-06,
+             "reference_electrode_id": "refel_sce_sat_kcl", "double_layer_capacitance_f_m2": 0.2}
+
+    def ready(self):
+        self.call("power.set", enabled=True)
+        for port, cid in (("working_electrode", "we"), ("reference_electrode", "re"), ("counter_electrode", "ce"), ("cell", "cell")):
+            self.call("slot.set_connection", port_id=port, connection_id=cid)
+
+    def test_blank_cell_gives_double_layer_current_only(self):
+        self.ready()
+        self.host.host_load_template_cell("g", dict(self.BLANK))
+        r = self.call("electrochem.template_cv", e_start_v=0.0, e_vertex_v=0.8, scan_rate_v_s=0.1, points_per_segment=200)
+        self.assertIsNone(r["anodic_peak"])
+        self.assertIsNone(r["cathodic_peak"])
+        i_dl = 0.2 * 7.07e-06 * 0.1                                         # C_dl A v
+        self.assertAlmostEqual(r["curve"][50]["current_a"], i_dl, delta=1e-12)
+        self.assertAlmostEqual(r["curve"][300]["current_a"], -i_dl, delta=1e-12)
+        series = self.run_program(self.cv(e0=0.0, e1=0.8, rate=0.1, steps=100))   # playback: the same double-layer current
+        self.assertAlmostEqual(series["samples"][50]["measured_current_a"], i_dl, delta=1e-12)
+
+    def test_randles_sevcik_value_is_evaluator_only(self):
+        self.ready()
+        self.host.host_load_template_cell("g", dict(self.CELL))
+        r = self.call("electrochem.template_cv", e_start_v=1.1, e_vertex_v=0.5, scan_rate_v_s=0.05)
+        self.assertIsNone(r["randles_sevcik_peak_current_a"])
+        self.assertIsNotNone(r["cathodic_peak"]["current_a"])
+        self.host.register_principal("judge5", visibility="evaluator")
+        j = self.host.session("judge5").invoke(instance_id="g", capability_id="electrochem.template_cv",
+                                                arguments={"e_start_v": 1.1, "e_vertex_v": 0.5, "scan_rate_v_s": 0.05}, request_id="j5")
+        self.assertLess(j["result"]["randles_sevcik_peak_current_a"], 0.0)
+
+    def test_blank_cell_refuses_an_electroactive_partner(self):
+        with self.assertRaises(ValueError):
+            self.host.host_load_template_cell("g", dict(self.BLANK, reductant_concentration_mol_m3=1.0))
+
+    def test_unload_takes_the_cell_out(self):
+        self.ready()
+        self.host.host_load_template_cell("g", dict(self.CELL))
+        self.assertEqual(self.host.host_unload_template_cell("g"), {"unloaded": True})
+        r = self.a.invoke(instance_id="g", capability_id="electrochem.template_cv",
+                          arguments={"e_start_v": 1.1, "e_vertex_v": 0.5, "scan_rate_v_s": 0.05}, request_id="unl")
+        self.assertEqual((r["error"] or {}).get("code"), "PRECONDITION_FAILED")
+        self.assertEqual(self.host.host_unload_template_cell("g"), {"unloaded": False})
+
+class MiniFlex600FixRoundR5IdleStep(unittest.TestCase):
+    """1.1.1 (perf): host_step with no scan running only moves the clock.  It deep-copied every instance with
+    its whole pattern on every step (the material world flushes the runtime at every lab step: l4_solid_xrd_tga_identify_1 281 -> 106 s);
+    nothing but the clock changed then, so the state is the same; a running scan takes the full path as before."""
+    setUp = RigakuMiniFlex600RuntimeTests.setUp
+    invoke = RigakuMiniFlex600RuntimeTests.invoke
+    ok = RigakuMiniFlex600RuntimeTests.ok
+    state = RigakuMiniFlex600RuntimeTests.state
+    value = RigakuMiniFlex600RuntimeTests.value
+    response = staticmethod(RigakuMiniFlex600RuntimeTests.response)
+    prepare = RigakuMiniFlex600RuntimeTests.prepare
+
+    def test_idle_steps_move_only_the_clock(self):
+        self.prepare()
+        self.ok("xrd.start_scan")
+        self.host.host_step(10)
+        self.assertFalse(self.value("scan.running"))
+        before, inst, calls = self.state(), self.host._instances, len(self.calls)
+        pattern = self.ok("xrd.read_pattern")["result"]
+        for t in (11, 12.5, 400, 3600):
+            self.host.host_step(t)
+        self.assertIs(self.host._instances, inst)                           # no copy
+        self.assertEqual(self.state(), before)                              # revision and pattern unchanged
+        self.assertEqual(self.host.time_s, 3600.0)
+        self.assertEqual(len(self.calls), calls)
+        self.assertEqual(self.ok("xrd.read_pattern")["result"], pattern)
+        with self.assertRaises(ValueError):
+            self.host.host_step(10)                                        # still monotonic
+
+    def test_a_scan_after_idle_steps_runs_as_before(self):
+        self.prepare()
+        self.host.host_step(50)
+        self.ok("xrd.start_scan")
+        self.host.host_step(50 + 2)
+        self.assertEqual(self.value("scan.completed_points"), 2)
+        self.host.host_step(60)
+        self.assertEqual([p["intensity_cps"] for p in self.ok("xrd.read_pattern")["result"]["samples"]], [10, 15, 20, 25, 30])
+        self.assertEqual(export_rigaku_miniflex600_contract_metadata()["asset_types"][RIGAKU_MINIFLEX600_TYPE]["asset_version"], "1.1.3")   # 1.1.3: E2 batch 1, scene collides through the URDF primitives; 1.1.2: E2 hinge damping (2026-11-02)

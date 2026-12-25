@@ -2,10 +2,12 @@
 from pathlib import Path
 import copy,json,math,importlib.util
 import numpy as np
-PROTOCOL_VERSION='1.0.0';SLUG='microtrac_turbiscanlab';CATALOG_ID='CHEM-126';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.2.5';SLUG='microtrac_turbiscanlab';CATALOG_ID='CHEM-126';ASSET_TYPE_ID='instrument.'+SLUG  # 1.2.5 (2026-11-02): the Matterix slot sample stands on the fixed seat, no lift (scene only); 1.2.4 (2026-11-02): the scene collides through the URDF primitives (the thermal cage's slats, not its filled convex hull; scene only); 1.2.3 (2026-11-02): the modelled vial and cap are hidden slot occupants in the Matterix scene, sample slot at the vial base (scene only)
 ROOT=Path(__file__).resolve().parents[2];ASSET=ROOT/'assets/expansion_batch03/t4_measure'/SLUG
 DT=.1;G=9.80665;KB=1.380649e-23;WAVELENGTH=880e-9;SCAN_STEP=20e-6;MAX_HEIGHT=.055
 class ActionRejected(ValueError):pass
+def _rejected(code,message):
+ e=ActionRejected(code);e.message=message;return e
 def number(unit='1',lo=None,hi=None):
  s={'type':'number','x-unit':unit}
  if lo is not None:s['minimum']=lo
@@ -238,7 +240,7 @@ class MicrotracTurbiscanlabRuntime:
    if a['volume_fraction']>.1 and not a['accept_concentrated_stokes_proxy']:raise ActionRejected('CONCENTRATED_MODEL_NOT_ACCEPTED')
    velocity=abs(a['particle_density_kg_m3']-a['liquid_density_kg_m3'])*G*a['particle_diameter_m']**2/(18*a['dynamic_viscosity_pa_s']);reynolds=a['liquid_density_kg_m3']*velocity*a['particle_diameter_m']/a['dynamic_viscosity_pa_s']
    if reynolds>.1:raise ActionRejected('STOKES_REGIME')
-   rec=library()['substances'].get(a['reference_id'])
+   rec=(getattr(self,'world_refs',None) or {}).get(a['reference_id']) or library()['substances'].get(a['reference_id'])
    if rec is None or rec.get('runtime_usable') is not True:raise ActionRejected('INVALID_REFERENCE')
    published=physical_inputs(rec)
    if rec.get('runtime_mode')=='stokes_inputs':
@@ -275,6 +277,7 @@ class MicrotracTurbiscanlabRuntime:
    self.service=a['distance_m'];return a
   if k=='thermal.set_temperature':
    if not self.plant:raise ActionRejected('NOT_READY')
+   if not self.power:raise _rejected('NOT_READY','switched off: switch it on (power.set enabled true) before changing its set points (fix, 2026-10-26)')   # 1.2.1
    if a['temperature_k']<self.plant['ambient_k']:raise ActionRejected('NO_ACTIVE_COOLING')
    if self.sample and self.reference.get('conditions',{}).get('temperature_k') is not None and abs(a['temperature_k']-self.reference['conditions']['temperature_k'])>self.method['temperature_tolerance_k'] and not self.sample['accept_template_condition_transfer']:raise ActionRejected('REFERENCE_TEMPERATURE')
    self.target_temperature=a['temperature_k'];return a
@@ -365,6 +368,28 @@ class MicrotracTurbiscanlabRuntime:
     self.elapsed=self.time_s-self.operation_start
     if self._event_time is not None and self.time_s>=self._event_time-1e-11:self._event()
   self.time_s=end
+ # ---------------------------------------------------------------- material world (2026-10-28, asset 1.2.2): material-world samples
+ def load_world_sample(self,*,volume_m3,particle_diameter_m,volume_fraction,particle_density_kg_m3,liquid_density_kg_m3,dynamic_viscosity_pa_s,scattering_m_inv,particle_absorption_m_inv=0.,carrier_absorption_m_inv=0.,maximum_packing_fraction=.64,hindered_exponent=RZ_EXPONENT,label='',source=''):
+  """Trusted host entry (2026-10-28, asset 1.2.2): a dispersion made in the material world into the withdrawn, opened
+  sample cell (the standard 20 mL vial, inner diameter 25.1 mm), in place of sample.load (which takes library records only).  Its TRUE
+  physical inputs - representative particle diameter, volume fraction, particle and liquid density, the liquid's viscosity - drive
+  the Stokes / Richardson-Zaki transport exactly as for a library 'stokes_inputs' record; scattering_m_inv / absorption are the
+  host's optical coefficients of the dispersion at 880 nm.  The record is kept in the runtime's own world_refs (world:<n>), not in
+  the library file.  Same access and model rules as sample.load (cool, vial withdrawn and lid open, no sample present, packing
+  range, Stokes regime Re <= 0.1, volume fraction > 0.1 needs the concentrated proxy - accepted here).  Refused calls change nothing."""
+  for v in (volume_m3,particle_diameter_m,volume_fraction,particle_density_kg_m3,liquid_density_kg_m3,dynamic_viscosity_pa_s,scattering_m_inv,particle_absorption_m_inv,carrier_absorption_m_inv,maximum_packing_fraction,hindered_exponent):
+   if isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v):raise ActionRejected('INVALID_ARGUMENT')
+  validate(TEXT,label);validate(TEXT,source)
+  before=copy.deepcopy(self.__dict__)
+  try:
+   if not hasattr(self,'world_refs') or self.world_refs is None:self.world_refs={}
+   rid='world:%d'%(len(self.world_refs)+1)
+   inputs=dict(particle_diameter_m=float(particle_diameter_m),volume_fraction=float(volume_fraction),particle_density_kg_m3=float(particle_density_kg_m3),liquid_density_kg_m3=float(liquid_density_kg_m3),dynamic_viscosity_pa_s=float(dynamic_viscosity_pa_s))
+   self.world_refs[rid]=dict(name=label or rid,material_identity=label,runtime_usable=True,runtime_mode='stokes_inputs',values=dict(physical_inputs=inputs),conditions={},source=dict(url=source or 'material world sample',source_id=rid),evidence=dict(level='material world sample (trusted host load_world_sample)'))
+   a=dict(reference_id=rid,volume_m3=float(volume_m3),height_m=float(volume_m3)/(math.pi*(.0251/2)**2),maximum_packing_fraction=float(maximum_packing_fraction),hindered_exponent=float(hindered_exponent),extra_diffusion_m2_s=0.,aggregation_rate_s=0.,particle_absorption_m_inv=float(particle_absorption_m_inv),carrier_absorption_m_inv=float(carrier_absorption_m_inv),scattering_m_inv=float(scattering_m_inv),optical_path_m=.025,accept_engineering=True,accept_unknown_conditions=True,accept_template_condition_transfer=False,accept_concentrated_stokes_proxy=True,**inputs)
+   validate(SAMPLE,a);self._idle();r=self._invoke('sample.load',a);self.revision+=1;return dict(r,reference_id=rid)
+  except Exception:
+   self.__dict__.clear();self.__dict__.update(before);raise
  def step(self,dt_s):
   validate(number('s',0,3600),dt_s);total=self._remainder+dt_s;n=int((total+1e-12)/DT);self._remainder=total-n*DT
   for _ in range(n):self._ticks+=1;self._tick((self._ticks-1)*DT,self._ticks*DT)
@@ -383,7 +408,7 @@ class MicrotracTurbiscanlabSession:
   if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
   if instance_id is not None:self._target(instance_id)
   if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-  meta=export_microtrac_turbiscanlab_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.1.0',capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+  meta=export_microtrac_turbiscanlab_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
  def read(self,*,instance_id,state_ids=None):
   self._target(instance_id);h=self._host;values=h.read(self._role);ids=list(values) if state_ids is None else state_ids
   if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')
@@ -405,7 +430,7 @@ class MicrotracTurbiscanlabSession:
    result=h.invoke(capability_id,**arguments);operation=result.get('operation_id') if capability_id=='acquisition.start' else None
    if operation:h._owners[operation]=self._principal
    response=dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=operation,status='accepted' if operation else 'succeeded',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result=result,observations={},error=None);h._requests[key]=(digest,copy.deepcopy(response));return response
-  except ActionRejected as exc:return dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=None,status='unsupported' if str(exc)=='UNSUPPORTED' else 'rejected',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result={},observations={},error=dict(code=str(exc),message=str(exc),retryable=False,side_effects='none'))
+  except ActionRejected as exc:return dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=None,status='unsupported' if str(exc)=='UNSUPPORTED' else 'rejected',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result={},observations={},error=dict(code=str(exc),message=getattr(exc,'message',str(exc)),retryable=False,side_effects='none'))
  def write(self,*,instance_id,state_id,value,request_id):
   self._target(instance_id);entry=SLOTS.get(state_id)
   if not entry or not entry['write']:raise ActionRejected('ACCESS_DENIED')

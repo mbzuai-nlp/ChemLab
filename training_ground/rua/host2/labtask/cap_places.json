@@ -1,0 +1,66 @@
+{
+ "l6_lab1_acetanilide_campaign": {
+  "aniline_100ml": {
+   "at": [
+    [
+     13.4575,
+     1.09
+    ],
+    [
+     13.4635,
+     1.105
+    ],
+    [
+     13.45,
+     1.11
+    ]
+   ],
+   "up_m": 0.1,
+   "name": "on the stirrer's empty plate"
+  },
+  "waste_aq_recryst": {
+   "at": [
+    [
+     13.4575,
+     1.09
+    ],
+    [
+     13.4635,
+     1.105
+    ],
+    [
+     13.45,
+     1.11
+    ]
+   ],
+   "up_m": 0.1,
+   "name": "on the stirrer's empty plate"
+  }
+ },
+ "l6_lab1_gc_monitored_ester": {
+  "hs_vial_20ml_1": {
+   "at": [
+    [
+     13.418,
+     1.839
+    ],
+    [
+     13.418,
+     1.799
+    ],
+    [
+     13.418,
+     1.879
+    ],
+    [
+     13.428,
+     1.759
+    ]
+   ],
+   "up_m": 0.03,
+   "name": "on the reaction station's flat top before it",
+   "on_unit": true,
+   "env": "HOST2_MYA_RECAP"
+  }
+ }
+}

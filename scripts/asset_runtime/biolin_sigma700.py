@@ -1,9 +1,11 @@
 """CHEM-120 finite force tensiometry with literature surface tension references."""
 from pathlib import Path
 import copy,math,json,importlib.util
-PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.1';SLUG='biolin_sigma700';CATALOG_ID='CHEM-120';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.6';SLUG='biolin_sigma700';CATALOG_ID='CHEM-120';ASSET_TYPE_ID='instrument.'+SLUG  # 1.0.6 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); 1.0.5 (2026-11-02): the modelled vessel, liquid, stir bar and T708 probe are hidden slot occupants in the Matterix scene, stage slot on the vessel adapter (scene only); 1.0.4 (2026-11-02): draft-shield top ring collides as its ring (collision only)
 ROOT=Path(__file__).resolve().parents[2];ASSET=ROOT/'assets/expansion_batch03/t4_measure'/SLUG
 class ActionRejected(ValueError):pass
+def _rejected(code,message):
+ e=ActionRejected(code);e.message=message;return e
 def number(unit='1',lo=None,hi=None):
  d={'type':'number','x-unit':unit}
  if lo is not None:d['minimum']=lo
@@ -147,18 +149,50 @@ class BiolinSigma700Runtime:
   if principal_id not in self._principals:raise ActionRejected('ACCESS_DENIED')
   return BiolinSigma700Session(self,principal_id)
  def describe(self):return export_biolin_sigma700_contract_metadata()
+ # ---- 1.0.3 (2026-10-28): a liquid from the trusted host's material model (world sample)
+ def _rho(self,p=None):
+  w=getattr(self,'world',None)
+  return w['density_kg_m3'] if w else (p or self.plant or PLANT_EXAMPLE)['liquid_density_kg_m3']
+ def _cp(self,p=None):
+  w=getattr(self,'world',None)
+  return w['heat_capacity_j_kg_k'] if w else (p or self.plant or PLANT_EXAMPLE)['liquid_cp_j_kg_k']
+ def _tension(self,T,c):
+  w=getattr(self,'world',None)
+  if not w:return tension(self.sid,T,c,self.accept_unknown)
+  m=w['tension_model']
+  if not m['temperature_min_k']<=T<=m['temperature_max_k']:raise ActionRejected('TEMPERATURE_RANGE')
+  return (m['a_n_m']-m['b_n_m_k']*(T-273.15))
+ def host_load_world_sample(self,volume_m3,temperature_k,density_kg_m3,heat_capacity_j_kg_k,tension_model,label='world sample',evidence=''):
+  """Trusted host only (1.0.3, world bridge): put a liquid of the host's material model into the sample vessel (same access rule
+  and checks as sample.load): its surface tension gamma(T) = a - b (T - 273.15) N/m within [temperature_min_k, temperature_max_k] (the
+  host's cited data and its mixing rule), its true density (buoyancy, ledger) and heat capacity.  Dosing (dose.start) is not modelled
+  for world samples (UNSUPPORTED)."""
+  self._access()
+  if not self.plant or self.volume:raise ActionRejected('SAMPLE_PRESENT')
+  m={k:float(tension_model[k]) for k in ('a_n_m','b_n_m_k','temperature_min_k','temperature_max_k')}
+  for v_ in (volume_m3,temperature_k,density_kg_m3,heat_capacity_j_kg_k):
+   if isinstance(v_,bool) or not isinstance(v_,(int,float)) or not math.isfinite(v_) or v_<=0:raise ActionRejected('INVALID_ARGUMENT')
+  if not 1e-6<=volume_m3<=5e-5 or not 253.15<=temperature_k<=473.15 or m['temperature_min_k']>m['temperature_max_k']:raise ActionRejected('INVALID_ARGUMENT')
+  self.world=dict(tension_model=m,density_kg_m3=float(density_kg_m3),heat_capacity_j_kg_k=float(heat_capacity_j_kg_k),label=str(label),evidence=str(evidence))
+  try:gamma=self._tension(temperature_k,0.)
+  except ActionRejected:self.world=None;raise
+  self.sid='world:'+str(label);self.volume=float(volume_m3);self.solute=0.;self.temperature=float(temperature_k);self.accept_unknown=False;self.gamma=gamma
+  self.loaded+=self.volume*self._rho();self.heat_in+=self.volume*self._rho()*self._cp()*(self.temperature-self.plant['ambient_k']);self.revision+=1
+  return {'loaded':True}
  def read(self,role='evaluator'):
   d={'plant.configured':self.plant is not None,'power.enabled':self.power,'power.angle_rad':.32 if self.power else 0.,'lamp.power':self.power,'door.angle_rad':self.door,'service.slide_m':self.service,'stage.position_m':self.q,'stage.target_m':self.target,'plate.park_m':.065 if self.probe=='ring' else 0.,'ring.attach_m':.065 if self.probe=='ring' else 0.,'stirrer.angle_rad':self.rotor,'stirrer.speed_rad_s':self.omega,'probe.kind':self.probe,'balance.tared':self.tared,'sample.present':self.volume>0,'thermal.target_k':self.thermal_target,'thermal.indicated_k':round(self.temperature,2) if self.power and self.volume else None,'force.indicated_n':self.force if self.power else None,'tension.indicated_n_m':self.indicated if self.power else None,'clock.time_s':self.time_s,'truth.temperature_k':self.temperature,'truth.liquid_volume_m3':self.volume,'truth.solute_kg':self.solute,'truth.stock_volume_m3':self.stock,'truth.surface_tension_n_m':self.gamma,'truth.force_n':self.trueforce,'acquisition.phase':self.phase,'acquisition.stage':self.stage,'acquisition.elapsed_s':self.elapsed,'acquisition.points':len(self.rows)}
   return {k:copy.deepcopy(v) for k,v in d.items() if role!='agent' or SLOTS[k][3]=='agent'}
  def _result(self):return dict(phase=self.phase,stage=self.stage,operation_id=self.operation_id,elapsed_s=self.elapsed,rows=copy.deepcopy(self.rows),tension_n_m=self.peak,template_source=self.result_source,evidence=self.result_evidence,error_code=self.error)
  def _ledger(self):
-  p=self.plant or PLANT_EXAMPLE;rho=p['liquid_density_kg_m3'];stored=self.volume*rho*p['liquid_cp_j_kg_k']*(self.temperature-p['ambient_k']);return dict(liquid_loaded_kg=self.loaded,stock_added_kg=self.stock_added,stock_present_kg=self.stock*rho,liquid_present_kg=self.volume*rho,waste_kg=self.waste,mass_error_kg=self.loaded+self.stock_added-self.stock*rho-self.volume*rho-self.waste,solute_added_kg=self.solute_added,solute_present_kg=self.solute,stock_solute_kg=self.stock*self.stock_c,solute_waste_kg=self.solute_waste,solute_error_kg=self.solute_added-self.solute-self.stock*self.stock_c-self.solute_waste,heat_input_j=self.heat_in,heat_out_j=self.heat_out,heat_stored_j=stored,heat_error_j=self.heat_in-self.heat_out-stored)
+  p=self.plant or PLANT_EXAMPLE;rho=self._rho(p);stored=self.volume*rho*self._cp(p)*(self.temperature-p['ambient_k']);return dict(liquid_loaded_kg=self.loaded,stock_added_kg=self.stock_added,stock_present_kg=self.stock*rho,liquid_present_kg=self.volume*rho,waste_kg=self.waste,mass_error_kg=self.loaded+self.stock_added-self.stock*rho-self.volume*rho-self.waste,solute_added_kg=self.solute_added,solute_present_kg=self.solute,stock_solute_kg=self.stock*self.stock_c,solute_waste_kg=self.solute_waste,solute_error_kg=self.solute_added-self.solute-self.stock*self.stock_c-self.solute_waste,heat_input_j=self.heat_in,heat_out_j=self.heat_out,heat_stored_j=stored,heat_error_j=self.heat_in-self.heat_out-stored)
  def _idle(self):
   if self.phase=='running':raise ActionRejected('BUSY')
  def _access(self):
   if self.door<1.5 or self.q>1e-6:raise ActionRejected('SAMPLE_ACCESS')
  def _ready(self):
   if not self.plant or not self.power or self.service>1e-6 or self.door>.01:raise ActionRejected('NOT_READY')
+ def _powered(self):
+  if not self.power:raise _rejected('NOT_READY','switched off: switch it on (power.set enabled true) before changing its set points (fix, 2026-10-26)')   # 1.0.2: OneAttension sets the bath and the stirrer only while the instrument is on
  def _depth(self):
   if not self.volume:return -.2
   m=self.method;area=m['plate_width_m']*m['plate_thickness_m'] if self.probe=='plate' else 0.;raw=.2945+self.volume/(math.pi*.025**2)+self.q-.404
@@ -197,8 +231,8 @@ class BiolinSigma700Runtime:
    self.service=a['distance_m'];return a
   if k=='probe.select':self._access();self.probe=a['probe'];self.tared=False;return a
   if k=='method.configure':self.method=copy.deepcopy(a);return a
-  if k=='thermal.set_temperature':self.thermal_target=a['temperature_k'];return a
-  if k=='stirrer.set_speed':self.omega=a['speed_rad_s'];return a
+  if k=='thermal.set_temperature':self._powered();self.thermal_target=a['temperature_k'];return a
+  if k=='stirrer.set_speed':self._powered();self.omega=a['speed_rad_s'];return a
   if k=='sample.load':
    self._access()
    if not self.plant or self.volume:raise ActionRejected('SAMPLE_PRESENT')
@@ -206,7 +240,7 @@ class BiolinSigma700Runtime:
   if k=='sample.remove':
    self._access()
    if not self.plant or not self.volume:raise ActionRejected('NO_SAMPLE')
-   self.waste+=self.volume*self.plant['liquid_density_kg_m3'];self.solute_waste+=self.solute;self.heat_out+=self._ledger()['heat_stored_j'];self.volume=0.;self.solute=0.;self.gamma=None;self.sid=None;return {'removed':True}
+   self.waste+=self.volume*self._rho();self.solute_waste+=self.solute;self.heat_out+=self._ledger()['heat_stored_j'];self.volume=0.;self.solute=0.;self.gamma=None;self.sid=None;self.world=None;return {'removed':True}
   if k=='stock.load':
    if not self.plant or self.stock:raise ActionRejected('STOCK_PRESENT')
    self.stock=a['volume_m3'];self.stock_c=a['concentration_kg_m3'];self.stock_added+=self.stock*self.plant['liquid_density_kg_m3'];self.solute_added+=self.stock*self.stock_c;return {'loaded':True}
@@ -228,12 +262,13 @@ class BiolinSigma700Runtime:
     if abs(math.cos(self.method['analysis_contact_rad']))<.01:raise ActionRejected('INVALID_ARGUMENT')
     self.target=.404-.2945-self.volume/(math.pi*.025**2)+self.method['immersion_m']*(1-self.method['plate_width_m']*self.method['plate_thickness_m']/(math.pi*.025**2) if self.probe=='plate' else 1)
     if not 0<=self.target<=STAGE_MAX_M:raise ActionRejected('STAGE_RANGE')
-    self.stage='approach';self.result_source=json.dumps(LIB['substances'][self.sid]['source'],sort_keys=True);self.result_evidence='Literature equilibrium reference; derived finite-force observation; ring meniscus shape/correction explicit engineering proxy' if self.probe=='ring' else 'Literature equilibrium reference; derived Wilhelmy force with buoyancy and0.1uN quantization'
+    self.stage='approach';self.result_source=json.dumps(LIB['substances'][self.sid]['source'],sort_keys=True) if not getattr(self,'world',None) else json.dumps({'world':self.world['evidence']});self.result_evidence='Literature equilibrium reference; derived finite-force observation; ring meniscus shape/correction explicit engineering proxy' if self.probe=='ring' else 'Literature equilibrium reference; derived Wilhelmy force with buoyancy and0.1uN quantization'
    elif k=='stage.move':
     if self.volume and self.probe=='plate' and .2945+self.volume/(math.pi*.025**2)+a['position_m']-.404>.019:raise ActionRejected('OVERIMMERSION')
     self.target=a['position_m'];self.stage='move';self.result_source=None;self.result_evidence=None
    else:
     if self.q>1e-6:raise ActionRejected('STAGE_NOT_HOME')
+    if getattr(self,'world',None):raise ActionRejected('UNSUPPORTED')
     if a['volume_m3']>self.stock or self.volume+a['volume_m3']>5e-5:raise ActionRejected('FINITE_STOCK_OR_CAPACITY')
     tension(self.sid,self.temperature,(self.solute+a['volume_m3']*self.stock_c)/(self.volume+a['volume_m3']),self.accept_unknown);self.dose_remaining=a['volume_m3'];self.dose_flow=a['flow_m3_s'];self.stage='dose';self.result_source=json.dumps(LIB['substances'][self.sid]['source']);self.result_evidence='Finite external stock transfer; no automatic OEM dispenser control'
    self._counter+=1;self.operation_id=self.instance_id+':'+str(self._counter);self.phase='running';self.elapsed=0.;self.rows=[];self.hold=0.;self.peak=None;self.error=None;return {'operation_id':self.operation_id}
@@ -250,10 +285,10 @@ class BiolinSigma700Runtime:
   if self.phase=='running' and self.stage=='dose':
    dv=min(self.dose_remaining,self.dose_flow*DT,self.stock);old=self.volume;self.temperature=(old*self.temperature+dv*p['ambient_k'])/(old+dv);self.volume+=dv;self.solute+=dv*self.stock_c;self.stock-=dv;self.dose_remaining-=dv
   if self.volume:
-   mcp=self.volume*p['liquid_density_kg_m3']*p['liquid_cp_j_kg_k'];delta=self.thermal_target-self.temperature;kb=min(p['bath_conductance_w_k'],p['bath_limit_w']/max(abs(delta),1e-30)) if self.power else 0.;h=p['heat_loss_w_k'];total=kb+h
+   mcp=self.volume*self._rho(p)*self._cp(p);delta=self.thermal_target-self.temperature;kb=min(p['bath_conductance_w_k'],p['bath_limit_w']/max(abs(delta),1e-30)) if self.power else 0.;h=p['heat_loss_w_k'];total=kb+h
    if total:
     equilibrium=(kb*self.thermal_target+h*p['ambient_k'])/total;k=total/mcp;e=math.exp(-k*DT);integral=equilibrium*DT+(self.temperature-equilibrium)*(1-e)/k;self.heat_in+=kb*(self.thermal_target*DT-integral);self.heat_out+=h*(integral-p['ambient_k']*DT);self.temperature=equilibrium+(self.temperature-equilibrium)*e
-   try:target_gamma=tension(self.sid,self.temperature,self.solute/self.volume,self.accept_unknown)
+   try:target_gamma=self._tension(self.temperature,self.solute/self.volume)
    except ActionRejected as error:
     target_gamma=self.gamma
     if self.phase=='running':self._finish('failed',str(error))
@@ -261,7 +296,7 @@ class BiolinSigma700Runtime:
   depth=self._depth();m=self.method;capillary=0.;buoy=0.
   if self.volume:
    if self.probe=='plate' and depth>=0:
-    theta=p['contact_rec_rad'] if moving and sign<0 else p['contact_adv_rad'];capillary=2*(m['plate_width_m']+m['plate_thickness_m'])*self.gamma*math.cos(theta);buoy=(p['liquid_density_kg_m3']-p['upper_density_kg_m3'])*G*m['plate_width_m']*m['plate_thickness_m']*min(depth,.020)
+    theta=p['contact_rec_rad'] if moving and sign<0 else p['contact_adv_rad'];capillary=2*(m['plate_width_m']+m['plate_thickness_m'])*self.gamma*math.cos(theta);buoy=(self._rho(p)-p['upper_density_kg_m3'])*G*m['plate_width_m']*m['plate_thickness_m']*min(depth,.020)
    elif self.probe=='ring' and self.stage=='withdraw' and -p['film_height_m']<=depth<=0:
     u=-depth/p['film_height_m'];capillary=4*math.pi*m['ring_radius_m']*self.gamma/p['true_ring_factor']*4*u*(1-u)
   self.trueforce=p['probe_mass_kg']*G+capillary-buoy;signal=p['force_gain']*self.trueforce+p['force_offset_n'];self._signal=signal;self._on_ticks=getattr(self,'_on_ticks',1)+1;self.raw=signal+(self.raw-signal)*math.exp(-DT/p['sensor_tau_s']);quant=round(self.raw/1e-7)*1e-7;self.force=self.gain*quant+self.offset-self.tare
@@ -326,7 +361,7 @@ class BiolinSigma700Session:
    result=h.invoke(capability_id,**arguments);op=result.get('operation_id') if capability_id in ['acquisition.start','stage.move','dose.start'] else None
    if op:h._owners[op]=self._principal
    response=dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=op,status='accepted' if op else 'succeeded',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result=result,observations={},error=None);h._requests[key]=(digest,copy.deepcopy(response));return response
-  except ActionRejected as exc:return dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=None,status='unsupported' if str(exc)=='UNSUPPORTED' else 'rejected',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result={},observations={},error=dict(code=str(exc),message=str(exc),retryable=False,side_effects='none'))
+  except ActionRejected as exc:return dict(protocol_version=PROTOCOL_VERSION,instance_id=instance_id,request_id=request_id,operation_id=None,status='unsupported' if str(exc)=='UNSUPPORTED' else 'rejected',state_revision=h.revision,clock={'domain':'simulation','time_s':h.time_s},result={},observations={},error=dict(code=str(exc),message=getattr(exc,'message',str(exc)),retryable=False,side_effects='none'))
  def write(self,*,instance_id,state_id,value,request_id):
   self._target(instance_id)
   if state_id not in SLOTS or not SLOTS[state_id][5]:raise ActionRejected('ACCESS_DENIED')

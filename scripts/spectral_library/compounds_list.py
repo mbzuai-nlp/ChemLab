@@ -231,6 +231,21 @@ COMPOUNDS = [
     ("diethylene_glycol_diethyl_ether", "diethylene glycol diethyl ether", "二乙二醇二乙醚", "112-36-7", "ether"),
     ("propene", "propene", "丙烯", "115-07-1", "alkene"),
     ("methylbutynol", "2-methyl-3-butyn-2-ol", "2-甲基-3-丁炔-2-醇", "115-19-5", "alcohol"),
+    # material world (2026-10-26): species of the world tasks and the planned L5 syntheses (ids = substances.json ids; CAS from it)
+    ("acetanilide", "acetanilide", "乙酰苯胺", "103-84-4", "amide"),
+    ("biphenyl", "biphenyl", "联苯", "92-52-4", "aromatic"),
+    ("iodobenzene", "iodobenzene", "碘苯", "591-50-4", "halogenated"),
+    ("phenylboronic_acid", "phenylboronic acid", "苯硼酸", "98-80-6", "boronic_acid"),
+    ("alpha_terpinene", "alpha-terpinene", "α-松油烯（α-萜品烯）", "99-86-5", "terpene"),
+    ("ascaridole", "ascaridole", "驱蛔素（1,4-桥过氧对薄荷-2-烯）", "512-85-6", "peroxide"),
+    ("p_cymene", "p-cymene", "对伞花烃（对异丙基甲苯）", "99-87-6", "aromatic"),
+    ("cinnamyl_alcohol", "cinnamyl alcohol", "肉桂醇", "104-54-1", "alcohol"),
+    ("phenylpropanol", "3-phenyl-1-propanol", "3-苯基-1-丙醇", "122-97-4", "alcohol"),
+    ("methylene_blue", "methylene blue", "亚甲基蓝", "61-73-4", "dye"),
+    ("rose_bengal", "rose bengal", "孟加拉玫瑰红", "11121-48-5", "dye"),
+    ("potassium_carbonate", "potassium carbonate", "碳酸钾", "584-08-7", "inorganic"),
+    ("sodium_bicarbonate", "sodium bicarbonate", "碳酸氢钠", "144-55-8", "inorganic"),
+    ("phenylpropyl_acetate", "3-phenylpropyl acetate", "乙酸3-苯丙酯", "122-72-5", "ester"),   # request 10-26 (chemdata's new id)
 ]
 
 IDS = [row[0] for row in COMPOUNDS]

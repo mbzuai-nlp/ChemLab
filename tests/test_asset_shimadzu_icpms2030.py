@@ -239,4 +239,41 @@ class CrmLibraryTests(unittest.TestCase):
   with self.assertRaisesRegex(m.ActionRejected,'CALIBRATION_REFERENCE_REQUIRED'):r.invoke('measurement.start')
   self.assertEqual(before,r.debug_snapshot())
 
+class Round5T1Quant(unittest.TestCase):
+ """material world (2026-10-28): host-registered solutions and certified references (trusted host methods, not capabilities)."""
+ PD=m.METHOD_EXAMPLE|dict(mass_numbers=[105,106],quantifications=[dict(isotope_id='pd_105',basis='element')])
+ def load(self,r,kind,tid):
+  if r.sample:r.invoke('sample.unload',recipient_id='host')
+  r.invoke('sample.load',**(m.SAMPLE_EXAMPLE|dict(sample_id=kind+tid,template_id=tid,kind=kind,dilution_factor=1.)))
+ def test_host_solution_measured_against_a_registered_reference(self):
+  r=ready(self.PD)
+  r.register_template_sample(template_id='w_blank',element_concentrations_kg_m3={},evidence='test: water + HNO3, no analyte')
+  self.load(r,'blank','w_blank');r.invoke('measurement.start');r.step(duration(r)+.02);self.assertTrue(r._blank_valid())
+  r.register_reference(template_id='pd_stock',element_concentrations_kg_m3={'Pd':.010},evidence='test certificate',name='Pd 10 mg/L')
+  obs=[]
+  for i,d in enumerate([1000.,200.,100.]):   # standards made 2 % too strong: the curve follows the operator's stated dilution
+   r.register_template_sample(template_id='w_std%d'%i,element_concentrations_kg_m3={'Pd':.010/d*1.02},evidence='test')
+   self.load(r,'standard','w_std%d'%i);r.invoke('measurement.start');r.step(duration(r)+.02)
+   obs.append(dict(reference_id='pd_stock',dilution_factor=d,channels=r.invoke('result.read')['assays'][0]['channels']))
+  r.invoke('calibration.fit',curve_id='pd',observations=obs,accept_same_response_conditions=True);r.invoke('calibration.select',curve_id='pd')
+  r.register_template_sample(template_id='w_s',element_concentrations_kg_m3={'Pd':3.3e-5,'Cu':1e-6},evidence='test')
+  self.load(r,'sample','w_s');r.invoke('measurement.start');r.step(duration(r)+.02)
+  c=r.invoke('result.read')['concentrations'][0]['concentration_kg_m3'];self.assertAlmostEqual(c/(3.3e-5/1.02),1.,places=4)
+  with self.assertRaisesRegex(m.ActionRejected,'UNKNOWN_REFERENCE'):r.invoke('template.read',substance_id='w_s')
+  self.assertIn('pd_stock',r.invoke('template.read',substance_id='pd_stock')['template_json'])
+  with self.assertRaisesRegex(m.ActionRejected,'CALIBRATION_REFERENCE_REQUIRED'):r.invoke('calibration.fit',curve_id='x',observations=[dict(o,reference_id='w_std0') for o in obs],accept_same_response_conditions=True)
+ def test_absent_element_reads_zero_and_bad_registrations_refused(self):
+  r=ready(self.PD);r.register_template_sample(template_id='w0',element_concentrations_kg_m3={'Cu':1e-6},evidence='test')
+  self.load(r,'blank','w0');r.invoke('measurement.start');r.step(duration(r)+.02);self.assertEqual(r.phase,'succeeded')
+  with self.assertRaisesRegex(m.ActionRejected,'REQUEST_CONFLICT'):r.register_template_sample(template_id='infant_cal4',element_concentrations_kg_m3={'Cu':1e-6},evidence='x')
+  with self.assertRaisesRegex(m.ActionRejected,'UNKNOWN_ELEMENT'):r.register_template_sample(template_id='w1',element_concentrations_kg_m3={'Xx':1e-6},evidence='x')
+  with self.assertRaisesRegex(m.ActionRejected,'LIQUID_CONCENTRATION_REQUIRED'):r.register_reference(template_id='w2',element_concentrations_kg_m3={},evidence='x',name='n')
+  with self.assertRaisesRegex(m.ActionRejected,'INVALID_ARGUMENT'):r.register_template_sample(template_id='w3',element_concentrations_kg_m3={'Cu':-1.},evidence='x')
+ def test_supply_gas_keeps_the_plasma_lit_and_the_ledger_balanced(self):
+  r=ready(self.PD);n0=r.gas['remaining'];r.step(30.);used=n0-r.gas['remaining'];self.assertGreater(used,0.)
+  r.supply_gas(argon_mol=used,evidence='test cylinder');self.assertAlmostEqual(r.gas['remaining'],n0,places=12)
+  l=r.invoke('product.read');self.assertLess(abs(l['argon_mol']['residual']),1e-10)
+  with self.assertRaisesRegex(m.ActionRejected,'INVALID_ARGUMENT'):r.supply_gas(argon_mol=-1.,evidence='x')
+  dry=ready(self.PD);dry.step(30.*dry.gas['remaining']/used+60.);self.assertFalse(dry.lit);self.assertEqual(dry.warning,'ARGON_EXHAUSTED')
+
 if __name__=='__main__':unittest.main()

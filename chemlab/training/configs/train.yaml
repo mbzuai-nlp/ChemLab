@@ -1,0 +1,160 @@
+# Training of Qwen3.5-9B in the ChemLab text world: multi-turn GRPO with veRL (fsdp2, SGLang rollout on the same cards).
+# Started by train.sh, which passes the model, the data files, the number of cards, the steps and the folders.
+# Written for 4 or 8 cards with 140 GB each (H200).  Tests: tests/config.py.
+#
+# One step = 16 groups of 16 episodes: 8 groups of L4 tasks and 8 of L1 to L3 (chemlab_sampler.py).  An episode is cut into
+# segments of at most 16,384 answer tokens (CHEMLAB_SEG_TOKENS in common.sh); at most 4 segments of an episode are trained.
+defaults:
+  - ppo_trainer
+  - _self_
+
+algorithm:
+  adv_estimator: chemlab_rtg              # turn_reward_adv.py, form "loo" (see env_vars below)
+  use_kl_in_reward: false
+  filter_groups:                          # groups whose episodes all have the same return teach nothing: left out
+    enable: true
+    metric: episode_return
+    max_num_gen_batches: 4
+  rollout_correction:                     # the old log-probabilities come from the rollout; groups that are too old are masked
+    bypass_mode: true
+    loss_type: ppo_clip
+    rollout_is: null
+    rollout_rs: seq_mean_k3,token_k1
+    rollout_rs_threshold: 0.01,0.5_2.0
+
+data:
+  train_batch_size: 16                    # groups a step
+  max_prompt_length: 24576
+  max_response_length: 24576
+  filter_overlong_prompts: false          # the prompt in the data file is a placeholder, the agent loop builds the real one
+  truncation: middle
+  return_raw_chat: true
+  shuffle: false                          # the order of the data file is the mix (make_data.py)
+  dataloader_num_workers: 0
+  apply_chat_template_kwargs:
+    enable_thinking: false
+
+actor_rollout_ref:
+  model:
+    path: ${oc.env:MODEL}
+    use_remove_padding: true
+    use_fused_kernels: false
+    enable_gradient_checkpointing: true
+  actor:
+    strategy: fsdp2
+    optim:
+      lr: 3.0e-6                          # constant, no warm-up
+    ppo_mini_batch_size: 8                # groups; two updates a step (CHEMLAB_PPO_NUM_MINI_BATCHES)
+    shuffle: true
+    use_dynamic_bsz: true
+    ppo_max_token_len_per_gpu: 49152      # one full row: prompt 24,576 + answer 24,576
+    use_kl_loss: false
+    entropy_coeff: 0
+    calculate_entropy: false              # the entropy over the whole vocabulary does not fit beside the update
+    entropy_from_logits_with_chunking: true
+    clip_ratio_low: 0.2
+    clip_ratio_high: 0.28
+    loss_agg_mode: token-mean
+    policy_loss:
+      loss_mode: bypass_mode              # with ppo_clip: the usual PPO loss on the tokens that were not masked
+      rollout_correction:                 # as under algorithm
+        bypass_mode: true
+        loss_type: ppo_clip
+        rollout_is: null
+        rollout_rs: seq_mean_k3,token_k1
+        rollout_rs_threshold: 0.01,0.5_2.0
+    fsdp_config:
+      param_offload: false
+      optimizer_offload: false
+      ulysses_sequence_parallel_size: 2   # so the number of cards is even
+  ref:
+    log_prob_use_dynamic_bsz: true
+    log_prob_max_token_len_per_gpu: 49152
+    entropy_from_logits_with_chunking: true
+    fsdp_config:
+      param_offload: false
+      ulysses_sequence_parallel_size: 2
+  rollout:
+    name: sglang
+    mode: async
+    load_format: auto
+    tensor_model_parallel_size: 1         # one SGLang server a card
+    gpu_memory_utilization: 0.72
+    free_cache_engine: true               # the servers sleep while the model is updated
+    multi_stage_wake_up: true
+    n: 16                                 # episodes a group
+    temperature: 1.0
+    top_p: 1.0
+    max_num_seqs: 256
+    log_prob_use_dynamic_bsz: true
+    log_prob_max_token_len_per_gpu: 49152
+    val_kwargs:                           # validation draws like training
+      do_sample: true
+      temperature: 1.0
+      top_p: 1.0
+      top_k: -1
+      n: 4
+    multi_turn:
+      enable: true
+      format: qwen3_coder                 # tool calls of Qwen3.5
+      max_assistant_turns: 300            # the caps per level are in the data file
+      max_tool_response_length: 12500
+      tokenization_sanity_check_mode: ignore_strippable
+    agent:
+      num_workers: 16
+      default_agent_loop: chemlab_agent
+      agent_loop_config_path: ${oc.env:TRAINING_DIR}/configs/agent_loop.yaml
+    checkpoint_engine:
+      update_weights_bucket_megabytes: 1024
+    engine_kwargs:
+      sglang:
+        log_level: info
+        enable_metrics: true              # sglang_metrics_poll.py reads them
+        chunked_prefill_size: 8192
+        enable_mixed_chunk: true
+        cuda_graph_max_bs_decode: 192
+        max_mamba_cache_size: 480         # 5 slots a running request: 96 at a time a card, the rest of the memory is KV cache
+
+trainer:
+  n_gpus_per_node: 4
+  nnodes: 1
+  project_name: chemlab
+  logger: [console, file]
+  log_val_generations: 4
+  val_before_train: false                 # evaluate.sh judges the saved checkpoints
+  test_freq: -1
+  save_freq: 10
+  total_epochs: 50
+  balance_batch: false
+  v1:
+    trainer_mode: colocate_async          # new episodes start while others still run
+    colocate_async:
+      num_warmup_batches: 0
+    sampler:
+      max_off_policy_threshold: 8
+      max_off_policy_strategy: wait       # a slow group is trained later, never dropped
+      custom_sampler:
+        path: ${oc.env:TRAINING_DIR}/chemlab_sampler.py
+        name: ChemlabTokenBudgetReplayBuffer
+      sampler_kwargs:
+        filter_groups_metric: episode_return
+        poll_interval: 2.0
+        l4_groups: 8                      # of the 16 groups of a step
+        fallback_factor: 2.0
+        inflight_l4: 16                   # groups that run at a time
+        inflight_other: 8
+        kv_guard_usage: 0.8               # no new L4 group while a server's cache is fuller than this
+        kv_metrics_file: ""               # train.sh: the file sglang_metrics_poll.py writes; empty = guard off
+
+ray_kwargs:
+  ray_init:
+    runtime_env:
+      env_vars:
+        VERL_USE_EXTERNAL_MODULES: turn_reward_adv    # registers the estimator in every process (this folder is on PYTHONPATH)
+        CHEMLAB_TURN_REWARDS: "1"
+        CHEMLAB_GRADED: "1"
+        CHEMLAB_ADV_MODE: loo
+        CHEMLAB_ADV_EPS: "1e-6"
+        CHEMLAB_ADV_TURN_STD_FLOOR: "0.1"
+        CHEMLAB_PPO_NUM_MINI_BATCHES: "2"
+        CHEMLAB_RESUME_LR_FROM_CONFIG: "1"            # after a resume this lr holds, not the one in the checkpoint

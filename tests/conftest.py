@@ -1,4 +1,4 @@
-"""Test configuration for the public ChemLab-Assets release.
+"""Test configuration for the public ChemLab release.
 
 The release does not redistribute cached third-party source documents (outputs/**/sources, source_cache, raw/
 folders, references/). Some tests re-hash those caches to prove provenance; when a cache is absent, the test is
@@ -46,6 +46,12 @@ def _release_validator():
 
 
 _release_validator()
+
+
+def pytest_collectstart(collector):
+    """Several instruments have an example_setup.py of their own; every test file gets its own one."""
+    if isinstance(collector, pytest.Module):
+        sys.modules.pop("example_setup", None)
 
 
 @pytest.hookimpl(hookwrapper=True)

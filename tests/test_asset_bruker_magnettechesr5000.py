@@ -182,5 +182,50 @@ class TestEPR(unittest.TestCase):
   r=configured();meta=export_bruker_magnettechesr5000_contract_metadata();cap=meta['capabilities']['thermal.set_temperature'];immediate={e['state_id'] for e in cap['state_effects'] if e['timing']=='immediate'};later={e['state_id'] for e in cap['state_effects'] if e['timing']=='on_step'}
   before=r.read('evaluator');r.invoke('thermal.set_temperature',temperature_k=303.15);after=r.read('evaluator');self.assertLessEqual({k for k in before if before[k]!=after[k]},immediate);self.assertNotIn('thermal.temperature_k',immediate);self.assertNotIn('power.enabled',immediate);self.assertNotIn('lid.opened',immediate)
   self.assertEqual(before['thermal.temperature_k'],after['thermal.temperature_k']);r.step(.1);self.assertNotEqual(r.temperature_k,before['thermal.temperature_k']);self.assertIn('thermal.temperature_k',later);self.assertIn('scan.intensity',meta['capabilities']['process.measure']['observes']);self.assertEqual(meta['capabilities']['process.measure']['state_effects'],[])
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled);
+    switched off they are refused with PRECONDITION_FAILED and nothing changes."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.bruker_magnettechesr5000 import BrukerMagnettechesr5000Runtime as _Rt, ActionRejected as _Rej
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.bruker_magnettechesr5000 import BrukerMagnettechesr5000Runtime as _Rt, ActionRejected as _Rej
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch04/t3_analytical/bruker_magnettechesr5000/asset.contract.json').read_text())
+        h = _Rt()
+        for cap in ['thermal.set_temperature']:
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+
+
+class WorldRadicalsR5(unittest.TestCase):
+ """material world (2026-10-28): trusted-host add_world_radicals with the shared library's TEMPO records; relative spin count."""
+ LIB=json.load(open(ROOT/'assets/reactions/spectral_library/esr_radicals.json'))['records']['tempo']
+ def recs(self):
+  L=self.LIB;return [dict(substance_id='world_tempo_'+s,name='TEMPO in '+s,hyperfine_t=[v['a_iso_t']],nuclei=['14N'],nuclear_spins=[1.],equivalent_counts=[1],g_iso=L['g_iso'],source_linewidth_pp_t=L['linewidth_pp_t'],conditions={'solvent_code':s},source={'citation':v['source']},evidence=v['evidence']) for s,v in L['hyperfine_by_solvent'].items()]
+ def trace(self,h,conc,n):
+  s=dict(SAMPLE_EXAMPLE,sample_id='s%d'%n,template_id='world_tempo_toluene',solvent_code='toluene',concentration_mol_m3=conc,g_assumed=None,volume_m3=1e-7,linewidth_pp_t=1.5e-4,saturation_power_w=.02,tube_od_m=.004)
+  h.invoke('sample.register',**s);h.invoke('lid.set',opened=True);h.invoke('sample.unload',recipient_id='r');h.invoke('sample.load',sample_id=s['sample_id']);h.invoke('lid.set',opened=False);h.invoke('microwave.set',enabled=True)
+  h.invoke('acquisition.start',kind='sample');h.step(10);self.assertEqual(h.phase,'succeeded');pts=h.invoke('spectrum.read')['points']
+  return {'field_t':[p['field_t'] for p in pts],'intensity':[p['intensity'] for p in pts]}
+ def test_tempo_three_lines_and_spin_ratio(self):
+  h=BrukerMagnettechesr5000Runtime();h.invoke('plant.configure',**PLANT_EXAMPLE);self.assertEqual(len(h.add_world_radicals(self.recs())['added']),9)
+  self.assertEqual(h.add_world_radicals(self.recs())['added'],[])
+  b=dict(SAMPLE_EXAMPLE,sample_id='b',kind='blank',template_id='',solvent_code='toluene',concentration_mol_m3=0.,g_assumed=None,volume_m3=1e-7)
+  h.invoke('sample.register',**b);h.invoke('sample.load',sample_id='b')
+  h.invoke('method.configure',**dict(METHOD_EXAMPLE,field_center_t=H_PLANCK*9.5e9/(MU_B*2.00587),sweep_width_t=.008,points=401,modulation_pp_t=1e-4))
+  h.invoke('lid.set',opened=False);h.invoke('power.set',enabled=True);h.invoke('microwave.set',enabled=True);h.invoke('acquisition.start',kind='blank');h.step(10)
+  a=self.trace(h,1.,1);c=self.trace(h,.25,2)
+  q=h.invoke('quantify.relative',reference=a,sample=c,reference_volume_m3=1e-7,sample_volume_m3=1e-7,same_settings_confirmed=True)
+  self.assertAlmostEqual(q['relative_spin_concentration'],.25,delta=.01)
+  y=np.asarray(a['intensity']);x=np.asarray(a['field_t']);zero=np.where(np.diff(np.sign(y))<0)[0]       # first-derivative crossings = line centres
+  self.assertEqual(len(zero),3);self.assertAlmostEqual(float(np.mean(np.diff(x[zero]))),self.LIB['hyperfine_by_solvent']['toluene']['a_iso_t'],delta=2e-5)
+ def test_version(self):
+  self.assertEqual(BrukerMagnettechesr5000Runtime().describe()['asset_version'],'1.0.3')
 if __name__=='__main__':unittest.main()
 

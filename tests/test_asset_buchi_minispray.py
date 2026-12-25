@@ -115,4 +115,24 @@ class ControllerFunctions(unittest.TestCase):
   h.invoke('deblock.set',per_min=30);h.invoke('drying_gas.set',enabled=True);h.invoke('dispersion_gas.set',enabled=True);h.step(60.);self.assertAlmostEqual(h.read()['deblock.pulses'],30.,places=6)
   h.pools['filter']['s']=3e-4;h.step(1.);self.assertEqual(h.notices[-1]['code'],'filter_blockage')
   m=export_buchi_minispray_contract_metadata();self.assertTrue(set(DEVICE_CAPS)<=set(m['capabilities']));self.assertEqual(set(m['state_slots']),set(h.read('evaluator')))
+class FixRound5WorldFeed(unittest.TestCase):
+ """1.2.1 (chemlab material world): the trusted host changes the feed between runs and reads the product by particle size."""
+ def balance(self,h):SprayDryingTests.balance(self,h)
+ def test_new_feed_after_a_run_and_product_classes(self):
+  h=ready();h.invoke('acquisition.start');h.step(30);self.assertEqual(h.phase,'succeeded')
+  first=sum(x[1] for x in h.world_product_classes());self.assertAlmostEqual(first,h.pools['product']['s'],places=15)
+  r=h.world_load_feed('feed_2','mannitol',3e-6,.1,1520.,438.15,note='world');self.assertTrue(r['loaded'])   # not a library substance
+  self.assertEqual(h.world_product_classes(),[]);self.balance(h)
+  h.invoke('acquisition.start');h.step(40);self.assertEqual(h.phase,'succeeded');self.balance(h)
+  cls=h.world_product_classes();self.assertTrue(cls);self.assertAlmostEqual(sum(x[1] for x in cls),h.pools['product']['s']-first,places=15)
+ def test_refusals_change_nothing(self):
+  h=ready();h.invoke('acquisition.start');h.step(.2);before=h.debug_snapshot()
+  with self.assertRaises(ActionRejected):h.world_load_feed('f','mannitol',1e-6,.1,1520.,438.15)      # pump running
+  self.assertEqual(before,h.debug_snapshot());h.step(30)
+  before=h.debug_snapshot()
+  with self.assertRaises(ActionRejected):h.world_load_feed('f','mannitol',1e-6,.9,1520.,438.15)       # beyond 0.5 solid fraction
+  self.assertEqual(before,h.debug_snapshot())
+  with self.assertRaises(ActionRejected):BuchiMinisprayRuntime().world_load_feed('f','mannitol',1e-6,.1,1520.,438.15)   # no plant
+  h.world_load_feed('none','mannitol',0,.1,1520.,438.15);self.assertEqual(h.mass(h.stock),0.);self.balance(h)            # tube out of the liquid
+  with self.assertRaises(ActionRejected):h.invoke('acquisition.start')
 if __name__=='__main__':unittest.main()

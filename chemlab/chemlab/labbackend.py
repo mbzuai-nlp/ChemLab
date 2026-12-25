@@ -4,7 +4,7 @@ Each instrument is a Chemistry-Sim runtime host built from its Matterix recipe (
 only the lab protocol 1.0.0 to the runtimes (describe / read / invoke / write / poll / cancel) plus the clock:
 
 * principals: every caller gets its own agent principal ``chemlab_agent_<caller>`` in each runtime; the lab's
-  ``chemlab_operator`` (agent level) performs the operator gestures of the host set-up (power on, home screen); the lab's
+  ``chemlab_operator`` performs the operator gestures of the host set-up (power on, home screen); the lab's
   ``chemlab_evaluator`` does the world set-up and is used by checkers.  The evaluator is never reachable from callers.
 * one clock: ``advance(dt)`` moves every runtime forward in lockstep steps of ``step_s`` with its recipe's advance mode.
 * host set-up (from the lab config): steps in the release bring-up format (capability + arguments or "contract_example",
@@ -24,7 +24,7 @@ import threading
 from pathlib import Path
 
 from . import recipes as R
-from .hosts import CHEMSIM_ROOT, RuntimeHost, contract_index
+from .hosts import CHEMSIM_ROOT, CatchUp, RuntimeHost, contract_index
 
 CHEMLAB_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_DIR = CHEMLAB_ROOT / 'configs'
@@ -81,6 +81,9 @@ def _norm_caps(caps):
     return {}
 
 
+_NOT_TEXT = frozenset((int, float, bool, type(None)))       # values Redactor.redact returns as they are
+
+
 class Redactor:
     """Removes a set of ids from agent output: dict keys that are such ids are dropped, mentions in text become [hidden]."""
 
@@ -101,10 +104,10 @@ class Redactor:
                     if found is not None:
                         found.add(k)
                     continue
-                out[k] = self.redact(v, found, allow)
+                out[k] = v if type(v) in _NOT_TEXT else self.redact(v, found, allow)    # numbers need no call
             return out
         if isinstance(obj, list):
-            return [self.redact(v, found, allow) for v in obj]
+            return [v if type(v) in _NOT_TEXT else self.redact(v, found, allow) for v in obj]
         if isinstance(obj, str) and self._hidden_re is not None:
             def sub(m):
                 if m.group(1) in allow:
@@ -169,6 +172,8 @@ class LabBackend:
         self.callers = list(callers)
         self.time_s = 0.0
         self._lock = threading.RLock()
+        self.catchup = CatchUp()        # wall time spent catching the simulation up (hosts.CatchUp, rl/shell.py)
+        self.revisions = {}             # instrument id -> calls that may have changed its runtime (``revision``)
         recipes = R.all_recipes(self.config.get('recipes_path'))
         index = contract_index()
         self.instruments = {}
@@ -191,11 +196,18 @@ class LabBackend:
         self.global_view = Redactor(hidden_any - visible_any)
         if setup:
             self._run_setups()
+        self.world = None
+        if self.config.get('world') is not None:                            # the material world (chemlab/world): containers, robot
+            from . import inventory as INV
+            from .world.world import LabWorld
+            self.world = LabWorld(self, self.config['world'], inventory=INV.resolve(self.config))
 
     # ------------------------------------------------------------------ building
     def _build(self, inst, t0):
+        self._touch(inst.id)
         inst.host = RuntimeHost(inst.asset_type_id, inst.recipe, inst.entry.get('instance_id') or inst.id, t0=t0,
                                 capture_dir=self.capture_root / inst.id)
+        inst.host.catchup = getattr(self, 'catchup', None)
         rt = getattr(inst.host, 'host', None)
         if inst.recipe.get('advance') is None and callable(getattr(rt, 'host_update', None)):
             # no advance mode, but the runtime keeps timed events that only host_update() processes (Agilent 8697 sequences,
@@ -351,12 +363,34 @@ class LabBackend:
     def now(self):
         return self.time_s
 
+    def revision(self, iid):
+        """How many calls that may change instrument ``iid`` have reached its runtime: every invoke (agent, evaluator, the lab
+        operator's, a bridge's own), write, cancel and poll, every trusted host call, a rebuild.  Reads do not count.  With the lab
+        clock it is the key of a reading a bridge keeps (Bridge.reading_key): a command between two readings at the same lab time
+        (a sash, door, lid or valve moved while the clock stood still, e.g. a replayed door command) makes the kept reading stale."""
+        return self.__dict__.get('revisions', {}).get(iid, 0)
+
+    def _touch(self, iid):
+        revs = self.__dict__.setdefault('revisions', {})            # a lab restored from a snapshot taken before revisions existed
+        revs[iid] = revs.get(iid, 0) + 1
+
     def advance(self, seconds, until=None):
+        watch = self.__dict__.pop('wait_watch', None)      # a blocking wait armed it (waitwatch.arm): for this advance only
+        cu = getattr(self, 'catchup', None)
+        if cu is None:
+            return self._advance(seconds, until, watch)
+        with cu:                         # the world's steps of a wait are simulation catch-up too (hosts.CatchUp)
+            return self._advance(seconds, until, watch)
+
+    def _advance(self, seconds, until=None, watch=None):
         """Advance the lab clock by ``seconds`` in lockstep steps of step_s (the last one shorter).  Every instrument gets the
         same steps with its recipe's advance mode; they are applied lazily (before the next access to that instrument), or
         at once with "clock": "eager" in the config.  ``until()`` (optional) is checked after every step and stops early when
-        true.  Returns the seconds advanced."""
+        true.  ``watch`` (optional, waitwatch.Watch: the advance is an agent's blocking wait) is asked after every step with
+        the world in it and stops the advance at the first new safety or spill event; the step and its events are as
+        without it.  Returns the seconds advanced."""
         with self._lock:
+            self.journal_mark_t = self.time_s       # world/ledger.py journal: what happened up to now may be asked about
             total = float(seconds)
             if total <= 0:
                 return 0.0
@@ -366,13 +400,54 @@ class LabBackend:
                 rest = 0.0
             steps = [self.step_s] * n_full + ([rest] if rest > 0 else [])
             start = self.time_s
-            if until is None:
+            world = getattr(self, 'world', None)
+            if world is not None and (until is not None or world.busy()):
+                # containers in instruments: every step the instruments move, then the world reads them and runs its processes
+                done = 0.0
+                for d in steps:
+                    for inst in self.instruments.values():
+                        inst.host.defer(d)
+                    done += d
+                    self.time_s = start + done
+                    world.step(d)
+                    if until is not None and until():
+                        break
+                    if watch is not None and watch.check():
+                        break
+                if self.config.get('clock') == 'eager':
+                    for inst in self.instruments.values():
+                        inst.host.flush()
+                return done
+            piece = world.idle_piece_s() if until is None and world is not None and hasattr(world, 'idle_piece_s') else None
+            if until is None and piece:
+                # a bridge couples a world process to a runtime state that changes while the clock moves (the TAM
+                # ampoule's rate constant follows its temperature): the runtimes move piece by piece with the world in between, so
+                # one long wait integrates like several short ones (before, the runtimes ran the whole wait first, with the rate
+                # set before it)
+                done = 0.0
+                while total - done > 1e-9:
+                    d = min(piece, total - done)
+                    n = int(math.floor(d / self.step_s + 1e-9))
+                    r = d - n * self.step_s
+                    for inst in self.instruments.values():
+                        if n:
+                            inst.host.defer(self.step_s, n)
+                        if r > 1e-9:
+                            inst.host.defer(r)
+                    done += d
+                    self.time_s = start + done
+                    world.idle(d)
+                    if watch is not None and watch.check():
+                        break
+            elif until is None:
                 for inst in self.instruments.values():
                     inst.host.defer(self.step_s, n_full)
                     if rest > 0:
                         inst.host.defer(rest)
                 done = total
                 self.time_s = start + total
+                if world is not None:
+                    world.idle(total)
             else:
                 done = 0.0
                 for d in steps:
@@ -412,6 +487,7 @@ class LabBackend:
         return agent_principal(caller)
 
     def _invoke_raw(self, inst, principal, cap, args, request_id):
+        self._touch(inst.id)
         try:
             r = inst.host.invoke(principal, cap, args, request_id)
         except Exception as exc:                                            # noqa: BLE001
@@ -434,11 +510,25 @@ class LabBackend:
 
     def invoke(self, caller, iid, cap, args, request_id):
         with self._lock:
-            return self._invoke_raw(self.instruments[iid], self._principal(caller), cap, args, request_id)
+            world = getattr(self, 'world', None)
+            if world is not None:
+                try:
+                    world.before_invoke(iid, cap, args)
+                except Exception as exc:                                    # noqa: BLE001 - asset-2 11-07: a bridge refuses a call the
+                    if not hasattr(exc, 'code') or not hasattr(exc, 'fix'):  # real instrument cannot do (a part off the instrument)
+                        raise
+                    return {'protocol_version': '1.0.0', 'request_id': request_id, 'operation_id': None, 'status': 'rejected', 'result': {},
+                            'observations': {}, 'raised': type(exc).__name__,
+                            'error': {'code': exc.code, 'message': exc.message, 'retryable': False, 'side_effects': 'none'}}
+            r = self._invoke_raw(self.instruments[iid], self._principal(caller), cap, args, request_id)
+            if world is not None:
+                world.after_invoke(iid, cap, args, r)
+            return r
 
     def write(self, caller, iid, state_id, value, request_id):
         with self._lock:
             inst = self.instruments[iid]
+            self._touch(iid)
             try:
                 r = inst.host.write(self._principal(caller), state_id, value, request_id)
             except Exception as exc:                                        # noqa: BLE001
@@ -451,6 +541,7 @@ class LabBackend:
             p = self._principal(caller)
             if not inst.host.has_op(p, 'poll'):
                 return None
+            self._touch(iid)
             try:
                 return inst.host.poll(p, operation_id)
             except Exception as exc:                                        # noqa: BLE001
@@ -462,6 +553,7 @@ class LabBackend:
             p = self._principal(caller)
             if not inst.host.has_op(p, 'cancel'):
                 return None
+            self._touch(iid)
             try:
                 return inst.host.cancel(p, operation_id, request_id)
             except Exception as exc:                                        # noqa: BLE001
@@ -487,6 +579,7 @@ class LabBackend:
             raise PermissionError(method)
         with self._lock:
             self.instruments[iid].host.flush()
+            self._touch(iid)
             return getattr(self.instruments[iid].host.host, method)(**kwargs)
 
 

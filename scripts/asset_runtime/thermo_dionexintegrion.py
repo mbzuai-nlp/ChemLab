@@ -210,7 +210,7 @@ def _panel_engine():
   if '_chemsim_panel_ui' not in sys.modules:
    spec=importlib.util.spec_from_file_location('_chemsim_panel_ui',Path(__file__).with_name('_panel_ui.py'));sys.modules['_chemsim_panel_ui']=importlib.util.module_from_spec(spec);spec.loader.exec_module(sys.modules['_chemsim_panel_ui'])
   return sys.modules['_chemsim_panel_ui']
-_panel_ui=_panel_engine();ASSET_DIR=ROOT/'assets/expansion_batch03/t3_analytical'/SLUG;ASSET_VERSION='1.3.0'
+_panel_ui=_panel_engine();ASSET_DIR=ROOT/'assets/expansion_batch03/t3_analytical'/SLUG;ASSET_VERSION = '1.3.4'   # 1.3.1 (2026-10-27, geometry): URDF mass budget (geometry only); 1.3.2 (2026-10-28): the pump keeps running after a completed run
 PANEL_SPEC=None if os.environ.get('INTEGRION_PANEL_BUILD') else _panel_ui.load_spec(ASSET_DIR/'panel_ui.json',capabilities=set(CAPS))
 PANEL_CAPS=_panel_ui.capability_definitions(PANEL_SPEC) if PANEL_SPEC else {}
 _PANEL_EFFECTS=list(dict.fromkeys(e for c in (_panel_ui.spec_capabilities(PANEL_SPEC) if PANEL_SPEC else []) for e in CAPS[c][7]))
@@ -337,7 +337,9 @@ class ThermoDionexintegrionRuntime:
     v_col=v if through else 0.
     if self.phase=='running':
      if duration>0:self.elapsed+=duration;self.signal=self._reading_s_m(signal);self.points.append(dict(time_s=self.elapsed,conductivity_s_m=self.signal,window_s=duration))
-     if self.elapsed>=self.method['run_s']-1e-10:self.phase='succeeded';self.pump=False
+     # 1.3.2 (fixR5): a completed run leaves the pump (and with it the EGC / CR-TC / suppressor) running: the pump stops only on a command of the
+     # instrument method or a TTL input ('Pump Stops', manual p.145) - the system stays equilibrated for the next injection (p.52-53)
+     if self.elapsed>=self.method['run_s']-1e-10:self.phase='succeeded'
      elif duration<dt_s-1e-10:self.phase='failed';self.pump=False
      self._save_record()
     elif duration<dt_s-1e-10:self.pump=False;self.priming=False

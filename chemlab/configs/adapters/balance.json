@@ -21,14 +21,25 @@
     "tare": {"cap": "balance.tare"},
     "weigh": {"cap": "balance.reading", "result": {"net": "net_kg", "gross": "gross_kg", "stable": "stable"}},
     "unit": {"cap": "display.set_unit", "arg": "unit", "allowed_slot": "display.allowed_units", "slot": "display.unit"},
-    "door": {"cap": "door.operate", "style": "operate", "sides": ["left", "right", "both"], "default_side": "both", "side_arg": "side", "action_arg": "action"}
+    "door": {"cap": "door.operate", "style": "operate", "sides": ["left", "right", "both"], "default_side": "both", "side_arg": "side", "action_arg": "action",
+             "manual": {"top": {"cap": "scene.set_door", "side_arg": "side", "arg": "opening_m", "open_m": 0.109, "slot": "door.top.opening_m"}}}
    },
    "slots": {"power": "power.enabled", "stable": "balance.stable", "net": "balance.net_kg", "gross": "balance.gross_kg", "tare": "balance.tare_kg",
-             "status": "balance.status", "unit": "display.unit", "doors": ["door.left.opening_m", "door.right.opening_m"]},
+             "status": "balance.status", "unit": "display.unit", "doors": ["door.left.opening_m", "door.right.opening_m"], "messages": "device.messages",
+             "standby": "device.standby", "manual_doors": ["door.top.opening_m"]},
+   "faults": {
+    "_about": "error messages of XPR manual 8.1 (p.134) by their text in device.messages: blocks = the weight cannot be determined (zero, tare and readings refused, the display shows --); fix = the manual's remedy as chemlab commands",
+    "Weight cannot be determined": {"blocks": true, "fix": "switch it off and on again: `chemlab run INST power off`, then `chemlab run INST power on` (XPR manual 8.1 Error messages, p.134: disconnect the power and reconnect after a few seconds); if it comes back, weigh on another balance and tell the lab."},
+    "Balance reset failed": {"blocks": true, "fix": "switch it off and on again: `chemlab run INST power off`, then `chemlab run INST power on` (XPR manual 8.1 Error messages, p.134: disconnect the power and reconnect after a few seconds); if it comes back, weigh on another balance and tell the lab."},
+    "Pairing error.": {"blocks": true, "fix": "the cable between the terminal and the weighing platform is bad (XPR manual 8.1 p.134: replace the terminal cable); chemlab cannot clear it - weigh on another balance and tell the lab."},
+    "Cannot start adjustment": {"blocks": false, "fix": "weighing still works, only an adjustment is refused; to clear it switch it off and on again (`chemlab run INST power off`, then `chemlab run INST power on`; XPR manual 8.1 p.134: the initial zero was not reached at switch-on)."},
+    "The system has no valid date and time set": {"blocks": false, "fix": "the clock battery is low (XPR manual 8.1 p.134: keep it on mains and let the battery charge for two to three days); weighing still works."},
+    "Preventive performance optimization": {"blocks": false, "fix": "the balance memory is full (XPR manual 8.1 p.134): finish the current task, then switch it off and on (`chemlab run INST power off`, then `chemlab run INST power on`)."}
+   },
    "notes": {
     "tare": ["the terminal Tare key (balance.request) waits up to 40 s for stability by itself; chemlab sends balance.tare once the reading is stable and waits with --wait instead"],
     "unit": ["the terminal display unit (display.set_unit); balance.set_display_unit only switches the weighing-cell label between g and kg"],
-    "door": ["the motorised side doors (door.operate); the top door has no motor"]
+    "door": ["the motorised side doors (door.operate); the top door has no motor: --side top slides it by hand (reference manual 3.4.1 \"The top door can be opened manually\"; scene.set_door, 0.109 m open)"]
    }
   },
   "ohaus_px224e": {
@@ -39,12 +50,22 @@
     "tare": {"cap": "weighing.tare"},
     "weigh": {"reads": ["weighing.net_kg", "weighing.gross_kg", "weighing.stable"]},
     "unit": {"cap": "weighing.set_unit", "arg": "unit", "allowed_slot": "weighing.units_enabled", "slot": "weighing.unit"},
-    "door": {"cap": "doors.set", "style": "fraction", "arg": "open_fraction"}
+    "door": {"cap": "doors.set", "style": "fraction", "arg": "open_fraction",
+             "manual": {"top": {"cap": "scene.set_door", "side_arg": "side", "arg": "opening_m", "open_m": 0.109, "slot": "door.top.opening_m"}}}
    },
    "slots": {"power": "power.on", "stable": "weighing.stable", "net": "weighing.net_kg", "gross": "weighing.gross_kg", "tare": "weighing.tare_kg",
-             "status": "status", "unit": "weighing.unit", "doors": ["doors.open_fraction"]},
+             "status": "status", "unit": "weighing.unit", "doors": ["doors.open_fraction"], "fault": "fault.code",
+             "manual_doors": ["door.top.opening_m"]},
+   "faults": {
+    "_about": "system errors of PX manual 8.3 Troubleshooting (EN-42, PDF p.46) by fault.code: the keys do nothing and the balance does not weigh",
+    "2.0": {"text": "Error 2.0 (system error)", "blocks": true, "fix": "disconnect the power and restart (PX manual 8.3, EN-42 / PDF p.46): `chemlab call INST power.connect_adapter --connected false`, `chemlab call INST power.connect_adapter --connected true`, then `chemlab run INST power on` (power off is refused in a system error); if it comes back, weigh on another balance and tell the lab."},
+    "9.5": {"text": "Error 9.5 (system error)", "blocks": true, "fix": "disconnect the power and restart (PX manual 8.3, EN-42 / PDF p.46): `chemlab call INST power.connect_adapter --connected false`, `chemlab call INST power.connect_adapter --connected true`, then `chemlab run INST power on` (power off is refused in a system error); if it comes back, weigh on another balance and tell the lab."},
+    "5.3": {"text": "Error 5.3 (system error)", "blocks": true, "fix": "disconnect the power and restart (PX manual 8.3, EN-42 / PDF p.46): `chemlab call INST power.connect_adapter --connected false`, `chemlab call INST power.connect_adapter --connected true`, then `chemlab run INST power on` (power off is refused in a system error); if it comes back, weigh on another balance and tell the lab."},
+    "IDNR": {"text": "IDNR error (system error)", "blocks": true, "fix": "it needs OHAUS service (PX manual 8.3, EN-42 / PDF p.46); chemlab cannot clear it - weigh on another balance and tell the lab."},
+    "Service": {"text": "Service (system error)", "blocks": true, "fix": "it needs OHAUS service (PX manual 8.3, EN-42 / PDF p.46); chemlab cannot clear it - weigh on another balance and tell the lab."}
+   },
    "notes": {
-    "door": ["the draft-shield doors are moved by hand (doors.set is a physical action); any open door makes the reading unstable"],
+    "door": ["the draft-shield doors are moved by hand (doors.set is a physical action: the side doors); --side top slides the top door (scene.set_door, 0.109 m open); any open door makes the reading unstable"],
     "weigh": ["the PX has no weight query capability: weigh reads its state (the remote SP / IP commands print the same values)"]
    }
   },

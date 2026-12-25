@@ -72,11 +72,16 @@ class T25Test(unittest.TestCase):
  def test_reference_real_drives_capacity(self):
   r=prepared();cp=r.invoke('reference.lookup',substance_id='water');self.assertTrue(4100<cp['cp_J_kg_K']<4300);self.assertAlmostEqual(r.capacity,.9*cp['cp_J_kg_K']+.08*2000+100)
  def test_reference_range_rejected(self):
-  s=example_sample();s['temperature_K']=310.
+  s=example_sample();s['temperature_K']=360.   # fix (G8): water interval 274-358 K (IAPWS-95 bound), was 298-303.15 K
   with self.assertRaises(ActionRejected):prepared(sample=s)
  def test_reference_failure_honest(self):
   p=copy.deepcopy(PLANT_EXAMPLE);p.update(power_number=100.,heat_fraction=1.,cooling_W_K=0.,vessel_heat_capacity_J_K=0.)
-  s=example_sample();s['temperature_K']=303.14;m=copy.deepcopy(METHOD_EXAMPLE);m['speed_rad_s']=MAX_SPEED;r=prepared(plant=p,sample=s,method=m);r.invoke('acquisition.start');r.step(10);self.assertEqual(r.phase,'failed');self.assertEqual(r.mode,'reference_limit');self.assertLessEqual(r.temperature,303.15);self.assertEqual(r.mass,r.initial)
+  s=example_sample();s['temperature_K']=357.99;m=copy.deepcopy(METHOD_EXAMPLE);m['speed_rad_s']=MAX_SPEED;r=prepared(plant=p,sample=s,method=m);r.invoke('acquisition.start');r.step(10);self.assertEqual(r.phase,'failed');self.assertEqual(r.mode,'reference_limit');self.assertLessEqual(r.temperature,358.);self.assertEqual(r.mass,r.initial)
+ def test_fix_round_g_water_runs_past_30_c(self):
+  # fix (G8): past 303.15 K the run ended with 'reference_limit'; IAPWS-95 water Cp is within +0.8 % of the template over 274-358 K
+  p=copy.deepcopy(PLANT_EXAMPLE);p.update(power_number=100.,heat_fraction=1.,cooling_W_K=0.,vessel_heat_capacity_J_K=0.)
+  s=example_sample();s['temperature_K']=302.;m=copy.deepcopy(METHOD_EXAMPLE);m['speed_rad_s']=MAX_SPEED;m['duration_s']=20.;r=prepared(plant=p,sample=s,method=m);r.invoke('acquisition.start');r.step(30)
+  self.assertGreater(r.temperature,303.15);self.assertNotEqual(r.mode,'reference_limit');self.assertEqual(r.phase,'succeeded')
  def test_display_resolution(self):
   r=prepared();r.speed=13590*math.tau/60;r.motor=True;self.assertAlmostEqual(r._values()['panel.speed_krpm'],13.6);r.motor=False;self.assertEqual(r.indicated(),0.)
  def test_half_step(self):
@@ -84,4 +89,24 @@ class T25Test(unittest.TestCase):
   for _ in range(400):a.step(.02)
   for _ in range(800):b.step(.01)
   for k in ['temperature','size','energy','heat','loss','storage','angle']:self.assertAlmostEqual(getattr(a,k),getattr(b,k),places=7)
+class Round5A2mix(unittest.TestCase):
+ """material world, runtime 1.0.2: a new run after a finished one; the world's vessel through host_load_sample."""
+ def test_second_run_after_completion(self):
+  r=prepared();r.invoke('acquisition.start');r.step(10);self.assertEqual(r.phase,'succeeded')
+  r.invoke('acquisition.start');self.assertEqual(r.phase,'running');self.assertEqual(r.elapsed_s,0.);r.step(10);self.assertEqual(r.phase,'succeeded')
+ def test_host_vessel_geometry_and_replacement(self):
+  r=prepared();s=dict(example_sample(),carrier_mass_kg=.5,dispersed_mass_kg=.02)
+  with self.assertRaises(ActionRejected):r.host_load_sample(sample=s,vessel_radius_m=.06)  # 0.525 L in the 120 mm vessel: 46 mm deep, too shallow
+  self.assertAlmostEqual(r.mass[0],.9)                                                     # refused: the old sample stays
+  out=r.host_load_sample(sample=s,vessel_radius_m=.04875,ambient_K=295.15,vessel_heat_capacity_J_K=160.)   # 600 mL beaker
+  self.assertAlmostEqual(out['liquid_height_m'],(.5/1000+.02/800)/(math.pi*.04875**2));self.assertEqual(r.mass,[.5,.02]);self.assertEqual(r.collected,[0.,0.])
+  self.assertEqual(r.plant['ambient_K'],295.15);r.step(10)
+  self.assertAlmostEqual(r.immersion(),BASE_IMMERSION,places=6);r.invoke('acquisition.start');self.assertEqual(r.phase,'running')
+  with self.assertRaises(ActionRejected):r.host_load_sample(sample=example_sample())       # BUSY while the rotor turns
+  with self.assertRaises(ActionRejected):r.host_unload_sample()
+  r.step(10);r.host_unload_sample();self.assertIsNone(r.sample)
+  s2=dict(example_sample(),carrier_mass_kg=.04,dispersed_mass_kg=0.)                      # 40 mL in a 50 mL tube (ID 27.3 mm): 68 mm deep
+  r.host_load_sample(sample=s2,vessel_radius_m=.01365);self.assertAlmostEqual(r.immersion_target,.04/1000/(math.pi*.01365**2)-.01)
+  r.step(10);self.assertGreaterEqual(r.immersion(),.055-1e-9);r.invoke('acquisition.start');self.assertEqual(r.phase,'running')
+  with self.assertRaises(ActionRejected):r.invoke('acquisition.start')
 if __name__=='__main__':unittest.main()

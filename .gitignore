@@ -2,6 +2,10 @@
 /assets/
 /previews/
 /release_manifest.json
+/outputs/
+# the labs of the training ground, from Hugging Face too
+/labs/
+/lab/
 __pycache__/
 *.pyc
 *.blend1

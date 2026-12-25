@@ -1,0 +1,185 @@
+{
+ "about": "The five laboratories of ChemLab: stage = path below the labs folder; start = where you stand (at) and what you look at (look), metres.",
+ "labs": {
+  "lab1": {
+   "about": "synthesis",
+   "stage": "rooms/l6/lab1v2phys/lab1v2phys_l6.usda",
+   "start": {
+    "fume_hood": {
+     "at": [
+      12.62,
+      3.27
+     ],
+     "look": [
+      13.41,
+      3.01
+     ]
+    },
+    "rotary_evaporator": {
+     "at": [
+      8.43,
+      4.83
+     ],
+     "look": [
+      7.68,
+      4.84
+     ]
+    },
+    "balance": {
+     "at": [
+      1.98,
+      13.88
+     ],
+     "look": [
+      1.96,
+      14.6
+     ]
+    }
+   }
+  },
+  "lab2": {
+   "about": "analysis",
+   "stage": "rooms/l6/lab2v7phys/lab2v7phys_l6.usda",
+   "start": {
+    "icp_corner": {
+     "at": [
+      6.4,
+      15.15
+     ],
+     "look": [
+      4.91,
+      13.82
+     ]
+    },
+    "balance": {
+     "at": [
+      22.82,
+      2.67
+     ],
+     "look": [
+      23.57,
+      2.7
+     ]
+    },
+    "gas_chromatograph": {
+     "at": [
+      8.82,
+      9.18
+     ],
+     "look": [
+      8.81,
+      9.97
+     ]
+    }
+   }
+  },
+  "lab3": {
+   "about": "materials",
+   "stage": "rooms/l6/lab3phys/lab3phys_l6.usda",
+   "start": {
+    "furnace": {
+     "at": [
+      1.57,
+      11.68
+     ],
+     "look": [
+      0.82,
+      11.7
+     ]
+    },
+    "x_ray_diffractometer": {
+     "at": [
+      7.97,
+      8.72
+     ],
+     "look": [
+      7.97,
+      9.44
+     ]
+    },
+    "ball_mill": {
+     "at": [
+      3.42,
+      2.08
+     ],
+     "look": [
+      3.42,
+      2.83
+     ]
+    }
+   }
+  },
+  "lab4": {
+   "about": "spectroscopy",
+   "stage": "rooms/l6/lab4phys/lab4phys_l6.usda",
+   "start": {
+    "raman_microscope": {
+     "at": [
+      12.47,
+      14.03
+     ],
+     "look": [
+      12.47,
+      14.9
+     ]
+    },
+    "fluorescence": {
+     "at": [
+      10.97,
+      12.47
+     ],
+     "look": [
+      10.06,
+      12.48
+     ]
+    },
+    "fume_hood": {
+     "at": [
+      15.12,
+      1.43
+     ],
+     "look": [
+      16.02,
+      1.45
+     ]
+    }
+   }
+  },
+  "lab5": {
+   "about": "process and gas",
+   "stage": "rooms/l6/lab5phys/lab5phys_l6.usda",
+   "start": {
+    "pressure_reactor": {
+     "at": [
+      19.02,
+      1.43
+     ],
+     "look": [
+      19.0,
+      0.66
+     ]
+    },
+    "spray_dryer": {
+     "at": [
+      13.38,
+      8.82
+     ],
+     "look": [
+      13.36,
+      9.63
+     ]
+    },
+    "robot_arm": {
+     "at": [
+      5.88,
+      5.47
+     ],
+     "look": [
+      5.87,
+      6.21
+     ]
+    }
+   }
+  }
+ }
+}

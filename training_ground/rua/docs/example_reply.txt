@@ -1,0 +1,9 @@
+The bottle stands free and the way from the front is open: left hand, fingers forward, palm right; close, lift.
+```python
+x, y, z = 0.518, 0.127, 1.0                     # its middle, from the facts of the prompt
+move('left', [x - 0.12, y, z + 0.01], fingers='forward', palm='right', shape='power', value=1)
+move('left', [x, y, z + 0.005], fingers='forward', palm='right', speed_m_s=0.1)
+hand('left', 'power', -1)
+r = move('left', [x, y, z + 0.06], speed_m_s=0.1)
+print(r['status'], state()['hands']['left']['holding'])
+```

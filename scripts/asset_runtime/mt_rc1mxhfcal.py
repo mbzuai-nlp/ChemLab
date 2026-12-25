@@ -44,6 +44,9 @@ on without cooling); evaluator fault.inject / fault.clear for the RC1e error cau
 -> emergency program B2, oil level too low, oil pump, line zero crossing / frequency, control valve zero position, electronics, heater relay -> A,
 PC connection -> C, Tj / Tjs sensor defective and the Tr - Trs / Tj - Tjs deviations -> B1 / A); program B2 cools in Tj mode to Tr min + 3 K
 until the oil level is normal, then lowers Tj by a further 2 K and holds.
+1.2.2 (2026-10-28, chemlab material world): trusted-host entry points of the dosing unit - host_set_dosing_feed(composition,
+temperature_k) says what the feed line really pumps (the operator's dosing.start entry stays the agent-visible record) and
+host_stop_dosing(reason) ends a dose whose feed vessel ran empty ('failed', e.g. FEED_EMPTY).
 """
 from __future__ import annotations
 
@@ -58,7 +61,8 @@ import re
 from pathlib import Path
 
 PROTOCOL_VERSION = '1.0.0'
-ASSET_VERSION = '1.2.1'   # 1.2.1 (2026-10-22): experiment.id keeps the last ended experiment
+ASSET_VERSION = '1.2.2'   # 1.2.1 (2026-10-22): experiment.id keeps the last ended experiment; 1.2.2 (2026-10-28): trusted-host feed
+                          # composition and feed-empty stop of the dosing unit (chemlab material world)
 SLUG = 'mt_rc1mxhfcal'
 ASSET_TYPE_ID = 'instrument.' + SLUG
 CATALOG_ID = 'CHEM-149'
@@ -830,6 +834,8 @@ class MtRc1mxhfcalRuntime:
         self.cal_on = False
         self.dosing = None
         self.dose_log = []
+        self.host_feed = None                              # 1.2.2: what is really in the feed line {substance: mass fraction} (None = the entered one)
+        self.host_feed_k = None                            # 1.2.2: its real temperature (None = the entered feed temperature)
         self.drain_target, self.drain_angle = 0.0, 0.0
         self.safety = dict(SAFETY_EXAMPLE)
         self.noise = [0.0, 0.0, 0.0]
@@ -953,6 +959,46 @@ class MtRc1mxhfcalRuntime:
             'truth.bubble_point_k': bubble_point_k(self.n), 'truth.composition_mol': dict(self.n),
         }
         return {k: v for k, v in values.items() if SLOTS[k]['visibility'] == 'agent' or visibility == 'evaluator'}
+
+    # ---------------------------------------------------------------- trusted host: the dosing unit's real feed (1.2.2)
+    def host_set_dosing_feed(self, composition=None, temperature_k=None):
+        """Trusted host (the material world): what the dosing unit really pumps - {library substance id: mass, any unit}, normalised
+        to mass fractions, and its real temperature (K; None = the feed temperature entered in dosing.start, or the room); composition
+        None = the substance the operator entered in dosing.start.  A running dose and the following ones mix this composition at the
+        dosed mass rate (its sensible heat at that temperature, its formation enthalpies in the reaction-mass balance); the
+        agent-visible dose record keeps the entered substance and feed temperature (operator entries), and calorimetry.evaluate keeps
+        using them for q_dos.  Unknown substances: UNKNOWN_SUBSTANCE."""
+        if temperature_k is not None and (not isinstance(temperature_k, (int, float)) or isinstance(temperature_k, bool)
+                                          or not 200.0 <= temperature_k <= 400.0):
+            raise ActionRejected('INVALID_ARGUMENT')
+        self.host_feed_k = None if temperature_k is None else float(temperature_k)
+        if composition is None:
+            self.host_feed = None
+            self.revision += 1
+            return dict(feed=None, temperature_k=self.host_feed_k)
+        subs = _lib()['substances']
+        tot = 0.0
+        for k, v in composition.items():
+            if k not in subs:
+                raise ActionRejected('UNKNOWN_SUBSTANCE')
+            if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) or v < 0:
+                raise ActionRejected('INVALID_ARGUMENT')
+            tot += v
+        if tot <= 0:
+            raise ActionRejected('INVALID_ARGUMENT')
+        self.host_feed = {k: v / tot for k, v in composition.items() if v > 0}
+        self.revision += 1
+        return dict(feed=dict(self.host_feed), temperature_k=self.host_feed_k)
+
+    def host_stop_dosing(self, reason='FEED_EMPTY'):
+        """Trusted host: the feed vessel ran empty (or the feed line came out of it) - a running dose ends 'failed' with this reason
+        (what was dosed stays; the 0.1 g reading shows it).  Returns the dose record, or None when nothing was dosing."""
+        if self.dosing is None:
+            return None
+        op = self.dosing['op']
+        self._stop_dosing('failed', str(reason))
+        self.revision += 1
+        return self._dose_result(op)
 
     def ledger(self):
         led = {k: v.value for k, v in self.led.items()}
@@ -2108,8 +2154,9 @@ class MtRc1mxhfcalRuntime:
                 d = self.dosing
                 dm = min(d['rate'] * h, d['total'] - d['dosed'])
                 if dm > 0.0:
-                    s = _lib()['substances'][d['substance']]
-                    self._mix_in({d['substance']: dm / s['M']}, d['feed'], 'dose')
+                    subs = _lib()['substances']
+                    feed = self.host_feed or {d['substance']: 1.0}            # 1.2.2: the host's real feed composition and temperature
+                    self._mix_in({k: dm * w / subs[k]['M'] for k, w in feed.items()}, d['feed'] if self.host_feed_k is None else self.host_feed_k, 'dose')
                     d['dosed'] += dm
                     self.dosed_total += dm
                     self.charged_kg += dm
@@ -2169,7 +2216,7 @@ class MtRc1mxhfcalRuntime:
 # ---------------------------------------------------------------- host session: identity filter, request binding, ownership
 _CONTROL_GUARDED = {'experiment.end', 'thermostat.set_tj', 'thermostat.set_tr', 'stirrer.set', 'stirrer.toggle', 'dosing.start', 'dosing.stop', 'calibration.run',
                     'calibration.cp', 'safety.configure', 'emergency.reset', 'experiment.note', 'warning.respond'}
-# the ON/OFF power button of the electronic cabinet (power.set / power.toggle) is a hard switch: never refused (1.2.0, lead rule 10-19)
+# the ON/OFF power button of the electronic cabinet (power.set / power.toggle) is a hard switch: never refused (1.2.0, rule 10-19)
 _DATA_GUARDED = {'experiment.data', 'calorimetry.evaluate', 'calibration.result'}
 
 

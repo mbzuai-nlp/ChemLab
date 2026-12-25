@@ -114,4 +114,51 @@ class ControlUnitFunctions(unittest.TestCase):
   r.invoke('vibration.set_frequency',frequency_hz=500.);r.invoke('power.toggle');r.invoke('power.toggle');self.assertEqual((r.freq_target,r.strobe),(1130.,7))
   self.assertEqual(r.read()['settings.stored']['strobe'],7);m=export_buchi_encapsulatorb_contract_metadata()
   for k in ('vibration.set_amplitude','strobe.set_intensity','settings.store'):self.assertIn(k,m['capabilities'])
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled);
+    switched off they are refused with PRECONDITION_FAILED and nothing changes."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.buchi_encapsulatorb import BuchiEncapsulatorbRuntime as _Rt, ActionRejected as _Rej
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.buchi_encapsulatorb import BuchiEncapsulatorbRuntime as _Rt, ActionRejected as _Rej
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch04/t5_automation/buchi_encapsulatorb/asset.contract.json').read_text())
+        h = _Rt()
+        for cap in ['air.set_pressure', 'vibration.set_frequency', 'thermal.set_temperature', 'electrostatic.set_voltage']:
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+
+
+class FixRound5WorldFeedBath(unittest.TestCase):
+ """1.1.4 (chemlab material world): the trusted host refills the pressure bottle and changes the gelling bath."""
+ def mass_ok(self,r):
+  p=r._product()
+  for n in ['polymer','payload','water']:self.assertAlmostEqual(p['initial_'+n+'_kg'],sum(p[k+'_'+n+'_kg'] for k in ['feed','bead','bath','collected']),delta=1e-12)
+  self.assertAlmostEqual(p['initial_ca_mol'],p['free_ca_mol']+p['bead_ca_mol']+p['collected_ca_mol'],delta=1e-12)
+  self.assertAlmostEqual(p['initial_gas_mol'],p['supply_gas_mol']+p['bottle_gas_mol']+p['vented_gas_mol'],delta=1e-12)
+ def test_refill_and_new_bath_after_a_run(self):
+  r=run_batch();n0=r._product()['bead_count'];self.assertGreater(n0,0)
+  r.invoke('air.set_pressure',gauge_pa=0.);r.step(20.)
+  out=r.world_load_feed(20e-6,15.,1000.,.03,.07,payload_id=None,note='world alginate');self.assertTrue(out['loaded']);self.mass_ok(r)
+  self.assertEqual(r.sample['payload_id'],PAYLOAD_NONE);self.assertEqual(r._product()['initial_payload_kg']>=0.,True)
+  r.world_set_bath(2e-4,5e-4,100.,True);self.mass_ok(r);self.assertEqual(r._product()['bead_count'],0)
+  r.invoke('air.set_pressure',gauge_pa=40000.);r.step(4.)
+  run_batch(r)                                                                  # a second observation after the first one ended;self.assertGreater(r._product()['bead_count'],0);self.mass_ok(r)
+ def test_refusals_change_nothing(self):
+  r=configured();r.invoke('acquisition.start');r.invoke('valve.set_opening',fraction=1.);r.step(1.);before=r.debug_snapshot()
+  with self.assertRaises(ActionRejected):r.world_load_feed(20e-6,15.,1000.,.03,.07)                 # liquid flowing, bottle under pressure
+  with self.assertRaises(ActionRejected):r.world_set_bath(2e-4,5e-4,100.)
+  self.assertEqual(before,r.debug_snapshot())
+  r2=configured();r2.invoke('air.set_pressure',gauge_pa=0.);r2.step(20.);before=r2.debug_snapshot()
+  with self.assertRaises(ActionRejected):r2.world_load_feed(20e-6,15.,1000.,.03,.07,payload_id='not_in_library',payload_kg_m3=1.)   # no molar mass
+  with self.assertRaises(ActionRejected):r2.world_set_bath(6e-4,5e-4,100.)                           # volume above capacity
+  self.assertEqual(before,r2.debug_snapshot())
+  r2.world_set_bath(None);self.assertIsNone(r2.bath)
+  with self.assertRaises(ActionRejected):r2.invoke('valve.set_opening',fraction=1.)                  # no bath, no valve
 if __name__=='__main__':unittest.main()

@@ -1,7 +1,7 @@
 """CHEM-111 Frontier manual pyrolysis, finite thermal and species transport."""
 from pathlib import Path
 import copy,math,json,importlib.util
-PROTOCOL_VERSION='1.0.0';SLUG='frontier_egapy';CATALOG_ID='CHEM-111';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.3';SLUG='frontier_egapy';CATALOG_ID='CHEM-111';ASSET_TYPE_ID='instrument.'+SLUG  # 1.0.3 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only)
 ROOT=Path(__file__).resolve().parents[2];ASSET=ROOT/'assets/expansion_batch03/t3_analytical'/SLUG
 class ActionRejected(ValueError):pass
 def number(unit='1',lo=None,hi=None):
@@ -79,13 +79,22 @@ slot('cup.temperature_k',number('K',0),'K','未观测的杯温','process_truth',
 def add(pool,k,x):pool[k]=pool.get(k,0.)+x
 class FrontierEgapyRuntime:
  def __init__(self,instance_id='egapy_01'):
-  self.instance_id=instance_id;self.time_s=0.;self.revision=0;self.pending=0.;self.plant=None;self.method=None;self.powered=False;self.gas=False;self.gc_ready=False;self.guard=0.;self.sampler=0.;self.drop=0.;self.sample=None;self.channels=[];self.loaded=0.;self.char=0.;self.returned=0.;self.generated={};self.chamber={};self.wall={};self.output={};self.external={};self.carrier=0.;self.cool=0.;self.carrier_used=0.;self.cool_used=0.;self.heat=0.;self.env_heat=0.;self.T=[293.15]*3;self.target=293.15;self.phase='idle';self.stage='idle';self.elapsed=0.;self.stage_time=0.;self.trace=[];self.triggers=0;self.failure='';self.serial=0;self.operation_id=None;self.records={};self._principals={};self._owners={};self._requests={};self.library=json.loads((ASSET/'pyrolyzate_library.json').read_text())
+  self.instance_id=instance_id;self.time_s=0.;self.revision=0;self.pending=0.;self.plant=None;self.method=None;self.powered=False;self.gas=False;self.gc_ready=False;self.guard=0.;self.sampler=0.;self.drop=0.;self.sample=None;self.channels=[];self.loaded=0.;self.char=0.;self.returned=0.;self.generated={};self.chamber={};self.wall={};self.output={};self.external={};self.carrier=0.;self.cool=0.;self.carrier_used=0.;self.cool_used=0.;self.heat=0.;self.env_heat=0.;self.T=[293.15]*3;self.target=293.15;self.phase='idle';self.stage='idle';self.elapsed=0.;self.stage_time=0.;self.trace=[];self.triggers=0;self.failure='';self.serial=0;self.operation_id=None;self.records={};self._principals={};self._owners={};self._requests={};self.library=json.loads((ASSET/'pyrolyzate_library.json').read_text());self.world_polymers={}
  def register_principal(self,principal_id,visibility='agent'):
   if visibility not in ['agent','evaluator','debug'] or principal_id in self._principals:raise ActionRejected('REQUEST_CONFLICT')
   self._principals[principal_id]=visibility
  def session(self,principal_id):
   if principal_id not in self._principals:raise ActionRejected('ACCESS_DENIED')
   return FrontierEgapySession(self,principal_id)
+
+ # ---------------------------------------------------------------- 1.0.1 (2026-10-28): trusted host, never an agent capability
+ def register_world_polymer(self,polymer_id,*,product_ids,evidence):
+  """A parent polymer the NIST pyrolyzate library does not hold (e.g. PMMA) with the product ids its pyrolysis may give (the host's
+  substance ids; products.collect hands them over as they are).  A library polymer id is refused (REQUEST_CONFLICT); the same id again
+  replaces the record.  template.reference only knows the NIST library."""
+  if not isinstance(polymer_id,str) or not polymer_id or polymer_id in self.library['polymers']:raise ActionRejected('REQUEST_CONFLICT')
+  if not isinstance(product_ids,list) or not 1<=len(product_ids)<=50 or any(not isinstance(x,str) or not x for x in product_ids) or not isinstance(evidence,str) or not evidence:raise ActionRejected('INVALID_ARGUMENT')
+  self.world_polymers[polymer_id]=sorted(set(product_ids));return dict(polymer_id=polymer_id,product_ids=list(self.world_polymers[polymer_id]),evidence=evidence)
  def describe(self):return export_frontier_egapy_contract_metadata()
  def read(self,visibility='agent'):
   d={'plant.configured':bool(self.plant),'method.configured':bool(self.method),'power.enabled':self.powered,'power.angle_rad':.2 if self.powered else 0.,'gas.enabled':self.gas,'gc.ready':self.gc_ready,'guard.lift_m':self.guard,'sampler.down_m':self.sampler,'cup.drop_m':self.drop,'furnace.temperature_k':self.T[0],'interface.temperature_k':self.T[1],'cup.temperature_k':self.T[2],'furnace.target_k':self.target,'sample.loaded':bool(self.sample),'sample.identity':self.sample['sample_id'] if self.sample else '', 'acquisition.phase':self.phase,'acquisition.stage':self.stage,'acquisition.elapsed_s':self.elapsed,'acquisition.failure':self.failure,'gc.trigger_count':self.triggers,'solid.remaining_kg':sum(x['remaining'] for x in self.channels)+self.char,'products.pending_kg':sum(self.chamber.values())};return copy.deepcopy({k:v for k,v in d.items() if visibility!='agent' or SLOTS[k][3]=='agent'})
@@ -96,7 +105,12 @@ class FrontierEgapyRuntime:
    f={name+'_kg':getattr(self,name).get(k,0.) for name in ['chamber','wall','output','external']};rows.append(dict(substance_id=k,generated_kg=n,residual_kg=n-sum(f.values()),**f))
   remaining=sum(x['remaining'] for x in self.channels);stored=sum(c*(t-self.plant['ambient_k']) for c,t in zip(self._capacities(),self.T)) if self.plant else 0.
   return dict(loaded_kg=self.loaded,remaining_kg=remaining,char_kg=self.char,returned_kg=self.returned,mass_residual_kg=self.loaded-remaining-self.char-self.returned-sum(self.generated.values()),species=rows,carrier_remaining_mol=self.carrier,carrier_used_mol=self.carrier_used,carrier_residual_mol=(self.plant['carrier_supply_mol'] if self.plant else 0.)-self.carrier-self.carrier_used,cool_remaining_mol=self.cool,cool_used_mol=self.cool_used,cool_residual_mol=(self.plant['cool_supply_mol'] if self.plant else 0.)-self.cool-self.cool_used,heater_energy_j=self.heat,stored_energy_j=stored,environment_energy_j=self.env_heat,energy_residual_j=self.heat-stored-self.env_heat)
+ def _flush_record(self):
+  """1.0.2 (perf): the record of the current operation as of the last tick, written before an invoke can change it or start a new operation
+  (it was rewritten on every tick, a deep copy of the whole thermal trace each time once the run had ended)."""
+  if self.__dict__.pop('_record_due',False) and self.operation_id:self.records[self.operation_id]=self._result() if self.phase!='running' else dict(phase=self.phase)
  def invoke(self,k,**a):
+  self._flush_record()
   if k not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
   if k in UNSUPPORTED:raise ActionRejected('UNSUPPORTED')
   validate(CAPS[k][0],a);before=copy.deepcopy({x:v for x,v in self.__dict__.items() if x!='library'})
@@ -153,11 +167,12 @@ class FrontierEgapyRuntime:
    self.method=copy.deepcopy(a);return {'configured':True}
   if k=='sample.load':
    if not self.plant or self.sample or self.sampler or self.drop or self.T[2]>313.15 or not a['accept_assumed_kinetics']:raise ActionRejected('LOAD_PRECONDITION')
-   if a['polymer_id'] not in self.library['polymers']:raise ActionRejected('UNKNOWN_REFERENCE')
+   allowed=self.library['polymers'].get(a['polymer_id']) or self.world_polymers.get(a['polymer_id'])
+   if allowed is None:raise ActionRejected('UNKNOWN_REFERENCE')
    if len({x['channel_id'] for x in a['channels']})!=len(a['channels']):raise ActionRejected('INVALID_ARGUMENT')
    for ch in a['channels']:
     if abs(ch['char_fraction']+sum(x['mass_fraction'] for x in ch['products'])-1)>1e-10 or len({x['substance_id'] for x in ch['products']})!=len(ch['products']):raise ActionRejected('INVALID_ARGUMENT')
-    if any(x['substance_id'] not in self.library['polymers'][a['polymer_id']] for x in ch['products']):raise ActionRejected('UNKNOWN_REFERENCE')
+    if any(x['substance_id'] not in allowed for x in ch['products']):raise ActionRejected('UNKNOWN_REFERENCE')
    mass=sum(x['mass_kg'] for x in a['channels'])
    if mass/a['density_kg_m3']>float(a['cup_ul'])*1e-9:raise ActionRejected('CUP_CAPACITY')
    self.sample=copy.deepcopy(a);self.channels=[dict(x,remaining=x['mass_kg']) for x in a['channels']];self.loaded+=mass;return {'loaded':True}
@@ -212,7 +227,7 @@ class FrontierEgapyRuntime:
    elif self.stage=='py' and self.stage_time+1e-8>=m['pyrolysis_s']:self.stage='cool';self.stage_time=0.
    elif self.stage=='cool' and self.T[0]<=323.15:self.phase='succeeded'
   if int((self.time_s+1e-8)/DT)%10==0:self.trace.append(dict(time_s=self.time_s,furnace_k=self.T[0],interface_k=self.T[1],stage=self.stage,gc_trigger=False))
-  if self.operation_id:self.records[self.operation_id]=self._result() if self.phase!='running' else dict(phase=self.phase)
+  if self.operation_id:self._record_due=True   # 1.0.2 perf: the record is written when it can be seen (_flush_record)
  def step(self,dt_s):
   if isinstance(dt_s,bool) or not isinstance(dt_s,(int,float)) or not math.isfinite(dt_s) or dt_s<0 or dt_s>7200:raise ActionRejected('INVALID_ARGUMENT')
   self.pending+=dt_s
@@ -228,7 +243,7 @@ class FrontierEgapySession:
   if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
   if instance_id is not None:self._target(instance_id)
   if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-  m=export_frontier_egapy_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+  m=export_frontier_egapy_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
  def read(self,*,instance_id,state_ids=None):
   self._target(instance_id);h=self._host;v=h.read(self._role);ids=list(v) if state_ids is None else state_ids
   if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')

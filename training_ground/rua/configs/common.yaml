@@ -1,0 +1,10 @@
+# Shared settings of round 1205_1525 (rua/CONTRACT.md).  Every other config here repeats what it uses (no include mechanism).
+round: "1205_1525"
+model: {name: claude-opus-5-5, effort: medium, client: rua.vlm.claude_code.ClaudeCodeVLM, team_budget: 80}
+results: rua/results/1205_1525
+programs_dir: rua/results/1205_1525/programs        # <class>/r<k>_<sha8>.py, frozen copy <class>/frozen.py
+step_index: rua/isaac/data/step_tasks.jsonl
+e2e_classes: [pick, place, press, door]
+# honesty: truth perception or placeholder frames or the mock host = plumbing rows (rua.rows.is_plumbing), never RUA results
+plumbing_modes: {perception: truth, frames: placeholder}
+rua_modes: {perception: detector, frames: isaac}  # needs a provider of real pictures of your own (rua/frames/base.py)

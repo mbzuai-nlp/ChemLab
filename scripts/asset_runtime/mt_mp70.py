@@ -18,7 +18,7 @@ def _rejected(code,detail):
     e=ActionRejected(code);e.detail=detail;return e   # 1.2.2: a refusal whose message names the cause
 from asset_runtime.antonpaar_abbematadvanced import validate
 ROOT=Path(__file__).resolve().parents[2]
-ASSET_TYPE_ID='instrument.mt_mp70'; CATALOG_ID='CHEM-006'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.2.2'
+ASSET_TYPE_ID='instrument.mt_mp70'; CATALOG_ID='CHEM-006'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.2.4'
 ASSET_DIR=ROOT/'assets/expansion_batch03/t4_measure/mt_mp70'
 TEMPLATE_REL='assets/reactions/mt_mp70_thermal_library/templates.json'
 TEMP=number('K',293.15,623.15); NULL_TEMP={'anyOf':[TEMP,{'type':'null'}]}; FRAC=number('1',0,1); NULL_FRAC={'anyOf':[FRAC,{'type':'null'}]}
@@ -356,7 +356,12 @@ def _c_prepare(rt,a):
 @term('analysis.start',obj({}),obj({'stage':TEXT}),SCREEN+['heater','camera_sensor'],'分析窗口Start：T(start) reached后插入毛细管，开始等待时间与升温（p.20）',
       ['analysis.state','sample.loaded_count'],{})
 def _c_astart(rt,a):
-    _gate(rt); an=rt.analysis; _need(an is not None and an['stage']=='tstart_reached','PRECONDITION_FAILED'); _need(rt.samples,'NO_SAMPLES')
+    _gate(rt); an=rt.analysis
+    if an is None or an['stage']!='tstart_reached':   # audit 11-30: the refusal names the cause (as 1.2.2)
+        raise _rejected('PRECONDITION_FAILED','no analysis is prepared' if an is None else
+            'the cell temperature %.1f °C has not reached the start temperature %.1f °C of the prepared method yet (analysis stage %s)'%(rt._sensor_c(),an['params']['start_c'],an['stage'])
+            if an['stage']=='go_to_tstart' else 'the analysis is in stage %s; Start applies only at stage tstart_reached (T(start) reached)'%an['stage'])
+    _need(rt.samples,'NO_SAMPLES')
     for s in rt.samples.values(): s['used']=True
     an.update(stage='waiting',wait_until=rt.elapsed_s+an['params']['waiting_s'])
     return {'stage':'waiting'}
@@ -533,7 +538,7 @@ def _c_err(rt,a):
 # <<< CHEM-006 MP70 terminal
 
 RUN_GUARDED=('acquisition.stop','analysis.stop','analysis.save','analysis.start','analysis.set_point','analysis.comment','power.shutdown')   # another agent's analysis
-# (power.set is the mains supply at the power inlet, a hard power cut: never refused, the run is cancelled as on a power loss; 1.2.1, lead rule 10-19)
+# (power.set is the mains supply at the power inlet, a hard power cut: never refused, the run is cancelled as on a power loss; 1.2.1, rule 10-19)
 ACTIVITY=('panel.touch','panel.press')                                                   # gestures that keep the screen saver off (with terminal commands)
 _PANELS=weakref.WeakKeyDictionary()                                                      # one PanelUI per runtime, kept out of __dict__
 class MtMp70Runtime:
@@ -643,6 +648,7 @@ class MtMp70Runtime:
         return self.invoke_legacy(capability,**a)
     def invoke_legacy(self,capability,**a):
         validate(CAPS[capability][0],a)
+        if capability in ('thermal.set_temperature',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (switched off its controller takes no input)
         if capability not in ('power.set','acquisition.stop','melting.measure','melting.curve') and self.phase=='running': raise ActionRejected('BUSY')
         if capability=='power.set':
             was=self.powered; self.powered=a['enabled']
@@ -957,7 +963,7 @@ def export_mt_mp70_contract_metadata():
          'sample.unload':('宿主授权、已冷却、槽有样品',['thermal.indicated_temperature_k','cycle.phase'],'not running and T<=323.15 and channel loaded'),
          'method.configure':('运行中锁定；最多20方法，初温低于终温',['cycle.phase','method.count'],'not running and start<end and (existing id or count<20)'),
          'method.select':('运行中锁定且方法存在',['cycle.phase','method.count'],'not running and id in methods'),
-         'thermal.set_temperature':('运行中锁定温度目标',['cycle.phase'],'not running')}
+         'thermal.set_temperature':('供电（关机时控制器不接受输入）；运行中锁定温度目标',['power.enabled','cycle.phase'],'powered and not running')}
         if key in conditions:
             description,states,check=conditions[key]
             pre=[dict(description_zh=description,state_ids=states,enforced_by='runtime',check=check)]

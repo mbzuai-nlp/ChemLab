@@ -1004,9 +1004,9 @@ class SyncFixes(unittest.TestCase):
         self.assertNotIn('Host not ready', g.status())
 
     def test_another_agents_run_cannot_be_stopped_or_changed(self):
-        """Sweep 2026-10-19 (lead rule): a run started on the keypad belongs to the gesturing agent; another agent's Stop key, direct run.stop /
+        """Sweep 2026-10-19 (rule): a run started on the keypad belongs to the gesturing agent; another agent's Stop key, direct run.stop /
         setpoint / Load are refused (state unchanged) and the refusal is shown on the display; physical actions (oven door; the main power
-        switch, lead clarification 10-19: switching off ends the run as on power loss) and the evaluator are not restricted; the owner stops its
+        switch, clarification 10-19: switching off ends the run as on power loss) and the evaluator are not restricted; the owner stops its
         own run."""
         g = Rig()
         g.flame_on()
@@ -1064,6 +1064,69 @@ class SyncFixes(unittest.TestCase):
 
 
 # ---------------------------------------------------------------- rendering, evidence, contract
+class Round5WorldVial(unittest.TestCase):
+    """1.1.3 (world bridge): the trusted host puts a real composition into the vial the syringe draws from."""
+
+    def test_host_vial_composition_is_what_the_fid_sees(self):
+        g = Rig()
+        g.flame_on()
+        r = g.h.host_load_vial({'toluene': 4e-7, 'decane': 2e-7})
+        self.assertEqual(set(r['loaded']), {'toluene', 'decane'})
+        self.assertEqual(set(r['returned_kg']), {'synthetic_A', 'synthetic_B', 'synthetic_C'})
+        g.keys('key_prep_run')
+        g.step(30)
+        g.call(g.A, 'sample.aspirate', fraction=0.01)
+        with self.assertRaises(rt.ActionRejected):                                 # the syringe holds sample: no vial change now
+            g.h.host_load_vial({'toluene': 4e-7})
+        g.call(g.A, 'syringe.insert')
+        g.keys('key_start')
+        g.call(g.A, 'syringe.depress')
+        g.call(g.A, 'syringe.retract')
+        g.step(900)
+        mb = g.h.gc.mass_balance()
+        self.assertGreater(mb['toluene']['eluted_kg'], 0)
+        self.assertGreater(mb['decane']['eluted_kg'], 0)
+        self.assertEqual(mb['synthetic_A']['injected_kg'], 0.0)                     # the old synthetic species are not in the vial any more
+        for led in mb.values():
+            self.assertLess(abs(led['residual_kg']), 1e-20)
+        # toluene (NIST RI 769) elutes before decane (RI 1000) on the non-polar model column
+        k_tol = g.h.gc.species['toluene'].retention_factor(353.15)
+        k_dec = g.h.gc.species['decane'].retention_factor(353.15)
+        self.assertLess(k_tol, k_dec)
+
+    def test_inlet_front_end_injection_starts_the_run(self):
+        self.assertFalse(Rig(ready=False).h.host_ready_for_injection())           # switched off: no GC-ready signal
+        g = Rig()
+        g.flame_on()
+        g.keys('key_prep_run')
+        g.step(30)
+        self.assertTrue(g.h.host_ready_for_injection())
+        r = g.h.host_inlet_injection({'toluene': 2e-9}, source='frontier_egapy')
+        self.assertEqual(r['run'], 'run')
+        self.assertEqual(r['injected_kg'], {'toluene': 2e-9})
+        self.assertFalse(g.h.host_ready_for_injection())
+        with self.assertRaises(rt.ActionRejected):                                 # one run at a time
+            g.h.host_inlet_injection({'toluene': 1e-9})
+        g.step(900)
+        mb = g.h.gc.mass_balance()['toluene']
+        self.assertAlmostEqual(mb['injected_kg'], 2e-9, delta=1e-20)
+        self.assertGreater(mb['eluted_kg'], 0)
+        self.assertAlmostEqual(mb['eluted_kg'] + mb['split_vent_kg'], 2e-9, delta=1e-13)   # split / column like a syringe injection
+        self.assertLess(abs(mb['residual_kg']), 1e-20)
+
+    def test_unknown_compound_is_refused(self):
+        g = Rig(ready=False)
+        with self.assertRaises(ValueError):
+            g.h.host_load_vial({'not_a_compound': 1e-7})
+        g.h.host_load_vial({'toluene': 1e-7})
+        r = g.h.host_load_vial({})                                                  # the vial taken away
+        self.assertEqual(r['loaded'], {})
+        self.assertEqual(r['returned_kg'], {'toluene': 1e-7})
+        g.plumb()
+        g.switch('on')
+        g.call(g.A, 'sample.aspirate', expect='rejected', fraction=0.01)           # VIAL_EMPTY
+
+
 class RenderAndEvidence(unittest.TestCase):
     def test_render_determinism_and_png(self):
         a, b = Rig(), Rig()

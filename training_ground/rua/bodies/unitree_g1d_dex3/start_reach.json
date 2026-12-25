@@ -1,0 +1,436 @@
+{
+ "_doc": [
+  "Places found before by HOST2_START_REACH: the step (verb | station | from | into) -> where the robot stands when it begins (u along the station's line, v from it, m).",
+  "Only where to look first: the check of joints, body and room is made again every time, and the search when the place does not serve then. none: looked for over the whole line, no one place",
+  "serves the whole step (the tool can be taken from the middle, or from nowhere): not looked for again. rank 0 = all points of the step, 1 = the tool alone. Made by records of the project from its looks_*.jsonl."
+ ],
+ "places": {
+  "lab1|pipette|pads_fume_hood|h2so4_96_100ml|hs_vial_20ml_1": {
+   "u_m": 0.25,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "gc_monitored_ester k 37"
+  },
+  "lab1|pipette|pads_bench|dodecane_100ml|bottle_100ml_1": {
+   "none": true,
+   "from": "gc_monitored_ester k 72"
+  },
+  "lab1|pipette|ws_gc|hexane_250ml_gc|bottle_100ml_1": {
+   "none": true,
+   "from": "gc_monitored_ester k 94"
+  },
+  "lab1|pipette|ws_gc|hexane_250ml_gc|vial_2ml_1": {
+   "none": true,
+   "from": "gc_monitored_ester k 115"
+  },
+  "lab1|pipette|ws_gc|hexane_250ml_gc|vial_2ml_2": {
+   "none": true,
+   "from": "gc_monitored_ester k 139"
+  },
+  "lab1|pipette|radleys_mya4|hs_vial_20ml_1|vial_2ml_3": {
+   "u_m": -0.25,
+   "v_m": 0.06,
+   "rank": 1,
+   "from": "gc_monitored_ester k 185"
+  },
+  "lab1|pipette|radleys_mya4|hs_vial_20ml_1|vial_2ml_4": {
+   "u_m": -0.25,
+   "v_m": 0.06,
+   "rank": 1,
+   "from": "gc_monitored_ester k 218"
+  },
+  "lab1|pipette|radleys_mya4|hs_vial_20ml_1|vial_2ml_5": {
+   "u_m": -0.25,
+   "v_m": 0.06,
+   "rank": 1,
+   "from": "gc_monitored_ester k 251"
+  },
+  "lab1|pipette|radleys_mya4|hs_vial_20ml_1|vial_2ml_6": {
+   "u_m": -0.25,
+   "v_m": 0.06,
+   "rank": 1,
+   "from": "gc_monitored_ester k 284"
+  },
+  "lab1|pour|ws_rotavap|vial_2ml_2|waste_org_rotavap": {
+   "u_m": -0.1,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "gc_monitored_ester k 341"
+  },
+  "lab1|pour|ws_rotavap|vial_2ml_3|waste_org_rotavap": {
+   "u_m": -0.1,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "gc_monitored_ester k 354"
+  },
+  "lab2|pour|mt_xpr204e|acid_2pct_bench|qtube50_1": {
+   "none": true,
+   "from": "icp_calibration k 55"
+  },
+  "lab2|pour|mt_xpr204e|acid_2pct_bench|qtube50_2": {
+   "none": true,
+   "from": "icp_calibration k 185"
+  },
+  "lab2|pour|ws_icpe|qtube15_1|waste_aq_icpe": {
+   "u_m": 0.1,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "icp_calibration k 221"
+  },
+  "lab2|pour|ws_icpe|qtube15_2|waste_aq_icpe": {
+   "u_m": 0.1,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "icp_calibration k 226"
+  },
+  "lab2|pour|ws_icpe|qtube15_3|waste_aq_icpe": {
+   "u_m": 0.1,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "icp_calibration k 231"
+  },
+  "lab2|pour|ws_icpe|qtube15_5|waste_aq_icpe": {
+   "u_m": 0.1,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "icp_calibration k 241"
+  },
+  "lab2|pour|ws_icpe|qtube50_1|waste_aq_icpe": {
+   "u_m": 0.1,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "icp_calibration k 246"
+  },
+  "lab4|pipette|pads_analysis|bottle_100ml_1|tube_15ml_1": {
+   "u_m": 0.25,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 38"
+  },
+  "lab4|pipette|pads_analysis|rose_bengal_1mm|tube_15ml_1": {
+   "u_m": 0.15,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 39"
+  },
+  "lab4|pipette|pads_analysis|bottle_100ml_1|tube_15ml_2": {
+   "u_m": 0.25,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 40"
+  },
+  "lab4|pipette|pads_fume_hood|bottle_100ml_1|scint_vial_20ml_1": {
+   "u_m": 0.2,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 137"
+  },
+  "lab4|pipette|hepatochem_photoredoxbox|scint_vial_20ml_1|nmr_tube_2": {
+   "none": true,
+   "from": "sensitiser_qc_photoox k 180"
+  },
+  "lab4|pour|pads_fume_hood|nmr_tube_1|waste_org_1": {
+   "none": true,
+   "from": "sensitiser_qc_photoox k 250"
+  },
+  "lab5|pipette|pads_fume_hood|methanol_hplc_500ml|parr_4591_vessel": {
+   "none": true,
+   "from": "parr_hydrogenation k 33"
+  },
+  "lab5|pipette|pads_fume_hood|styrene_250ml|parr_4591_vessel": {
+   "none": true,
+   "from": "parr_hydrogenation k 40"
+  },
+  "lab5|pipette|parr_4591|parr_4591_vessel|vial_2ml_1": {
+   "none": true,
+   "from": "parr_hydrogenation k 46",
+   "room": ""
+  },
+  "lab5|pipette|parr_4591|parr_4591_vessel|vial_2ml_2": {
+   "none": true,
+   "from": "parr_hydrogenation k 133",
+   "room": ""
+  },
+  "lab5|pipette|parr_4591|parr_4591_vessel|hs_vial_20ml_1": {
+   "none": true,
+   "from": "parr_hydrogenation k 153",
+   "room": ""
+  },
+  "lab5|pipette|parr_4591|parr_4591_vessel|waste_org_1": {
+   "none": true,
+   "from": "parr_hydrogenation k 178",
+   "room": ""
+  },
+  "lab4|pipette|pads_storage|methanol_uvasol_2_5l|bottle_100ml_1": {
+   "u_m": 0.4,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 4"
+  },
+  "lab4|pipette|pads_analysis|rose_bengal_1mm_b|tube_15ml_2": {
+   "u_m": 0.15,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 41"
+  },
+  "lab4|pipette|pads_analysis|bottle_100ml_1|cuvette_qs_1": {
+   "u_m": 0.25,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 53"
+  },
+  "lab4|pipette|pads_analysis|tube_15ml_1|cuvette_qs_2": {
+   "u_m": 0.25,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 54"
+  },
+  "lab4|pipette|pads_analysis|tube_15ml_2|cuvette_qs_3": {
+   "u_m": 0.25,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 55"
+  },
+  "lab1|pour|ws_rotavap|bottle_100ml_1|waste_org_rotavap": {
+   "u_m": -0.1,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "gc_monitored_ester k 317, not looked for: taken as k 341"
+  },
+  "lab1|pour|ws_rotavap|vial_2ml_1|waste_org_rotavap": {
+   "u_m": -0.1,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "gc_monitored_ester k 328, not looked for: taken as k 341"
+  },
+  "lab1|pour|ws_rotavap|vial_2ml_4|waste_org_rotavap": {
+   "u_m": -0.1,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "gc_monitored_ester k 367, not looked for: taken as k 341"
+  },
+  "lab1|pour|ws_rotavap|vial_2ml_5|waste_org_rotavap": {
+   "u_m": -0.1,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "gc_monitored_ester k 380, not looked for: taken as k 341"
+  },
+  "lab1|pour|ws_rotavap|vial_2ml_6|waste_org_rotavap": {
+   "u_m": -0.1,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "gc_monitored_ester k 393, not looked for: taken as k 341"
+  },
+  "lab4|pipette|hepatochem_photoredoxbox|scint_vial_20ml_1|nmr_tube_3": {
+   "none": true,
+   "from": "sensitiser_qc_photoox k 194, not looked for: taken as k 180"
+  },
+  "lab4|pipette|hepatochem_photoredoxbox|scint_vial_20ml_1|nmr_tube_4": {
+   "none": true,
+   "from": "sensitiser_qc_photoox k 208, not looked for: taken as k 180"
+  },
+  "lab4|pipette|hepatochem_photoredoxbox|scint_vial_20ml_1|nmr_tube_5": {
+   "none": true,
+   "from": "sensitiser_qc_photoox k 222, not looked for: taken as k 180"
+  },
+  "lab4|pour|pads_fume_hood|nmr_tube_2|waste_org_1": {
+   "none": true,
+   "from": "sensitiser_qc_photoox k 259, not looked for: taken as k 250"
+  },
+  "lab4|pour|pads_fume_hood|nmr_tube_3|waste_org_1": {
+   "none": true,
+   "from": "sensitiser_qc_photoox k 268, not looked for: taken as k 250"
+  },
+  "lab4|pour|pads_fume_hood|nmr_tube_4|waste_org_1": {
+   "none": true,
+   "from": "sensitiser_qc_photoox k 277, not looked for: taken as k 250"
+  },
+  "lab4|pour|pads_fume_hood|nmr_tube_5|waste_org_1": {
+   "none": true,
+   "from": "sensitiser_qc_photoox k 286, not looked for: taken as k 250"
+  },
+  "lab1|uncap|mt_xpr204e|bottle_100ml_1|mt_xpr204e:pan": {
+   "none": true,
+   "from": "gc_monitored_ester k 70"
+  },
+  "lab1|recap|mt_xpr204e|bottle_100ml_1|mt_xpr204e:pan": {
+   "none": true,
+   "from": "gc_monitored_ester k 73"
+  },
+  "lab1|recap|pads_bench|dodecane_100ml|bench_pad:P2": {
+   "u_m": -0.35,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "gc_monitored_ester k 79"
+  },
+  "lab1|recap|pads_analysis|bottle_100ml_1|analysis_pad:P2": {
+   "none": true,
+   "from": "gc_monitored_ester k 99"
+  },
+  "lab1|uncap|pads_analysis|vial_2ml_1|analysis_pad:P3": {
+   "none": true,
+   "from": "gc_monitored_ester k 113"
+  },
+  "lab1|recap|pads_analysis|vial_2ml_1|analysis_pad:P3": {
+   "none": true,
+   "from": "gc_monitored_ester k 117"
+  },
+  "lab1|uncap|pads_analysis|vial_2ml_2|analysis_pad:P4": {
+   "none": true,
+   "from": "gc_monitored_ester k 137"
+  },
+  "lab1|recap|pads_analysis|vial_2ml_2|analysis_pad:P4": {
+   "none": true,
+   "from": "gc_monitored_ester k 141"
+  },
+  "lab1|uncap|radleys_mya4|hs_vial_20ml_1|radleys_mya4:zone_2": {
+   "none": true,
+   "from": "gc_monitored_ester k 184"
+  },
+  "lab1|recap|radleys_mya4|hs_vial_20ml_1|radleys_mya4:zone_2": {
+   "none": true,
+   "from": "gc_monitored_ester k 187"
+  },
+  "lab1|uncap|ws_rotavap|waste_org_rotavap|ws_rotavap:P6": {
+   "u_m": -0.2,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "gc_monitored_ester k 312"
+  },
+  "lab1|recap|ws_rotavap|waste_org_rotavap|ws_rotavap:P6": {
+   "u_m": -0.15,
+   "v_m": 0.06,
+   "rank": 1,
+   "from": "gc_monitored_ester k 401",
+   "hand": "2 of 2"
+  },
+  "lab2|uncap|mt_xpr204e|qtube50_1|mt_xpr204e:pan": {
+   "none": true,
+   "from": "icp_calibration k 18"
+  },
+  "lab2|recap|pads_bench|std_cu_1000|bench_pad:P3": {
+   "none": true,
+   "from": "icp_calibration k 31"
+  },
+  "lab2|uncap|pads_bench|std_zn_1000|bench_pad:P4": {
+   "u_m": -0.15,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "icp_calibration k 38"
+  },
+  "lab2|recap|pads_bench|std_zn_1000|bench_pad:P4": {
+   "none": true,
+   "from": "icp_calibration k 45"
+  },
+  "lab2|recap|mt_xpr204e|qtube50_1|mt_xpr204e:pan": {
+   "none": true,
+   "from": "icp_calibration k 64"
+  },
+  "lab2|uncap|mt_xpr204e|qtube50_2|mt_xpr204e:pan": {
+   "none": true,
+   "from": "icp_calibration k 18"
+  },
+  "lab2|recap|mt_xpr204e|qtube50_2|mt_xpr204e:pan": {
+   "none": true,
+   "from": "icp_calibration k 64"
+  },
+  "lab2|uncap|pads_analysis|std_sulfate_1000|analysis_pad:P4": {
+   "u_m": -0.3,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "water_panel k 58"
+  },
+  "lab2|recap|pads_analysis|std_sulfate_1000|analysis_pad:P4": {
+   "u_m": -0.3,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "water_panel k 71"
+  },
+  "lab2|uncap|pads_analysis|toc_std_1000|analysis_pad:P5": {
+   "u_m": -0.05,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "water_panel k 77"
+  },
+  "lab2|recap|pads_analysis|toc_std_1000|analysis_pad:P5": {
+   "none": true,
+   "from": "water_panel k 96"
+  },
+  "lab2|recap|ws_toc|water_di_2|ws_toc:P1": {
+   "none": true,
+   "from": "water_panel k 98"
+  },
+  "lab2|recap|pads_bench|qtube15_11|bench_pad:P5": {
+   "none": true,
+   "from": "water_panel k 172"
+  },
+  "lab4|recap|pads_bench|plga_75_25_5g|bench_pad:P1": {
+   "none": true,
+   "from": "plga_np_size k 30"
+  },
+  "lab4|recap|pads_bench|hs_vial_20ml_1|bench_pad:P2": {
+   "none": true,
+   "from": "plga_np_size k 62"
+  },
+  "lab4|recap|pads_prep|tube_15ml_2|prep_pad:P5": {
+   "none": true,
+   "from": "plga_np_size k 124"
+  },
+  "lab4|recap|pads_prep|tube_15ml_4|prep_pad:P5": {
+   "none": true,
+   "from": "plga_np_size k 124"
+  },
+  "lab4|recap|pads_characterization|waste_aq_wetprep|characterization_pad:P5": {
+   "u_m": 0.1,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "plga_np_size k 304"
+  },
+  "lab4|recap|pads_storage|methanol_uvasol_2_5l|storage_pad:P6": {
+   "u_m": 0.1,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 8",
+   "hand": "3 of 3"
+  },
+  "lab4|recap|pads_analysis|waste_org_1|analysis_pad:P6": {
+   "u_m": 0.1,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 109",
+   "hand": "2 of 2"
+  },
+  "lab4|uncap|pads_fume_hood|scint_vial_20ml_1|hood_pad:P1": {
+   "none": true,
+   "from": "sensitiser_qc_photoox k 133"
+  },
+  "lab4|uncap|pads_fume_hood|alpha_terpinene_25ml|hood_pad:P3": {
+   "u_m": 0.05,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 135"
+  },
+  "lab4|uncap|pads_fume_hood|rose_bengal_1mm|hood_pad:P4": {
+   "u_m": 0.15,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 136"
+  },
+  "lab4|recap|pads_fume_hood|rose_bengal_1mm|hood_pad:P4": {
+   "u_m": 0.1,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 141"
+  },
+  "lab4|uncap|pads_fume_hood|waste_org_1|hood_pad:P6": {
+   "u_m": -0.2,
+   "v_m": 0.06,
+   "rank": 0,
+   "from": "sensitiser_qc_photoox k 245"
+  },
+  "lab4|recap|pads_fume_hood|waste_org_1|hood_pad:P6": {
+   "none": true,
+   "from": "sensitiser_qc_photoox k 296"
+  }
+ }
+}

@@ -1,0 +1,7 @@
+name: oracle__cli-stub__shell
+tasks: [l4_leak_hunt_1, "l1_agilent_1260infinity__method-flow__0.8mL-min"]
+executor: oracle
+agent: cli
+agent_cfg: {command: stub}
+profile: shell
+workers: 2

@@ -474,11 +474,52 @@ class TestGC8890BProcess(_gc8890b_unittest.TestCase):
             self.assertEqual(a.process.__dict__, before)
 
 
+class GC8890BFixRoundFPower(_gc8890b_unittest.TestCase):
+    """chemlab fix (2026-10-26): a switched-off 8890B takes no set point (manual p.24, p.54); arguments are checked first."""
+    def test_set_point_refused_while_switched_off(self):
+        dev = AgilentGC8890B("gc_f6", scene_adapter=lambda instance, state: None)
+        before = dev.read(state_ids=["thermal.oven.setpoint_k"]) if hasattr(dev, "read") else None
+        r = dev.invoke(capability_id="thermal.set_temperature", arguments={"zone": "oven", "temperature_K": 353.15}, request_id="f6_1")
+        self.assertEqual((r["status"], r["error"]["code"]), ("rejected", "PRECONDITION_FAILED"))
+        r = dev.invoke(capability_id="thermal.set_temperature", arguments={"zone": "oven", "temperature_K": 9999.0}, request_id="f6_2")
+        self.assertEqual(r["error"]["code"], "INVALID_ARGUMENT")
+        if before is not None:
+            self.assertEqual(before, dev.read(state_ids=["thermal.oven.setpoint_k"]))
+        self.assertEqual(dev.invoke(capability_id="power.set", arguments={"enabled": True}, request_id="f6_3")["status"], "succeeded")
+        r = dev.invoke(capability_id="thermal.set_temperature", arguments={"zone": "oven", "temperature_K": 353.15}, request_id="f6_4")
+        self.assertEqual(r["status"], "succeeded", r)
+        c = _gc8890b_test_json.loads(open(__import__("os").path.join(__import__("os").path.dirname(__file__), "..",
+                                     "assets/basic40_batch02/t3_analytical/agilent_gc8890b/asset.contract.json")).read())
+        self.assertIn("power.enabled", [x for p in c["capabilities"]["thermal.set_temperature"]["preconditions"] for x in p["state_ids"]])
+
+
+class GC8890BFixRoundHLoadReasons(_gc8890b_unittest.TestCase):
+    """chemlab fix (2026-10-27): sample.load / sample.unload refusals keep PRECONDITION_FAILED and name the failed condition
+    (lid, vial already in place, unknown or superseded sample id, nothing loaded); no private sample truth in the text."""
+    def test_refusals_name_the_cause(self):
+        dev = AgilentGC8890B("gc_h", scene_adapter=lambda instance, state: None)
+        dev.register_sample("vial_new", peaks=[(60.0, 4.0, 1e-10)], truth={"private_species": "PRIVATE_GC_MARKER"})
+        def call(cap, rid, **a):
+            return dev.invoke(capability_id=cap, arguments=a, request_id=rid)
+        def why(r):
+            self.assertEqual((r["status"], r["error"]["code"]), ("rejected", "PRECONDITION_FAILED"), r)
+            self.assertNotIn("PRIVATE", r["error"]["message"])
+            return r["error"]["message"]
+        self.assertIn("Open the oven lid", why(call("sample.load", "h1", sample_id="vial_new")))
+        self.assertEqual(call("lid.set_angle", "h2", angle_rad=1.9198621771937625)["status"], "succeeded")
+        self.assertIn("Unknown sample_id 'vial_old'", why(call("sample.load", "h3", sample_id="vial_old")))
+        self.assertIn("No vial is loaded", why(call("sample.unload", "h4")))
+        self.assertEqual(call("sample.load", "h5", sample_id="vial_new")["status"], "succeeded")
+        self.assertIn("already in the vial position", why(call("sample.load", "h6", sample_id="vial_new")))
+        self.assertGreaterEqual(tuple(int(x) for x in __import__("scripts.basic40_runtime_analytical", fromlist=["x"]).GC8890B_ASSET_VERSION.split(".")), (1, 6, 5))
+
+
 class TestAgilentGC8890BPublic(_gc8890b_unittest.TestCase):
     def setUp(self):
         self.calls = []
         self.device = AgilentGC8890B("gc_a", scene_adapter=lambda instance,state: self.calls.append((instance,state)))
-        self.device.register_sample("fixture", truth={"private_species":"PRIVATE_GC_MARKER", "mass_kg":1e-7})
+        # 1.6.4 (fix): explicit peaks = the synthetic test signal (register_sample without peaks is the FID checkout standard)
+        self.device.register_sample("fixture", peaks=[(60.0, 4.0, 1e-10), (125.0, 8.0, 6e-11), (220.0, 12.0, 8e-11)], truth={"private_species":"PRIVATE_GC_MARKER", "mass_kg":1e-7})
         self.device.register_principal("judge", visibility="evaluator")
         self.judge = self.device.session("judge")
         self.sequence = 0
@@ -668,7 +709,11 @@ class TestJascoFTIR4700Runtime(_ftir_test_unittest.TestCase):
 
     def call(self, capability, **arguments):
         self.counter += 1
-        return self.device.invoke(instance_id="ftir_a", capability_id=capability, arguments=arguments, request_id="ftir_test_" + str(self.counter))
+        response = self.device.invoke(instance_id="ftir_a", capability_id=capability, arguments=arguments, request_id="ftir_test_" + str(self.counter))
+        if capability in ("measure", "background.acquire") and response["status"] == "succeeded":
+            self.now += response["result"]["duration_s"]                      # round H: the scan takes its time; the test waits it out
+            self.device.host_update()                                           # (chemlab runs this clock hook after each step)
+        return response
 
     def ok(self, capability, **arguments):
         result = self.call(capability, **arguments)
@@ -879,6 +924,35 @@ class TestJascoFTIR4700Runtime(_ftir_test_unittest.TestCase):
         with self.assertRaises(ValueError):
             self.device.session("unregistered_evaluator")
 
+    def test_fix_round_h_scan_takes_lab_time(self):
+        # round H (2026-10-27): scans / (resolution x 2.0 mm/s) of lab time (manual Table 4.4 p.40); the result is published at the end
+        self.ready()
+        raw = lambda cap, rid, **a: self.device.invoke(instance_id="ftir_a", capability_id=cap, arguments=a, request_id=rid)
+        r = raw("measure", "h_1")
+        self.assertEqual(r["status"], "succeeded")
+        self.assertAlmostEqual(r["result"]["duration_s"], 16 / (400.0 * 0.002))           # 20 s at 4 cm-1, 16 scans
+        self.assertIsNotNone(r["result"]["spectrum"])                                       # the lab record of the scan just started
+        self.assertEqual((self.value("measurement.phase"), self.value("measurement.spectrum")), ("scanning_sample", None))
+        refused = raw("lid.set_angle", "h_2", angle_rad=JASCO_FTIR4700_LID_MAX_RAD)
+        self.assertEqual(refused["error"]["code"], "PRECONDITION_FAILED")
+        self.assertIn("scan is running (20.0 s left", refused["error"]["message"])
+        self.now += 19.0
+        self.assertEqual(self.value("measurement.phase"), "scanning_sample")
+        self.now += 1.0
+        self.assertEqual(self.value("measurement.phase"), "idle")
+        self.assertEqual(self.value("measurement.spectrum"), r["result"]["spectrum"])
+        self.assertEqual(self.value("measurement.count"), 1)
+        self.ok("method.configure", **self.method(resolution_m_inv=100.0, scan_count=32))   # 1 cm-1, 32 scans: 160 s
+        self.ok("lid.set_angle", angle_rad=JASCO_FTIR4700_LID_MAX_RAD)
+        self.ok("sample.unload")
+        self.ok("lid.set_angle", angle_rad=0.0)
+        r = raw("background.acquire", "h_3")
+        self.assertAlmostEqual(r["result"]["duration_s"], 160.0)
+        self.assertFalse(self.value("background.ready"))
+        self.ok("power.set", enabled=False)                                                  # switched off mid-scan: lost
+        self.now += 200.0
+        self.assertEqual((self.value("measurement.phase"), self.value("background.ready")), ("idle", False))
+
     def test_read_and_describe_are_time_pure_and_observations_are_defensive_copies(self):
         self.ready()
         measured = self.ok("measure")
@@ -886,7 +960,7 @@ class TestJascoFTIR4700Runtime(_ftir_test_unittest.TestCase):
         scene = _ftir_test_copy.deepcopy(self.scene_calls)
         for _ in range(3):
             response = self.device.read()
-            self.assertEqual(response["clock"]["time_s"], 17)
+            self.assertEqual(response["clock"]["time_s"], self.now)                # 17 s + the background and sample scans (round H)
             self.device.describe()
         measured["result"]["spectrum"]["absorbance"][0] = 999
         response["observations"]["measurement.spectrum"]["value"]["absorbance"][0] = 999
@@ -1686,6 +1760,15 @@ class TestAgilentHPLC1260Runtime(_hplc_test_unittest.TestCase):
         self.assertTrue(all(sid == sid.lower() for sid in metadata["state_slots"]))
         self.assertEqual(self.device.describe(asset_type_id=metadata["asset_type_id"])["asset_type_id"], metadata["asset_type_id"])
 
+    def test_fix_round_e_column_temperature_range_is_the_manual_s(self):
+        """chemlab fix (2026-10-26): the column temperature range is the G7116A thermostat's (specification compendium PDF
+        p.100, table 62: 10 C below ambient, minimum 4 C, to 85 C), not 0 K."""
+        schema = export_agilent_hplc1260_contract_metadata()["capabilities"]["chromatography.set_method"]["input_schema"]["properties"]["column_temperature_K"]
+        self.assertEqual((schema["minimum"], schema["maximum"]), (277.15, 358.15))
+        self.ok("power.set", enabled=True)
+        self.unchanged("chromatography.set_method", self.method(column_temperature_K=270.0))
+        self.ok("chromatography.set_method", **self.method(column_temperature_K=308.15))
+
 
 # CHEM-010 append-only runtime tests. The fixtures below are explicitly synthetic.
 import importlib.util as _epp_test_importlib
@@ -2095,7 +2178,7 @@ class TestEppendorf5910RiRuntime(_dr6000_test_unittest.TestCase):
         self.success("centrifuge.set_method", self.method(speed_rad_s=75))
         message = why("centrifuge.measure")
         self.assertIn("75.0 rad/s exceeds the operating speed limit of the fixed_angle rotor, 50.0 rad/s (477 rpm)", message)
-        self.assertEqual(self.metadata["asset_version"], "1.2.3")
+        self.assertGreaterEqual(tuple(int(x) for x in self.metadata["asset_version"].split(".")), (1, 2, 3))   # later fix rounds bump Z
 
 
 class TestEppendorf5910RiTerminalPrecision(_dr6000_test_unittest.TestCase):

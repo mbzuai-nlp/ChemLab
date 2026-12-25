@@ -581,3 +581,36 @@ class ZCoverage(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Round5A3poly(unittest.TestCase):
+    """1.0.1 (2026-10-28): host world templates (register_world_template) and provide_world_sample."""
+
+    def test_world_template_fractionates_and_stays_blind(self):
+        g = Rig()
+        g.h.register_world_template('world_peg', hydrodynamic_radius_m=3.0e-9, molar_mass_kg_mol=8.8, size_dispersion_ln=0.05,
+                                    response_class='peo', medium='aqueous', evidence='test')
+        with self.assertRaises(rt.ActionRejected):
+            g.h.register_world_template('bovine_serum_albumin', hydrodynamic_radius_m=3e-9, molar_mass_kg_mol=66., size_dispersion_ln=0.,
+                                        response_class='protein', medium='aqueous', evidence='x')
+        with self.assertRaises(rt.ActionRejected):
+            g.h.register_world_template('bad', hydrodynamic_radius_m=3e-9, molar_mass_kg_mol=8., size_dispersion_ln=0.,
+                                        response_class='nonsense', medium='aqueous', evidence='x')
+        g.h.provide_world_sample('vial_1', components={'world_peg': 2.0, 'peo_100k': 1.0})
+        g.ready(method(vc=2.0, elution_s=1500.0, end_vc=0.1, profile='linear'))
+        g.call(g.A, 'sample.load', sample_id='s1', volume_m3=20e-9, provided_id='vial_1')
+        g.run()
+        self.assertEqual(g.read('run.state'), 'completed')
+        fr = g.call(g.A, 'fractogram.read')
+        self.assertIsNone(fr['template_source']['records'])                 # blind: identities hidden from the agent
+        pk = [p for p in g.peaks(detector='dri') if p['regime'] == 'normal']
+        self.assertGreaterEqual(len(pk), 2)
+        ratio = pk[1]['rh_from_retention_m'] / pk[0]['rh_from_retention_m']   # nominal-thickness bias cancels in the ratio
+        self.assertAlmostEqual(ratio / (11.95 / 3.0), 1.0, delta=0.3)
+        self.assertLess(pk[0]['rh_from_retention_m'], pk[1]['rh_from_retention_m'])
+        L = g.ledger()
+        _balance(self, L)
+
+    def test_describe_reports_asset_version(self):
+        g = Rig()
+        self.assertEqual(g.A.describe(instance_id=g.inst)['asset_version'], rt.ASSET_VERSION)

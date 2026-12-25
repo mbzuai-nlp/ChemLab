@@ -965,5 +965,25 @@ class ZCoverage(unittest.TestCase):
             self.assertEqual(set(rt.TOUCH_CAPS) - PANEL_CALLS, set())       # every touch-screen function ran through the panel
 
 
+class FixRoundF(unittest.TestCase):
+    """fix (2026-10-26): the boot ends on the system test screen and its safety confirmation whether or not anybody looked at the
+    screen during the boot (manual 10.2; the panel engine resolves transitions until stable)."""
+    def test_boot_without_looking_still_asks_for_the_safety_confirmation(self):
+        blind = Rig(on=False)
+        ref = Rig(on=False)
+        for r in (blind, ref):
+            self.assertTrue(r.mains())
+        ref.step(rt.SOFTWARE_LOAD_S + 1.0)
+        self.assertEqual(ref.screen(), 'systemtest')
+        x, y, ww, hh = ref.w('st_confirm')['rect']
+        ref.step(rt.SYSTEM_TEST_S)
+        blind.step(rt.SOFTWARE_LOAD_S + 1.0)                                         # nobody looks during the boot and the test
+        blind.step(rt.SYSTEM_TEST_S)
+        for r in (blind, ref):
+            self.assertTrue(r.touch(x + ww // 2, y + hh // 2))                       # the confirm button is there in both
+            self.assertEqual((r.screen(), r.page()), ('gui', 'home'))
+        self.assertEqual(blind.frame()['ui']['vars']['safety_ok'], True)
+
+
 if __name__ == '__main__':
     unittest.main()

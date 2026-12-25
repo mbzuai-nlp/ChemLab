@@ -417,6 +417,47 @@ class GasFluidAdapter(ClassAdapter):
                 'json': {'state': self.sv(ctx, run) if run else None}}
 
     # ------------------------------------------------------------------ select
+    def table_gas(self, ctx, m, text):
+        """A gas name -> the id of the member's gas table (mapping "table": {"cap", "list", "id", "name", "ok"} read with a query
+        capability, "id_prefixes" tried in turn, e.g. nitrogen -> gas_nitrogen, air -> mix_air; a full id or the table's own name works
+        too).  Refused before anything is sent when the gas is not in the table (UNKNOWN_GAS, with the gases it has) or needs the lab's
+        approval (GAS_NOT_AVAILABLE)."""
+        t = m['table']
+        inst = self.instrument_id
+        r = ctx.call(t['cap'], dict(t.get('args') or {}), 'read the gas table', query=True)
+        if r.get('dry_run'):                                             # a dry run reads nothing: the name is checked when it runs
+            ctx.unchecked.append('gas %r in the gas table' % text)
+            norm = text.strip().lower().replace(' ', '_').replace('-', '_')
+            pre = m.get('id_prefix') or ''
+            return text.strip() if any(text.strip().startswith(x) for x in (m.get('id_prefixes') or [pre]) if x) else pre + norm
+        rows = (r.get('result') or {}).get(t.get('list', 'templates')) or []
+        ids = {row.get(t.get('id', 'id')): row for row in rows if isinstance(row, dict)}
+        norm = text.strip().lower().replace(' ', '_').replace('-', '_')
+        cands = [text.strip(), norm] + [pre + norm for pre in (m.get('id_prefixes') or [m.get('id_prefix', '')]) if pre]
+        hit = next((c for c in cands if c in ids), None)
+        if hit is None:
+            low = text.strip().lower()
+            named = [i for i, row in ids.items() if low in (str(row.get(t.get('name', 'name')) or '').lower(),
+                                                            str(row.get(t.get('name', 'name')) or '').lower().split(' (')[0])]
+            hit = named[0] if len(named) == 1 else None
+        okk = t.get('ok')
+        if hit is None:
+            usable = [i for i, row in ids.items() if not okk or row.get(okk)]
+            close = [i for i in usable if norm and norm in i][:4]
+            pure = [i.split('_', 1)[1] if i.startswith('gas_') else i for i in usable if i.startswith('gas_')]
+            mixes = sorted((i for i in usable if not i.startswith('gas_')), key=lambda i: (i != 'mix_air', usable.index(i)))
+            ctx.fail(invalid('UNKNOWN_GAS', '%s has no gas %r in its gas table.' % (inst, text),
+                             ('did you mean %s? ' % ' or '.join(close) if close else '') +
+                             'pure gases: %s; mixtures (by id): %s%s; all of them: `chemlab call %s template.list --json`.' % (
+                                 ', '.join(pure), ', '.join(mixes[:8]), ' and %d more' % (len(mixes) - 8) if len(mixes) > 8 else '', inst)))
+        if okk and not ids[hit].get(okk):
+            ctx.fail(refused('GAS_NOT_AVAILABLE', '%s has %s (%s) in its gas table, but the lab has not approved it for this controller.' % (
+                inst, hit, ids[hit].get(t.get('name', 'name'))),
+                'use one of the approved gases (`chemlab call %s template.list --json`, selectable_without_host_approval true), or ask the lab '
+                'operator to approve it.' % inst))
+        ctx.checks.append('gas %s in the gas table' % hit)
+        return hit
+
     def h_select(self, ctx, p):
         m = self.vmap('select')
         text = p.raw['GAS|POSITION'].strip()
@@ -441,6 +482,8 @@ class GasFluidAdapter(ClassAdapter):
                 ctx.fail(invalid('UNKNOWN_POSITION', '%s has no position %d (positions %s to %s).' % (self.instrument_id, val, lo, hi),
                                  'give a position from %s to %s.' % (lo, hi)))
             ctx.checks.append('position within %s..%s' % (lo, hi))
+        elif m.get('table'):
+            val = self.table_gas(ctx, m, text)
         else:
             enum = self.arg_enum(cap, arg)
             val = text
@@ -676,7 +719,13 @@ class GasFluidAdapter(ClassAdapter):
 
     # ------------------------------------------------------------------ refusals
     def explain_refusal(self, ctx, cap, args, response):
-        code = (response.get('error') or {}).get('code')
+        err = response.get('error') or {}
+        code = err.get('code')
+        msg = err.get('message') or ''
+        for prefix, m in (self.map.get('runtime_messages') or {}).items():     # the instrument named the cause: say it, with the member's fix
+            if response.get('status') == 'rejected' and msg.startswith(prefix):
+                return refused(m.get('code', code), '%s refused %s: %s' % (self.instrument_id, cap, msg),
+                               (m.get('fix') or '').format(inst=self.instrument_id) or None)
         if code == 'PRECONDITION_FAILED':
             ctx.refresh()
             p = self.slot('power')

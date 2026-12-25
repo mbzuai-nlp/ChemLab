@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast,copy,csv,hashlib,importlib.util,io,json,math
 from pathlib import Path
 import numpy as np
-ROOT=Path(__file__).resolve().parents[2];SLUG='leco_onh836';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-089';PROTOCOL_VERSION=ASSET_VERSION='1.0.0'
+ROOT=Path(__file__).resolve().parents[2];SLUG='leco_onh836';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-089';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.1'
 TEMPLATE_REL='assets/expansion_batch04/t3_analytical/leco_onh836/output_templates/library.json'
 ELEMENTS=['O','N','H'];M={'O':.015999,'N':.014007,'H':.001008,'C':.012011};RGAS=8.31446261815324
 LIMITS={'He':{'O':[5e-11,5e-5],'N':[5e-11,3e-5],'H':[1e-10,2.5e-6]},'Ar':{'O':[5e-11,5e-5],'N':[2e-10,3e-5],'H':[1e-10,2.5e-6]}}
@@ -131,7 +131,7 @@ def _chain(r,q,k,l,d):
  a=math.exp(-k*d);b=math.exp(-l*d);rn=r*a;qn=q*b+(r*k*d*b if abs(l-k)<1e-10 else r*k*(a-b)/(l-k));return rn,qn,max(0.,r+q-rn-qn)
 class LecoOnh836Runtime:
  def __init__(self,instance_id='onh_01',library=None):
-  self.instance_id=instance_id;self.library=copy.deepcopy(library) if library is not None else _library();self.templates=self.library.get('compounds',{});self._library_hash=hashlib.sha256(json.dumps(self.library,sort_keys=True,allow_nan=False).encode()).hexdigest();self.plant=None;self.method=copy.deepcopy(METHOD_EXAMPLE);self.time_s=0.;self.revision=0;self.powered=False;self.gas_enabled=False;self.coolant=False;self.temperature=298.15;self.actual_power=0.;self.q={k:0. for k in ['cover.lift_m','loading.position_m','sample_gate.position_m','furnace.opening_m']};self.targets=self.q.copy();self.phase='idle';self.stage='idle';self.elapsed_s=0.;self.warning='';self.crucible=False;self.sample=None;self.dropped=False;self.registered=zeros();self.held=zeros();self.remaining=zeros();self.background=zeros();self.transport=zeros();self.detected=zeros();self.returned=zeros();self.disposed=zeros();self.matrix_registered=self.matrix_remaining=self.matrix_returned=self.matrix_disposed=0.;self.carbon_registered=self.carbon=self.carbon_gas=self.carbon_disposed=0.;self.cuo=self.cuo_used=0.;self.co2_captured=self.water_captured=self.co2_bypass=self.water_bypass=self.unconverted_co=self.unconverted_h2=0.;self.dfc_supplied=self.dfc_deficit=0.;self.gas={'He':0.,'Ar':0.};self.gas_used={'He':0.,'Ar':0.};self.gases_produced={k:0. for k in ['CO_pre','CO2_pre','H2_pre','N2','CO2_post','H2O_post']};self.heating=self.cooling_heat=0.;self._records={};self._curves={};self._blanks={};self._selected=None;self._operation_counter=self._record_counter=0;self.operation_id=None;self._operation_records={};self._owners={};self._requests={};self._principals={'__public_agent__':'agent'};self.windows=[];self._last_window=None;self._result=None;self._stage_elapsed=0.;self._pending_dt=0.;self._pending=zeros();self._pending_gases={k:0. for k in ['co','co2_low','co2_high','h2o','n2']};self._window_start=0.;self._baseline=zeros();self._baseline_integral=zeros();self._baseline_dt=0.;self._integrals=zeros();self._quality=[];self._run_key='';self._run_kind='blank';self._run_curve=None;self._run_standard=None;self._run_mass=0.;self._current_crucible_used=False
+  self.instance_id=instance_id;self.library=copy.deepcopy(library) if library is not None else _library();self.templates=self.library.get('compounds',{});self._library_hash=hashlib.sha256(json.dumps(self.library,sort_keys=True,allow_nan=False).encode()).hexdigest();self.plant=None;self.method=copy.deepcopy(METHOD_EXAMPLE);self.time_s=0.;self.revision=0;self.powered=False;self.gas_enabled=False;self.coolant=False;self.temperature=298.15;self.actual_power=0.;self.q={k:0. for k in ['cover.lift_m','loading.position_m','sample_gate.position_m','furnace.opening_m']};self.targets=self.q.copy();self.phase='idle';self.stage='idle';self.elapsed_s=0.;self.warning='';self.crucible=False;self.sample=None;self.dropped=False;self.registered=zeros();self.held=zeros();self.remaining=zeros();self.background=zeros();self.transport=zeros();self.detected=zeros();self.returned=zeros();self.disposed=zeros();self.matrix_registered=self.matrix_remaining=self.matrix_returned=self.matrix_disposed=0.;self.carbon_registered=self.carbon=self.carbon_gas=self.carbon_disposed=0.;self.cuo=self.cuo_used=0.;self.co2_captured=self.water_captured=self.co2_bypass=self.water_bypass=self.unconverted_co=self.unconverted_h2=0.;self.dfc_supplied=self.dfc_deficit=0.;self.gas={'He':0.,'Ar':0.};self.gas_used={'He':0.,'Ar':0.};self.gases_produced={k:0. for k in ['CO_pre','CO2_pre','H2_pre','N2','CO2_post','H2O_post']};self.heating=self.cooling_heat=0.;self._records={};self._curves={};self._blanks={};self._selected=None;self._operation_counter=self._record_counter=0;self.operation_id=None;self._operation_records={};self._host_templates={};self._owners={};self._requests={};self._principals={'__public_agent__':'agent'};self.windows=[];self._last_window=None;self._result=None;self._stage_elapsed=0.;self._pending_dt=0.;self._pending=zeros();self._pending_gases={k:0. for k in ['co','co2_low','co2_high','h2o','n2']};self._window_start=0.;self._baseline=zeros();self._baseline_integral=zeros();self._baseline_dt=0.;self._integrals=zeros();self._quality=[];self._run_key='';self._run_kind='blank';self._run_curve=None;self._run_standard=None;self._run_mass=0.;self._current_crucible_used=False
  def register_principal(self,principal_id,visibility):
   if not isinstance(principal_id,str) or not principal_id or visibility not in ['agent','debug','evaluator']:raise ActionRejected('INVALID_ARGUMENT')
   if principal_id in self._principals and self._principals[principal_id]!=visibility:raise ActionRejected('REQUEST_CONFLICT')
@@ -172,8 +172,19 @@ class LecoOnh836Runtime:
    lib=self.library;rs=snap.pop('_rng_state');self.__dict__.clear();self.__dict__.update(snap);self.library=lib;self.templates=lib.get('compounds',{})
    if rs is not None:self._rng=np.random.default_rng();self._rng.bit_generator.state=rs
    raise
+ def register_template_sample(self,*,template_id,element_mass_fractions,evidence,name='host-registered sample'):
+  """1.0.1 trusted host method (not a capability; material world): book the O, N, H mass fractions (kg/kg, as received) of a
+  solid the lab weighed into a capsule under template_id for sample.load (declared_elements = the elements given, absent ones 0).  Host
+  samples are the lab's truth: template.read does not show them and they are not calibration references."""
+  if not isinstance(template_id,str) or not template_id or not isinstance(evidence,str) or not evidence.strip() or not isinstance(name,str) or not isinstance(element_mass_fractions,dict):raise ActionRejected('INVALID_ARGUMENT')
+  if set(element_mass_fractions)-set(ELEMENTS):raise ActionRejected('INVALID_ARGUMENT')
+  f={e:float(element_mass_fractions.get(e,0.)) for e in ELEMENTS}
+  if any(not math.isfinite(v) or not 0<=v<=1 for v in f.values()) or sum(f.values())>1+1e-12:raise ActionRejected('INVALID_REFERENCE')
+  if template_id in self.templates:raise ActionRejected('REQUEST_CONFLICT')
+  self._host_templates[template_id]=dict(template_id=template_id,name=name,input_form='solid',physical_input_eligible=True,element_mass_fractions=f,calibration_eligible_elements=[],conditions={'mass_basis':'as_received'},host_registered=True,evidence='host_registered: '+evidence.strip())
+  return {'registered':True,'template_id':template_id}
  def _reference(self,i):
-  r=self.templates.get(i)
+  r=self._host_templates.get(i) or self.templates.get(i)
   if r is None:raise ActionRejected('UNKNOWN_TEMPLATE')
   if not r.get('physical_input_eligible') or r.get('input_form')!='solid':raise ActionRejected('REFERENCE_QUERY_ONLY')
   return r
@@ -297,7 +308,7 @@ class LecoOnh836Runtime:
    for x in self._result['windows']:w.writerow([x['start_s'],x['end_s'],x['stage'],x['complete'],*[x['raw_relative'][e] for e in ELEMENTS],*[x['corrected_relative'][e] for e in ELEMENTS]])
    return dict(media_type='text/csv',data=f.getvalue(),evidence='actual complete or partial windows, units in headers; source reference values are not detector counts')
   if k=='template.read':
-   if a['template_id'] not in self.templates:raise ActionRejected('UNKNOWN_TEMPLATE')
+   if a['template_id'] not in self.templates:raise ActionRejected('UNKNOWN_TEMPLATE')       # 1.0.1: host samples stay private
    return dict(template_id=a['template_id'],record_json=json.dumps(self.templates[a['template_id']],sort_keys=True),evidence='source literature/certificate values; no real release trace invented')
   if k=='product.read':return self._ledger()
   raise ActionRejected('UNKNOWN_CAPABILITY')

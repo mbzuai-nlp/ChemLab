@@ -63,11 +63,13 @@ class TestJ1500(unittest.TestCase):
  def test_bandpass_edge_rejected_not_extrapolated(self):
   h=ready(kind='blank',method={'start_m':239e-9,'stop_m':199e-9,'bandwidth_m':2e-9});self.unchanged_reject(h,'acquisition.start',kind='blank')
  def test_purge_threshold_mapping(self):
-  h=ready();self.assertAlmostEqual(h._minimum_flow(186e-9),2e-3/60);self.assertAlmostEqual(h._minimum_flow(185e-9),5e-3/60);self.assertAlmostEqual(h._minimum_flow(180e-9),15e-3/60);self.assertGreater(h._minimum_flow(175e-9),15e-3/60)
-  with self.assertRaises(ActionRejected):h._minimum_flow(170e-9)
+  # 1.0.2 (fix, G6): Spectra Manager manual p.7 table - 'up to 185 nm 2 L/min, up to 180 nm 5, up to 175 nm 15, less than 175 more than 15'
+  h=ready();self.assertAlmostEqual(h._minimum_flow(186e-9),2e-3/60);self.assertAlmostEqual(h._minimum_flow(185e-9),2e-3/60);self.assertAlmostEqual(h._minimum_flow(184e-9),5e-3/60)
+  self.assertAlmostEqual(h._minimum_flow(180e-9),5e-3/60);self.assertAlmostEqual(h._minimum_flow(179e-9),15e-3/60);self.assertAlmostEqual(h._minimum_flow(175e-9),15e-3/60);self.assertGreater(h._minimum_flow(174e-9),15e-3/60)
+  with self.assertRaises(ActionRejected):h._minimum_flow(169e-9)
  def test_low_wavelength_requires_more_gas(self):
-  h=ready(kind='blank',method={'start_m':226e-9,'stop_m':186e-9})
-  h.invoke('method.configure',**dict(METHOD_EXAMPLE,start_m=225e-9,stop_m=185e-9))
+  h=ready(kind='blank',method={'start_m':226e-9,'stop_m':185e-9})                 # down to 185 nm: 2 L/min is enough (manual p.7)
+  h.invoke('method.configure',**dict(METHOD_EXAMPLE,start_m=225e-9,stop_m=184e-9))
   self.unchanged_reject(h,'acquisition.start',kind='blank');h.invoke('purge.set',flow_std_m3_s=5e-3/60);h.invoke('acquisition.start',kind='blank')
  def test_blank_required(self):
   h=ready(kind='blank');h.invoke('lid.set',opened=True);h.invoke('sample.unload',recipient_id='r');h.invoke('solution.register',**SAMPLE_EXAMPLE);h.invoke('sample.load',sample_id='sample_01');h.invoke('lid.set',opened=False);h.step(120);self.unchanged_reject(h,'acquisition.start',kind='sample')
@@ -180,5 +182,36 @@ class FixRoundB(unittest.TestCase):
   caps=export_jasco_j1500_contract_metadata()['capabilities']
   self.assertIn('175–240 nm',caps['method.configure']['function_zh']);self.assertIn('TEMPLATE_RANGE',caps['method.configure']['function_zh'])
   self.assertIn('TEMPLATE_RANGE',[e['code'] for e in caps['acquisition.start']['errors']])
+class WorldSolutionR5(unittest.TestCase):
+ """material world (2026-10-28): trusted-host register_world_solution with the shared library's camphor-10-sulfonate records."""
+ LIB=json.load(open('assets/reactions/spectral_library/cd_small_molecules.json'))['records']
+ def comp(self,rec,c):
+  r=self.LIB[rec];return dict(record=rec,wavelength_m=r['wavelength_m'],delta_epsilon_m2_mol=r['delta_epsilon_m2_mol'],mean_epsilon_m2_mol=r['mean_epsilon_m2_mol'],concentration_mol_m3=c)
+ def scan(self,comps,start=350e-9,stop=250e-9):
+  h=JascoJ1500Runtime();h.invoke('plant.configure',**FAST_PLANT);h.register_world_solution('b',[],'water',.01,3e-6);h.invoke('sample.load',sample_id='b')
+  h.invoke('method.configure',**dict(METHOD_EXAMPLE,start_m=start,stop_m=stop,interval_m=1e-9,bandwidth_m=1e-9,integration_s=1.,scan_mode='step'))
+  h.invoke('purge.set',flow_std_m3_s=2e-3/60);h.invoke('lid.set',opened=False);h.invoke('power.set',enabled=True);h.invoke('lamp.set',enabled=True);h.step(10)
+  h.invoke('acquisition.start',kind='blank');h.step(400);self.assertEqual(h.phase,'succeeded')
+  h.invoke('lid.set',opened=True);h.invoke('sample.unload',recipient_id='r');h.register_world_solution('s',comps,'water',.01,3e-6);h.invoke('sample.load',sample_id='s');h.invoke('lid.set',opened=False);h.step(400)
+  h.invoke('acquisition.start',kind='sample');h.step(400);self.assertEqual(h.phase,'succeeded')
+  return {round(p['wavelength_m']*1e9):p['ellipticity_rad']/MDEG for p in h.invoke('spectrum.read')['points']}
+ def test_manual_cd_scale_check_passes(self):
+  # hardware manual 4.3 p.34: 0.06 % (w/v) ammonium d-10-camphorsulfonate, 10 mm cell, 190.4 +/- 2 mdeg at 291.0 nm
+  cd=self.scan([self.comp('camphorsulfonate_1s',.6/249.33*1e3)]);peak=max(cd,key=cd.get)
+  self.assertAlmostEqual(cd[291],190.4,delta=2.);self.assertIn(peak,(290,291,292))
+ def test_enantiomers_and_ee(self):
+  c=.6/249.33*1e3;pure=self.scan([self.comp('camphorsulfonate_1s',c)],300e-9,280e-9)[291]
+  mirror=self.scan([self.comp('camphorsulfonate_1r',c)],300e-9,280e-9)[291]
+  half=self.scan([self.comp('camphorsulfonate_1s',.75*c),self.comp('camphorsulfonate_1r',.25*c)],300e-9,280e-9)[291]
+  self.assertAlmostEqual(mirror,-pure,delta=.05);self.assertAlmostEqual(half,.5*pure,delta=.05)
+ def test_no_data_below_the_record(self):
+  with self.assertRaisesRegex(ActionRejected,'TEMPLATE_RANGE'):self.scan([self.comp('camphorsulfonate_1s',2.)],260e-9,240e-9)
+ def test_plastic_cell_is_opaque_below_its_window(self):
+  h=JascoJ1500Runtime();h.invoke('plant.configure',**FAST_PLANT);h.register_world_solution('b',[],'water',.01,3e-6,cell_window_m=[340e-9,900e-9]);h.invoke('sample.load',sample_id='b')
+  h.invoke('method.configure',**dict(METHOD_EXAMPLE,start_m=300e-9,stop_m=280e-9,interval_m=1e-9,bandwidth_m=1e-9,integration_s=1.,scan_mode='step'))
+  h.invoke('purge.set',flow_std_m3_s=2e-3/60);h.invoke('lid.set',opened=False);h.invoke('power.set',enabled=True);h.invoke('lamp.set',enabled=True);h.step(200)
+  h.invoke('acquisition.start',kind='blank');h.step(100);self.assertEqual((h.phase,h.warning),('failed','DETECTOR_SATURATED'))
+ def test_version(self):
+  self.assertEqual(JascoJ1500Runtime().describe()['asset_version'],'1.0.3')
 if __name__=='__main__':unittest.main()
 

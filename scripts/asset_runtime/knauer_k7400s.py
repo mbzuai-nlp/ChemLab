@@ -4,7 +4,7 @@ the four arrows and the power switch; behind them the device settings (data outp
 log, the cooling cavity temperature, the CALIBRATE fields (----, %%%% relative mode, 50-2000 mOsmol) and the CALIBRATE-T pre-calibration (head offset)."""
 from pathlib import Path
 import copy,math,json,importlib.util,datetime,hashlib,os,tempfile,weakref
-PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.1.2';SLUG='knauer_k7400s';CATALOG_ID='CHEM-106';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.1.4';SLUG='knauer_k7400s';CATALOG_ID='CHEM-106';ASSET_TYPE_ID='instrument.'+SLUG
 ROOT=Path(__file__).resolve().parents[2];TEMPLATE_REL='assets/expansion_batch04/t4_measure/'+SLUG+'/osmotic_library.json'
 class ActionRejected(ValueError):pass
 def number(unit='1',lo=None,hi=None):
@@ -159,7 +159,7 @@ class KnauerK7400sRuntime:
  def _foreign_run(self):
   """An agent may not stop (Start/Stop key, acquisition.stop) another agent's running measurement; the same check for the direct call and the
   panel key, because both run with the session caller in _caller.  The power switch (power.set models it) cuts the power: never refused, the
-  run ends as on a power loss (1.1.2, lead rule 10-19)."""
+  run ends as on a power loss (1.1.2, rule 10-19)."""
   c=self._caller;o=self._owners.get(self.operation_id)
   return self.phase=='running' and c is not None and self._principals.get(c)=='agent' and o is not None and o!=c
  def _invoke(self,k,a):
@@ -179,12 +179,12 @@ class KnauerK7400sRuntime:
    if self.phase!='running':raise ActionRejected('NOT_RUNNING')
    if self._foreign_run():raise ActionRejected('ACCESS_DENIED')
    self.phase='cancelled';self.stage='thawing';self.records[self.operation_id]=self._result();return {'phase':self.phase}
-  if k=='head.position':   # a hand action (1.1.2 sweep, lead 10-19): never refused during a run or with a frozen sample (the tube stays on the head); out of the cooling cavity the sample is no longer cooled (_tick)
+  if k=='head.position':   # a hand action (1.1.2 sweep, 10-19): never refused during a run or with a frozen sample (the tube stays on the head); out of the cooling cavity the sample is no longer cooled (_tick)
    self.pose=a['position'];self.q={'measuring':[0.,0.],'raised':[0.,.06],'parked':[.12,.04]}[self.pose];return a
   if self.phase=='running':raise ActionRejected('BUSY')
   if k in PANEL_DEVICE:return getattr(self,'_cmd_'+k.replace('.','_'))(**a)
   if k=='method.configure':
-   if self.sample:raise ActionRejected('UNLOAD_REQUIRED')
+   if self.sample and (not self.method or a['sample_volume_m3']!=self.method['sample_volume_m3']):raise ActionRejected('UNLOAD_REQUIRED')   # 1.1.3: only a head-volume change needs the empty head; the COOL values (freeze, cooling limit) can be edited with a tube on the head (manual p.17 screen 7 has no such rule)
    if a['freeze_k']<a['cooling_limit_k'] or any(abs((a[k]-TF)*2-round((a[k]-TF)*2))>1e-8 for k in ['freeze_k','cooling_limit_k']) or abs(a['sample_interval_s']/DT-round(a['sample_interval_s']/DT))>1e-8:raise ActionRejected('METHOD_GRID')
    if not self.method or any(a[k]!=self.method[k] for k in ['sample_volume_m3','freeze_k','cooling_limit_k']):self.calibration=[];self.cal_owner={2:None,3:None};self.cal_relative=None
    self.method=copy.deepcopy(a);return dict(configured=True,calibration_valid=self.calibrated())

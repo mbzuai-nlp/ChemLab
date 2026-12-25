@@ -168,10 +168,28 @@ def build_head_container() -> LabwareAsset:
     inner = [(R - t, H), (R - t, t + 0.002), (R - t - 0.002, t), (0.0, t)]
     cup = revolve(outer + inner, sections=48)
     col = [Prim("cylinder", [R - 0.001, t], [0, 0, t / 2])] + ring_boxes(R, 0.002, R, H, 0.002, 16)
-    a.add(Link("body", "存放容器", "竖直容纳一个加样头（出粉口朝下）", "PP 开口杯（盖在默认实验室里取下，便于机器人取放）",
-               visual=[(cup, PP_NATURAL)], collision=col, mass_kg=abs(cup.volume) * 900.0, mass_evidence="assumption",
-               mass_note_zh="建模体积 × PP 900 kg/m3", material="pp", geometry_evidence="assumption"))
     head_y = 0.0195                       # head origin offset so that the inclined bottle is centred in the cup
+    # layout-3 (11-07: row 454): a cradle in the cup that holds the head upright by its outlet body (QH016 collision: outlet tip r 4 mm
+    # z 0-10 mm, outlet body r 10 mm z 10-40 mm; the bottle's mass is off-axis, so a head standing on its 8 mm tip in a plain cup tips ~14 deg
+    # onto the rim - Isaac layout-3 hb4).  ASSUMPTION: the real container's interior is not documented (manual p.27 / p.94 say only 'plastic
+    # container'); the slot note (head upright, top ~50 mm out of the cup) needs such a support.  A socket ring around the outlet body
+    # (inner r 10.5 mm, outer r 14 mm, up to 31 mm) on a base ring under the body's shoulder (top 11.5 mm = the body's underside with the
+    # head origin on the cup floor; 5 mm hole for the tip).
+    CR_IN, CR_OUT, CR_TOP, CR_BASE, CR_HOLE, CR_N = 0.0105, 0.014, 0.031, t + 0.010, 0.005, 16
+    cradle = []
+    for k in range(CR_N):
+        ang = 2 * math.pi * k / CR_N
+        c, s_ = math.cos(ang), math.sin(ang)
+        rw = (CR_IN + CR_OUT) / 2
+        cradle.append(Prim("box", [CR_OUT - CR_IN, 2 * math.pi * CR_OUT / CR_N * 1.1, CR_TOP - t], [rw * c, head_y + rw * s_, (CR_TOP + t) / 2], [0.0, 0.0, ang]))
+        rb = (CR_HOLE + CR_IN) / 2
+        cradle.append(Prim("box", [CR_IN - CR_HOLE, 2 * math.pi * CR_IN / CR_N * 1.1, CR_BASE - t], [rb * c, head_y + rb * s_, (CR_BASE + t) / 2], [0.0, 0.0, ang]))
+    cr_vis = revolve([(CR_HOLE, t), (CR_OUT, t), (CR_OUT, CR_TOP), (CR_IN, CR_TOP), (CR_IN, CR_BASE), (CR_HOLE, CR_BASE)], sections=40)
+    cr_vis.apply_translation([0.0, head_y, 0.0])
+    a.add(Link("body", "存放容器", "竖直容纳一个加样头（出粉口朝下）", "PP 开口杯 + 杯内托座（托座为假设，见 limitations）（盖在默认实验室里取下，便于机器人取放）",
+               visual=[(cup, PP_NATURAL), (cr_vis, PP_NATURAL, {"name": "cradle"})], collision=col + cradle,
+               mass_kg=(abs(cup.volume) + abs(cr_vis.volume)) * 900.0, mass_evidence="assumption",
+               mass_note_zh="建模体积（杯 + 托座）× PP 900 kg/m3", material="pp", geometry_evidence="assumption"))
     a.ports = [{"name": "head", "kind": "holder", "part": "body", "position_m": [0.0, head_y, t], "insert_axis": [0.0, 0.0, -1.0], "capture_m": 0.01,
                 "radius_m": 0.03, "moves_with": "body", "fits": ["quantos_powder_head"],
                 "note_zh": "加样头原点（出粉口下端）放到杯底这里；头上部约 50 mm 露出杯口供俯抓"}]
@@ -179,11 +197,15 @@ def build_head_container() -> LabwareAsset:
     fr["head_seat"] = frame([0.0, head_y, t], "base_link", rot=[0, 0, 0, 1], note_zh="加样头在杯中的位置（头坐标原点）")
     a.labware = {"type_id": a.asset_type_id, "family": "head_container", "labware_class": "quantos_head_container", "fits": ["bottle", "jar"],
                  "maker": "METTLER TOLEDO (supplied with each dosing head)", "model": "Plastic container delivered with Quantos dosing heads (manual p.27, p.94)",
-                 "catalogue_no": None, "frames": fr, "empty_mass_kg": round(abs(cup.volume) * 900.0, 5), "franka_grasp_ok": True, "stands_upright": True,
+                 "catalogue_no": None, "frames": fr, "empty_mass_kg": round((abs(cup.volume) + abs(cr_vis.volume)) * 900.0, 5), "franka_grasp_ok": True, "stands_upright": True,
                  "holds": "labware.mt_quantos_qh016_bnmw", "storage_place_zh": "台面阶梯架 bench_shelf（T2 后层），每杯一个加样头"}
     a.prop("body", "size_m", [2 * R, H], "m", "外径 × 高（假设：厂家未公布）", "assumption", ["quantos_assumption"])
+    a.prop("body", "head_cradle_m", {"inner_r": CR_IN, "outer_r": CR_OUT, "top_z": CR_TOP, "base_top_z": CR_BASE, "hole_r": CR_HOLE, "centre_y": head_y}, "m",
+           "杯内托座（假设：实物内部结构未公布；让加样头靠出粉体直立，如槽位说明所需）", "assumption", ["quantos_assumption"])
     a.limitations_zh = ["容器为 Mettler 随头附带的实物（手册 p.27/p.94），尺寸未公布：Ø70×60 mm 为按加样头外形取的假设。",
-                        "实际容器带盖；默认实验室里盖已取下（机器人直接取头），吸湿粉末长期存放仍应盖好或放干燥柜。"]
+                        "实际容器带盖；默认实验室里盖已取下（机器人直接取头），吸湿粉末长期存放仍应盖好或放干燥柜。",
+                        "杯内托座为假设（layout-3，11-07）：实物容器内部结构未公布；没有托座时加样头只靠 8 mm 出粉尖站立、粉瓶偏心，会倾倒约 14° 靠在杯沿上（Isaac）。"
+                        "托座按加样头出粉体（r 10 mm）取内径 21 mm、外径 28 mm、高 31 mm，底环顶面 11.5 mm 托住出粉体肩部。"]
     return a
 
 

@@ -1,0 +1,13 @@
+--- a/verl/trainer/ppo/v1/agent_loop_tq.py
++++ b/verl/trainer/ppo/v1/agent_loop_tq.py
+@@ -221,6 +221,10 @@
+                     "min_global_steps": field["extra_fields"].get("min_global_steps"),
+                     # max_global_steps: end generation model weights version of this trajectory
+                     "max_global_steps": field["extra_fields"].get("max_global_steps"),
++                    # ChemLab (training/patches/verl_tq_level_tag.patch): the task level of the row, for the sampler's
++                    # fixed L4 / other group counts per step
++                    "chemlab_level": int(((kwargs.get("extra_info") or {}).get("level") or 0)
++                                         if isinstance(kwargs.get("extra_info"), dict) else 0),
+                 }
+             )
+ 

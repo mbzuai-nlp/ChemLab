@@ -1430,7 +1430,7 @@ def _dp5_test_fix_round_b_refusals_name_the_cause(self):
     self.assertIn('loaded rack has 24 positions; rack_format 96', why('configuration.set', rack_format=96, identity_matching=True, export_format='csv'))
     self.ok('scene.set_rack_lift', lift_m=0.05)
     self.assertIn('not seated', why('acquisition.start'))
-    self.assertEqual(_dp5_metadata()['asset_version'], '1.0.2')
+    self.assertEqual(_dp5_metadata()['asset_version'], '1.0.4')   # 1.0.4 (2026-11-02): tubes_96 hidden occupant link; 1.0.3 (2026-11-02): scene collision primitives
 
 
 TestZiathDP5Runtime.test_fix_round_b_refusals_name_the_cause = _dp5_test_fix_round_b_refusals_name_the_cause
@@ -3585,3 +3585,15 @@ def _ahs_test_slot_ids_equal_contract(self):
 TestAlicatMCRuntime.test_slot_ids_equal_contract = _amc_test_slot_ids_equal_contract
 TestAzentaHeatSealerRuntime.test_slot_ids_equal_contract = _ahs_test_slot_ids_equal_contract
 # END 2026-10-22 SLOT-ID FIX REGRESSION
+
+
+import sys as _sys_r4
+from pathlib import Path as _Path_r4
+_sys_r4.path.insert(0, str(_Path_r4(__file__).resolve().parent))
+from mass_budget_r4_check import mass_budget_case
+class PreciseFlexMassBudgetR4(mass_budget_case('assets/basic40_batch02/t5_automation/preciseflex_400','outputs/basic40_batch02/t5_automation/preciseflex_400',documented_kg=20.0)):
+ pass   # geometry (2026-10-27): PreciseFlex 400 link inertials from the documented 20 kg (manual p.86)
+
+
+class QuantosMassBudgetR4(mass_budget_case('assets/basic40_batch02/t5_automation/mt_quantos_q2','outputs/basic40_batch02/t5_automation/mt_quantos_q2',documented_kg=15.5)):
+ pass   # geometry (2026-10-27): Quantos link inertials from the documented 15.5 kg without terminal (operating instructions p.103) + terminal / head / vial

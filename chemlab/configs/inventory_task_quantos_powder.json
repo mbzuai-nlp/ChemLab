@@ -442,6 +442,116 @@
    "slots": 4
   },
   {
+   "id": "glassware_cabinet",
+   "type": "cabinet of clean, dry glassware and plasticware",
+   "storage_class": "general",
+   "positions": [
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6",
+    "G7",
+    "G8",
+    "G9",
+    "G10",
+    "G11",
+    "G12",
+    "G13",
+    "G14",
+    "G15",
+    "G16",
+    "G17",
+    "G18",
+    "G19",
+    "G20",
+    "G21",
+    "G22",
+    "G23",
+    "G24",
+    "G25",
+    "G26",
+    "G27",
+    "G28",
+    "G29",
+    "G30",
+    "G31",
+    "G32",
+    "G33",
+    "G34",
+    "G35",
+    "G36",
+    "G37",
+    "G38",
+    "G39",
+    "G40",
+    "G41",
+    "G42",
+    "G43",
+    "G44",
+    "G45",
+    "G46",
+    "G47",
+    "G48",
+    "G49",
+    "G50",
+    "G51",
+    "G52",
+    "G53",
+    "G54",
+    "G55",
+    "G56",
+    "G57",
+    "G58",
+    "G59",
+    "G60",
+    "G61",
+    "G62",
+    "G63",
+    "G64",
+    "G65",
+    "G66",
+    "G67",
+    "G68",
+    "G69",
+    "G70",
+    "G71",
+    "G72",
+    "G73",
+    "G74",
+    "G75",
+    "G76",
+    "G77",
+    "G78",
+    "G79",
+    "G80",
+    "G81",
+    "G82",
+    "G83",
+    "G84",
+    "G85",
+    "G86",
+    "G87",
+    "G88",
+    "G89",
+    "G90",
+    "G91",
+    "G92",
+    "G93",
+    "G94",
+    "G95",
+    "G96",
+    "G97",
+    "G98",
+    "G99",
+    "G100"
+   ],
+   "furniture": "furniture.dutscher_clearline_371182",
+   "reach": "room",
+   "slots": 100
+  },
+  {
    "id": "instrument",
    "type": "inside an instrument (position named per instrument)",
    "storage_class": "general",
@@ -455,9 +565,12 @@
   "labware.azenta_seal_roll_4ti0520": "",
   "labware.biorad_hardshell_pcr_plate_96": "",
   "labware.biorad_tgx_gel_4_20_10well": "",
+  "labware.biotage_fsrd_0445_0010": "",
   "labware.brand_ps_macro_cuvette_759005": "",
+  "labware.chromatographydirect_tt_b_13100": "",
   "labware.corning_96_wellplate_360ul_flat": "",
   "labware.cytiva_series_s_sensor_chip_cm5": "",
+  "labware.duran_expansion_adapter_286548201": "",
   "labware.duran_gl45_1000ml_clear": "",
   "labware.duran_gl45_100ml_amber": "",
   "labware.duran_gl45_500ml_clear": "",
@@ -1616,7 +1729,7 @@
    ],
    "location": {
     "place": "flammables_cabinet",
-    "position": "S2-03"
+    "position": "S1-06"
    },
    "storage_class": "flammable",
    "for": [
@@ -2318,7 +2431,7 @@
    ],
    "location": {
     "place": "flammables_cabinet",
-    "position": "S1-06"
+    "position": "S2-03"
    },
    "storage_class": "flammable",
    "for": [],
@@ -3158,6 +3271,157 @@
    "provisional_type": "roll_heat_seal_film",
    "type_status": "exact",
    "type_note": "mesh reused from the a4S asset's film_roll part"
+  },
+  {
+   "id": "cons_sfar_10g_1",
+   "type": "labware.biotage_fsrd_0445_0010",
+   "contents": [
+    {
+     "substance": "silica",
+     "amount": {
+      "value": 10.0,
+      "unit": "g"
+     },
+     "grade": "the packed bed of a Biotage Sfär Silica D Duo 10 g flash column, 60 um spherical silica"
+    }
+   ],
+   "location": {
+    "place": "consumables_cabinet",
+    "position": "S3-02"
+   },
+   "storage_class": "general",
+   "for": [
+    "biotage_selekt"
+   ],
+   "source": "Biotage Sfär columns brochure PPS497.V.2 p.16-17 (FSRD-0445-0010: Silica D Duo, 10 g silica, 60 um, CV 15 mL, 17 bar) and p.18 (pack of 20): a new column out of the lab's opened box",
+   "product": {
+    "maker": "Biotage",
+    "catalogue_number": "FSRD-0445-0010",
+    "pack": "20 columns",
+    "name": "Biotage Sfär Silica D - Duo 60 um 10 g",
+    "url": "https://www.biotage.com/hubfs/bynder/Document/PPS497.V.2-biotage-sfar-columns-brochure.pdf"
+   },
+   "description": "new, dry Biotage Sfär Silica D Duo 60 um 10 g flash column (Duo top on)"
+  },
+  {
+   "id": "cons_sfar_10g_2",
+   "type": "labware.biotage_fsrd_0445_0010",
+   "contents": [
+    {
+     "substance": "silica",
+     "amount": {
+      "value": 10.0,
+      "unit": "g"
+     },
+     "grade": "the packed bed of a Biotage Sfär Silica D Duo 10 g flash column, 60 um spherical silica"
+    }
+   ],
+   "location": {
+    "place": "consumables_cabinet",
+    "position": "S3-03"
+   },
+   "storage_class": "general",
+   "for": [
+    "biotage_selekt"
+   ],
+   "source": "Biotage Sfär columns brochure PPS497.V.2 p.16-17 (FSRD-0445-0010: Silica D Duo, 10 g silica, 60 um, CV 15 mL, 17 bar) and p.18 (pack of 20): a new column out of the lab's opened box",
+   "product": {
+    "maker": "Biotage",
+    "catalogue_number": "FSRD-0445-0010",
+    "pack": "20 columns",
+    "name": "Biotage Sfär Silica D - Duo 60 um 10 g",
+    "url": "https://www.biotage.com/hubfs/bynder/Document/PPS497.V.2-biotage-sfar-columns-brochure.pdf"
+   },
+   "description": "new, dry Biotage Sfär Silica D Duo 60 um 10 g flash column (Duo top on)"
+  },
+  {
+   "id": "cons_tubes_13x100",
+   "type": "labware.chromatographydirect_tt_b_13100",
+   "contents": [],
+   "location": {
+    "place": "consumables_cabinet",
+    "position": "S3-04"
+   },
+   "storage_class": "general",
+   "for": [
+    "biotage_selekt"
+   ],
+   "source": "Chromatography Direct TT-B-13100, pack of 1000 (product page: Unit/Measure PK/1000); the Selekt's three 13 x 100 mm racks (48 positions each, Selekt manual p.1; 144 fractions, PPS494 p.1) are filled from this pack at the start of the day: 1000 - 144 = 856 tubes left",
+   "count": 856,
+   "product": {
+    "maker": "Chromatography Direct",
+    "catalogue_number": "TT-B-13100",
+    "pack": "1000 tubes",
+    "name": "Test tube 10 ml, 13 mm x 100 mm, borosilicate glass 5.1",
+    "url": "https://www.chromatographydirect.com/product/test-tube-10ml-13mm-x-100mm-5063"
+   },
+   "description": "pack of 13 x 100 mm borosilicate test tubes, the Selekt's fraction tubes"
+  },
+  {
+   "id": "celite_545_jar",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "celite_545",
+     "amount": {
+      "value": 120.0,
+      "unit": "g"
+     },
+     "grade": "Celite 545 filter aid (Thermo Scientific Chemicals 34967)"
+    }
+   ],
+   "location": {
+    "place": "consumables_cabinet",
+    "position": "S4-01"
+   },
+   "storage_class": "general",
+   "for": [],
+   "source": "Thermo Scientific Chemicals (Acros) 349675000, Celite 545, 500 g (certificate of analysis lot A0469075: permeability 4.1 Darcy, wet density 437 g/L); a 120 g working stock in a Nalgene 500 mL wide-mouth HDPE jar (312189-0016)",
+   "description": "Celite 545 filter aid, 120 g working stock"
+  },
+  {
+   "id": "expansion_adapter_1",
+   "type": "labware.duran_expansion_adapter_286548201",
+   "contents": [],
+   "location": {
+    "place": "glassware_cabinet",
+    "position": "G97"
+   },
+   "storage_class": "general",
+   "for": [
+    "ika_rv10_digital_v"
+   ],
+   "source": "DWK DURAN 28 654 82 01 (DWK product page: socket NS 29/32, cone NS 24/29, pack of 10): NS 24/29 flasks on the IKA RV 10 vapour duct (NS 29/32, RV 10 manual p.25); spares - the rotavap keeps one with it",
+   "product": {
+    "maker": "DWK Life Sciences (DURAN)",
+    "catalogue_number": "28 654 82 01",
+    "pack": "10",
+    "name": "DURAN expansion adapter, socket NS 29/32, cone NS 24/29",
+    "url": "https://www.dwk.com/duran-expansion-adapter-socket-ns-2932-cone-ns-2429-286548201"
+   },
+   "description": "spare expansion adapter NS 29/32 socket / NS 24/29 cone (borosilicate glass 3.3)"
+  },
+  {
+   "id": "expansion_adapter_2",
+   "type": "labware.duran_expansion_adapter_286548201",
+   "contents": [],
+   "location": {
+    "place": "glassware_cabinet",
+    "position": "G98"
+   },
+   "storage_class": "general",
+   "for": [
+    "ika_rv10_digital_v"
+   ],
+   "source": "DWK DURAN 28 654 82 01 (DWK product page: socket NS 29/32, cone NS 24/29, pack of 10): NS 24/29 flasks on the IKA RV 10 vapour duct (NS 29/32, RV 10 manual p.25); spares - the rotavap keeps one with it",
+   "product": {
+    "maker": "DWK Life Sciences (DURAN)",
+    "catalogue_number": "28 654 82 01",
+    "pack": "10",
+    "name": "DURAN expansion adapter, socket NS 29/32, cone NS 24/29",
+    "url": "https://www.dwk.com/duran-expansion-adapter-socket-ns-2932-cone-ns-2429-286548201"
+   },
+   "description": "spare expansion adapter NS 29/32 socket / NS 24/29 cone (borosilicate glass 3.3)"
   },
   {
    "id": "cyl_n2_1",
@@ -5085,6 +5349,29 @@
     "eppendorf_5910ri"
    ],
    "source": "put in by the default lab set-up (register sample)"
+  },
+  {
+   "id": "eppendorf_cellxpertc170i/water_tray",
+   "kind": "water tray",
+   "contents": [
+    {
+     "material": "water_tray",
+     "amount": {
+      "value": 2000.0,
+      "unit": "mL"
+     },
+     "defined_by": "the eppendorf_cellxpertc170i runtime (sample / template water_tray)"
+    }
+   ],
+   "location": {
+    "place": "instrument",
+    "instrument": "eppendorf_cellxpertc170i",
+    "position": null
+   },
+   "for": [
+    "eppendorf_cellxpertc170i"
+   ],
+   "source": "humidity water tray: 2 L warm sterile distilled water (the contract example; 1.5-2.5 L)"
   },
   {
    "id": "evident_bx53p/quartz_section",

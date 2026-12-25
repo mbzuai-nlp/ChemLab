@@ -122,4 +122,41 @@ class TestRTAdvanced(unittest.TestCase):
         r=s.invoke(instance_id=h.instance_id,capability_id='fake',arguments={},request_id='x');self.assertEqual(r['error']['code'],'UNKNOWN_CAPABILITY')
     def test_collector_reconfigure_and_no_free_mass(self):
         h=ready();h.invoke('acquisition.start');h.step(10);h.invoke('hv.set',enabled=False);h.step(25);h.invoke('needle.clean',group=0);h.invoke('door.set',opened=True);h.invoke('product.collect',recipient_id='mat');h.invoke('collector.configure',**COLLECTOR_EXAMPLE);self.conserved(h);self.assertEqual(sum(h._product()['axial_polymer_kg']),0)
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled);
+    switched off they are refused with PRECONDITION_FAILED and nothing changes."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.linari_rtadvanced import LinariRtadvancedRuntime as _Rt, ActionRejected as _Rej
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.linari_rtadvanced import LinariRtadvancedRuntime as _Rt, ActionRejected as _Rej
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch04/t5_automation/linari_rtadvanced/asset.contract.json').read_text())
+        h = _Rt()
+        for cap in ['climate.set_targets']:
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+
+
+class FixRound5FieldEnhancement(unittest.TestCase):
+    """1.1.4 (chemlab material world): the trusted host sets the jet criterion's field enhancement."""
+    def test_drip_then_spin(self):
+        m=dict(METHOD_EXAMPLE,voltage_v=[10000.,10000.],gap_m=[.15,.15],needle_low_m=[.03,.03],needle_high_m=[.03,.03],duration_s=4.)
+        h=ready(method=m,plant=dict(PLANT_EXAMPLE,field_enhancement=30.));h.invoke('acquisition.start');h.step(4)
+        self.assertEqual(h._product()['mat_polymer_kg'],0.)                          # 67 kV/m with beta 30: below the criterion, drips
+        h=LinariRtadvancedRuntime();h.invoke('plant.configure',**PLANT_EXAMPLE)
+        self.assertEqual(h.world_set_field_enhancement(120.)['field_enhancement'],120.)
+        h.invoke('collector.configure',**COLLECTOR_EXAMPLE);h.invoke('solution.load',**SOLUTION_EXAMPLE);h.invoke('method.configure',**m)
+        h.invoke('power.set',enabled=True);h.invoke('vent.set',enabled=True);h.invoke('door.set',opened=False);h.invoke('hv.set',enabled=True);h.step(5)
+        h.invoke('acquisition.start');h.step(4);self.assertGreater(h._product()['mat_polymer_kg'],0.)
+    def test_refused_while_voltage_on(self):
+        h=ready();before=h.debug_snapshot()
+        with self.assertRaises(ActionRejected):h.world_set_field_enhancement(120.)
+        self.assertEqual(before,h.debug_snapshot())
+        with self.assertRaises(ActionRejected):LinariRtadvancedRuntime().world_set_field_enhancement(120.)
 if __name__=='__main__':unittest.main()

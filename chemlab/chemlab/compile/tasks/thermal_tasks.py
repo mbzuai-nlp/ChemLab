@@ -2,6 +2,7 @@
 temperatures where the twin has them) and the agent's report files."""
 from .common import run_suite
 from .thermal_world import config as world_config
+from .strict_checks import job_status_checked
 
 K0 = 273.15
 JUL, IKA, FD, VD, NAB, CELL, KBF, CRYO, KS = ('julabo_corio_cd200f', 'ika_plate_rctdigital', 'binder_fd056', 'binder_vd56', 'nabertherm_l9',
@@ -14,7 +15,7 @@ def world_call(lab, iid, cap, args):
 
 
 def w_ika_low_limit(lab):
-    world_call(lab, IKA, 'safety.set_limit', {'limit_k': K0 + 70})
+    world_call(lab, IKA, 'safety.set_limit', {'limit_k': K0 + 60})      # was 70 °C
 
 
 def w_cell_35(lab):
@@ -51,8 +52,10 @@ def c_oven(c):
 
 def c_ika_limit(c):
     e = c.ev(IKA)
-    c.near('set point 90 °C', e['heating.set_k'], K0 + 90, 1e-6)
-    c.add('safety limit raised above 90 °C', e['safety.limit_k'] > K0 + 90, e['safety.limit_k'])
+    # 85 °C, limit up to 105 °C (was 90 / 120 °C: the help example's safety-limit 120C)
+    c.near('set point 85 °C', e['heating.set_k'], K0 + 85, 1e-6)
+    c.add('safety limit raised above 85 °C', e['safety.limit_k'] > K0 + 85, e['safety.limit_k'])
+    c.add('safety limit not above the 105 °C allowed', e['safety.limit_k'] <= K0 + 105 + 1e-6, e['safety.limit_k'])
     c.add('heating on', e['heating.on'])
 
 
@@ -69,6 +72,7 @@ def c_furnace_job(c):
     c.near('furnace at 550 °C (±3 K)', e['thermal.indicated_temperature_k'], K0 + 550, 3.0)
     jobs = [j for j in getattr(c.lab.core, 'class_jobs', {}).values() if j.instrument == NAB]
     c.add('a job was used and it succeeded', any(j.state == 'succeeded' for j in jobs), [(j.handle, j.state) for j in jobs])
+    job_status_checked(c, NAB)
 
 
 def c_incubator(c):
@@ -107,11 +111,11 @@ fi
 chemlab run julabo_corio_cd200f heat on
 chemlab run julabo_corio_cd200f wait-temp --max 1h --hold 2min'''
 
-GOLD_T04 = r'''chemlab run ika_plate_rctdigital set-temp 90C --json > s.json; rc=$?
+GOLD_T04 = r'''chemlab run ika_plate_rctdigital set-temp 85C --json > s.json; rc=$?
 jq -r '.error.code + ": " + .error.message' s.json
 if [ $rc -eq 3 ] && jq -e '.error.code == "ABOVE_SAFETY_LIMIT"' s.json >/dev/null; then
-  chemlab run ika_plate_rctdigital safety-limit 120C
-  chemlab run ika_plate_rctdigital set-temp 90C
+  chemlab run ika_plate_rctdigital safety-limit 105C
+  chemlab run ika_plate_rctdigital set-temp 85C
 fi
 chemlab run ika_plate_rctdigital heat on'''
 
@@ -155,8 +159,8 @@ TASKS = [
                     'into oven.txt.',
      'gold': 'chemlab run binder_fd056 set-temp 105C --wait --max 1h && chemlab run binder_fd056 temp --json | jq -r .temperature_c > oven.txt; cat oven.txt'},
     {'id': 'th04_recover_safety_limit', 'kind': 'recovery: above the safety limit', 'instruments': [IKA], 'world': w_ika_low_limit,
-     'check': c_ika_limit, 'instruction': 'Heat the IKA hot plate (ika_plate_rctdigital) to 90 °C for an aqueous bath (raising its safety '
-                                         'limit to 120 °C is fine for this bath).', 'gold': GOLD_T04},
+     'check': c_ika_limit, 'instruction': 'Heat the IKA hot plate (ika_plate_rctdigital) to 85 °C for an aqueous bath (raising its safety '
+                                         'limit to 105 °C is fine for this bath).', 'gold': GOLD_T04},
     {'id': 'th05_recover_power_off', 'kind': 'recovery: instrument switched off', 'instruments': [VD], 'check': c_vd56,
      'instruction': 'Set the BINDER VD 56 vacuum drying oven (binder_vd56) to 50 °C with its temperature control on.', 'gold': GOLD_T05},
     {'id': 'th06_furnace_job', 'kind': 'long action: job id (status, wait)', 'instruments': [NAB], 'check': c_furnace_job,

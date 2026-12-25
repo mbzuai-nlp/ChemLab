@@ -4,7 +4,7 @@ import copy, importlib.util, json, math
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-SLUG='ossila_spincoater'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-053'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.2.3'
+SLUG='ossila_spincoater'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-053'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.2.6'   # 1.2.5 (2026-10-27, fix): panel key help names (speed range 120-6000 rpm)
 ASSET_DIR=ROOT/'assets/expansion_batch04/t5_automation/ossila_spincoater'
 TEMPLATE_REL='assets/reactions/ossila_spincoater_film_library/templates.json'
 RPM=2*math.pi/60; BOOL={'type':'boolean'}; TEXT={'type':'string'}
@@ -133,6 +133,7 @@ class OssilaSpincoaterRuntime:
         self.user=1;self.program=1;self.programs={f'{u}:{n}':copy.deepcopy(PRESETS.get(f'{u}:{n}',[[0.,0.]])) for u in range(1,USERS+1) for n in range(1,PROGRAMS+1)}
         self.power_epoch=0;self.panel_ui=None;self.panel_capture_dir=None;_Panel(self)
         self._caller=None   # principal of the session call in progress (set by OssilaSpincoaterSession.invoke; panel keys act as that caller)
+        self._load_program()   # 1.2.4: the selected stored program (User 01 / Program 1 = Table 8.1 preset) is the method from power-up (manual p.17 'The start button is used to initiate a programmed sequence')
     def register_principal(self,principal_id,visibility='agent'):
         if visibility not in ('agent','debug','evaluator') or not isinstance(principal_id,str) or not principal_id:raise ActionRejected('INVALID_ARGUMENT')
         if principal_id in self._principals:raise ActionRejected('REQUEST_CONFLICT')
@@ -234,7 +235,7 @@ class OssilaSpincoaterRuntime:
             if vol/(w*d)>.003:raise ActionRejected('PRECONDITION_FAILED')
             self.sample=copy.deepcopy(a);self.sample_present=True;self.initial=[a['solvent_kg'],a['solute_kg']];self.film=self.initial.copy();out={'configured':True}
         elif capability in ('power.set','power.toggle'):
-            # lead rule 10-19: the rear power switch (power.set / power.toggle model it) is a hard switch - physical, never refused (a power loss)
+            # rule 10-19: the rear power switch (power.set / power.toggle model it) is a hard switch - physical, never refused (a power loss)
             was=self.powered;self.powered=a['enabled'] if capability=='power.set' else not self.powered
             if self.powered and not was:self.power_epoch+=1
             if not self.powered:self._stop()

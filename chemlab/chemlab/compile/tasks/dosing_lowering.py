@@ -1,5 +1,5 @@
 """Lowering table of the dosing class (Quantos Q2 + XPE206DR), in the dosing world (tasks/dosing_world.py: head head_1 and an
-empty vial vial_1 on the balance pan, front door travel = the contract's authored travel, powder rate 0.5 mg/s).
+empty vial vial_1 on the balance pan, front door travel = the contract's authored travel, powder rate 1 g in 71 s, brochure p.5).
 
 Expected native calls come from the contract: dosing.set_target takes kg, dosing.set_tolerance_percent takes % of the target,
 dosing.set_tolerance kg, container.select_position the host's position id (balance_pan), door.set_opening the front door

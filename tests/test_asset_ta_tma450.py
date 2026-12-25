@@ -235,4 +235,10 @@ class TestTMA450(unittest.TestCase):
   h=setup();call(h,'acquisition.start');step(h,.2);h.force_cal=dict(step='result',points=[],slope=1.1,offset_n=.02,passed=True)
   self.rejected(h,'force_calibration.save','BUSY');self.assertEqual(h.calibration['force_gain_correction'],rt.TaTma450Runtime('x').calibration['force_gain_correction'])
   call(h,'acquisition.stop');self.assertEqual(call(h,'force_calibration.save')['step'],'saved');self.assertAlmostEqual(h.calibration['force_gain_correction'],1/1.1,places=12);cleanup(h)
+ def test_51_fix_round_h_length_reading_is_agent_visible(self):
+  # round H (2026-10-27): the Sample Length the panel shows is an agent slot (sample.length_reading_m); null without contact or power
+  h=setup(plant={'displacement_gain':1.05,'displacement_offset_m':2e-4});a=h.read('agent')
+  self.assertAlmostEqual(a['sample.length_reading_m']*1e3,h.panel_read()['host.length_mm'],places=9);self.assertNotIn('sample.height_m',a)
+  call(h,'furnace.set',opened=True);wait(h,lambda:not h.read()['furnace.moving']);call(h,'probe.contact',engaged=False);wait(h,lambda:h.probe_mode!='release')
+  self.assertIsNone(h.read('agent')['sample.length_reading_m'])
 if __name__=='__main__':unittest.main()

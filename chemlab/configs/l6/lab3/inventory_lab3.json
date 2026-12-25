@@ -1,0 +1,2833 @@
+{
+ "about": "L6 lab 3 (materials & electrochemistry) physical inventory in the format of chemlab/chemlab/inventory.py: one record per container at a storage place of the lab 3 room, with contents, storage class and source. Every record stands in the 3D room (l6/lab3/lab3_l6.usda) as the library body named by its id (stage_prim). Written by l6/lab3/inventory_lab3.py from records_lab3.py.",
+ "lab": "l6_lab3",
+ "storage_classes": [
+  "flammable",
+  "acid",
+  "base",
+  "oxidizer",
+  "toxic",
+  "cold",
+  "compressed_gas",
+  "general"
+ ],
+ "places": [
+  {
+   "id": "flammables_cabinet",
+   "type": "asecos Q90.195.120 safety cabinet for flammable liquids (EN 14470-1 type 90), north wall beside the fume hoods",
+   "storage_class": "flammable",
+   "positions": [
+    "S1-01",
+    "S1-02",
+    "S1-03",
+    "S1-04",
+    "S1-05",
+    "S1-06",
+    "S2-01",
+    "S2-02",
+    "S2-03",
+    "S2-04",
+    "S2-05",
+    "S2-06",
+    "S3-01",
+    "S3-02",
+    "S3-03",
+    "S3-04",
+    "S3-05",
+    "S3-06"
+   ],
+   "furniture": "furniture.asecos_q90_195_120",
+   "stage_prim": "/World/L6/Storage/asecos_q90_195_120_01",
+   "spark_free": false,
+   "chemlab_default_place": "flammables_cabinet",
+   "slots": 18
+  },
+  {
+   "id": "acids_cabinet",
+   "type": "asecos SL.196.120 ventilated cabinet for acids and alkalis, compartment A (acids), north wall; nitric acid on the upper shelf",
+   "storage_class": "acid",
+   "positions": [
+    "A:S1-01",
+    "A:S1-02",
+    "A:S1-03",
+    "A:S1-04",
+    "A:S1-05",
+    "A:S1-06",
+    "A:S2-01",
+    "A:S2-02",
+    "A:S2-03",
+    "A:S2-04",
+    "A:S2-05",
+    "A:S2-06"
+   ],
+   "furniture": "furniture.asecos_sl_196_120",
+   "stage_prim": "/World/L6/Storage/asecos_sl_196_120_01",
+   "spark_free": false,
+   "chemlab_default_place": "acids_cabinet",
+   "slots": 12
+  },
+  {
+   "id": "bases_cabinet",
+   "type": "asecos SL.196.120, compartment B (alkalis), separated from the acids by the cabinet partition",
+   "storage_class": "base",
+   "positions": [
+    "B:S1-01",
+    "B:S1-02",
+    "B:S1-03",
+    "B:S1-04",
+    "B:S1-05",
+    "B:S1-06",
+    "B:S2-01",
+    "B:S2-02",
+    "B:S2-03",
+    "B:S2-04",
+    "B:S2-05",
+    "B:S2-06"
+   ],
+   "furniture": "furniture.asecos_sl_196_120",
+   "stage_prim": "/World/L6/Storage/asecos_sl_196_120_01",
+   "spark_free": false,
+   "chemlab_default_place": "bases_cabinet",
+   "slots": 12
+  },
+  {
+   "id": "standards_cabinet",
+   "type": "asecos CS.195.105 chemical cabinet: reference materials, calibration standards, fusion fluxes, south wall",
+   "storage_class": "general",
+   "positions": [
+    "S1-01",
+    "S1-02",
+    "S1-03",
+    "S1-04",
+    "S1-05",
+    "S1-06",
+    "S1-07",
+    "S1-08",
+    "S2-01",
+    "S2-02",
+    "S2-03",
+    "S2-04",
+    "S2-05",
+    "S2-06",
+    "S2-07",
+    "S2-08",
+    "S3-01",
+    "S3-02",
+    "S3-03",
+    "S3-04",
+    "S3-05",
+    "S3-06",
+    "S3-07",
+    "S3-08"
+   ],
+   "furniture": "furniture.asecos_cs_195_105_standards",
+   "stage_prim": "/World/L6/Storage/asecos_cs_195_105_standards_01",
+   "spark_free": false,
+   "chemlab_default_place": "standards_cabinet",
+   "slots": 24
+  },
+  {
+   "id": "consumables_cabinet",
+   "type": "asecos CS.195.105 cabinet for consumables (vials, DSC pans in racks), south wall",
+   "storage_class": "general",
+   "positions": [
+    "S1-01",
+    "S1-02",
+    "S1-03",
+    "S1-04",
+    "S1-05",
+    "S1-06",
+    "S1-07",
+    "S1-08",
+    "S2-01",
+    "S2-02",
+    "S2-03",
+    "S2-04",
+    "S2-05",
+    "S2-06",
+    "S2-07",
+    "S2-08",
+    "S3-01",
+    "S3-02",
+    "S3-03",
+    "S3-04",
+    "S3-05",
+    "S3-06",
+    "S3-07",
+    "S3-08",
+    "S4-01",
+    "S4-02",
+    "S4-03",
+    "S4-04",
+    "S4-05",
+    "S4-06",
+    "S4-07",
+    "S4-08"
+   ],
+   "furniture": "furniture.asecos_cs_195_105_consumables",
+   "stage_prim": "/World/L6/Storage/asecos_cs_195_105_consumables_01",
+   "spark_free": false,
+   "chemlab_default_place": "consumables_cabinet",
+   "slots": 32
+  },
+  {
+   "id": "glassware_cabinet",
+   "type": "Dutscher ClearLine 371182 glass-door cabinet for clean glassware, south wall",
+   "storage_class": "general",
+   "positions": [
+    "G01",
+    "G02",
+    "G03",
+    "G04",
+    "G05",
+    "G06",
+    "G07",
+    "G08",
+    "G09",
+    "G10",
+    "G11",
+    "G12",
+    "G13",
+    "G14",
+    "G15",
+    "G16",
+    "G17",
+    "G18",
+    "G19",
+    "G20",
+    "G21",
+    "G22",
+    "G23",
+    "G24",
+    "G25",
+    "G26",
+    "G27",
+    "G28",
+    "G29",
+    "G30",
+    "G31",
+    "G32",
+    "G33",
+    "G34",
+    "G35",
+    "G36",
+    "G37",
+    "G38",
+    "G39",
+    "G40",
+    "G41",
+    "G42",
+    "G43",
+    "G44",
+    "G45",
+    "G46",
+    "G47",
+    "G48",
+    "G49",
+    "G50",
+    "G51",
+    "G52",
+    "G53",
+    "G54",
+    "G55",
+    "G56",
+    "G57",
+    "G58",
+    "G59",
+    "G60",
+    "G61",
+    "G62",
+    "G63",
+    "G64",
+    "G65",
+    "G66",
+    "G67",
+    "G68",
+    "G69",
+    "G70",
+    "G71",
+    "G72",
+    "G73",
+    "G74",
+    "G75",
+    "G76",
+    "G77",
+    "G78",
+    "G79",
+    "G80",
+    "G81",
+    "G82",
+    "G83",
+    "G84",
+    "G85",
+    "G86",
+    "G87",
+    "G88",
+    "G89",
+    "G90",
+    "G91",
+    "G92",
+    "G93",
+    "G94",
+    "G95",
+    "G96",
+    "G97",
+    "G98",
+    "G99",
+    "G100"
+   ],
+   "furniture": "furniture.dutscher_clearline_371182",
+   "stage_prim": "/World/L6/Storage/dutscher_clearline_371182_01",
+   "spark_free": false,
+   "chemlab_default_place": "glassware_cabinet",
+   "slots": 100
+  },
+  {
+   "id": "fridge_4c",
+   "type": "Liebherr LKv 3910 MediLine laboratory refrigerator 2-8 C, spark-free interior, south wall (empty in this lab)",
+   "storage_class": "cold",
+   "positions": [
+    "S1-01",
+    "S1-02",
+    "S1-03",
+    "S1-04",
+    "S1-05",
+    "S1-06",
+    "S1-07",
+    "S1-08",
+    "S2-01",
+    "S2-02",
+    "S2-03",
+    "S2-04",
+    "S2-05",
+    "S2-06",
+    "S2-07",
+    "S2-08",
+    "S3-01",
+    "S3-02",
+    "S3-03",
+    "S3-04",
+    "S3-05",
+    "S3-06",
+    "S3-07",
+    "S3-08",
+    "S4-01",
+    "S4-02",
+    "S4-03",
+    "S4-04",
+    "S4-05",
+    "S4-06",
+    "S4-07",
+    "S4-08"
+   ],
+   "furniture": "furniture.liebherr_lkv3910",
+   "stage_prim": "/World/L6/Storage/liebherr_lkv3910_01",
+   "spark_free": true,
+   "chemlab_default_place": "fridge_4c",
+   "slots": 32
+  },
+  {
+   "id": "freezer_m20c",
+   "type": "Liebherr LGUex 1500 MediLine laboratory freezer -20 C, south wall (empty in this lab)",
+   "storage_class": "cold",
+   "positions": [
+    "D1-01",
+    "D1-02",
+    "D1-03",
+    "D1-04",
+    "D1-05",
+    "D1-06",
+    "D1-07",
+    "D1-08",
+    "D2-01",
+    "D2-02",
+    "D2-03",
+    "D2-04",
+    "D2-05",
+    "D2-06",
+    "D2-07",
+    "D2-08",
+    "D3-01",
+    "D3-02",
+    "D3-03",
+    "D3-04",
+    "D3-05",
+    "D3-06",
+    "D3-07",
+    "D3-08"
+   ],
+   "furniture": "furniture.liebherr_lguex1500",
+   "stage_prim": "/World/L6/Storage/liebherr_lguex1500_01",
+   "spark_free": true,
+   "chemlab_default_place": "freezer_m20c",
+   "slots": 24
+  },
+  {
+   "id": "reagent_shelf_a",
+   "type": "Metro Super Erecta wire shelving 1848, 4 shelves, south wall (non-hazardous powders, glycerol, water)",
+   "storage_class": "general",
+   "positions": [
+    "S1-01",
+    "S1-02",
+    "S1-03",
+    "S1-04",
+    "S1-05",
+    "S1-06",
+    "S1-07",
+    "S1-08",
+    "S2-01",
+    "S2-02",
+    "S2-03",
+    "S2-04",
+    "S2-05",
+    "S2-06",
+    "S2-07",
+    "S2-08",
+    "S3-01",
+    "S3-02",
+    "S3-03",
+    "S3-04",
+    "S3-05",
+    "S3-06",
+    "S3-07",
+    "S3-08",
+    "S4-01",
+    "S4-02",
+    "S4-03",
+    "S4-04",
+    "S4-05",
+    "S4-06",
+    "S4-07",
+    "S4-08"
+   ],
+   "furniture": "furniture.metro_super_erecta_1848_4shelf",
+   "stage_prim": "/World/L6/Storage/metro_super_erecta_1848_4shelf_01",
+   "spark_free": false,
+   "chemlab_default_place": "reagent_shelf_a",
+   "slots": 32
+  },
+  {
+   "id": "cylinder_rack_1",
+   "type": "DENIOS cylinder stand with chains, gas store at the west wall (spare N2, Ar)",
+   "storage_class": "compressed_gas",
+   "positions": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8"
+   ],
+   "furniture": "furniture.denios_cylinder_stand_x4",
+   "stage_prim": "/World/L6/Storage/denios_cylinder_stand_x4_01",
+   "spark_free": false,
+   "slots": 8
+  },
+  {
+   "id": "cylinder_rack_2",
+   "type": "DENIOS cylinder stand with chains, gas store at the west wall (spare He, O2)",
+   "storage_class": "compressed_gas",
+   "positions": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8"
+   ],
+   "furniture": "furniture.denios_cylinder_stand_x4",
+   "stage_prim": "/World/L6/Storage/denios_cylinder_stand_x4_02",
+   "spark_free": false,
+   "slots": 8
+  },
+  {
+   "id": "gas_cabinet",
+   "type": "asecos G90.205.140 ventilated gas cylinder cabinet, west wall: the cylinders in use with their regulators (He, N2, Ar, O2) feeding the gas lines",
+   "storage_class": "compressed_gas",
+   "positions": [
+    "G1",
+    "G2",
+    "G3",
+    "G4"
+   ],
+   "furniture": "furniture.asecos_g90_205_140",
+   "stage_prim": "/World/L6/Storage/asecos_g90_205_140_01",
+   "spark_free": false,
+   "slots": 4
+  },
+  {
+   "id": "desiccator_a2",
+   "type": "DURAN DN 250 desiccator on the prep bench A2 (hygroscopic salts)",
+   "storage_class": "general",
+   "positions": [
+    "P1-01",
+    "P1-02",
+    "P1-03",
+    "P1-04",
+    "P1-05",
+    "P1-06"
+   ],
+   "furniture": "furniture.duran_desiccator_dn250",
+   "stage_prim": "/World/L6/Storage/duran_desiccator_dn250_01",
+   "spark_free": false,
+   "chemlab_default_place": "desiccator",
+   "slots": 6
+  },
+  {
+   "id": "desiccator_c1",
+   "type": "DURAN DN 250 desiccator on the spectroscopy bench C1",
+   "storage_class": "general",
+   "positions": [
+    "P1-01",
+    "P1-02",
+    "P1-03",
+    "P1-04",
+    "P1-05",
+    "P1-06"
+   ],
+   "furniture": "furniture.duran_desiccator_dn250",
+   "stage_prim": "/World/L6/Storage/duran_desiccator_dn250_02",
+   "spark_free": false,
+   "chemlab_default_place": "desiccator",
+   "slots": 6
+  },
+  {
+   "id": "cylinder_wall_f1",
+   "type": "wall position behind the furnace table F1, cylinder chained to wall eyes (10 L argon spare of the tube furnace)",
+   "storage_class": "compressed_gas",
+   "positions": [
+    "W1"
+   ],
+   "furniture": null,
+   "stage_prim": null,
+   "spark_free": false,
+   "slots": 1
+  },
+  {
+   "id": "ws_powder",
+   "type": "grinding jar and sieve stack at the mill / sieve shaker (bench A1)",
+   "storage_class": "general",
+   "positions": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8"
+   ],
+   "furniture": null,
+   "stage_prim": null,
+   "spark_free": false,
+   "beside": "retsch_pm100_01",
+   "slots": 8
+  },
+  {
+   "id": "ws_kbr",
+   "type": "pellet die, mortar and holder at the press / FTIR (bench C1)",
+   "storage_class": "general",
+   "positions": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8"
+   ],
+   "furniture": null,
+   "stage_prim": null,
+   "spark_free": false,
+   "beside": "specac_atlasmanual_01",
+   "slots": 8
+  },
+  {
+   "id": "ws_furnace",
+   "type": "crucibles and combustion boats on the furnace table F3",
+   "storage_class": "general",
+   "positions": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8"
+   ],
+   "furniture": null,
+   "stage_prim": null,
+   "spark_free": false,
+   "beside": "nabertherm_l9_02",
+   "slots": 8
+  },
+  {
+   "id": "ws_echem",
+   "type": "electrochemical cells at the potentiostats (bench C2 north)",
+   "storage_class": "general",
+   "positions": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8"
+   ],
+   "furniture": null,
+   "stage_prim": null,
+   "spark_free": false,
+   "beside": "gamry_reference620_01",
+   "slots": 8
+  },
+  {
+   "id": "ws_mixer",
+   "type": "mixing cup at the planetary mixer (bench A1)",
+   "storage_class": "general",
+   "positions": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8"
+   ],
+   "furniture": null,
+   "stage_prim": null,
+   "spark_free": false,
+   "beside": "thinky_are310s_01",
+   "slots": 8
+  }
+ ],
+ "container_types": {
+  "labutopia.beaker_100ml": "DURAN beaker, low form, with spout, 100 mL (ISO 3819 / DIN 12331)",
+  "labware.agilent_hs_vial_20ml": "Headspace vial, screw top, 20 mL, 22.75 x 75 mm",
+  "labware.chi_chi222_glass_cell": "CHI222 Glass Cell (CHI220 Simple Cell Stand: four glass cells included)",
+  "labware.duran_gl45_1000ml_amber": "DURAN GL 45 laboratory bottle, amber, 1000 mL, PP screw cap + pouring ring",
+  "labware.duran_gl45_1000ml_clear": "DURAN Original GL 45 laboratory bottle, clear, 1000 mL, PP screw cap + pouring ring",
+  "labware.duran_gl45_100ml_amber": "DURAN GL 45 laboratory bottle, amber, 100 mL, PP screw cap + pouring ring",
+  "labware.duran_gl45_100ml_clear": "DURAN Original GL 45 laboratory bottle, clear, 100 mL, PP screw cap + pouring ring",
+  "labware.duran_gl45_250ml_clear": "DURAN Original GL 45 laboratory bottle, clear, 250 mL, PP screw cap + pouring ring",
+  "labware.gas_cylinder_10l_200bar": "Steel seamless cylinder 10 L / 200 bar, ISO 9809-1; REDLINE C 200/2",
+  "labware.gas_cylinder_50l_200bar": "Steel seamless cylinder 50 L / 200 bar, ISO 9809-1; REDLINE C 200/2",
+  "labware.haldenwanger_alsint_boat_87x17x9": "Combustion boat, Alsint 99.7, 87 x 17 x 9 mm",
+  "labware.haldenwanger_crucible_79mf6": "Porcelain crucible, medium form, glazed, DIN 12904, 45 mm, 30 ml",
+  "labware.mn_702503_vial_rack_23mm": "",
+  "labware.nalgene_nm_hdpe_1000ml": "Narrow-mouth natural HDPE packaging bottle 1000 mL, 38-430 closure",
+  "labware.nalgene_wm_hdpe_1000ml": "Wide-mouth HDPE packaging bottle 1000 mL, 63 mm closure",
+  "labware.nalgene_wm_hdpe_250ml": "Wide-mouth HDPE packaging bottle 250 mL, 43-415 closure",
+  "labware.nalgene_wm_hdpe_500ml": "Wide-mouth HDPE packaging bottle 500 mL, 53-415 closure",
+  "labware.retsch_collecting_pan_200x50": "Collecting pan O 200 mm x 50 mm, stainless steel",
+  "labware.retsch_easyfit_jar_zro2_50ml": "Grinding jar EasyFit 50 ml, zirconium oxide; grinding balls ZrO2 20 mm",
+  "labware.retsch_test_sieve_200x50_125um": "Test sieve O 200 mm x 50 mm, ISO 3310-1, wire gauze, aperture 125 um",
+  "labware.retsch_test_sieve_200x50_250um": "Test sieve O 200 mm x 50 mm, ISO 3310-1, wire gauze, aperture 250 um",
+  "labware.retsch_test_sieve_200x50_500um": "Test sieve O 200 mm x 50 mm, ISO 3310-1, wire gauze, aperture 500 um",
+  "labware.retsch_test_sieve_200x50_63um": "Test sieve O 200 mm x 50 mm, ISO 3310-1, wire gauze, aperture 63 um",
+  "labware.specac_agate_mortar_gs03600": "Agate pestle and mortar",
+  "labware.specac_pellet_die_13mm": "Evacuable pellet die, 13 mm diameter",
+  "labware.specac_pellet_holder_13mm": "13 mm diameter pellet holder (3 in x 2 in slide mount plate, 11.8 mm aperture)",
+  "labware.ta_tzero_pan_lid": "Tzero aluminum pan + Tzero aluminum lid",
+  "labware.thinky_container_300ml_no002": "Standard container 300 ml (HDPE)",
+  "labware.winchester_2500ml_amber": "Winchester bottle, amber glass, 2.5 L"
+ },
+ "new_substances": {},
+ "conventions": "containers: one record per container in storage (Matterix spawns these). contents: shared substance ids (assets/reactions/substances.json) with a physical amount (g, kg, mg, mL, L, uL, mol, mmol); a solution lists its solvent (a liquid, by volume or mass) and every solute with its mass (or amount in mol) and its concentration; a mixture substance (kind mixture in the table) describes itself. count = number of units in the container; per_unit = true: the contents amounts are those of one unit; units = [{name, count, contents}] for a pack of different units (e.g. a kit or a standards set). instrument_contents: what the default set-up put into each instrument (the instruments' own state, not spawned): a runtime material is named with defined_by (its composition is the instrument runtime's sample / template). cap: \"on\" | \"off\" - the closure of a container whose type has one (catalog closure: screw cap, hinged or lift-off lid); absent = \"on\" (closed); \"off\" = opened, the cap set aside (e.g. vials prepared open for a dosing run). lab 3: as lab 2 (keep_class + class_note, prepared, stage_prim, label); connected_to = instruments fed through the gas lines of l6/lab3/gas_lab3.py.",
+ "containers": [
+  {
+   "id": "acetonitrile_hplc_2_5l",
+   "type": "labware.winchester_2500ml_amber",
+   "contents": [
+    {
+     "substance": "acetonitrile",
+     "amount": {
+      "value": 2.5,
+      "unit": "L"
+     },
+     "grade": "HPLC gradient grade, >= 99.9 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "gamry_reference620",
+    "ch_chi440c",
+    "ch_chi920d"
+   ],
+   "source": "HPLC-grade acetonitrile; solvent of the CV supporting-electrolyte solution (acetonitrile + Et4NBF4)",
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json); stock of the cv_ferrocene electrolyte solvent (labtasks/l4_echem.py: electrolyte_mecn = acetonitrile + Et4NBF4)"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S1-01"
+   },
+   "stage_prim": "/World/L6/Labware/acetonitrile_hplc_2_5l",
+   "label": true,
+   "lot": "L113815"
+  },
+  {
+   "id": "ethanol_2_5l",
+   "type": "labware.winchester_2500ml_amber",
+   "contents": [
+    {
+     "substance": "ethanol",
+     "amount": {
+      "value": 2.5,
+      "unit": "L"
+     },
+     "grade": "absolute, >= 99.8 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "retsch_pm100",
+    "retsch_as200",
+    "linari_rtadvanced"
+   ],
+   "source": "cleaning of grinding jars / sieves, wet milling, electrospinning solutions",
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json); cleaning of grinding jars / sieves, wet milling, electrospinning solutions"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S1-02"
+   },
+   "stage_prim": "/World/L6/Labware/ethanol_2_5l",
+   "label": true,
+   "lot": "L495609"
+  },
+  {
+   "id": "acetone_2_5l",
+   "type": "labware.winchester_2500ml_amber",
+   "contents": [
+    {
+     "substance": "acetone",
+     "amount": {
+      "value": 2.5,
+      "unit": "L"
+     },
+     "grade": "for analysis, >= 99.5 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "jasco_ftir4700",
+    "specac_atlasmanual"
+   ],
+   "source": "cleaning of the pellet die, mortar and ATR crystal",
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json); cleaning of the pellet die, mortar and ATR crystal"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S1-03"
+   },
+   "stage_prim": "/World/L6/Labware/acetone_2_5l",
+   "label": true,
+   "lot": "L995298"
+  },
+  {
+   "id": "isopropanol_2_5l",
+   "type": "labware.winchester_2500ml_amber",
+   "contents": [
+    {
+     "substance": "propan_2_ol",
+     "amount": {
+      "value": 2.5,
+      "unit": "L"
+     },
+     "grade": "for analysis, >= 99.8 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "inert_purelab_he_2gb",
+    "shimadzu_edx7200"
+   ],
+   "source": "wiping glove-box antechamber items, XRF cups",
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json); wiping glove-box antechamber items, XRF cups"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S1-04"
+   },
+   "stage_prim": "/World/L6/Labware/isopropanol_2_5l",
+   "label": true,
+   "lot": "L122356"
+  },
+  {
+   "id": "methanol_2_5l",
+   "type": "labware.winchester_2500ml_amber",
+   "contents": [
+    {
+     "substance": "methanol",
+     "amount": {
+      "value": 2.5,
+      "unit": "L"
+     },
+     "grade": "for analysis, >= 99.8 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "surface_dvsresolution",
+    "antonpaar_ultrapyc5000"
+   ],
+   "source": "typical: solvent for vapour-sorption probe runs (DVS) and sample cell cleaning",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S1-05"
+   },
+   "stage_prim": "/World/L6/Labware/methanol_2_5l",
+   "label": true,
+   "lot": "L106164"
+  },
+  {
+   "id": "toluene_1l",
+   "type": "labware.duran_gl45_1000ml_amber",
+   "contents": [
+    {
+     "substance": "toluene",
+     "amount": {
+      "value": 1.0,
+      "unit": "L"
+     },
+     "grade": "for analysis, >= 99.9 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "surface_dvsresolution"
+   ],
+   "source": "typical: organic probe vapour for DVS sorption isotherms",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S2-01"
+   },
+   "stage_prim": "/World/L6/Labware/toluene_1l",
+   "label": true,
+   "lot": "L330273"
+  },
+  {
+   "id": "ferrocene_ref",
+   "type": "labware.duran_gl45_100ml_amber",
+   "contents": [
+    {
+     "substance": "ferrocene",
+     "amount": {
+      "value": 5.0,
+      "unit": "g"
+     },
+     "grade": "98 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "gamry_reference620",
+    "ch_chi440c",
+    "ch_chi920d"
+   ],
+   "source": "ferrocene reference (Fc/Fc+ internal standard of non-aqueous CV); flammable solid",
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json); ferrocene reference (Fc/Fc+ internal standard of non-aqueous CV); flammable solid"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S2-02"
+   },
+   "stage_prim": "/World/L6/Labware/ferrocene_ref",
+   "label": true,
+   "lot": "L947827"
+  },
+  {
+   "id": "ferrocene_jar",
+   "type": "labware.nalgene_wm_hdpe_250ml",
+   "contents": [
+    {
+     "substance": "ferrocene",
+     "amount": {
+      "value": 25.0,
+      "unit": "g"
+     },
+     "grade": "98 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "gamry_reference620"
+   ],
+   "source": "ferrocene, the CV reference compound (lab stock)",
+   "provenance": {
+    "source": "typical: stock of the ferrocene the cv_ferrocene task weighs from (its world creates a 2 g ferrocene_jar at the bench; this is the lab stock it is filled from)"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S2-03"
+   },
+   "stage_prim": "/World/L6/Labware/ferrocene_jar",
+   "label": true,
+   "lot": "L479106"
+  },
+  {
+   "id": "electrolyte_mecn_stock",
+   "type": "labware.duran_gl45_250ml_clear",
+   "contents": [
+    {
+     "substance": "acetonitrile",
+     "amount": {
+      "value": 196.7,
+      "unit": "g"
+     },
+     "grade": "HPLC grade, dried over 3 A sieves"
+    },
+    {
+     "substance": "tetraethylammonium_tetrafluoroborate",
+     "amount": {
+      "value": 5.43,
+      "unit": "g"
+     },
+     "grade": "electrochemical grade",
+     "concentration": {
+      "value": 0.1,
+      "unit": "mol/L"
+     }
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "gamry_reference620",
+    "ch_chi440c",
+    "ch_chi920d"
+   ],
+   "source": "own preparation: 250 mL of 0.1 M Et4NBF4 in acetonitrile (0.025 mol x 217.06 g/mol = 5.43 g); supporting electrolyte for cyclic voltammetry",
+   "prepared": {
+    "by": "L3-02",
+    "date": "2026-11-21",
+    "expires": "2026-12-05"
+   },
+   "provenance": {
+    "source": "own preparation: 250 mL of 0.1 M Et4NBF4 in acetonitrile (0.025 mol x 217.06 g/mol = 5.43 g); the supporting electrolyte of the cv_ferrocene method (l4_echem.py: 0.1 mol/L)"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S2-04"
+   },
+   "stage_prim": "/World/L6/Labware/electrolyte_mecn_stock",
+   "label": true,
+   "lot": "own preparation"
+  },
+  {
+   "id": "hcl_37_1l",
+   "type": "labware.duran_gl45_1000ml_clear",
+   "contents": [
+    {
+     "substance": "hydrochloric_acid",
+     "amount": {
+      "value": 438.1,
+      "unit": "g"
+     },
+     "grade": "for analysis",
+     "concentration": {
+      "value": 37.0,
+      "unit": "% w/w"
+     }
+    },
+    {
+     "substance": "water",
+     "amount": {
+      "value": 745.9,
+      "unit": "g"
+     },
+     "grade": "solvent"
+    }
+   ],
+   "storage_class": "acid",
+   "for": [
+    "shimadzu_edx7200",
+    "malvern_leneo"
+   ],
+   "source": "dissolving carbonate / oxide residues, cleaning Pt crucibles after fusion",
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json); dissolving carbonate / oxide residues, cleaning Pt crucibles after fusion"
+   },
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S1-01"
+   },
+   "stage_prim": "/World/L6/Labware/hcl_37_1l",
+   "label": true,
+   "lot": "L921531"
+  },
+  {
+   "id": "hno3_65_1l",
+   "type": "labware.duran_gl45_1000ml_clear",
+   "contents": [
+    {
+     "substance": "nitric_acid",
+     "amount": {
+      "value": 904.1,
+      "unit": "g"
+     },
+     "grade": "for analysis",
+     "concentration": {
+      "value": 65.0,
+      "unit": "% w/w"
+     }
+    },
+    {
+     "substance": "water",
+     "amount": {
+      "value": 486.8,
+      "unit": "g"
+     },
+     "grade": "solvent"
+    }
+   ],
+   "storage_class": "acid",
+   "for": [
+    "malvern_leneo"
+   ],
+   "source": "cleaning of Pt/Au fusion crucibles and moulds (LeNeo), digestion of metal powders; oxidizing acid on the upper shelf",
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json); cleaning of Pt/Au fusion crucibles and moulds (LeNeo), digestion of metal powders; oxidizing acid on the upper shelf"
+   },
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S2-01"
+   },
+   "stage_prim": "/World/L6/Labware/hno3_65_1l",
+   "label": true,
+   "lot": "L224199"
+  },
+  {
+   "id": "h2so4_96_1l",
+   "type": "labware.duran_gl45_1000ml_clear",
+   "contents": [
+    {
+     "substance": "sulfuric_acid",
+     "amount": {
+      "value": 1761.6,
+      "unit": "g"
+     },
+     "grade": "for analysis",
+     "concentration": {
+      "value": 96.0,
+      "unit": "% w/w"
+     }
+    },
+    {
+     "substance": "water",
+     "amount": {
+      "value": 73.4,
+      "unit": "g"
+     },
+     "grade": "solvent"
+    }
+   ],
+   "storage_class": "acid",
+   "for": [],
+   "source": "drying agent of the desiccators, sulfate digestions",
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json); drying agent of the desiccators, sulfate digestions"
+   },
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S1-02"
+   },
+   "stage_prim": "/World/L6/Labware/h2so4_96_1l",
+   "label": true,
+   "lot": "L669174"
+  },
+  {
+   "id": "boric_acid_500g",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "boric_acid",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "for analysis, >= 99.5 %"
+    }
+   ],
+   "storage_class": "acid",
+   "for": [
+    "shimadzu_edx7200",
+    "specac_atlasmanual"
+   ],
+   "source": "typical: binder / backing for pressed XRF pellets (Atlas 15T press, EDX-7200)",
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S1-03"
+   },
+   "keep_class": true,
+   "class_note": "boric acid is a very weak acid (Repr. 1B); kept with the acids by the lab rule, not by corrosivity",
+   "stage_prim": "/World/L6/Labware/boric_acid_500g",
+   "label": true,
+   "lot": "L595124"
+  },
+  {
+   "id": "naoh_pellets_500g",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "sodium_hydroxide",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "pellets, for analysis, >= 99 %"
+    }
+   ],
+   "storage_class": "base",
+   "for": [],
+   "source": "500 g pack: neutralisation of acid waste",
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json) (naoh_pellets_1kg; here the 500 g pack the catalog bottle holds): neutralisation of acid waste"
+   },
+   "location": {
+    "place": "bases_cabinet",
+    "position": "B:S1-01"
+   },
+   "stage_prim": "/World/L6/Labware/naoh_pellets_500g",
+   "label": true,
+   "lot": "L812111"
+  },
+  {
+   "id": "koh_pellets_500g",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "potassium_hydroxide",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "pellets, for analysis, >= 85 %"
+    }
+   ],
+   "storage_class": "base",
+   "for": [
+    "gamry_reference620"
+   ],
+   "source": "typical: KOH for alkaline electrolytes (1 M KOH) and electrode cleaning",
+   "location": {
+    "place": "bases_cabinet",
+    "position": "B:S1-02"
+   },
+   "stage_prim": "/World/L6/Labware/koh_pellets_500g",
+   "label": true,
+   "lot": "L067091"
+  },
+  {
+   "id": "ammonia_25_1l",
+   "type": "labware.nalgene_nm_hdpe_1000ml",
+   "contents": [
+    {
+     "substance": "ammonia",
+     "amount": {
+      "value": 226.8,
+      "unit": "g"
+     },
+     "grade": "for analysis",
+     "concentration": {
+      "value": 25.0,
+      "unit": "% w/w"
+     }
+    },
+    {
+     "substance": "water",
+     "amount": {
+      "value": 680.2,
+      "unit": "g"
+     },
+     "grade": "solvent"
+    }
+   ],
+   "storage_class": "base",
+   "for": [],
+   "source": "ammonia solution 25 % w/w, 1 L",
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json)"
+   },
+   "location": {
+    "place": "bases_cabinet",
+    "position": "B:S2-01"
+   },
+   "stage_prim": "/World/L6/Labware/ammonia_25_1l",
+   "label": true,
+   "lot": "L484625"
+  },
+  {
+   "id": "dsc_indium_crm",
+   "type": "labware.agilent_hs_vial_20ml",
+   "contents": [
+    {
+     "substance": "indium",
+     "amount": {
+      "value": 1.0,
+      "unit": "g"
+     },
+     "grade": "99.999 %",
+     "certificate": {
+      "onset_C": 156.6,
+      "enthalpy_J_g": 28.71
+     }
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "ta_dsc2500",
+    "ta_tga5500"
+   ],
+   "source": "DSC cell constant / temperature calibration (TA DSC getting started guide p.49-50)",
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json): DSC cell constant / temperature calibration (TA DSC getting started guide p.49-50)"
+   },
+   "location": {
+    "place": "standards_cabinet",
+    "position": "S1-01"
+   },
+   "stage_prim": "/World/L6/Labware/dsc_indium_crm",
+   "label": true,
+   "lot": "L952972"
+  },
+  {
+   "id": "bet_ref_alumina",
+   "type": "labware.agilent_hs_vial_20ml",
+   "contents": [
+    {
+     "substance": "aluminium_oxide",
+     "amount": {
+      "value": 2.0,
+      "unit": "g"
+     },
+     "grade": "BET surface-area reference material",
+     "certificate": {
+      "bet_m2_g": 155.0,
+      "u_m2_g": 4.0
+     }
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "antonpaar_autosorb6100",
+    "micromeritics_autochemiii"
+   ],
+   "source": "certified alumina reference for the BET check of the Autosorb (method verification)",
+   "provenance": {
+    "source": "typical: certified alumina reference for the BET check of the Autosorb (size_bet method verification)"
+   },
+   "location": {
+    "place": "standards_cabinet",
+    "position": "S1-02"
+   },
+   "stage_prim": "/World/L6/Labware/bet_ref_alumina",
+   "label": true,
+   "lot": "L935333"
+  },
+  {
+   "id": "nickel_ref_powder",
+   "type": "labware.agilent_hs_vial_20ml",
+   "contents": [
+    {
+     "substance": "nickel",
+     "amount": {
+      "value": 5.0,
+      "unit": "g"
+     },
+     "grade": "powder, 99.9 %, density reference",
+     "certificate": {
+      "density_g_cm3": 8.9
+     }
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "antonpaar_ultrapyc5000"
+   ],
+   "source": "typical: true-density check powder for the Ultrapyc (8.90 g/cm3)",
+   "location": {
+    "place": "standards_cabinet",
+    "position": "S1-03"
+   },
+   "stage_prim": "/World/L6/Labware/nickel_ref_powder",
+   "label": true,
+   "lot": "L635358"
+  },
+  {
+   "id": "graphite_ref",
+   "type": "labware.nalgene_wm_hdpe_250ml",
+   "contents": [
+    {
+     "substance": "graphite",
+     "amount": {
+      "value": 50.0,
+      "unit": "g"
+     },
+     "grade": "synthetic, < 20 um"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "ta_tga5500",
+    "antonpaar_autosorb6100"
+   ],
+   "source": "typical: conductive additive / reference carbon of a battery-materials lab (TGA oxidation onset, BET reference)",
+   "location": {
+    "place": "standards_cabinet",
+    "position": "S2-01"
+   },
+   "stage_prim": "/World/L6/Labware/graphite_ref",
+   "label": true,
+   "lot": "L734422"
+  },
+  {
+   "id": "kcl_sat_250ml",
+   "type": "labware.duran_gl45_250ml_clear",
+   "contents": [
+    {
+     "substance": "potassium_chloride",
+     "amount": {
+      "value": 85.0,
+      "unit": "g"
+     },
+     "grade": "for analysis",
+     "concentration": {
+      "value": 3.4,
+      "unit": "mol/kg"
+     }
+    },
+    {
+     "substance": "water",
+     "amount": {
+      "value": 250.0,
+      "unit": "mL"
+     },
+     "grade": "solvent, ASTM type I"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "gamry_reference620",
+    "ch_chi440c",
+    "ch_chi920d"
+   ],
+   "source": "own preparation: saturated KCl filling / storage solution of the SCE reference electrode (CHI150)",
+   "prepared": {
+    "by": "L3-02",
+    "date": "2026-11-21",
+    "expires": "2027-02-18"
+   },
+   "location": {
+    "place": "standards_cabinet",
+    "position": "S2-02"
+   },
+   "stage_prim": "/World/L6/Labware/kcl_sat_250ml",
+   "label": true,
+   "lot": "own preparation"
+  },
+  {
+   "id": "li_tetraborate_flux_500g",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "lithium_tetraborate",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "fusion flux, 99.98 %"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "malvern_leneo",
+    "shimadzu_edx7200"
+   ],
+   "source": "typical: Li2B4O7 fusion flux for glass beads on the Claisse LeNeo (XRF sample preparation)",
+   "location": {
+    "place": "standards_cabinet",
+    "position": "S3-01"
+   },
+   "stage_prim": "/World/L6/Labware/li_tetraborate_flux_500g",
+   "label": true,
+   "lot": "L711242"
+  },
+  {
+   "id": "li_metaborate_flux_500g",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "lithium_metaborate",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "fusion flux, 99.98 %"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "malvern_leneo"
+   ],
+   "source": "typical: LiBO2 flux for acidic oxides (silica-rich samples), mixed with tetraborate on the LeNeo",
+   "location": {
+    "place": "standards_cabinet",
+    "position": "S3-02"
+   },
+   "stage_prim": "/World/L6/Labware/li_metaborate_flux_500g",
+   "label": true,
+   "lot": "L422765"
+  },
+  {
+   "id": "kbr_ir_grade",
+   "type": "labware.duran_gl45_100ml_amber",
+   "contents": [
+    {
+     "substance": "potassium_bromide",
+     "amount": {
+      "value": 88.6,
+      "unit": "g"
+     },
+     "grade": "for IR spectroscopy (Uvasol)"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "jasco_ftir4700",
+    "specac_atlasmanual"
+   ],
+   "source": "KBr for pellets (150-200 mg per pellet); kept in the standards cabinet with a desiccant pack",
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json): KBr for pellets (kbr_ir_identify grinds 150-200 mg per pellet); kept in the standards cabinet with a desiccant pack (the A2 desiccator plate let the 100 mL bottle slide in the settle run)"
+   },
+   "location": {
+    "place": "standards_cabinet",
+    "position": "S1-04"
+   },
+   "stage_prim": "/World/L6/Labware/kbr_ir_grade",
+   "label": true,
+   "lot": "L301387"
+  },
+  {
+   "id": "et4nbf4_25g",
+   "type": "labware.duran_gl45_100ml_amber",
+   "contents": [
+    {
+     "substance": "tetraethylammonium_tetrafluoroborate",
+     "amount": {
+      "value": 25.0,
+      "unit": "g"
+     },
+     "grade": "electrochemical grade, >= 99 %"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "gamry_reference620",
+    "ch_chi440c",
+    "ch_chi920d"
+   ],
+   "source": "supporting electrolyte salt for cyclic voltammetry (hygroscopic), kept in the desiccator on C1",
+   "provenance": {
+    "source": "typical: supporting electrolyte salt (hygroscopic) of cv_ferrocene, kept in the desiccator on C1"
+   },
+   "location": {
+    "place": "desiccator_c1",
+    "position": "P1-04"
+   },
+   "stage_prim": "/World/L6/Labware/et4nbf4_25g",
+   "label": true,
+   "lot": "L025001"
+  },
+  {
+   "id": "caco3_1kg",
+   "type": "labware.nalgene_wm_hdpe_1000ml",
+   "contents": [
+    {
+     "substance": "calcium_carbonate",
+     "amount": {
+      "value": 1000.0,
+      "unit": "g"
+     },
+     "grade": "precipitated, for analysis"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "retsch_pm100",
+    "retsch_as200",
+    "antonpaar_autosorb6100"
+   ],
+   "source": "calcium carbonate: grinding / sieving and BET check material",
+   "provenance": {
+    "source": "typical: grinding / sieving check material (mill_sieve CaCO3 case, size_bet calcium case)"
+   },
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S1-01"
+   },
+   "stage_prim": "/World/L6/Labware/caco3_1kg",
+   "label": true,
+   "lot": "L498511"
+  },
+  {
+   "id": "nacl_1kg",
+   "type": "labware.nalgene_wm_hdpe_1000ml",
+   "contents": [
+    {
+     "substance": "sodium_chloride",
+     "amount": {
+      "value": 1000.0,
+      "unit": "g"
+     },
+     "grade": "for analysis"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "retsch_pm100",
+    "retsch_as200",
+    "nabertherm_l9"
+   ],
+   "source": "sodium chloride: grinding / sieving check material",
+   "provenance": {
+    "source": "typical: mill_sieve NaCl case; ash residue in ash_content"
+   },
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S1-02"
+   },
+   "stage_prim": "/World/L6/Labware/nacl_1kg",
+   "label": true,
+   "lot": "L793741"
+  },
+  {
+   "id": "silica_500g",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "silica",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "fumed / precipitated"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "retsch_pm100",
+    "retsch_as200",
+    "antonpaar_autosorb6100"
+   ],
+   "source": "silica: grinding / sieving and BET check material",
+   "provenance": {
+    "source": "typical: mill_sieve silica case, BET check material"
+   },
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S1-03"
+   },
+   "stage_prim": "/World/L6/Labware/silica_500g",
+   "label": true,
+   "lot": "L886994"
+  },
+  {
+   "id": "alumina_500g",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "aluminium_oxide",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "alpha, 99.5 %"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "antonpaar_autosorb6100",
+    "retsch_pm100"
+   ],
+   "source": "aluminium oxide powder: BET / particle-size work",
+   "provenance": {
+    "source": "typical: size_bet aluminium case material"
+   },
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S1-04"
+   },
+   "stage_prim": "/World/L6/Labware/alumina_500g",
+   "label": true,
+   "lot": "L334814"
+  },
+  {
+   "id": "zno_500g",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "zinc_oxide",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "99.9 %"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "antonpaar_autosorb6100"
+   ],
+   "source": "zinc oxide powder: BET / particle-size work",
+   "provenance": {
+    "source": "typical: size_bet zinc case material"
+   },
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S1-05"
+   },
+   "stage_prim": "/World/L6/Labware/zno_500g",
+   "label": true,
+   "lot": "L467607"
+  },
+  {
+   "id": "mgo_500g",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "magnesium_oxide",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "calcined, 99 %"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "ta_tga5500",
+    "nabertherm_l9"
+   ],
+   "source": "typical: TGA / furnace reference oxide",
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S1-06"
+   },
+   "stage_prim": "/World/L6/Labware/mgo_500g",
+   "label": true,
+   "lot": "L882870"
+  },
+  {
+   "id": "cu_powder_250g",
+   "type": "labware.nalgene_wm_hdpe_250ml",
+   "contents": [
+    {
+     "substance": "copper",
+     "amount": {
+      "value": 250.0,
+      "unit": "g"
+     },
+     "grade": "< 45 um, 99.7 %"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "carbolite_tf1_12_60_300"
+   ],
+   "source": "copper powder stock",
+   "provenance": {
+    "source": "typical: copper powder stock (tube_reduction samples are Cu/CuO mixtures)"
+   },
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S1-07"
+   },
+   "stage_prim": "/World/L6/Labware/cu_powder_250g",
+   "label": true,
+   "lot": "L169287"
+  },
+  {
+   "id": "cuo_250g",
+   "type": "labware.nalgene_wm_hdpe_250ml",
+   "contents": [
+    {
+     "substance": "copper_oxide",
+     "amount": {
+      "value": 250.0,
+      "unit": "g"
+     },
+     "grade": "powder, 99 %"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "carbolite_tf1_12_60_300"
+   ],
+   "source": "copper(II) oxide stock",
+   "provenance": {
+    "source": "typical: copper(II) oxide stock for tube_reduction samples"
+   },
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S1-08"
+   },
+   "stage_prim": "/World/L6/Labware/cuo_250g",
+   "label": true,
+   "lot": "L399153"
+  },
+  {
+   "id": "na2so4_500g",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "sodium_sulfate",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "anhydrous, for analysis"
+    }
+   ],
+   "storage_class": "general",
+   "for": [],
+   "source": "typical: drying agent",
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S2-01"
+   },
+   "stage_prim": "/World/L6/Labware/na2so4_500g",
+   "label": true,
+   "lot": "L979101"
+  },
+  {
+   "id": "glycerol_1l",
+   "type": "labware.duran_gl45_1000ml_clear",
+   "contents": [
+    {
+     "substance": "glycerol",
+     "amount": {
+      "value": 1260.0,
+      "unit": "g"
+     },
+     "grade": ">= 99.5 %"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "thinky_are310s"
+   ],
+   "source": "glycerol stock: viscous component for mixer preparations",
+   "provenance": {
+    "source": "typical: stock of the mixer_prepare viscous component (task world creates a 250 g glycerol_stock bottle at the bench)"
+   },
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S2-02"
+   },
+   "stage_prim": "/World/L6/Labware/glycerol_1l",
+   "label": true,
+   "lot": "L744668"
+  },
+  {
+   "id": "water_ultrapure_1l",
+   "type": "labware.duran_gl45_1000ml_clear",
+   "contents": [
+    {
+     "substance": "water",
+     "amount": {
+      "value": 1.0,
+      "unit": "L"
+     },
+     "grade": "ASTM type I, from the PURELAB flex 3"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "thinky_are310s",
+    "gamry_reference620"
+   ],
+   "source": "refilled at the PURELAB flex 3 on the wash table",
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json); refilled at the PURELAB flex 3 on the wash table"
+   },
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S2-03"
+   },
+   "stage_prim": "/World/L6/Labware/water_ultrapure_1l",
+   "label": true,
+   "lot": "L794226"
+  },
+  {
+   "id": "beaker_100ml_1",
+   "type": "labutopia.beaker_100ml",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "mt_xpr204e"
+   ],
+   "source": "100 mL glass beaker of the lab's glassware",
+   "provenance": {
+    "source": "chemlab world/layout.py:210 GLASSWARE x4; mill_sieve weighs the sieve fractions cumulatively in beaker_100ml_1 (l4_powder.py:485)"
+   },
+   "location": {
+    "place": "glassware_cabinet",
+    "position": "G01"
+   },
+   "stage_prim": "/World/L6/Labware/beaker_100ml_1",
+   "label": false,
+   "lot": "L550318"
+  },
+  {
+   "id": "beaker_100ml_2",
+   "type": "labutopia.beaker_100ml",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "mt_xpr204e"
+   ],
+   "source": "100 mL glass beaker of the lab's glassware",
+   "provenance": {
+    "source": "chemlab world/layout.py:210 GLASSWARE x4; mill_sieve weighs the sieve fractions cumulatively in beaker_100ml_1 (l4_powder.py:485)"
+   },
+   "location": {
+    "place": "glassware_cabinet",
+    "position": "G02"
+   },
+   "stage_prim": "/World/L6/Labware/beaker_100ml_2",
+   "label": false,
+   "lot": "L438996"
+  },
+  {
+   "id": "beaker_100ml_3",
+   "type": "labutopia.beaker_100ml",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "mt_xpr204e"
+   ],
+   "source": "100 mL glass beaker of the lab's glassware",
+   "provenance": {
+    "source": "chemlab world/layout.py:210 GLASSWARE x4; mill_sieve weighs the sieve fractions cumulatively in beaker_100ml_1 (l4_powder.py:485)"
+   },
+   "location": {
+    "place": "glassware_cabinet",
+    "position": "G03"
+   },
+   "stage_prim": "/World/L6/Labware/beaker_100ml_3",
+   "label": false,
+   "lot": "L670914"
+  },
+  {
+   "id": "beaker_100ml_4",
+   "type": "labutopia.beaker_100ml",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "mt_xpr204e"
+   ],
+   "source": "100 mL glass beaker of the lab's glassware",
+   "provenance": {
+    "source": "chemlab world/layout.py:210 GLASSWARE x4; mill_sieve weighs the sieve fractions cumulatively in beaker_100ml_1 (l4_powder.py:485)"
+   },
+   "location": {
+    "place": "glassware_cabinet",
+    "position": "G04"
+   },
+   "stage_prim": "/World/L6/Labware/beaker_100ml_4",
+   "label": false,
+   "lot": "L377825"
+  },
+  {
+   "id": "bottle_100ml_1",
+   "type": "labware.duran_gl45_100ml_clear",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "gamry_reference620"
+   ],
+   "source": "100 mL glass bottle of the lab's glassware",
+   "provenance": {
+    "source": "chemlab world/layout.py:219 x4; cv_ferrocene dilutes into bottle_100ml_1/2 (l4_echem.py:166, 203)"
+   },
+   "location": {
+    "place": "glassware_cabinet",
+    "position": "G05"
+   },
+   "stage_prim": "/World/L6/Labware/bottle_100ml_1",
+   "label": false,
+   "lot": "L152027"
+  },
+  {
+   "id": "bottle_100ml_2",
+   "type": "labware.duran_gl45_100ml_clear",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "gamry_reference620"
+   ],
+   "source": "100 mL glass bottle of the lab's glassware",
+   "provenance": {
+    "source": "chemlab world/layout.py:219 x4; cv_ferrocene dilutes into bottle_100ml_1/2 (l4_echem.py:166, 203)"
+   },
+   "location": {
+    "place": "glassware_cabinet",
+    "position": "G51"
+   },
+   "stage_prim": "/World/L6/Labware/bottle_100ml_2",
+   "label": false,
+   "lot": "L709473"
+  },
+  {
+   "id": "bottle_100ml_3",
+   "type": "labware.duran_gl45_100ml_clear",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "gamry_reference620"
+   ],
+   "source": "100 mL glass bottle of the lab's glassware",
+   "provenance": {
+    "source": "chemlab world/layout.py:219 x4; cv_ferrocene dilutes into bottle_100ml_1/2 (l4_echem.py:166, 203)"
+   },
+   "location": {
+    "place": "glassware_cabinet",
+    "position": "G52"
+   },
+   "stage_prim": "/World/L6/Labware/bottle_100ml_3",
+   "label": false,
+   "lot": "L967351"
+  },
+  {
+   "id": "bottle_100ml_4",
+   "type": "labware.duran_gl45_100ml_clear",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "gamry_reference620"
+   ],
+   "source": "100 mL glass bottle of the lab's glassware",
+   "provenance": {
+    "source": "chemlab world/layout.py:219 x4; cv_ferrocene dilutes into bottle_100ml_1/2 (l4_echem.py:166, 203)"
+   },
+   "location": {
+    "place": "glassware_cabinet",
+    "position": "G53"
+   },
+   "stage_prim": "/World/L6/Labware/bottle_100ml_4",
+   "label": false,
+   "lot": "L511316"
+  },
+  {
+   "id": "cons_dsc_pans",
+   "type": "labware.ta_tzero_pan_lid",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "ta_dsc2500"
+   ],
+   "source": "TA Instruments Tzero aluminium DSC pans + lids",
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json): Tzero pans + lids; dsc_purity draws dsc_pan_1..3 from it (bridges_thermal.py:65)"
+   },
+   "count": 12,
+   "location": {
+    "place": "consumables_cabinet",
+    "position": "S2-01"
+   },
+   "stored_in": "labware.mn_702503_vial_rack_23mm",
+   "description": "rack of 12 empty labware.ta_tzero_pan_lid",
+   "stage_prim": "/World/L6/Storage/cons_dsc_pans",
+   "label": false,
+   "lot": "L610388"
+  },
+  {
+   "id": "cons_hs_vials_20ml",
+   "type": "labware.agilent_hs_vial_20ml",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "ta_dsc2500",
+    "ta_tga5500",
+    "retsch_as200"
+   ],
+   "source": "empty 20 mL screw vials for samples and sub-samples",
+   "provenance": {
+    "source": "typical: empty 20 mL screw vials for samples and sub-samples (all lab 3 task samples come in 20 mL vials)"
+   },
+   "count": 12,
+   "location": {
+    "place": "consumables_cabinet",
+    "position": "S1-01"
+   },
+   "stored_in": "labware.mn_702503_vial_rack_23mm",
+   "description": "rack of 12 empty labware.agilent_hs_vial_20ml",
+   "stage_prim": "/World/L6/Storage/cons_hs_vials_20ml",
+   "label": false,
+   "lot": "L388577"
+  },
+  {
+   "id": "jar_zro2_50ml_1",
+   "type": "labware.retsch_easyfit_jar_zro2_50ml",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "zirconia grinding jar 50 mL of the planetary ball mill",
+   "provenance": {
+    "source": "chemlab world/bridges_powder.py:91; mill_sieve grinding jar (l4_powder.py:505)"
+   },
+   "location": {
+    "place": "ws_powder",
+    "position": "P1"
+   },
+   "stage_prim": "/World/L6/Labware/jar_zro2_50ml_1",
+   "label": false,
+   "lot": "L690405"
+  },
+  {
+   "id": "sieve_63um",
+   "type": "labware.retsch_test_sieve_200x50_63um",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "test sieve 63 um of the sieve stack",
+   "provenance": {
+    "source": "bridges_powder.py:97-102 sieve stack of mill_sieve"
+   },
+   "location": {
+    "place": "ws_powder",
+    "position": "P2"
+   },
+   "stage_prim": "/World/L6/Labware/sieve_63um",
+   "label": false,
+   "lot": "L993037"
+  },
+  {
+   "id": "sieve_125um",
+   "type": "labware.retsch_test_sieve_200x50_125um",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "test sieve 125 um of the sieve stack",
+   "provenance": {
+    "source": "bridges_powder.py:97-102"
+   },
+   "location": {
+    "place": "ws_powder",
+    "position": "P3"
+   },
+   "stage_prim": "/World/L6/Labware/sieve_125um",
+   "label": false,
+   "lot": "L358793"
+  },
+  {
+   "id": "sieve_250um",
+   "type": "labware.retsch_test_sieve_200x50_250um",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "test sieve 250 um of the sieve stack",
+   "provenance": {
+    "source": "bridges_powder.py:97-102"
+   },
+   "location": {
+    "place": "ws_powder",
+    "position": "P4"
+   },
+   "stage_prim": "/World/L6/Labware/sieve_250um",
+   "label": false,
+   "lot": "L753419"
+  },
+  {
+   "id": "sieve_500um",
+   "type": "labware.retsch_test_sieve_200x50_500um",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "test sieve 500 um of the sieve stack",
+   "provenance": {
+    "source": "bridges_powder.py:97-102"
+   },
+   "location": {
+    "place": "ws_powder",
+    "position": "P5"
+   },
+   "stage_prim": "/World/L6/Labware/sieve_500um",
+   "label": false,
+   "lot": "L090089"
+  },
+  {
+   "id": "sieve_pan",
+   "type": "labware.retsch_collecting_pan_200x50",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "collecting pan of the sieve stack",
+   "provenance": {
+    "source": "bridges_powder.py:97-102"
+   },
+   "location": {
+    "place": "ws_powder",
+    "position": "P6"
+   },
+   "stage_prim": "/World/L6/Labware/sieve_pan",
+   "label": false,
+   "lot": "L571216"
+  },
+  {
+   "id": "pellet_die_13mm",
+   "type": "labware.specac_pellet_die_13mm",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "13 mm evacuable pellet die (KBr pellets)",
+   "provenance": {
+    "source": "bridges_powder.py:104; kbr_ir_identify (l4_powder.py:157)"
+   },
+   "location": {
+    "place": "ws_kbr",
+    "position": "P1"
+   },
+   "stage_prim": "/World/L6/Labware/pellet_die_13mm",
+   "label": false,
+   "lot": "L461146"
+  },
+  {
+   "id": "agate_mortar",
+   "type": "labware.specac_agate_mortar_gs03600",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "agate mortar and pestle (KBr grinding)",
+   "provenance": {
+    "source": "bridges_powder.py:105; kbr_ir_identify (l4_powder.py:152)"
+   },
+   "location": {
+    "place": "ws_kbr",
+    "position": "P2"
+   },
+   "stage_prim": "/World/L6/Labware/agate_mortar",
+   "label": false,
+   "lot": "L668560"
+  },
+  {
+   "id": "crucible_1",
+   "type": "labware.haldenwanger_crucible_79mf6",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "porcelain crucible for the muffle furnace",
+   "provenance": {
+    "source": "bridges_solid.py:62; ash_content (l4_solid.py:135)"
+   },
+   "location": {
+    "place": "ws_furnace",
+    "position": "P1"
+   },
+   "stage_prim": "/World/L6/Labware/crucible_1",
+   "label": false,
+   "lot": "L244020"
+  },
+  {
+   "id": "crucible_2",
+   "type": "labware.haldenwanger_crucible_79mf6",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "porcelain crucible for the muffle furnace",
+   "provenance": {
+    "source": "bridges_solid.py:62"
+   },
+   "location": {
+    "place": "ws_furnace",
+    "position": "P2"
+   },
+   "stage_prim": "/World/L6/Labware/crucible_2",
+   "label": false,
+   "lot": "L621006"
+  },
+  {
+   "id": "crucible_3",
+   "type": "labware.haldenwanger_crucible_79mf6",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "typical: spare crucible",
+   "location": {
+    "place": "ws_furnace",
+    "position": "P3"
+   },
+   "stage_prim": "/World/L6/Labware/crucible_3",
+   "label": false,
+   "lot": "L337112"
+  },
+  {
+   "id": "chi_cell_1",
+   "type": "labware.chi_chi222_glass_cell",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "CHI222 glass cell of the electrochemistry place",
+   "provenance": {
+    "source": "bridges_echem.py:81; cv_ferrocene cell (l4_echem.py:242)"
+   },
+   "location": {
+    "place": "ws_echem",
+    "position": "P1"
+   },
+   "stage_prim": "/World/L6/Labware/chi_cell_1",
+   "label": false,
+   "lot": "L963040"
+  },
+  {
+   "id": "pellet_holder_1",
+   "type": "labware.specac_pellet_holder_13mm",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "13 mm pellet holder for the FT-IR",
+   "provenance": {
+    "source": "bridges_powder.py:106; kbr_ir_identify (l4_powder.py:175)"
+   },
+   "location": {
+    "place": "ws_kbr",
+    "position": "P3"
+   },
+   "stage_prim": "/World/L6/Labware/pellet_holder_1",
+   "label": false,
+   "lot": "L786268"
+  },
+  {
+   "id": "boat_1",
+   "type": "labware.haldenwanger_alsint_boat_87x17x9",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "alumina combustion boat for the tube furnace",
+   "provenance": {
+    "source": "bridges_react.py:1200; tube_reduction boat (l4_react.py:146)"
+   },
+   "location": {
+    "place": "ws_furnace",
+    "position": "P4"
+   },
+   "stage_prim": "/World/L6/Labware/boat_1",
+   "label": false,
+   "lot": "L770597"
+  },
+  {
+   "id": "boat_2",
+   "type": "labware.haldenwanger_alsint_boat_87x17x9",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "alumina combustion boat for the tube furnace",
+   "provenance": {
+    "source": "bridges_react.py:1204"
+   },
+   "location": {
+    "place": "ws_furnace",
+    "position": "P5"
+   },
+   "stage_prim": "/World/L6/Labware/boat_2",
+   "label": false,
+   "lot": "L697951"
+  },
+  {
+   "id": "chi_cell_2",
+   "type": "labware.chi_chi222_glass_cell",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "CHI222 glass cell of the electrochemistry place",
+   "provenance": {
+    "source": "bridges_echem.py:81; second cell of cv_ferrocene (l4_echem.py:270)"
+   },
+   "location": {
+    "place": "ws_echem",
+    "position": "P2"
+   },
+   "stage_prim": "/World/L6/Labware/chi_cell_2",
+   "label": false,
+   "lot": "L884442"
+  },
+  {
+   "id": "thinky_cup_1",
+   "type": "labware.thinky_container_300ml_no002",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "300 mL mixing cup of the Thinky mixer",
+   "provenance": {
+    "source": "bridges_mix.py:78; mixer_prepare cup (l4_mix.py:1135)"
+   },
+   "location": {
+    "place": "ws_mixer",
+    "position": "P1"
+   },
+   "stage_prim": "/World/L6/Labware/thinky_cup_1",
+   "label": false,
+   "lot": "L876896"
+  },
+  {
+   "id": "cyl_he_1",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "helium",
+     "amount": {
+      "value": 410.0,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "antonpaar_autosorb6100",
+    "micromeritics_autochemiii",
+    "antonpaar_ultrapyc5000",
+    "shimadzu_edx7200",
+    "leco_onh836"
+   ],
+   "source": "in use in the G90 gas cabinet with its two-stage regulator; feeds the wall gas trunk (50 L at 200 bar ~ 410 mol of a permanent gas)",
+   "connected_to": [
+    "antonpaar_autosorb6100",
+    "micromeritics_autochemiii",
+    "antonpaar_ultrapyc5000",
+    "shimadzu_edx7200",
+    "leco_onh836"
+   ],
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json) id; in use in the G90 gas cabinet with its two-stage regulator; feeds the wall trunk of gas_lab3.py (50 L at 200 bar ~ 410 mol of a permanent gas)"
+   },
+   "location": {
+    "place": "gas_cabinet",
+    "position": "G1"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_he_1",
+   "label": true,
+   "lot": "L321780"
+  },
+  {
+   "id": "cyl_n2_1",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "nitrogen",
+     "amount": {
+      "value": 410.0,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "antonpaar_autosorb6100",
+    "antonpaar_poremaster60",
+    "surface_dvsresolution",
+    "ta_dsc2500",
+    "ta_tga5500",
+    "ta_tamiv",
+    "jasco_ftir4700",
+    "linari_rtadvanced"
+   ],
+   "source": "in use in the G90 gas cabinet with its two-stage regulator; feeds the wall gas trunk (50 L at 200 bar ~ 410 mol of a permanent gas)",
+   "connected_to": [
+    "antonpaar_autosorb6100",
+    "antonpaar_poremaster60",
+    "surface_dvsresolution",
+    "ta_dsc2500",
+    "ta_tga5500",
+    "ta_tamiv",
+    "jasco_ftir4700",
+    "linari_rtadvanced"
+   ],
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json) id; in use in the G90 gas cabinet with its two-stage regulator; feeds the wall trunk of gas_lab3.py (50 L at 200 bar ~ 410 mol of a permanent gas)"
+   },
+   "location": {
+    "place": "gas_cabinet",
+    "position": "G2"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_n2_1",
+   "label": true,
+   "lot": "L532893"
+  },
+  {
+   "id": "cyl_ar_1",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "argon",
+     "amount": {
+      "value": 447.7,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "micromeritics_autochemiii",
+    "inert_purelab_he_2gb",
+    "carbolite_tf1_12_60_300"
+   ],
+   "source": "in use in the G90 gas cabinet with its two-stage regulator; feeds the wall gas trunk (50 L at 200 bar ~ 410 mol of a permanent gas)",
+   "connected_to": [
+    "micromeritics_autochemiii",
+    "inert_purelab_he_2gb",
+    "carbolite_tf1_12_60_300"
+   ],
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json) id; in use in the G90 gas cabinet with its two-stage regulator; feeds the wall trunk of gas_lab3.py (50 L at 200 bar ~ 410 mol of a permanent gas)"
+   },
+   "location": {
+    "place": "gas_cabinet",
+    "position": "G3"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_ar_1",
+   "label": true,
+   "lot": "L667531"
+  },
+  {
+   "id": "cyl_o2_1",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "oxygen",
+     "amount": {
+      "value": 410.0,
+      "unit": "mol"
+     },
+     "grade": "3.5 (99.95 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "micromeritics_autochemiii",
+    "ika_c6000"
+   ],
+   "source": "in use in the G90 gas cabinet with its two-stage regulator; feeds the wall gas trunk (50 L at 200 bar ~ 410 mol of a permanent gas)",
+   "connected_to": [
+    "micromeritics_autochemiii",
+    "ika_c6000"
+   ],
+   "provenance": {
+    "source": "default inventory id (chemlab configs/inventory_default.json) id; in use in the G90 gas cabinet with its two-stage regulator; feeds the wall trunk of gas_lab3.py (50 L at 200 bar ~ 410 mol of a permanent gas)"
+   },
+   "location": {
+    "place": "gas_cabinet",
+    "position": "G4"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_o2_1",
+   "label": true,
+   "lot": "L773048"
+  },
+  {
+   "id": "cyl_n2_2",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "nitrogen",
+     "amount": {
+      "value": 410.0,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "antonpaar_autosorb6100",
+    "antonpaar_poremaster60",
+    "surface_dvsresolution",
+    "ta_dsc2500",
+    "ta_tga5500",
+    "ta_tamiv",
+    "jasco_ftir4700",
+    "linari_rtadvanced"
+   ],
+   "source": "typical: full spare cylinder, capped, chained in the stand",
+   "location": {
+    "place": "cylinder_rack_1",
+    "position": "C1"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_n2_2",
+   "label": true,
+   "lot": "L583463"
+  },
+  {
+   "id": "cyl_n2_3",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "nitrogen",
+     "amount": {
+      "value": 410.0,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "antonpaar_autosorb6100",
+    "antonpaar_poremaster60",
+    "surface_dvsresolution",
+    "ta_dsc2500",
+    "ta_tga5500",
+    "ta_tamiv",
+    "jasco_ftir4700",
+    "linari_rtadvanced"
+   ],
+   "source": "typical: full spare cylinder, capped, chained in the stand",
+   "location": {
+    "place": "cylinder_rack_1",
+    "position": "C2"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_n2_3",
+   "label": true,
+   "lot": "L077489"
+  },
+  {
+   "id": "cyl_ar_2",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "argon",
+     "amount": {
+      "value": 447.7,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "micromeritics_autochemiii",
+    "inert_purelab_he_2gb",
+    "carbolite_tf1_12_60_300"
+   ],
+   "source": "typical: full spare cylinder, capped, chained in the stand",
+   "location": {
+    "place": "cylinder_rack_1",
+    "position": "C3"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_ar_2",
+   "label": true,
+   "lot": "L191729"
+  },
+  {
+   "id": "cyl_ar_3",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "argon",
+     "amount": {
+      "value": 447.7,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "micromeritics_autochemiii",
+    "inert_purelab_he_2gb",
+    "carbolite_tf1_12_60_300"
+   ],
+   "source": "typical: full spare cylinder, capped, chained in the stand",
+   "location": {
+    "place": "cylinder_rack_1",
+    "position": "C4"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_ar_3",
+   "label": true,
+   "lot": "L082919"
+  },
+  {
+   "id": "cyl_he_2",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "helium",
+     "amount": {
+      "value": 410.0,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "antonpaar_autosorb6100",
+    "micromeritics_autochemiii",
+    "antonpaar_ultrapyc5000",
+    "shimadzu_edx7200",
+    "leco_onh836"
+   ],
+   "source": "typical: full spare cylinder, capped, chained in the stand",
+   "location": {
+    "place": "cylinder_rack_2",
+    "position": "C1"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_he_2",
+   "label": true,
+   "lot": "L952398"
+  },
+  {
+   "id": "cyl_he_3",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "helium",
+     "amount": {
+      "value": 410.0,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "antonpaar_autosorb6100",
+    "micromeritics_autochemiii",
+    "antonpaar_ultrapyc5000",
+    "shimadzu_edx7200",
+    "leco_onh836"
+   ],
+   "source": "typical: full spare cylinder, capped, chained in the stand",
+   "location": {
+    "place": "cylinder_rack_2",
+    "position": "C2"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_he_3",
+   "label": true,
+   "lot": "L163864"
+  },
+  {
+   "id": "cyl_o2_2",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "oxygen",
+     "amount": {
+      "value": 410.0,
+      "unit": "mol"
+     },
+     "grade": "3.5 (99.95 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "micromeritics_autochemiii",
+    "ika_c6000"
+   ],
+   "source": "typical: full spare cylinder, capped, chained in the stand",
+   "location": {
+    "place": "cylinder_rack_2",
+    "position": "C3"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_o2_2",
+   "label": true,
+   "lot": "L307010"
+  },
+  {
+   "id": "cyl_ar_10l_tf1",
+   "type": "labware.gas_cylinder_10l_200bar",
+   "contents": [
+    {
+     "substance": "argon",
+     "amount": {
+      "value": 89.5,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "carbolite_tf1_12_60_300"
+   ],
+   "source": "typical: 10 L / 200 bar local argon spare behind the tube furnace table, chained to the wall (~89.5 mol)",
+   "location": {
+    "place": "cylinder_wall_f1",
+    "position": "W1"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_ar_10l_tf1",
+   "label": true,
+   "lot": "L401953"
+  },
+  {
+   "id": "cyl_h2n2_1",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "nitrogen",
+     "amount": {
+      "value": 222.87,
+      "unit": "mol"
+     },
+     "grade": "forming gas 5 % H2, balance N2 (batch analyzed mixture)",
+     "mole_fraction": 0.95
+    },
+    {
+     "substance": "hydrogen",
+     "amount": {
+      "value": 11.73,
+      "unit": "mol"
+     },
+     "grade": "forming gas 5 % H2, balance N2 (batch analyzed mixture)",
+     "mole_fraction": 0.05
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "carbolite_tf1_12_60_300",
+    "alicat_mc_1slpm_rev6"
+   ],
+   "source": "specific product: Airgas part X02NI95B200H998 (manufacturer part NI95B200H998), \"Hydrogen 5 %, balance Nitrogen, Batch Analyzed Mixture, Size 200 High Pressure Steel Cylinder, CGA 350\" (airgas.com product listing, read through search results 2026-11-26; the page itself did not load). Catalog type labware.gas_cylinder_50l_200bar is the nearest cylinder body in the catalog (assumption: an Airgas size 200 holds about 200 ft3 = 5.66 m3 at 70 F / 1 atm -> 234.6 mol, ideal gas). Non-flammable mixture: H2 in N2 below its ISO 10156 Tci of 5.7 %; chained in the DENIOS stand with the spare N2 / Ar, for the tube furnace reductions (TF1 has no gas safety system: forming gas only, TF1 manual 6.5).",
+   "provenance": {
+    "source": "lab 3's forming gas. specific product: Airgas part X02NI95B200H998 (manufacturer part NI95B200H998), \"Hydrogen 5 %, balance Nitrogen, Batch Analyzed Mixture, Size 200 High Pressure Steel Cylinder, CGA 350\" (airgas.com product listing, read through search results 2026-11-26; the page itself did not load). Catalog type labware.gas_cylinder_50l_200bar is the nearest cylinder body in the catalog (assumption: an Airgas size 200 holds about 200 ft3 = 5.66 m3 at 70 F / 1 atm -> 234.6 mol, ideal gas). Non-flammable mixture: H2 in N2 below its ISO 10156 Tci of 5.7 %; chained in the DENIOS stand with the spare N2 / Ar, for the tube furnace reductions (TF1 has no gas safety system: forming gas only, TF1 manual 6.5)."
+   },
+   "location": {
+    "place": "cylinder_rack_1",
+    "position": "C5"
+   },
+   "stage_prim": null,
+   "label": true,
+   "lot": "L611926",
+   "needs_3d": "no body yet: a 50 L cylinder at cylinder_rack_1 C5 (L6 pilots 11-26: no new 3D in this round)"
+  }
+ ],
+ "task_coverage": {
+  "about": "What the eight lab 3 task templates need and which inventory record covers it; extracted read-only from Chemistry-Sim/chemlab/chemlab/labtasks on 2026-11-23.",
+  "tasks": {
+   "mill_sieve": {
+    "file": "labtasks/l4_powder.py:453-620",
+    "instruments": [
+     "retsch_pm100",
+     "retsch_as200",
+     "mt_xpr204e"
+    ],
+    "needs": {
+     "lot_NNN (sample, 13-16 g CaCO3/NaCl/silica in a 250 mL jar)": "sample",
+     "jar_zro2_50ml_1": "record jar_zro2_50ml_1 (ws_powder)",
+     "sieve_500um / 250um / 125um / 63um / pan": "records sieve_500um, sieve_250um, sieve_125um, sieve_63um, sieve_pan (ws_powder)",
+     "beaker_100ml_1": "record beaker_100ml_1 (glassware_cabinet)",
+     "stock of the materials": "records caco3_1kg, nacl_1kg, silica_500g"
+    }
+   },
+   "kbr_ir_identify": {
+    "file": "labtasks/l4_powder.py:110-251",
+    "instruments": [
+     "specac_atlasmanual",
+     "jasco_ftir4700",
+     "mt_xpr204e"
+    ],
+    "needs": {
+     "unknown_NNN (sample)": "sample",
+     "kbr_ftir_grade (created by the task)": "sample; lab stock record kbr_ir_grade (desiccator_a2)",
+     "pellet_die_13mm": "record pellet_die_13mm (ws_kbr)",
+     "agate_mortar": "record agate_mortar (ws_kbr)",
+     "pellet_holder_1": "record pellet_holder_1 (ws_kbr)",
+     "FTIR purge N2": "record cyl_n2_1 (gas_cabinet, connected)"
+    }
+   },
+   "tube_reduction": {
+    "file": "labtasks/l4_react.py:129-317",
+    "instruments": [
+     "carbolite_tf1_12_60_300",
+     "alicat_mc_1slpm_rev6",
+     "mt_xpr204e"
+    ],
+    "needs": {
+     "cu_powder_lot (sample)": "sample",
+     "cyl_fg_1 forming gas (created by the task at cylinder_rack:C8)": "sample (task-created cylinder); not stock",
+     "boat_1, boat_2": "records boat_1, boat_2 (ws_furnace)",
+     "Cu / CuO stock": "records cu_powder_250g, cuo_250g",
+     "furnace_hook_1 (push-tool mode only)": "not covered: no catalog model (mti_flg_kit_furnace_hook_670mm missing)",
+     "argon purge line (room)": "record cyl_ar_1 (gas_cabinet) + spare cyl_ar_10l_tf1"
+    }
+   },
+   "ash_content": {
+    "file": "labtasks/l4_solid.py:101-261",
+    "instruments": [
+     "nabertherm_l9",
+     "mt_xpr204e"
+    ],
+    "needs": {
+     "batch_ANN, batch_BNN (samples)": "sample",
+     "crucible_1, crucible_2": "records crucible_1, crucible_2 (+ crucible_3) (ws_furnace)"
+    }
+   },
+   "size_bet": {
+    "file": "labtasks/l4_size.py:335-451",
+    "instruments": [
+     "antonpaar_autosorb6100",
+     "mt_xpr204e"
+    ],
+    "needs": {
+     "lot_calcium / lot_aluminium / lot_zinc (sample)": "sample",
+     "autosorb_tube_2": "instrument part (not a record)",
+     "analysis gases N2 / He": "records cyl_n2_1, cyl_he_1 (gas_cabinet, connected)",
+     "BET check": "record bet_ref_alumina",
+     "liquid nitrogen dewar": "instrument state (no dewar model in the room)"
+    }
+   },
+   "cv_ferrocene": {
+    "file": "labtasks/l4_echem.py:125-391",
+    "instruments": [
+     "gamry_reference620",
+     "mt_xpr204e"
+    ],
+    "needs": {
+     "fc_sample, ferrocene_jar, electrolyte_mecn (created by the task)": "sample; lab stock records ferrocene_ref, ferrocene_jar (25 g stock), electrolyte_mecn_stock, et4nbf4_25g, acetonitrile_hplc_2_5l",
+     "bottle_100ml_1/2": "records bottle_100ml_1..4 (glassware_cabinet)",
+     "chi_cell_1/2": "records chi_cell_1, chi_cell_2 (ws_echem)",
+     "electrode_gc_1 / sce_1 / pt_1": "mounted in the CHI220 cell stand (instrument state), not separate records",
+     "SCE fill": "record kcl_sat_250ml"
+    }
+   },
+   "mixer_prepare": {
+    "file": "labtasks/l4_mix.py:1113-1279",
+    "instruments": [
+     "thinky_are310s",
+     "ohaus_spx2201"
+    ],
+    "needs": {
+     "glycerol_stock, di_water (created by the task)": "sample; lab stock records glycerol_1l, water_ultrapure_1l",
+     "thinky_cup_1": "record thinky_cup_1 (ws_mixer)"
+    }
+   },
+   "dsc_purity": {
+    "file": "labtasks/l4_thermal.py:114-338",
+    "instruments": [
+     "ta_dsc2500",
+     "mt_xpr204e"
+    ],
+    "needs": {
+     "ref_NNN, batch_ANN, batch_BNN (samples)": "sample",
+     "dsc_pan_1..3 from cons_dsc_pans": "record cons_dsc_pans (consumables_cabinet)",
+     "indium check": "record dsc_indium_crm",
+     "purge N2": "record cyl_n2_1 (gas_cabinet, connected)"
+    }
+   }
+  }
+ }
+}

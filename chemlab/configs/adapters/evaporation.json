@@ -812,8 +812,8 @@
    "codes": {
     "method.configure:PRECONDITION_FAILED": {
      "code": "METHOD_LOCKED",
-     "message": "the method of {inst} cannot change after this sample has been run.",
-     "fix": "a new method needs a new sample from the lab."
+     "message": "the method of {inst} cannot change: this sample has been run (one method per sample; it is locked until the sample is replaced).",
+     "fix": "read the result of the finished run (`chemlab run {inst} result`); a new method needs a new sample, which is the lab's set-up (ask the lab operator), then set the method before it is run."
     },
     "acquisition.stop:PRECONDITION_FAILED": {
      "code": "NOT_RUNNING",
@@ -949,8 +949,8 @@
      {
       "slot": "sample.configured",
       "code": "METHOD_LOCKED",
-      "message": "the method of {inst} is fixed once the sample is charged (this instrument takes a method only before charging).",
-      "fix": "change only what has its own verb now (e.g. `chemlab run {inst} set-temp ...`); a new method needs a new charge from the lab.",
+      "message": "the method of {inst} is locked: the sample is charged (sample.configured is true) and this instrument takes a method only before charging.",
+      "fix": "the front-panel run settings can still be changed now (any time except during a run; SELECT settings, manual p.11): `chemlab call {inst} run.configure --temperature_k K --program water|alcohol|other --duration_s S --heating_time_s S` (chamber temperature, run type, total time, heat time), or the chamber temperature alone with `chemlab run {inst} set-temp ...`; then `chemlab run {inst} start`.  The full method (timeout, pressure, end point) is set before the charge, which is the lab's set-up (ask the lab operator).",
       "value": false
      }
     ],
@@ -996,10 +996,12 @@
       "slot": "cycle.phase",
       "code": "NOT_IDLE",
       "message": "{inst} is not ready for a new run (run state {value}).",
-      "fix": "a running run: `chemlab run {inst} stop` first; a finished run: the lab must unload and recharge before the next run.",
+      "fix": "a running run: `chemlab run {inst} stop` first (a finished or stopped run does not block the next start, manual p.9).",
       "in": [
        "idle",
-       "cancelled"
+       "cancelled",
+       "succeeded",
+       "failed"
       ]
      }
     ]
@@ -1042,7 +1044,8 @@
    "notes": {
     "method": [
      "the method needs all of temp, heat_time, time, timeout, program (water|alcohol|other), pressure (or null), endpoint; it can change only before the lab loads the samples.",
-     "manual: operating manual (predecessor model) pp. 9-12 (temperature, run type, run time, heat time)"
+     "manual: operating manual (predecessor model) pp. 9-12 (temperature, run type, run time, heat time)",
+     "with the sample already charged (the default lab charges it) use the front-panel settings instead: `chemlab call INST run.configure --temperature_k ... --program ... --duration_s ... --heating_time_s ...` (manual p.11)"
     ],
     "set-temp": [
      "manual: operating manual pp. 9-12"
@@ -1159,11 +1162,13 @@
     ],
     "method": [
      {
-      "slot": "sample.configured",
+      "slot": "cycle.phase",
       "code": "METHOD_LOCKED",
-      "message": "the method of {inst} is fixed once the sample is charged (this instrument takes a method only before charging).",
-      "fix": "change only what has its own verb now (e.g. `chemlab run {inst} set-temp ...`); a new method needs a new charge from the lab.",
-      "value": false
+      "message": "{inst} is running (run state {value}): its method (DCD4001 recipe) changes only between runs.",
+      "fix": "stop the run first (`chemlab run {inst} stop`), or change what has its own verb while it runs (`set-temp`, `reflux`, `fraction`).",
+      "not": [
+       "running"
+      ]
      }
     ],
     "reflux": [
@@ -1179,8 +1184,8 @@
      {
       "slot": "sample.configured",
       "code": "NO_SAMPLE",
-      "message": "nothing is being distilled on {inst} (no charge).",
-      "fix": "ask the lab to charge the boiler.",
+      "message": "nothing is being distilled on {inst} (no charge in its still pot).",
+      "fix": "charge the still pot first: with the robot, pour the mixture into pilodist_boiler (`chemlab robot look {inst}`); without a robot the lab charges it.",
       "value": true
      }
     ],
@@ -1195,8 +1200,8 @@
      {
       "slot": "sample.configured",
       "code": "NO_SAMPLE",
-      "message": "no sample is loaded in {inst} (loading is the lab's set-up, not an agent action).",
-      "fix": "ask the lab to load the sample; `chemlab run {inst} status` shows when it is there.",
+      "message": "the still pot of {inst} holds no charge.",
+      "fix": "charge it first: with the robot, pour the mixture into pilodist_boiler (`chemlab robot look {inst}`); without a robot the lab charges it.",
       "value": true
      },
      {
@@ -1217,7 +1222,7 @@
       "slot": "cycle.phase",
       "code": "NOT_IDLE",
       "message": "{inst} is not ready for a new run (run state {value}).",
-      "fix": "a running run: `chemlab run {inst} stop` first; a finished run: the lab must unload and recharge before the next run.",
+      "fix": "a running run: `chemlab run {inst} stop` first; a finished run: set the method again (`chemlab run {inst} method ...`), which readies the collector for a new run.",
       "in": [
        "idle",
        "cancelled"
@@ -1235,6 +1240,11 @@
      "code": "NOT_RUNNING",
      "message": "{inst} has no run to stop.",
      "fix": "nothing to do; see `chemlab run {inst} status`."
+    },
+    "method.configure:PRECONDITION_FAILED": {
+     "code": "METHOD_LOCKED",
+     "message": "the method of {inst} is locked (a run is running, or the lab's own charge locks it).",
+     "fix": "run with the method as it is (`chemlab run {inst} start`), or change what has its own verb (e.g. `chemlab run {inst} set-temp ...`)."
     }
    },
    "path": "acquisition",
@@ -1242,7 +1252,7 @@
     "distillation.measure"
    ],
    "unsupported": {
-    "vacuum": "the column-head pressure is a method setting (method pressure=...), fixed before the charge; there is no separate vacuum set point",
+    "vacuum": "the column-head pressure is a method setting (method pressure=..., between runs); there is no separate vacuum set point",
     "rotate": "no rotation",
     "lift": "the bath lift is a manual stand (the lab's set-up)",
     "endpoint": "the run ends by time, minimum boiler volume or full receivers (method time / min_boiler / cut)",
@@ -1261,7 +1271,7 @@
    },
    "notes": {
     "method": [
-     "all of temp, pressure, reflux, total_reflux, cut, time, timeout, min_boiler are needed (a stored temp / reflux is kept); the method can change only before the lab charges the boiler.",
+     "all of temp, pressure, reflux, total_reflux, cut, time, timeout, min_boiler are needed (a stored temp / reflux is kept); the method cannot change while a run is running (and stays locked while the lab's own charge is in the boiler); a new method after a finished run readies the collector for the next run.",
      "manual: data sheet p. 2 (DCD4001 control functions)"
     ],
     "fraction": [
@@ -1435,8 +1445,8 @@
      {
       "slot": "sample.configured",
       "code": "NO_SAMPLE",
-      "message": "no sample is loaded in {inst} (loading is the lab's set-up, not an agent action).",
-      "fix": "ask the lab to load the sample; `chemlab run {inst} status` shows when it is there.",
+      "message": "the feed vessel of {inst} is empty (no feed to distil).",
+      "fix": "fill it first: with the robot, pour the feed into kdl1_feed (`chemlab robot look {inst}`); without a robot the lab loads it.",
       "value": true
      },
      {
@@ -1450,7 +1460,7 @@
       "slot": "cycle.phase",
       "code": "NOT_IDLE",
       "message": "{inst} is not ready for a new run (run state {value}).",
-      "fix": "a running run: `chemlab run {inst} stop` first; a finished run: the lab must unload and recharge before the next run.",
+      "fix": "a running run: `chemlab run {inst} stop` first; a finished run: set the method again (`chemlab run {inst} method ...`), which readies the still for a new run.",
       "in": [
        "idle",
        "cancelled"

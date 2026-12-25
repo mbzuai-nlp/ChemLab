@@ -57,7 +57,8 @@ def integer(lo,hi):return dict(type='integer',minimum=lo,maximum=hi,**{'x-unit':
 CHANNEL=integer(0,1);PHASE=dict(type='string',enum=['idle','running','succeeded','cancelled','failed'])
 PLANT=obj({'solvent_compatibility_confirmed':BOOL,'fume_hood_confirmed':BOOL,'unused_channel_connected':BOOL,'spectral_transfer_assumption_accepted':BOOL,'solvent_volumes_m3':arr(number('m^3',1e-9,.1),4),'waste_capacity_m3':number('m^3',1e-9,.1),'mixer_volume_m3':number('m^3',1e-7,1e-5),'detector_volume_m3':number('m^3',1e-7,1e-5),'optical_path_m':number('m',1e-5,.01),'uv_response_scale':number('1',.001,1000),'collector_speed_m_s':number('m/s',.01,1),'release_tau_s':number('s',.1,100),'ambient_pa':number('Pa',8e4,1.2e5),'coefficient_evidence':TEXT})
 EXAMPLE=dict(solvent_compatibility_confirmed=True,fume_hood_confirmed=True,unused_channel_connected=True,spectral_transfer_assumption_accepted=True,solvent_volumes_m3=[.002]*4,waste_capacity_m3=.002,mixer_volume_m3=1e-6,detector_volume_m3=5e-7,optical_path_m=.001,uv_response_scale=1.,collector_speed_m_s=.2,release_tau_s=2.,ambient_pa=101325.,coefficient_evidence='uncalibrated_host_geometry_response_transport')
-COLUMN=obj({'channel':CHANNEL,'void_volume_m3':number('m^3',1e-6,100e-6),'resistance_pa_s_m3':number('Pa*s/m^3',1e8,1e14),'strong_solvent_resistance_factor':number('1',.1,10),'pressure_limit_pa':number('Pa',1e4,3e6),'max_sample_amount_mol':number('mol',1e-9,.01),'conditioned_strong_fraction':number('1',0,1),'solvent_pair':arr(integer(0,3),2),'column_compatibility_confirmed':BOOL,'coefficient_evidence':TEXT})
+COLUMN=obj({'channel':CHANNEL,'void_volume_m3':number('m^3',1e-6,100e-6),'resistance_pa_s_m3':number('Pa*s/m^3',1e8,1e14),'strong_solvent_resistance_factor':number('1',.1,10),'pressure_limit_pa':number('Pa',1e4,3e6),'max_sample_amount_mol':number('mol',1e-9,.01),'conditioned_strong_fraction':number('1',0,1),'solvent_pair':arr(integer(0,3),2),'column_compatibility_confirmed':BOOL,'coefficient_evidence':TEXT,
+            'plate_count':integer(4,400),'part_number':dict(type='string',maxLength=40)},optional=('plate_count','part_number'))   # plate_count / part_number optional (fix)
 COLUMN_EXAMPLE=dict(channel=0,void_volume_m3=12e-6,resistance_pa_s_m3=2e12,strong_solvent_resistance_factor=1.,pressure_limit_pa=3e6,max_sample_amount_mol=1e-4,conditioned_strong_fraction=0.,solvent_pair=[0,1],column_compatibility_confirmed=True,coefficient_evidence='synthetic12cell_linear_equilibrium_column_not_fitted')
 SPECIES=obj({'substance_id':TEXT,'amount_mol':number('mol',1e-12,.001),'k0':number('1',0,10000),'solvent_strength_slope':number('1',0,30)})
 SAMPLE=obj({'channel':CHANNEL,'sample_id':TEXT,'species':dict(type='array',items=SPECIES,minItems=1,maxItems=8),'dilute_linear_load_confirmed':BOOL})
@@ -72,7 +73,7 @@ HREC=obj({'time_s':number('s',0),'channel':CHANNEL,'elapsed_s':number('s',0),'uv
 REF=obj({'substance_id':TEXT,'wavelength_m':number('m',200e-9,400e-9),'epsilon_m2_mol':number('m^2/mol'),'solvent_description':TEXT,'evidence':TEXT,'template_source':TEXT})
 CAPS={
  'plant.configure':(PLANT,obj({'configured':BOOL}),EXAMPLE,['pump','uv_cell'],'configuration','evaluator','配置外部有限溶剂与假设机理'),
- 'column.configure':(COLUMN,obj({'configured':BOOL}),COLUMN_EXAMPLE,['column_0','column_1'],'configuration','evaluator','登记已平衡柱与流阻'),
+ 'column.configure':(COLUMN,obj({'configured':BOOL}),COLUMN_EXAMPLE,['column_0','column_1'],'configuration','evaluator','登记已平衡柱与流阻；柱为串联混合单元，单元数=理论塔板数：plate_count，或Sfär货号part_number查表（PLATES_BY_PART，N=L/(h·dp)，h=10为假设），都不给时12个'),
  'sample.configure':(SAMPLE,obj({'configured':BOOL}),SAMPLE_EXAMPLE,['column_0','column_1'],'configuration','evaluator','宿主将有限稀负载装入柱首单元'),
  'method.configure':(METHOD,obj({'configured':BOOL}),METHOD_EXAMPLE,['pump','uv_cell','selector_valve'],'device_command','agent','设置流速、梯度与双UV收集阈值'),
  'rack.configure':(RACK,obj({'configured':BOOL}),dict(positions=144,vessel_volume_m3=9e-6),['tray'],'configuration','evaluator','登记管架位置数及有限每管容量'),
@@ -84,7 +85,7 @@ CAPS={
  'pressure.release':(obj({}),obj({'phase':PHASE,'operation_id':TEXT}),{},['selector_valve'],'device_command','agent','显式卸压，不删除柱残留量'),
  'chromatography.measure':(obj({}),OBS,{},['uv_cell','touchscreen'],'query','agent','读取条件模型色谱观测'),
  'product.read':(obj({}),PRODUCT,{},['tray','column_0','column_1'],'query','evaluator','读取各物种与144管产物账本'),
- 'history.read':(obj({}),obj({'records':arr(HREC),'evidence':TEXT}),{},['uv_cell'],'query','agent','读取观测历史，无组成真值'),
+ 'history.read':(obj({}),obj({'records':arr(HREC),'evidence':TEXT}),{},['uv_cell'],'query','agent','读取观测历史（运行、平衡、冲洗、Prime、卸压等操作进行时每秒一条；操作之间不记录，真机只保存运行结果），无组成真值'),
  'reference.lookup':(obj({'substance_id':TEXT,'wavelength_m':number('m',200e-9,400e-9)}),REF,dict(substance_id='pcad_022',wavelength_m=350e-9),['uv_cell'],'query','agent','按实测光谱支持范围查参考消光系数')}
 SLOTS={};SLOT_ZH={}
 def slot(k,s,u,zh,o='derived',vis='agent',component='pump',write=None):SLOTS[k]=(s,u,o,vis,[component],write);SLOT_ZH[k]=zh
@@ -101,7 +102,7 @@ for i in range(4):
 # Run setup per channel (Information, Column, Gradient, Collection, Rack panels), Start with the Sample Load dialog, pause / end / hold / manual
 # fractionation / manual UV zero / extend, Solvent Setup with monitoring and prime, Flushes and Purge, Results, Data Administration, System
 # Settings, Maintenance, Shut Down.  The panel spec (panel_ui.json) drives these commands and the process commands above.
-ASSET_VERSION='1.2.1'
+ASSET_VERSION='1.2.2'
 ASSET_DIR=ROOT/'assets/expansion_batch03/t2_vacuum/biotage_selekt'
 ML=1e-6                                                                                   # m3 per mL
 PRIME_ML,PRIME_ML_MIN=27.,100.                                                            # 27 mL per prime (manual p.7); prime flow 100 mL/min (assumption)
@@ -112,13 +113,29 @@ OWNER,OWNER_PASSWORD='System Owner','1234'                                      
 USES=['Collect','Show','Hide']
 RACK_TYPES={'48x13x100 mm (9 mL)':(48,9.),'35x16x100 mm (14 mL)':(35,14.),'35x16x150 mm (22 mL)':(35,22.),'28x18x150 mm (27 mL)':(28,27.),
             '15x25x150 mm (45 mL)':(15,45.),'6x120 mL':(6,120.),'10x240 mL':(10,240.),'8x480 mL':(8,480.)}            # manual p.1: positions, vessel volume
-# preconfigured Biotage column types (Column Administration, manual p.25): names, CV, default flow, max pressure, equilibration and air flush lengths,
-# load capacity at dCV=2 - values are assumptions for Sfar Silica D columns (the real list ships with the software)
-COLUMN_TYPES={n:dict(name=n,visible=True,builtin=True,cv_ml=cv,default_flow_ml_min=f,max_pressure_bar=20.,equil_pressure_bar=5.,equil_length_cv=3.,
+# preconfigured Biotage column types (Column Administration, manual p.25: name, CV, default flow, max pressure, equilibration pressure / length / flow,
+# air flush length, load capacity at dCV=2, chemistry, part number).  Column volume CV, default flow rate and max pressure (fix, 2026-10-26):
+# Biotage Sfar columns brochure PPS497.V.2 (2020) p.16-17, Table 6 "Biotage Sfar column specifications": Silica D (FSRD-0445-0005/0010/0025/0050/0100)
+# CV 9 / 15 / 42 / 80 / 150 mL, flow rate 18 / 40 / 80 / 120 / 120 mL/min, pressure 17 bar; C18 D 12 g (FSUD-0401-0012) CV 17 mL, 12 mL/min, 17 bar.
+# The CVs agree with Biotage "Scale-up and method development resources" PPS385.V.10 p.7 "CV values" (SFAR 60 micron 9/15/42/80/150 mL, SFAR C18
+# at the 10 g size 17 mL).  Assumptions (the real list ships with the software and is not published): equilibration pressure 5 bar, equilibration
+# and air flush lengths 3 CV, equilibration flow = the default flow, load capacity at dCV=2 = 5 % of the silica mass (1 % for C18), inside the
+# brochure's capacity range (Table 6: 50-500 mg for 5 g ... 1-10 g for 100 g; 100-1000 mg for C18 12 g).
+COLUMN_TYPES={n:dict(name=n,visible=True,builtin=True,cv_ml=cv,default_flow_ml_min=f,max_pressure_bar=17.,equil_pressure_bar=5.,equil_length_cv=3.,
                      equil_flow_ml_min=f,air_flush_length_cv=3.,load_capacity_g=cap,chemistry='normal',part_number=pn)
-              for n,cv,f,cap,pn in [('Sfar Silica D 5g',7.,12.,.25,'FSRD-0445-0005'),('Sfar Silica D 10g',15.,12.,.5,'FSRD-0445-0010'),
-                                    ('Sfar Silica D 25g',33.,25.,1.25,'FSRD-0445-0025'),('Sfar Silica D 50g',66.,50.,2.5,'FSRD-0445-0050'),
-                                    ('Sfar Silica D 100g',132.,100.,5.,'FSRD-0445-0100'),('Sfar C18 D 12g',17.,12.,.12,'FSUD-0409-0012')]}
+              for n,cv,f,cap,pn in [('Sfar Silica D 5g',9.,18.,.25,'FSRD-0445-0005'),('Sfar Silica D 10g',15.,40.,.5,'FSRD-0445-0010'),
+                                    ('Sfar Silica D 25g',42.,80.,1.25,'FSRD-0445-0025'),('Sfar Silica D 50g',80.,120.,2.5,'FSRD-0445-0050'),
+                                    ('Sfar Silica D 100g',150.,120.,5.,'FSRD-0445-0100'),('Sfar C18 D 12g',17.,12.,.12,'FSUD-0401-0012')]}
+# Column cells = theoretical plates (fix): the column is N well-mixed cells in series (N = plate number).  column.configure takes the plate
+# count of the cartridge (plate_count) or its part number (part_number, looked up here); without either it keeps the legacy 12 cells (N).
+# Plates per Sfar cartridge: N = L / (h dp), bed length L (PPS385 p.5 "Column dimensions for calculations": 5 g 4.4 cm, 10 g 5.50 cm, 25 g 7.40 cm,
+# 50 g 7.90 cm, 100 g 15.70 cm), particle size dp (PPS497 Table 6: Silica D 60 um, C18 D 30 um), reduced plate height h = H/dp = 10 - an
+# assumption: no plate number is published for flash cartridges; well-packed columns reach h of about 2-3 at the van Deemter optimum, flash
+# cartridges run far above it.  The C18 D 12 g bed is taken as the 10 g housing (5.50 cm; assumption).
+REDUCED_PLATE_HEIGHT=10.
+SFAR_BEDS={'FSRD-0445-0005':(.044,60e-6),'FSRD-0445-0010':(.055,60e-6),'FSRD-0445-0025':(.074,60e-6),'FSRD-0445-0050':(.079,60e-6),
+           'FSRD-0445-0100':(.157,60e-6),'FSUD-0401-0012':(.055,30e-6)}
+PLATES_BY_PART={pn:int(round(L/(REDUCED_PLATE_HEIGHT*dp))) for pn,(L,dp) in SFAR_BEDS.items()}      # 73, 92, 123, 132, 262, 183
 COLUMN_TYPES['Sfar C18 D 12g']['chemistry']='reversed'
 # preconfigured solvents (Solvent Administration, manual p.25-26): strength 0-1.1 (eps0 on silica, Lange's Handbook as the manual cites), max
 # aspiration 420 mL/min for the full 300 mL/min (manual p.26); the list itself is an assumption
@@ -465,7 +482,7 @@ PANEL_HOOKS={'backups':_src_backups,'segments':_segments_with,'seg_rows':_src_se
 
 class BiotageSelektRuntime:
  def __init__(self,instance_id='selekt_01'):
-  self.instance_id=instance_id;self.time_s=0.;self.revision=0;self.plant=None;self.columns=[None,None];self.samples=[None,None];self.methods=[None,None];self.rack=None;self.powered=False;self.selected=0;self.phase='idle';self.stage='standby';self.fault='';self.elapsed_s=0.;self.gradient_s=np.zeros(2);self.done=[False,False];self.pressure=np.zeros(2);self.flow=0.;self.tray=0.;self.x=0.;self.y=.33;self.moving=False;self.fraction=0;self.tube=0;self.uv=np.zeros(2);self.operation_id=None;self._operation_count=0;self.history=[];self.next_record=0.;self.templates={r['substance_id']:r for r in json.loads((ROOT/TEMPLATE_REL).read_text())['templates']};self.ids=list(self.templates);self.ns=len(self.ids);self.reservoir=np.zeros(4);self.mixer=np.zeros(4);self.detfluid=np.zeros(4);self.colfluid=np.zeros((2,4,N));self.fractionfluid=np.zeros((144,4));self.wastefluid=np.zeros(4);self.initialfluid=np.zeros(4);self.colmol=np.zeros((2,self.ns,N));self.detmol=np.zeros(self.ns);self.fractionmol=np.zeros((144,self.ns));self.wastemol=np.zeros(self.ns);self.initialmol=np.zeros(self.ns);self.k0=np.zeros((2,self.ns));self.slope=np.zeros((2,self.ns));self.epsilon=np.zeros((2,self.ns));self._principals={'__public_agent__':'agent'};self._requests={};self._owners={}
+  self.instance_id=instance_id;self.time_s=0.;self.revision=0;self.plant=None;self.columns=[None,None];self.samples=[None,None];self.methods=[None,None];self.rack=None;self.powered=False;self.selected=0;self.phase='idle';self.stage='standby';self.fault='';self.elapsed_s=0.;self.gradient_s=np.zeros(2);self.done=[False,False];self.pressure=np.zeros(2);self.flow=0.;self.tray=0.;self.x=0.;self.y=.33;self.moving=False;self.fraction=0;self.tube=0;self.uv=np.zeros(2);self.operation_id=None;self._operation_count=0;self.history=[];self.next_record=0.;self.templates={r['substance_id']:r for r in json.loads((ROOT/TEMPLATE_REL).read_text())['templates']};self.ids=list(self.templates);self.ns=len(self.ids);self.reservoir=np.zeros(4);self.mixer=np.zeros(4);self.detfluid=np.zeros(4);self.cells=[N,N];self.colfluid=np.zeros((2,4,N));self.fractionfluid=np.zeros((144,4));self.wastefluid=np.zeros(4);self.initialfluid=np.zeros(4);self.colmol=np.zeros((2,self.ns,N));self.detmol=np.zeros(self.ns);self.fractionmol=np.zeros((144,self.ns));self.wastemol=np.zeros(self.ns);self.initialmol=np.zeros(self.ns);self.k0=np.zeros((2,self.ns));self.slope=np.zeros((2,self.ns));self.epsilon=np.zeros((2,self.ns));self._principals={'__public_agent__':'agent'};self._requests={};self._owners={}
   self._caller=None                                                       # session principal while a session call runs (panel gestures act as that caller)
   self.modw=np.zeros((2,4))                                               # elution weight of a modifier inlet per column (strong solvent = 1; manual p.9 M/Modifier)
   self.removedfluid=np.zeros(4);self.removedmol=np.zeros(self.ns)          # fractions of racks taken off the bed with their vessels (rack.reinsert, vessels emptied)
@@ -498,6 +515,46 @@ class BiotageSelektRuntime:
   if wavelength<x[0]-1e-15 or wavelength>x[-1]+1e-15:raise ActionRejected('REFERENCE_RANGE')
   return float(np.interp(wavelength,x,y))
  def _can_service(self):return self.phase!='running' and max(self.pressure)<1000
+ def _set_cells(self,i,n):
+  """Channel i's column gets n cells (= plates); the cell arrays grow to the widest column (cells beyond a column's own count stay empty)."""
+  w=self.colfluid.shape[2]
+  if n>w:
+   self.colfluid=np.concatenate([self.colfluid,np.zeros((2,4,n-w))],axis=2);self.colmol=np.concatenate([self.colmol,np.zeros((2,self.ns,n-w))],axis=2)
+  self.cells[i]=n
+ def register_reference(self,*,substance_id,wavelength_m,epsilon_m2_mol,evidence,solvent_description='host-registered reference spectrum'):
+  """Trusted host (chemlab world / scene; not a capability): add the UV reference spectrum of a species the built-in library (60 measured
+  spectra) lacks, so that a sample of it can be loaded (sample.configure) and the detector follows its own spectrum.  wavelength_m: strictly
+  increasing wavelengths (m, 100-1100 nm, 2-5000 points); epsilon_m2_mol: molar decadic absorptivity at each (m^2/mol, >= 0; 1 L/(mol cm) =
+  0.1 m^2/mol), interpolated linearly between the points and refused outside them (REFERENCE_RANGE), as for the library; evidence: the source of the
+  data (non-empty).  A built-in id cannot be replaced; the same data again is a no-op; new data for an id the host registered before are taken
+  only while none of that species is in the system.  The new id gets a column in every per-species array (product.read substance_ids, colmol,
+  detmol, fractionmol, wastemol, initialmol); the clock does not move.  Returns {substance_id, points, range_m, added, replaced}.  Bad input:
+  ValueError."""
+  sid=substance_id
+  if not isinstance(sid,str) or not 0<len(sid)<=80:raise ValueError('substance_id: a string of 1-80 characters')
+  if not isinstance(evidence,str) or not evidence.strip():raise ValueError('evidence: the source of the spectrum is required')
+  if not isinstance(solvent_description,str):raise ValueError('solvent_description: a string')
+  try:wl=[float(x) for x in wavelength_m];eps=[float(x) for x in epsilon_m2_mol]
+  except (TypeError,ValueError):raise ValueError('wavelength_m and epsilon_m2_mol: lists of numbers') from None
+  if any(isinstance(x,bool) for x in list(wavelength_m)+list(epsilon_m2_mol)):raise ValueError('wavelength_m and epsilon_m2_mol: lists of numbers')
+  if not 2<=len(wl)==len(eps)<=5000:raise ValueError('wavelength_m and epsilon_m2_mol: equal lengths, 2-5000 points')
+  if not all(math.isfinite(x) and 100e-9<=x<=1100e-9 for x in wl) or any(b<=a for a,b in zip(wl,wl[1:])):raise ValueError('wavelength_m: strictly increasing, 100-1100 nm (in m)')
+  if not all(math.isfinite(x) and 0<=x<=1e6 for x in eps):raise ValueError('epsilon_m2_mol: finite, 0..1e6 m^2/mol')
+  rec=dict(substance_id=sid,values=dict(wavelength_m=wl,molar_decadic_absorptivity_m2_mol=eps),conditions=dict(solvent_description=solvent_description),
+           evidence=evidence,host_registered=True)
+  out=dict(substance_id=sid,points=len(wl),range_m=[wl[0],wl[-1]],added=False,replaced=False)
+  if sid in self.templates:
+   old=self.templates[sid]
+   if not old.get('host_registered'):raise ValueError(f'{sid} is a built-in reference spectrum and cannot be replaced')
+   if old==rec:return out
+   if self.initialmol[self.ids.index(sid)]>0:raise ValueError(f'{sid} is in the system (loaded on a column): its spectrum cannot change now')
+   self.templates[sid]=rec;self.revision+=1;out['replaced']=True;return out
+  self.templates[sid]=rec;self.ids.append(sid);self.ns+=1
+  self.colmol=np.concatenate([self.colmol,np.zeros((2,1,self.colmol.shape[2]))],axis=1)
+  for name in ('detmol','wastemol','initialmol','removedmol'):setattr(self,name,np.append(getattr(self,name),0.))
+  self.fractionmol=np.concatenate([self.fractionmol,np.zeros((144,1))],axis=1)
+  for name in ('k0','slope','epsilon'):setattr(self,name,np.concatenate([getattr(self,name),np.zeros((2,1))],axis=1))
+  self.revision+=1;out['added']=True;return out
  def invoke(self,capability,**a):
   if capability in TCAPS:return self._tinvoke(capability,a)
   if capability in PANEL_CAPS:return self._pinvoke(capability,a)
@@ -510,7 +567,9 @@ class BiotageSelektRuntime:
    self.plant=copy.deepcopy(a);self.reservoir=np.array(a['solvent_volumes_m3']);self.mixer[0]=a['mixer_volume_m3'];self.detfluid[0]=a['detector_volume_m3'];self.initialfluid=self.reservoir+self.mixer+self.detfluid;out=dict(configured=True)
   elif capability=='column.configure':
    if not self.plant or self.columns[i] or not self._can_service() or not a['column_compatibility_confirmed'] or a['solvent_pair'] not in ([0,1],[2,3]):raise ActionRejected('PRECONDITION_FAILED')
-   self.columns[i]=copy.deepcopy(a);p=a['solvent_pair'];v=a['void_volume_m3']/N;phi=a['conditioned_strong_fraction'];self.colfluid[i,p[0]]=v*(1-phi);self.colfluid[i,p[1]]=v*phi;self.initialfluid+=self.colfluid[i].sum(axis=1);out=dict(configured=True)
+   if 'part_number' in a and 'plate_count' not in a and a['part_number'] not in PLATES_BY_PART:raise ActionRejected('INVALID_ARGUMENT')
+   n=int(a.get('plate_count',PLATES_BY_PART.get(a.get('part_number'),N)));self._set_cells(i,n)
+   self.columns[i]=copy.deepcopy(a);self.columns[i]['plate_count']=n;p=a['solvent_pair'];v=a['void_volume_m3']/n;phi=a['conditioned_strong_fraction'];self.colfluid[i,p[0],:n]=v*(1-phi);self.colfluid[i,p[1],:n]=v*phi;self.initialfluid+=self.colfluid[i].sum(axis=1);out=dict(configured=True)
   elif capability=='sample.configure':
    if not self.columns[i] or self.samples[i] or self.methods[i] or not self._can_service() or not a['dilute_linear_load_confirmed']:raise ActionRejected('PRECONDITION_FAILED')
    if sum(r['amount_mol'] for r in a['species'])>self.columns[i]['max_sample_amount_mol'] or len({r['substance_id'] for r in a['species']})!=len(a['species']):raise ActionRejected('LOAD_ENVELOPE')
@@ -565,6 +624,7 @@ class BiotageSelektRuntime:
   elif capability=='history.read':out=dict(records=copy.deepcopy(self.history),evidence='derived chromatographic observations, not measured instrument traces')
   else:
    eps=self._epsilon(a['substance_id'],a['wavelength_m']);r=self.templates[a['substance_id']];out=dict(substance_id=a['substance_id'],wavelength_m=a['wavelength_m'],epsilon_m2_mol=eps,solvent_description=r['conditions']['solvent_description'],evidence='measured_literature scaled spectrum with linear wavelength interpolation,not chromatographic solvent calibration',template_source=TEMPLATE_REL)
+   if r.get('host_registered'):out.update(evidence='host-registered reference spectrum (linear wavelength interpolation): '+r['evidence'],template_source='host_registered')
   validate(CAPS[capability][1],out)
   if CAPS[capability][4]!='query':self.revision+=1
   return copy.deepcopy(out)
@@ -983,7 +1043,7 @@ class BiotageSelektRuntime:
   through the mixer, the column of the channel (if any) and the detector to waste or the current vessel; the column outflow follows the same cell
   transport as the gradient (retained solute partly eluted), air pushes the column liquid out."""
   f=self.term['flush'];q=f['q'];vm=self.plant['mixer_volume_m3'];vd=self.plant['detector_volume_m3'];i=f['path']
-  c=self.columns[i] if i is not None else None;cv=c['void_volume_m3']/N if c else None
+  c=self.columns[i] if i is not None else None;n=self.cells[i] if c else None;cv=c['void_volume_m3']/n if c else None
   h=min(dt,f['left']/q,.2*min(vm,vd,cv or vm)/q)
   supply=np.array(f['comp'])*q*h
   if np.any(self.reservoir<supply-1e-18):self._fail('SOLVENT_EMPTY');return
@@ -996,19 +1056,21 @@ class BiotageSelektRuntime:
   dest_tube=want and self.rack is not None and self.tube<self.rack['positions']
   if not dest_tube and self.wastefluid.sum()+q*h>self.plant['waste_capacity_m3']+1e-15:self._fail('WASTE_FULL');return
   if f['kind']=='air':
-   liq=self.colfluid[i].sum();frac=min(1.,q*h/liq) if liq>1e-18 else 0.
+   cf,cm=self.colfluid[i,:,:n],self.colmol[i,:,:n]                               # views of the column's cells
+   liq=cf.sum();frac=min(1.,q*h/liq) if liq>1e-18 else 0.
    k=self.k0[i,:,None]*np.exp(-self.slope[i,:,None]*self._strong(i,cv)[None,:])
-   out=self.colfluid[i]*frac;sol=self.colmol[i]*frac/(1+k);self.colfluid[i]-=out;self.colmol[i]-=sol
+   out=cf*frac;sol=cm*frac/(1+k);cf-=out;cm-=sol
    self.wastefluid+=out.sum(axis=1);self.wastemol+=sol.sum(axis=1);self.pressure[i]=.1*q*c['resistance_pa_s_m3']
   else:
    if c is not None and f.get('p_cap') and q*c['resistance_pa_s_m3']>f['p_cap']:   # Equilibration Pressure: the flow is reduced to hold it (manual p.25)
     q=f['p_cap']/c['resistance_pa_s_m3'];supply=np.array(f['comp'])*q*h
    mixout=self.mixer/vm*q*h;self.reservoir-=supply;self.mixer+=supply-mixout
    if c is not None:
+    cf,cm=self.colfluid[i,:,:n],self.colmol[i,:,:n]                              # views of the column's cells
     strong=self._strong(i,cv);k=self.k0[i,:,None]*np.exp(-self.slope[i,:,None]*strong[None,:])
-    colout=self.colfluid[i]/cv*q*h;solout=self.colmol[i]/(cv*(1+k))*q*h
-    self.colfluid[i]-=colout;self.colfluid[i,:,0]+=mixout;self.colfluid[i,:,1:]+=colout[:,:-1];detin,detsol=colout[:,-1],solout[:,-1]
-    self.colmol[i]-=solout;self.colmol[i,:,1:]+=solout[:,:-1]
+    colout=cf/cv*q*h;solout=cm/(cv*(1+k))*q*h
+    cf-=colout;cf[:,0]+=mixout;cf[:,1:]+=colout[:,:-1];detin,detsol=colout[:,-1],solout[:,-1]
+    cm-=solout;cm[:,1:]+=solout[:,:-1]
     self.pressure[i]=q*c['resistance_pa_s_m3']
     if self.pressure[i]>min(3e6,c['pressure_limit_pa']):self._fail('OVERPRESSURE');return
    else:detin,detsol=mixout,np.zeros(self.ns)
@@ -1282,7 +1344,7 @@ class BiotageSelektRuntime:
   c=self.columns[i];q=m['flow_m3_s'];phi=self._target_phi();pair=c['solvent_pair'];supply=np.zeros(4);mod=m.get('modifier');fm=mod['fraction'] if mod else 0.
   supply[pair[0]]=q*(1-phi)*(1-fm);supply[pair[1]]=q*phi*(1-fm)
   if mod:supply[mod['inlet']]+=q*fm                                              # fixed modifier percentage in the mix (manual p.9)
-  cv=c['void_volume_m3']/N;vm=self.plant['mixer_volume_m3'];vd=self.plant['detector_volume_m3']
+  n=self.cells[i];cv=c['void_volume_m3']/n;vm=self.plant['mixer_volume_m3'];vd=self.plant['detector_volume_m3'];cf,cm=self.colfluid[i,:,:n],self.colmol[i,:,:n]
   resistance=c['resistance_pa_s_m3']*(1+(c['strong_solvent_resistance_factor']-1)*float(self.colfluid[i,pair[1]].sum()/c['void_volume_m3']))
   if m.get('pressure_cap_pa') and q*resistance>m['pressure_cap_pa']:supply*=m['pressure_cap_pa']/resistance/q;q=m['pressure_cap_pa']/resistance   # column Max Pressure
   self.pressure[i]=q*resistance
@@ -1304,10 +1366,10 @@ class BiotageSelektRuntime:
   if distance>0:
    f=min(1.,self.plant['collector_speed_m_s']*h/distance);self.x+=f*(target[0]-self.x);self.y+=f*(target[1]-self.y)
   self.moving=distance>1e-9
-  mixout=self.mixer/vm*q*h;colout=self.colfluid[i]/cv*q*h;detout=self.detfluid/vd*q*h
-  strong=self._strong(i,cv);k=self.k0[i,:,None]*np.exp(-self.slope[i,:,None]*strong[None,:]);soluteout=self.colmol[i]/(cv*(1+k))*q*h;detmolout=self.detmol/vd*q*h
-  self.reservoir=np.maximum(0.,self.reservoir-supply*h);self.mixer+=supply*h-mixout;self.colfluid[i]-=colout;self.colfluid[i,:,0]+=mixout;self.colfluid[i,:,1:]+=colout[:,:-1];self.detfluid+=colout[:,-1]-detout
-  self.colmol[i]-=soluteout;self.colmol[i,:,1:]+=soluteout[:,:-1];self.detmol+=soluteout[:,-1]-detmolout
+  mixout=self.mixer/vm*q*h;colout=cf/cv*q*h;detout=self.detfluid/vd*q*h
+  strong=self._strong(i,cv);k=self.k0[i,:,None]*np.exp(-self.slope[i,:,None]*strong[None,:]);soluteout=cm/(cv*(1+k))*q*h;detmolout=self.detmol/vd*q*h
+  self.reservoir=np.maximum(0.,self.reservoir-supply*h);self.mixer+=supply*h-mixout;cf-=colout;cf[:,0]+=mixout;cf[:,1:]+=colout[:,:-1];self.detfluid+=colout[:,-1]-detout
+  cm-=soluteout;cm[:,1:]+=soluteout[:,:-1];self.detmol+=soluteout[:,-1]-detmolout
   if collecting:
    self.fractionfluid[self.tube]+=detout;self.fractionmol[self.tube]+=detmolout;self.fraction=self.tube+1;self.term['vessel_used'][self.tube]=True
    if self.fractionfluid[self.tube].sum()>=min(m['fraction_volume_m3'],self.rack['vessel_volume_m3'])-1e-15:self.tube+=1
@@ -1323,22 +1385,48 @@ class BiotageSelektRuntime:
   return h
  def _strong(self,i,cv):
   """Elution-strength coordinate of the column cells: the strong-solvent volume fraction, plus a modifier weighted on the A -> B strength scale."""
-  return (self.colfluid[i,self.columns[i]['solvent_pair'][1]]+self.modw[i]@self.colfluid[i])/cv
+  n=self.cells[i];return (self.colfluid[i,self.columns[i]['solvent_pair'][1],:n]+self.modw[i]@self.colfluid[i,:,:n])/cv
  def step(self,dt_s):
   if isinstance(dt_s,bool) or not isinstance(dt_s,(int,float)) or not math.isfinite(dt_s) or not 0<dt_s<=3600:raise ActionRejected('INVALID_ARGUMENT')
   remaining=float(dt_s)
   while remaining>1e-10:
-   d=min(.1,remaining)
-   if self.phase=='running' and self.stage=='gradient':
-    i=self.selected;d=min(d,.2*min(self.plant['mixer_volume_m3'],self.plant['detector_volume_m3'],self.columns[i]['void_volume_m3']/N)/self.methods[i]['flow_m3_s'])
-   used=self._advance(d);d=d if used is None else used;self.time_s+=d;self.revision+=1;remaining-=d
-   if self.plant and self.phase!='running':self.uv=self._uv_reading(self._uv_raw())   # the detector reads also between runs (zero / offset / residue)
-   if self.term['settings']['solvent_monitoring'] or self.term['settings']['waste_monitoring']:self._monitor()
-   self._jump();self._valley()
-   if self.fraction>0 and self.term['runs'] and self.term['runs'][-1]['operation_id']==self.operation_id and self.fraction-1 not in self.term['runs'][-1]['tubes']:
-    self.term['runs'][-1]['tubes'].append(self.fraction-1)                   # vessels of this run (Rack panel, Analysis view)
-   if self.time_s>=self.next_record:
-    self.history.append(dict(time_s=self.time_s,channel=self.selected,elapsed_s=float(self.gradient_s[self.selected]),uv1=float(self.uv[0]),uv2=float(self.uv[1]),pressure_pa=float(self.pressure[self.selected]),strong_fraction=self._target_phi(),fraction_number=self.fraction,stage=self.stage));self.next_record=self.time_s+1.
+   remaining=self._substep(remaining)
+   if remaining>1e-10 and self._inert():remaining=self._inert_steps(remaining)
+ def _substep_cap(self):
+  """Longest sub-step: 0.1 s; in a gradient also 0.2 x the smallest mixed volume (mixer, detector, one column cell) per flow (CFL)."""
+  if self.phase=='running' and self.stage=='gradient':
+   i=self.selected;return min(.1,.2*min(self.plant['mixer_volume_m3'],self.plant['detector_volume_m3'],self.columns[i]['void_volume_m3']/self.cells[i])/self.methods[i]['flow_m3_s'])
+  return .1
+ def _inert(self):
+  """Nothing moves in a sub-step: no operation runs, or the run is paused / waits in the Gradient Run Completed dialog (pump stopped)."""
+  return self.phase!='running' or self.term['paused'] or self.stage=='gradient_completed'
+ def _record(self):
+  return dict(time_s=self.time_s,channel=self.selected,elapsed_s=float(self.gradient_s[self.selected]),uv1=float(self.uv[0]),uv2=float(self.uv[1]),pressure_pa=float(self.pressure[self.selected]),strong_fraction=self._target_phi(),fraction_number=self.fraction,stage=self.stage)
+ def _substep(self,remaining):
+  d=min(self._substep_cap(),remaining);was=self.phase=='running'
+  used=self._advance(d);d=d if used is None else used;self.time_s+=d;self.revision+=1;remaining-=d
+  if self.plant and self.phase!='running':self.uv=self._uv_reading(self._uv_raw())   # the detector reads also between runs (zero / offset / residue)
+  if self.term['settings']['solvent_monitoring'] or self.term['settings']['waste_monitoring']:self._monitor()
+  self._jump();self._valley()
+  if self.fraction>0 and self.term['runs'] and self.term['runs'][-1]['operation_id']==self.operation_id and self.fraction-1 not in self.term['runs'][-1]['tubes']:
+   self.term['runs'][-1]['tubes'].append(self.fraction-1)                   # vessels of this run (Rack panel, Analysis view)
+  if self.time_s>=self.next_record:                                         # one record per second while an operation runs (run, flush, prime,
+   if was or self.phase=='running':self.history.append(self._record())       # purge; the real Selekt keeps the runs' data, manual p.25, p.30),
+   self.next_record=self.time_s+1.                                           # none between operations (fix: the history no longer grows
+  return remaining                                                          # with idle time); the 1 s grid is kept
+ def _inert_steps(self,remaining):
+  """The rest of a step in which nothing moves (fix): the full sub-step just run left flow, collector, UV reading, notices, valley
+  detector and vessel pointer at their fixed point, so the remaining sub-steps only advance the clock - in the same sub-steps and the same float
+  sums as one by one - and add the history records of a paused run at the same instants.  Same state as stepping each sub-step fully."""
+  cap=self._substep_cap();base=self._record() if self.phase=='running' else None
+  t=self.time_s;nr=self.next_record;k=0
+  while remaining>1e-10:
+   d=min(cap,remaining);t+=d;remaining-=d;k+=1
+   if t>=nr:
+    if base is not None:self.history.append(dict(base,time_s=t))
+    nr=t+1.
+  self.time_s=t;self.next_record=nr;self.revision+=k
+  return remaining
 ALL_CAPS=list(CAPS)+list(TCAPS)+list(PANEL_CAPS)                            # instrument commands, touch-screen software, front panel
 
 
@@ -1537,7 +1625,7 @@ def export_biotage_selekt_contract_metadata():
     narrow={'tray.set_extension':['tray.extension_m'],'rack.configure':['rack.configured'],'power.set':['power.enabled','cycle.phase','flow.actual_m3_s','collection.fraction_number','system.shutdown','owner.unlocked','run.pending_sample_load','run.paused','run.pause_reason','run.hold','run.awaiting','flush.state','status.light','system.datetime','settings.pending'],'acquisition.stop':['cycle.phase','flow.actual_m3_s','collection.fraction_number','run.paused','run.pause_reason','run.hold','run.awaiting','flush.state','status.light'],'channel.select':['channel.selected','cycle.phase','cycle.stage','cycle.fault','cycle.elapsed_s','cycle.gradient_s','pressure.gauge_pa','flow.target_m3_s','gradient.target_fraction','gradient.mixer_fraction']}
     for key,ids in narrow.items():caps[key]['state_effects']=[e for e in caps[key]['state_effects'] if e['state_id'] in ids]
     for key in list(TCAPS)+list(PANEL_CAPS):caps[key]=_terminal_cap_meta(key,slots)
-    mechanism=dict(component_ids=['pump','selector_valve','column_0','column_1','uv_cell','collector_x','collector_y','tray'],state_ids=list(slots),meaning_zh='两柱顺序共享泵、混合器、UV池与收集针；四载液和逐物种摩尔守恒',implementation='lumped',equations=['12well-mixed cells percolumn;linear dilute equilibrium k=k0*exp(-S*local_strong_fraction);k0,Sassumed;local_strong_fraction=(V_B+w_M*V_M)/V_cell, w_M=clip((eps0_M-eps0_A)/(eps0_B-eps0_A),0,10) for a run-setup modifier (assumption)','solute_out=cell_total_mol/(mobile_cell_volume*(1+k))*Q*dt;all outgoing amounts transferred once,nonnegative CFL<=0.2','carrier_out=cell_carrier_volume/mobile_cell_volume*Q*dt;4carrier species tracked across mixer/columns/detector/144tubes/waste','linear interpolation of method nodes givespump inletstrongfraction;a modifier takes a fixed fraction of the flow (A,B share the rest);finite mixedvolume createsgradientdelay','A_lambda=sum(epsilon_measured_reference(lambda)*n_detector/V_detector)*host_path*host_response_scale;clip0..6.4;no wavelengthextrapolation','reference epsilon[M^-1cm^-1]*0.1 -> SI m2/mol;originalsolventconditions retained;cross-solvent transfer is assumption','P_gauge=host_column_resistance(strong_fraction)*Q;overpressure check before transfer;cancel traps indicatedP;purge firstorder to0 withnegligiblecompressibility approximation','fraction threshold=max(UV signals set to Collect);volume cutoff (Max Fraction Volume, vessel volume);finite XY transit routes to waste;only settledneedle can collect','initial species=bothcolumns+detector+allfractions+waste;initialeachcarrier=reservoir+mixer+bothcolumns+detector+allfractions+waste','read doesnot advance time;hoststep clips at CFL,finite source/sink,methodend;manual tray hostcommands,automatic needle processauthority'],parameters={},source_ids=['manufacturer_spec','manufacturer_manual','experimental_uv','simulation_assumption'],limitations=['60experimentalabsorptionreferencesarenot60Selektchromatograms;no measuredretention,columnperformance,recovery calibration.','Eachreferenceoriginalsolventandunresolvedtemperature retained;hostmustaccept UV response transfer assumption,notabsolutequantitationinrealgradienteluents.','12cell linear equilibrium retention is low-order teaching approximation;no measuredplatecount,nonlinearcompetitiveadsorption,ionization,reaction,precipitationor thermodynamic solventmixing.','Sampleloadingisinstant host placementinto firstcell,notmeasured injectionplug;host capacity rejects overloaded samples rather than simulating physicalsaturation.','Four liquid reservoirs finite;volumeadditivityassumed andsolutevolume neglected.No externalhosegasvacuumorthermalnetwork.','Bothchannels sequentially sharepump/mixer/detector/collector;othercolumn remains stopped.Prepduringrunning notsupported.Shared detectorretainedsolute carriesover conservatively onnextchannel.','Binary pairs A/B or C/D (plumbed per column) with an optional fixed-percentage modifier (M); solvents C/D as further gradient solvents unsupported (not described in the manual); automatic normal/reversed phase conversion between channels = two bypass flushes of the previous and current strong solvent (27 mL each at 100 mL/min, assumption);column equilibration (Equil.) runs the initial mix through the column (equilibration length/flow/pressure of the column type), otherwise initialconditioning is hostprovided.','Only two UV wavelengths (UV1/UV2 Collect/Show/Hide) andall/threshold collection with valley fractionation (assumed detection rule), Hold, manual fractionation, manual/automatic UV zero, Auto Extend; Spektra (lambda-All, baseline correction, spectrum), ELSD and externaldetector unsupported.','Finite XY motion usesassumed speed;waste diverted duringtravel,notcalibrateddelay-tubing/valvetiming.PhysXcontact andmotioncollisionplanning absent.','P=R*Q isquasisteadyhydraulicproxy;canceltrapsP,firstorderpurge neglectscompressibility/expelledvolume. Notpressure controlleror safetyvalvecertification.','Gradient±2% andUV±5mAU aredocumentedclaims,notmodelcalibratederrorbounds.No realnoise/calibration/lampwarming.','144tube geometry3x48 documentedcapacity9mL (racks A, B, C; Start Collection and rack assignment modelled);onlythisracklayout,not3840mLbottlerack/extendedbed.racks are taken off and put back with rack.reinsert (run paused; emptied vessels leave the instrument), RFID clears racks of previous runs, the Rack panel Empty clears the others; a full rack set pauses the run.','Traymanualpose isnotmotorizedcapability;QR column scan is the robot skill column.scan (no optics);RFID rack detection reports the host rack type and which runs used a rack (no radio model; off: rack type by hand),roboticcolumnmount or high-pressuresealmechanics.','Selected23kg from2018singlebedbrochure;series23–25kgrange retained;localmass/inertia/friction unknown,URDF proxiesnotmeasured.','NativeSession identity/asynchronous tested separately fromMatterix ack;deploymentfile/process isolation notprovided.'])
+    mechanism=dict(component_ids=['pump','selector_valve','column_0','column_1','uv_cell','collector_x','collector_y','tray'],state_ids=list(slots),meaning_zh='两柱顺序共享泵、混合器、UV池与收集针；四载液和逐物种摩尔守恒',implementation='lumped',equations=['N well-mixed cells per column in series (N = plate number: column.configure plate_count, or the Sfar part number via PLATES_BY_PART = L/(h*dp) with h = 10 (assumption), else 12);linear dilute equilibrium k=k0*exp(-S*local_strong_fraction);k0,Sassumed;local_strong_fraction=(V_B+w_M*V_M)/V_cell, w_M=clip((eps0_M-eps0_A)/(eps0_B-eps0_A),0,10) for a run-setup modifier (assumption)','solute_out=cell_total_mol/(mobile_cell_volume*(1+k))*Q*dt;all outgoing amounts transferred once,nonnegative CFL<=0.2','carrier_out=cell_carrier_volume/mobile_cell_volume*Q*dt;4carrier species tracked across mixer/columns/detector/144tubes/waste','linear interpolation of method nodes givespump inletstrongfraction;a modifier takes a fixed fraction of the flow (A,B share the rest);finite mixedvolume createsgradientdelay','A_lambda=sum(epsilon_measured_reference(lambda)*n_detector/V_detector)*host_path*host_response_scale;clip0..6.4;no wavelengthextrapolation','reference epsilon[M^-1cm^-1]*0.1 -> SI m2/mol;originalsolventconditions retained;cross-solvent transfer is assumption','P_gauge=host_column_resistance(strong_fraction)*Q;overpressure check before transfer;cancel traps indicatedP;purge firstorder to0 withnegligiblecompressibility approximation','fraction threshold=max(UV signals set to Collect);volume cutoff (Max Fraction Volume, vessel volume);finite XY transit routes to waste;only settledneedle can collect','initial species=bothcolumns+detector+allfractions+waste;initialeachcarrier=reservoir+mixer+bothcolumns+detector+allfractions+waste','read doesnot advance time;hoststep clips at CFL,finite source/sink,methodend;manual tray hostcommands,automatic needle processauthority'],parameters={},source_ids=['manufacturer_spec','manufacturer_manual','experimental_uv','simulation_assumption'],limitations=['60experimentalabsorptionreferencesarenot60Selektchromatograms;no measuredretention,columnperformance,recovery calibration.','Eachreferenceoriginalsolventandunresolvedtemperature retained;hostmustaccept UV response transfer assumption,notabsolutequantitationinrealgradienteluents.','N-cell linear equilibrium retention (N = plate number of the column: column.configure plate_count, or the Sfar part number via PLATES_BY_PART = bed length / (10 x particle size), the reduced plate height 10 an assumption; 12 cells without either) is a low-order approximation;no measured plate count,nonlinearcompetitiveadsorption,ionization,reaction,precipitationor thermodynamic solventmixing.','Sampleloadingisinstant host placementinto firstcell,notmeasured injectionplug;host capacity rejects overloaded samples rather than simulating physicalsaturation.','Four liquid reservoirs finite;volumeadditivityassumed andsolutevolume neglected.No externalhosegasvacuumorthermalnetwork.','Bothchannels sequentially sharepump/mixer/detector/collector;othercolumn remains stopped.Prepduringrunning notsupported.Shared detectorretainedsolute carriesover conservatively onnextchannel.','Binary pairs A/B or C/D (plumbed per column) with an optional fixed-percentage modifier (M); solvents C/D as further gradient solvents unsupported (not described in the manual); automatic normal/reversed phase conversion between channels = two bypass flushes of the previous and current strong solvent (27 mL each at 100 mL/min, assumption);column equilibration (Equil.) runs the initial mix through the column (equilibration length/flow/pressure of the column type), otherwise initialconditioning is hostprovided.','Only two UV wavelengths (UV1/UV2 Collect/Show/Hide) andall/threshold collection with valley fractionation (assumed detection rule), Hold, manual fractionation, manual/automatic UV zero, Auto Extend; Spektra (lambda-All, baseline correction, spectrum), ELSD and externaldetector unsupported.','Finite XY motion usesassumed speed;waste diverted duringtravel,notcalibrateddelay-tubing/valvetiming.PhysXcontact andmotioncollisionplanning absent.','P=R*Q isquasisteadyhydraulicproxy;canceltrapsP,firstorderpurge neglectscompressibility/expelledvolume. Notpressure controlleror safetyvalvecertification.','Gradient±2% andUV±5mAU aredocumentedclaims,notmodelcalibratederrorbounds.No realnoise/calibration/lampwarming.','144tube geometry3x48 documentedcapacity9mL (racks A, B, C; Start Collection and rack assignment modelled);onlythisracklayout,not3840mLbottlerack/extendedbed.racks are taken off and put back with rack.reinsert (run paused; emptied vessels leave the instrument), RFID clears racks of previous runs, the Rack panel Empty clears the others; a full rack set pauses the run.','Traymanualpose isnotmotorizedcapability;QR column scan is the robot skill column.scan (no optics);RFID rack detection reports the host rack type and which runs used a rack (no radio model; off: rack type by hand),roboticcolumnmount or high-pressuresealmechanics.','Selected23kg from2018singlebedbrochure;series23–25kgrange retained;localmass/inertia/friction unknown,URDF proxiesnotmeasured.','NativeSession identity/asynchronous tested separately fromMatterix ack;deploymentfile/process isolation notprovided.'])
     spec=importlib.util.spec_from_file_location('_selekt_local_annotations',ROOT/'scripts/asset_runtime/_annotations.py');ann=importlib.util.module_from_spec(spec);spec.loader.exec_module(ann);ann.KEY_ZH.update(SLOT_ZH);ann.TRUTH_ZH.update(SLOT_ZH)
     ann.PARAM_ZH.update({'mixer_volume_m3':'假设梯度混合器持液体积','detector_volume_m3':'假设检测池混合持液体积','uv_response_scale':'原参考溶剂到洗脱剂的假设光学响应比例','collector_speed_m_s':'假设XY收集针速度','release_tau_s':'假设卸压时间常数','void_volume_m3':'所选柱假设流动相持液体积','resistance_pa_s_m3':'假设柱液力流阻','strong_solvent_resistance_factor':'假设强溶剂相对流阻','max_sample_amount_mol':'宿主限定线性稀负载上限，非实测吸附容量','conditioned_strong_fraction':'宿主预平衡强溶剂比例','pressure_limit_pa':'所选柱压力限值，不能超越系统30bar'})
     for key in slots:

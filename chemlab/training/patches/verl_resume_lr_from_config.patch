@@ -1,0 +1,52 @@
+diff --git a/verl/utils/checkpoint/fsdp_checkpoint_manager.py b/verl/utils/checkpoint/fsdp_checkpoint_manager.py
+index a831527..1cfffa8 100644
+--- a/verl/utils/checkpoint/fsdp_checkpoint_manager.py
++++ b/verl/utils/checkpoint/fsdp_checkpoint_manager.py
+@@ -57,6 +57,22 @@ class FSDPConfig:
+     world_size: int
+ 
+ 
++def override_lrs(optimizer, lr_scheduler, base_lrs):
++    """ChemLab: set the base lr of every param group (and of the scheduler) to base_lrs after a resume; the current
++    lr becomes base x the scheduler's factor at its restored step (constant schedule: base)."""
++    base_lrs = [float(x) for x in base_lrs]
++    lams = getattr(lr_scheduler, "lr_lambdas", None) if lr_scheduler is not None else None
++    for i, (g, base) in enumerate(zip(optimizer.param_groups, base_lrs)):
++        fac = 1.0
++        if lams and lams[i] is not None:
++            fac = float(lams[i](lr_scheduler.last_epoch))
++        g["initial_lr"] = base
++        g["lr"] = base * fac
++    if lr_scheduler is not None:
++        lr_scheduler.base_lrs = list(base_lrs)
++        lr_scheduler._last_lr = [g["lr"] for g in optimizer.param_groups]
++
++
+ class FSDPCheckpointManager(BaseCheckpointManager):
+     """
+     Manage FSDP checkpointing in SPMD training.
+@@ -290,6 +306,12 @@ class FSDPCheckpointManager(BaseCheckpointManager):
+                 "optimizer must be provided when checkpoint_contents.load includes ['optimizer']"
+             )
+ 
++        # ChemLab: CHEMLAB_RESUME_LR_FROM_CONFIG=1 -> after loading, optimizer and scheduler use the lr of the
++        # current config (the checkpoint's optimizer param_groups and scheduler base_lrs would keep the lr it was saved with)
++        cfg_lrs = None
++        if os.environ.get("CHEMLAB_RESUME_LR_FROM_CONFIG", "0") == "1" and self.optimizer is not None:
++            cfg_lrs = [float(g.get("initial_lr", g["lr"])) for g in self.optimizer.param_groups]
++
+         # every rank download its own checkpoint
+         state_dict_cfg = (
+             ShardedStateDictConfig(offload_to_cpu=is_device_available()) if self.should_load_model else None
+@@ -343,6 +365,11 @@ class FSDPCheckpointManager(BaseCheckpointManager):
+                 self.lr_scheduler.load_state_dict(lr_scheduler_state_dict)
+                 log_with_rank(f"Loaded lr_scheduler from {remote_extra_state_path}", rank=self.rank, logger=logger)
+ 
++        if cfg_lrs is not None:
++            override_lrs(self.optimizer, self.lr_scheduler, cfg_lrs)
++            log_with_rank(f"lr from config after resume: {cfg_lrs} (CHEMLAB_RESUME_LR_FROM_CONFIG=1)", rank=self.rank,
++                          logger=logger, log_only_rank_0=False)
++
+         if self.rank == 0 and del_local_after_load:
+             try:
+                 os.remove(local_model_path) if is_non_local(local_model_path) else None

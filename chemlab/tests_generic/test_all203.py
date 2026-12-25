@@ -3,7 +3,7 @@
 Each part is in chemlab/sweep.py and writes generic_results/<part>.json.  Known, reported exceptions (runtime findings) are
 listed here with the reason; anything else fails the test.
 
-    cd chemlab/tests_generic && <matterix python> -m unittest test_all203
+    cd chemlab/tests_generic && python -m unittest test_all203
 """
 import unittest
 

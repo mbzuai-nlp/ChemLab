@@ -1,0 +1,2824 @@
+{
+ "replies": [
+  [
+   0,
+   "ok: at the storage (drove 12 s from the bench) (t = 162.0 s, took 12 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: holding beaker_100ml_1 (from glassware_cabinet:G1) (t = 177.0 s, took 15 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: at the bench (drove 12 s from the storage), holding beaker_100ml_1 (t = 189.0 s, took 12 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: placed beaker_100ml_1 at bench_pad:P1 (t = 204.0 s, took 15 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: at the storage (drove 12 s from the bench) (t = 216.0 s, took 12 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: holding vial_2ml_1 (from vial_2ml_tray:V1); vial_2ml_1 is capped (t = 231.0 s, took 15 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: at the bench (drove 12 s from the storage), holding vial_2ml_1 (t = 243.0 s, took 12 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: placed vial_2ml_1 at bench_pad:P3; vial_2ml_1 is capped (t = 258.0 s, took 15 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: vial_2ml_1 is open; its cap lies next to it (t = 270.0 s, took 12 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: holding water_ultrapure_1l (from bench_shelf:T2-02); water_ultrapure_1l is capped (t = 285.0 s, took 15 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: placed water_ultrapure_1l at bench_pad:P2; water_ultrapure_1l is capped (t = 300.0 s, took 15 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: water_ultrapure_1l is open; its cap lies next to it (t = 312.0 s, took 12 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: holding water_ultrapure_1l (from bench_pad:P2); water_ultrapure_1l is open (t = 327.0 s, took 15 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: poured 40 mL from water_ultrapure_1l into beaker_100ml_1 (t = 355.0 s, took 28 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: placed water_ultrapure_1l at bench_pad:P2; water_ultrapure_1l is open (t = 370.0 s, took 15 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: pipetted 1 mL from beaker_100ml_1 into vial_2ml_1 (t = 390.0 s, took 20 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: vial_2ml_1 is capped (t = 405.0 s, took 15 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: swirled beaker_100ml_1 for 20 s (t = 425.0 s, took 20 s)\n",
+   ""
+  ],
+  [
+   0,
+   "id         beaker_100ml_1\ntype       labutopia.beaker_100ml\nlabel      mixture made in this lab\nwhere      bench_pad:P1\nstation    bench\ncap        none (open vessel)\nlooks      liquid ~40 mL\nyou added: poured 40 mL from water_ultrapure_1l\n",
+   ""
+  ],
+  [
+   0,
+   "bench_pad (bench): work surface at the bench (R1, R2: cork rings for round-bottom flasks)\n  P1             beaker_100ml_1               \n  P2             water_ultrapure_1l           \n  P3             vial_2ml_1                   \n  P4             (free)                       \n  P5             (free)                       \n  P6             (free)                       \n  R1             (free)                       \n  R2             (free)                       \n",
+   ""
+  ],
+  [
+   0,
+   "containers at bench: 19 (label, where, cap, what you see); the robot is at the bench\n\nbench - the robot bench: two-tier shelf, work pad, analytical balances, hotplate stirrer, Quantos, vial rack, desiccator\n  beaker_100ml_1         bench_pad:P1                       cap none liquid ~40 mL                mixture made in this lab\n  water_ultrapure_1l     bench_pad:P2                       cap off  liquid ~950 mL               water 1 L (ASTM type I, 18.2 MOhm cm)\n  vial_2ml_1             bench_pad:P3                       cap on   liquid ~1 mL                 mixture made in this lab\n  xrd_si_srm640_holder   bench_shelf:T1-01                  cap none a little solid               silicon 0.5 g (NIST SRM 640 type line-position standard) [certificate: lattice_a\n  ethanol_500ml          bench_shelf:T1-02                  cap on   liquid ~500 mL               ethanol 0.5 L (>= 99.8 %, absolute)\n  acetone_500ml          bench_shelf:T1-03                  cap on   liquid ~500 mL               acetone 0.5 L (>= 99.5 %)\n  buffer_ph4_01          bench_shelf:T1-04                  cap on   liquid ~500 mL               potassium_hydrogen_phthalate 5.106 g (primary standard buffer salt) [certificate\n  buffer_ph6_86          bench_shelf:T1-05                  cap on   liquid ~500 mL               potassium_dihydrogen_phosphate 1.701 g (0.025 mol/kg (phosphate pH 6.86 standard\n  buffer_ph9_18          bench_shelf:T2-01                  cap on   liquid ~500 mL               sodium_tetraborate_decahydrate 1.907 g (borax) [certificate: value pH 9.180 at 2\n  qh_kbr_1               bench_shelf:T2-04                  cap none solid ~4 mL                  potassium_bromide 11.4 g (for IR spectroscopy (Merck 104907))\n  plate_96_flat_ready    bench_shelf:T2-05                  cap none empty                        96-well flat-bottom polystyrene plate (SBS footprint)\n  calorimetry_benzoic_acid desiccator:S1-01                   cap on   solid ~40 mL                 benzoic_acid 50 g (calorimetric standard, NBS 39 type) [certificate: gross_heat_\n  chns_sulfanilic_acid   desiccator:S1-02                   cap on   solid ~5 mL                  sulfanilic_acid 10 g (CHNS standard) [certificate: C_pct 41.61, H_pct 4.07, N_pc\n  kbr_ir_grade           desiccator:S1-03                   cap on   solid ~30 mL                 potassium_bromide 88.6 g (for IR spectroscopy (Uvasol))\n  khp_primary_std        desiccator:S2-01                   cap on   solid ~30 mL                 potassium_hydrogen_phthalate 50 g (primary standard, dried)\n  sodium_carbonate_primary desiccator:S2-02                   cap on   solid ~20 mL                 sodium_carbonate 50 g (primary standard, dried)\n  quantos_vial_1         vial_rack_bench:A01                cap on   empty                        empty 20 mL glass target vial for the Quantos weighing pan\n  quantos_vial_2         vial_rack_bench:A02                cap on   empty                        empty 20 mL glass target vial for the Quantos weighing pan\n  quantos_vial_3         vial_rack_bench:A03                cap on   empty                        empty 20 mL glass target vial for the Quantos weighing pan\n\nmove things with `chemlab robot ...` (chemlab robot --help)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: holding beaker_100ml_1 (from bench_pad:P1) (t = 440.0 s, took 15 s)\n",
+   ""
+  ],
+  [
+   3,
+   "",
+   "error[refused/UNKNOWN_LOCATION]: no place or instrument 'floor_bench'.\nfix: places: acids_cabinet, analysis_clamp, analysis_drawer, analysis_needle_tray, analysis_pad, analysis_syringe_stand, analysis_tube_rack, analysis_tube_rack_20mm, bases_cabinet, bench_clamp, bench_pad, bench_shelf, bench_syringe_stand, bench_tube_rack, bench_tube_rack_13mm, calorimetry_tray, characterization_clamp, characterization_drawer, characterization_pad, chrom_tray, consumables_cabinet, cylinder_rack, desiccator, digest_rack, echem_drawer, electrasyn_tray, flammables_cabinet, form_drawer, freezer_m20c, fridge_4c, furnace_tray, gas_cabinet_flammable, glassware_cabinet, glovebox_clamp, glovebox_pad, head_containers, hood_clamp, hood_needle_tray, hood_pad, hood_shelf, hood_syringe_stand, hood_tube_rack, hydrolex_tray, ice_bath, instrument, mix_drawer, nmr_tube_rack, oxidizers_cabinet, polymer_tray, prep_clamp, prep_drawer, prep_needle_tray, prep_pad, prep_syringe_stand, press_tool_tray, props_drawer, pump_drawer, quant_rack, rde_tray, reagent_shelf_a, sieve_rack, solid_tray, spec_drawer, standards_cabinet, storage_pad, storage_tube_rack, td_sampling, td_tube_rack, thermal_tray, tlc_shelf, toxics_cabinet, vial_2ml_tray, vial_rack_bench, voa_rack, watch_glass_tray, workup_clamp, workup_pad, workup_tube_rack; instruments with slots: alicat_mc_1slpm_rev6, ika_plate_rctdigital, mt_xpr204e\nside effects: none\nrequest: r-N\n"
+  ],
+  [
+   3,
+   "",
+   "error[refused/UNKNOWN_LOCATION]: no place or instrument 'loose_bench'.\nfix: places: acids_cabinet, analysis_clamp, analysis_drawer, analysis_needle_tray, analysis_pad, analysis_syringe_stand, analysis_tube_rack, analysis_tube_rack_20mm, bases_cabinet, bench_clamp, bench_pad, bench_shelf, bench_syringe_stand, bench_tube_rack, bench_tube_rack_13mm, calorimetry_tray, characterization_clamp, characterization_drawer, characterization_pad, chrom_tray, consumables_cabinet, cylinder_rack, desiccator, digest_rack, echem_drawer, electrasyn_tray, flammables_cabinet, form_drawer, freezer_m20c, fridge_4c, furnace_tray, gas_cabinet_flammable, glassware_cabinet, glovebox_clamp, glovebox_pad, head_containers, hood_clamp, hood_needle_tray, hood_pad, hood_shelf, hood_syringe_stand, hood_tube_rack, hydrolex_tray, ice_bath, instrument, mix_drawer, nmr_tube_rack, oxidizers_cabinet, polymer_tray, prep_clamp, prep_drawer, prep_needle_tray, prep_pad, prep_syringe_stand, press_tool_tray, props_drawer, pump_drawer, quant_rack, rde_tray, reagent_shelf_a, sieve_rack, solid_tray, spec_drawer, standards_cabinet, storage_pad, storage_tube_rack, td_sampling, td_tube_rack, thermal_tray, tlc_shelf, toxics_cabinet, vial_2ml_tray, vial_rack_bench, voa_rack, watch_glass_tray, workup_clamp, workup_pad, workup_tube_rack; instruments with slots: alicat_mc_1slpm_rev6, ika_plate_rctdigital, mt_xpr204e\nside effects: none\nrequest: r-N\n"
+  ],
+  [
+   0,
+   "ok: placed beaker_100ml_1 at bench_pad:P1 (t = 455.0 s, took 15 s)\n",
+   ""
+  ],
+  [
+   0,
+   "robot at the bench, gripper empty; t = 455.0 s\n",
+   ""
+  ],
+  [
+   3,
+   "",
+   "error[refused/NOT_AT_STATION]: cylinder cyl_n2_1 stands at the storage; the robot is at the bench.\nfix: `chemlab robot goto storage` first.\nside effects: none\nrequest: r-N\n"
+  ],
+  [
+   0,
+   "ok: at the storage (drove 12 s from the bench) (t = 467.0 s, took 12 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: cylinder valve of cyl_n2_1 open (cylinder 205 bar) (t = 477.0 s, took 10 s)\n",
+   ""
+  ],
+  [
+   0,
+   "ok: cylinder valve of cyl_n2_1 closed (cylinder 205 bar) (t = 487.0 s, took 10 s)\n",
+   ""
+  ]
+ ],
+ "seq": [
+  [
+   "robot",
+   "goto",
+   "storage"
+  ],
+  [
+   "robot",
+   "pick",
+   "beaker_100ml_1"
+  ],
+  [
+   "robot",
+   "goto",
+   "bench"
+  ],
+  [
+   "robot",
+   "place",
+   "bench_pad:P1"
+  ],
+  [
+   "robot",
+   "goto",
+   "storage"
+  ],
+  [
+   "robot",
+   "pick",
+   "vial_2ml_1"
+  ],
+  [
+   "robot",
+   "goto",
+   "bench"
+  ],
+  [
+   "robot",
+   "place",
+   "bench_pad:P3"
+  ],
+  [
+   "robot",
+   "uncap",
+   "vial_2ml_1"
+  ],
+  [
+   "robot",
+   "pick",
+   "water_ultrapure_1l"
+  ],
+  [
+   "robot",
+   "place",
+   "bench_pad:P2"
+  ],
+  [
+   "robot",
+   "uncap",
+   "water_ultrapure_1l"
+  ],
+  [
+   "robot",
+   "pick",
+   "water_ultrapure_1l"
+  ],
+  [
+   "robot",
+   "pour",
+   "--to",
+   "beaker_100ml_1",
+   "--volume",
+   "40mL"
+  ],
+  [
+   "robot",
+   "place",
+   "bench_pad:P2"
+  ],
+  [
+   "robot",
+   "pipette",
+   "--from",
+   "beaker_100ml_1",
+   "--to",
+   "vial_2ml_1",
+   "--volume",
+   "1mL"
+  ],
+  [
+   "robot",
+   "recap",
+   "vial_2ml_1"
+  ],
+  [
+   "robot",
+   "swirl",
+   "beaker_100ml_1",
+   "--time",
+   "20s"
+  ],
+  [
+   "robot",
+   "look",
+   "beaker_100ml_1"
+  ],
+  [
+   "robot",
+   "look",
+   "bench_pad"
+  ],
+  [
+   "list",
+   "--inventory",
+   "bench"
+  ],
+  [
+   "robot",
+   "pick",
+   "beaker_100ml_1"
+  ],
+  [
+   "robot",
+   "place",
+   "floor_bench:F1"
+  ],
+  [
+   "robot",
+   "place",
+   "loose_bench:L1"
+  ],
+  [
+   "robot",
+   "place",
+   "bench_pad:P1"
+  ],
+  [
+   "robot",
+   "status"
+  ],
+  [
+   "robot",
+   "valve",
+   "cyl_n2_1",
+   "open"
+  ],
+  [
+   "robot",
+   "goto",
+   "storage"
+  ],
+  [
+   "robot",
+   "valve",
+   "cyl_n2_1",
+   "open"
+  ],
+  [
+   "robot",
+   "valve",
+   "cyl_n2_1",
+   "close"
+  ]
+ ],
+ "world": {
+  "actions": [
+   {
+    "detail": {
+     "from": "bench",
+     "to": "storage"
+    },
+    "t": 162.0,
+    "took_s": 12.0,
+    "verb": "goto"
+   },
+   {
+    "detail": {
+     "container": "beaker_100ml_1",
+     "from": "glassware_cabinet:G1"
+    },
+    "t": 177.0,
+    "took_s": 15.0,
+    "verb": "pick"
+   },
+   {
+    "detail": {
+     "from": "storage",
+     "to": "bench"
+    },
+    "t": 189.0,
+    "took_s": 12.0,
+    "verb": "goto"
+   },
+   {
+    "detail": {
+     "at": "bench_pad:P1",
+     "container": "beaker_100ml_1"
+    },
+    "t": 204.0,
+    "took_s": 15.0,
+    "verb": "place"
+   },
+   {
+    "detail": {
+     "from": "bench",
+     "to": "storage"
+    },
+    "t": 216.0,
+    "took_s": 12.0,
+    "verb": "goto"
+   },
+   {
+    "detail": {
+     "container": "vial_2ml_1",
+     "from": "vial_2ml_tray:V1"
+    },
+    "t": 231.0,
+    "took_s": 15.0,
+    "verb": "pick"
+   },
+   {
+    "detail": {
+     "from": "storage",
+     "to": "bench"
+    },
+    "t": 243.0,
+    "took_s": 12.0,
+    "verb": "goto"
+   },
+   {
+    "detail": {
+     "at": "bench_pad:P3",
+     "container": "vial_2ml_1"
+    },
+    "t": 258.0,
+    "took_s": 15.0,
+    "verb": "place"
+   },
+   {
+    "detail": {
+     "container": "vial_2ml_1"
+    },
+    "t": 270.0,
+    "took_s": 12.0,
+    "verb": "uncap"
+   },
+   {
+    "detail": {
+     "container": "water_ultrapure_1l",
+     "from": "bench_shelf:T2-02"
+    },
+    "t": 285.0,
+    "took_s": 15.0,
+    "verb": "pick"
+   },
+   {
+    "detail": {
+     "at": "bench_pad:P2",
+     "container": "water_ultrapure_1l"
+    },
+    "t": 300.0,
+    "took_s": 15.0,
+    "verb": "place"
+   },
+   {
+    "detail": {
+     "container": "water_ultrapure_1l"
+    },
+    "t": 312.0,
+    "took_s": 12.0,
+    "verb": "uncap"
+   },
+   {
+    "detail": {
+     "container": "water_ultrapure_1l",
+     "from": "bench_pad:P2"
+    },
+    "t": 327.0,
+    "took_s": 15.0,
+    "verb": "pick"
+   },
+   {
+    "detail": {
+     "asked_m3": 4e-05,
+     "delivered_kg": {
+      "water": 0.03999561489776859
+     },
+     "from": "water_ultrapure_1l",
+     "to": "beaker_100ml_1"
+    },
+    "t": 355.01515328612595,
+    "took_s": 28.015153286125972,
+    "verb": "pour"
+   },
+   {
+    "detail": {
+     "at": "bench_pad:P2",
+     "container": "water_ultrapure_1l"
+    },
+    "t": 370.01515328612595,
+    "took_s": 15.0,
+    "verb": "place"
+   },
+   {
+    "detail": {
+     "asked_m3": 1e-06,
+     "delivered_kg": {
+      "water": 0.001004237621661607
+     },
+     "from": "beaker_100ml_1",
+     "to": "vial_2ml_1"
+    },
+    "t": 390.01515328612595,
+    "took_s": 20.0,
+    "verb": "pipette"
+   },
+   {
+    "detail": {
+     "container": "vial_2ml_1"
+    },
+    "t": 405.01515328612595,
+    "took_s": 15.0,
+    "verb": "recap"
+   },
+   {
+    "detail": {
+     "container": "beaker_100ml_1"
+    },
+    "t": 425.01515328612595,
+    "took_s": 20.0,
+    "verb": "swirl"
+   },
+   {
+    "detail": {
+     "container": "beaker_100ml_1",
+     "from": "bench_pad:P1"
+    },
+    "t": 440.01515328612595,
+    "took_s": 15.0,
+    "verb": "pick"
+   },
+   {
+    "detail": {
+     "at": "bench_pad:P1",
+     "container": "beaker_100ml_1"
+    },
+    "t": 455.01515328612595,
+    "took_s": 15.0,
+    "verb": "place"
+   },
+   {
+    "detail": {
+     "from": "bench",
+     "to": "storage"
+    },
+    "t": 467.01515328612595,
+    "took_s": 12.0,
+    "verb": "goto"
+   },
+   {
+    "detail": {
+     "cylinder": "cyl_n2_1",
+     "open": true
+    },
+    "t": 477.01515328612595,
+    "took_s": 10.0,
+    "verb": "valve"
+   },
+   {
+    "detail": {
+     "cylinder": "cyl_n2_1",
+     "open": false
+    },
+    "t": 487.01515328612595,
+    "took_s": 10.0,
+    "verb": "valve"
+   }
+  ],
+  "gas": {
+   "cyl_n2_1": false
+  },
+  "places": [
+   "acids_cabinet",
+   "analysis_clamp",
+   "analysis_drawer",
+   "analysis_needle_tray",
+   "analysis_pad",
+   "analysis_syringe_stand",
+   "analysis_tube_rack",
+   "analysis_tube_rack_20mm",
+   "bases_cabinet",
+   "bench_clamp",
+   "bench_pad",
+   "bench_shelf",
+   "bench_syringe_stand",
+   "bench_tube_rack",
+   "bench_tube_rack_13mm",
+   "calorimetry_tray",
+   "characterization_clamp",
+   "characterization_drawer",
+   "characterization_pad",
+   "chrom_tray",
+   "consumables_cabinet",
+   "cylinder_rack",
+   "desiccator",
+   "digest_rack",
+   "echem_drawer",
+   "electrasyn_tray",
+   "flammables_cabinet",
+   "form_drawer",
+   "freezer_m20c",
+   "fridge_4c",
+   "furnace_tray",
+   "gas_cabinet_flammable",
+   "glassware_cabinet",
+   "glovebox_clamp",
+   "glovebox_pad",
+   "head_containers",
+   "hood_clamp",
+   "hood_needle_tray",
+   "hood_pad",
+   "hood_shelf",
+   "hood_syringe_stand",
+   "hood_tube_rack",
+   "hydrolex_tray",
+   "ice_bath",
+   "instrument",
+   "mix_drawer",
+   "nmr_tube_rack",
+   "oxidizers_cabinet",
+   "polymer_tray",
+   "prep_clamp",
+   "prep_drawer",
+   "prep_needle_tray",
+   "prep_pad",
+   "prep_syringe_stand",
+   "press_tool_tray",
+   "props_drawer",
+   "pump_drawer",
+   "quant_rack",
+   "rde_tray",
+   "reagent_shelf_a",
+   "sieve_rack",
+   "solid_tray",
+   "spec_drawer",
+   "standards_cabinet",
+   "storage_pad",
+   "storage_tube_rack",
+   "td_sampling",
+   "td_tube_rack",
+   "thermal_tray",
+   "tlc_shelf",
+   "toxics_cabinet",
+   "vial_2ml_tray",
+   "vial_rack_bench",
+   "voa_rack",
+   "watch_glass_tray",
+   "workup_clamp",
+   "workup_pad",
+   "workup_tube_rack"
+  ],
+  "t": 487.01515328612595,
+  "world": {
+   "baths": {
+    "ice_bath": {
+     "ice_kg": 1.3774578530639905,
+     "id": "ice_bath",
+     "melted_kg": 0.0070183848360077655,
+     "temperature_K": 273.15,
+     "ua_room_w_k": 0.3157847191011236,
+     "water_kg": 0.6540706848360073
+    }
+   },
+   "containers": {
+    "acetic_acid_1l": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 1.5571899999999999,
+     "id": "acetic_acid_1l",
+     "liquid_kg": {
+      "acetic_acid": 1.049
+     },
+     "masses_kg": {
+      "acetic_acid": 1.049
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "acids_cabinet:A:S1-04"
+    },
+    "acetone_2_5l": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 3.1601299999999997,
+     "id": "acetone_2_5l",
+     "liquid_kg": {
+      "acetone": 1.96125
+     },
+     "masses_kg": {
+      "acetone": 1.96125
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "flammables_cabinet:S1-02"
+    },
+    "acetone_500ml": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.7499399999999999,
+     "id": "acetone_500ml",
+     "liquid_kg": {
+      "acetone": 0.39225
+     },
+     "masses_kg": {
+      "acetone": 0.39225
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "bench_shelf:T1-03"
+    },
+    "acetonitrile_hplc_2_5l": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 3.16638,
+     "id": "acetonitrile_hplc_2_5l",
+     "liquid_kg": {
+      "acetonitrile": 1.9675
+     },
+     "masses_kg": {
+      "acetonitrile": 1.9675
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "flammables_cabinet:S1-05"
+    },
+    "ammonia_25_1l": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 1.00824,
+     "id": "ammonia_25_1l",
+     "liquid_kg": {
+      "ammonia": 0.22680000000000003,
+      "water": 0.6802
+     },
+     "masses_kg": {
+      "ammonia": 0.22680000000000003,
+      "water": 0.6802
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "bases_cabinet:B:S1-03"
+    },
+    "analysis_needles_120mm": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.0014178,
+     "id": "analysis_needles_120mm",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "analysis_needle_tray:N2"
+    },
+    "analysis_needles_70mm": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.0009971,
+     "id": "analysis_needles_70mm",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "analysis_needle_tray:N1"
+    },
+    "analysis_sharps": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.211745,
+     "id": "analysis_sharps",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "analysis_needle_tray:N3"
+    },
+    "aniline_100ml": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.45988999999999997,
+     "id": "aniline_100ml",
+     "liquid_kg": {
+      "aniline": 0.1022
+     },
+     "masses_kg": {
+      "aniline": 0.1022
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "toxics_cabinet:S1-02"
+    },
+    "beaker_100ml_1": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.10899028158488135,
+     "id": "beaker_100ml_1",
+     "liquid_kg": {
+      "water": 0.03899028158488134
+     },
+     "masses_kg": {
+      "water": 0.03899028158488134
+     },
+     "solid_kg": {},
+     "temperature_K": 295.1391594295754,
+     "vented_kg": {
+      "water": 1.095691225638029e-06
+     },
+     "where": "bench_pad:P1"
+    },
+    "beaker_100ml_2": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.07,
+     "id": "beaker_100ml_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G2"
+    },
+    "beaker_100ml_3": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.07,
+     "id": "beaker_100ml_3",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G3"
+    },
+    "beaker_100ml_4": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.07,
+     "id": "beaker_100ml_4",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G4"
+    },
+    "beaker_250ml_1": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.11,
+     "id": "beaker_250ml_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G5"
+    },
+    "beaker_250ml_2": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.11,
+     "id": "beaker_250ml_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G6"
+    },
+    "beaker_250ml_3": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.11,
+     "id": "beaker_250ml_3",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G7"
+    },
+    "beaker_250ml_4": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.11,
+     "id": "beaker_250ml_4",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G8"
+    },
+    "bottle_100ml_1": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.1566,
+     "id": "bottle_100ml_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G51"
+    },
+    "bottle_100ml_2": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.1566,
+     "id": "bottle_100ml_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G52"
+    },
+    "bottle_100ml_3": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.1566,
+     "id": "bottle_100ml_3",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G53"
+    },
+    "bottle_100ml_4": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.1566,
+     "id": "bottle_100ml_4",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G54"
+    },
+    "buchner_1": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.22352,
+     "id": "buchner_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G61"
+    },
+    "buchner_2": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.22352,
+     "id": "buchner_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G62"
+    },
+    "buffer_ph4_01": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.5621560000000001,
+     "id": "buffer_ph4_01",
+     "liquid_kg": {
+      "potassium_hydrogen_phthalate": 0.005106,
+      "water": 0.499
+     },
+     "masses_kg": {
+      "potassium_hydrogen_phthalate": 0.005106,
+      "water": 0.499
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "bench_shelf:T1-04"
+    },
+    "buffer_ph6_86": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.560525,
+     "id": "buffer_ph6_86",
+     "liquid_kg": {
+      "disodium_hydrogen_phosphate": 0.001774,
+      "potassium_dihydrogen_phosphate": 0.001701,
+      "water": 0.499
+     },
+     "masses_kg": {
+      "disodium_hydrogen_phosphate": 0.001774,
+      "potassium_dihydrogen_phosphate": 0.001701,
+      "water": 0.499
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "bench_shelf:T1-05"
+    },
+    "buffer_ph9_18": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.558957,
+     "id": "buffer_ph9_18",
+     "liquid_kg": {
+      "sodium_tetraborate_decahydrate": 0.001907,
+      "water": 0.499
+     },
+     "masses_kg": {
+      "sodium_tetraborate_decahydrate": 0.001907,
+      "water": 0.499
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "bench_shelf:T2-01"
+    },
+    "calorimetry_benzoic_acid": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.2066,
+     "id": "calorimetry_benzoic_acid",
+     "liquid_kg": {},
+     "masses_kg": {
+      "benzoic_acid": 0.05
+     },
+     "solid_kg": {
+      "benzoic_acid": 0.05
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "desiccator:S1-01"
+    },
+    "ce_sds_mw_kit": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.0009599999999999999,
+     "id": "ce_sds_mw_kit",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 277.1993100067378,
+     "vented_kg": {},
+     "where": "fridge_4c:S1-01"
+    },
+    "celite_545_jar": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.18774,
+     "id": "celite_545_jar",
+     "liquid_kg": {},
+     "masses_kg": {
+      "celite_545": 0.12
+     },
+     "solid_kg": {
+      "celite_545": 0.12
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "consumables_cabinet:S4-01"
+    },
+    "cell_dummy_gamry": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.030818,
+     "id": "cell_dummy_gamry",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "standards_cabinet:S3-04"
+    },
+    "chns_sulfanilic_acid": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.1666,
+     "id": "chns_sulfanilic_acid",
+     "liquid_kg": {},
+     "masses_kg": {
+      "sulfanilic_acid": 0.01
+     },
+     "solid_kg": {
+      "sulfanilic_acid": 0.01
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "desiccator:S1-02"
+    },
+    "conductivity_std_1413": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.5574228,
+     "id": "conductivity_std_1413",
+     "liquid_kg": {
+      "potassium_chloride": 0.0003728,
+      "water": 0.499
+     },
+     "masses_kg": {
+      "potassium_chloride": 0.0003728,
+      "water": 0.499
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "standards_cabinet:S1-08"
+    },
+    "cons_sfar_10g_1": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.04487,
+     "id": "cons_sfar_10g_1",
+     "liquid_kg": {},
+     "masses_kg": {
+      "silica": 0.01
+     },
+     "solid_kg": {
+      "silica": 0.01
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "consumables_cabinet:S3-02"
+    },
+    "cons_sfar_10g_2": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.04487,
+     "id": "cons_sfar_10g_2",
+     "liquid_kg": {},
+     "masses_kg": {
+      "silica": 0.01
+     },
+     "solid_kg": {
+      "silica": 0.01
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "consumables_cabinet:S3-03"
+    },
+    "crm_si_powder_srm640": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.1641,
+     "id": "crm_si_powder_srm640",
+     "liquid_kg": {},
+     "masses_kg": {
+      "silicon": 0.0075
+     },
+     "solid_kg": {
+      "silicon": 0.0075
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "standards_cabinet:S1-03"
+    },
+    "cst_beads": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.0074399999999999996,
+     "id": "cst_beads",
+     "liquid_kg": {
+      "calibration_beads_fluorescent": 0.0052499999999999995
+     },
+     "masses_kg": {
+      "calibration_beads_fluorescent": 0.0052499999999999995
+     },
+     "solid_kg": {},
+     "temperature_K": 283.10323862135846,
+     "vented_kg": {},
+     "where": "fridge_4c:S1-03"
+    },
+    "dls_latex_100nm": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.01794,
+     "id": "dls_latex_100nm",
+     "liquid_kg": {
+      "polystyrene_latex": 0.01575
+     },
+     "masses_kg": {
+      "polystyrene_latex": 0.01575
+     },
+     "solid_kg": {},
+     "temperature_K": 284.92420927060965,
+     "vented_kg": {},
+     "where": "fridge_4c:S1-02"
+    },
+    "dsc_indium_crm": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.023620000000000002,
+     "id": "dsc_indium_crm",
+     "liquid_kg": {},
+     "masses_kg": {
+      "indium": 0.001
+     },
+     "solid_kg": {
+      "indium": 0.001
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "standards_cabinet:S2-01"
+    },
+    "dsc_sapphire_disc": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.030843000000000002,
+     "id": "dsc_sapphire_disc",
+     "liquid_kg": {},
+     "masses_kg": {
+      "aluminium_oxide": 2.5e-05
+     },
+     "solid_kg": {
+      "aluminium_oxide": 2.5e-05
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "standards_cabinet:S2-03"
+    },
+    "dsc_zinc_crm": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.023620000000000002,
+     "id": "dsc_zinc_crm",
+     "liquid_kg": {},
+     "masses_kg": {
+      "zinc": 0.001
+     },
+     "solid_kg": {
+      "zinc": 0.001
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "standards_cabinet:S2-02"
+    },
+    "erlenmeyer_100ml_1": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.08,
+     "id": "erlenmeyer_100ml_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G9"
+    },
+    "erlenmeyer_100ml_2": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.08,
+     "id": "erlenmeyer_100ml_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G10"
+    },
+    "erlenmeyer_100ml_3": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.08,
+     "id": "erlenmeyer_100ml_3",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G11"
+    },
+    "erlenmeyer_100ml_4": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.08,
+     "id": "erlenmeyer_100ml_4",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G12"
+    },
+    "erlenmeyer_250ml_1": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.14,
+     "id": "erlenmeyer_250ml_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G13"
+    },
+    "erlenmeyer_250ml_2": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.14,
+     "id": "erlenmeyer_250ml_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G14"
+    },
+    "erlenmeyer_250ml_3": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.14,
+     "id": "erlenmeyer_250ml_3",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G15"
+    },
+    "erlenmeyer_250ml_4": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.14,
+     "id": "erlenmeyer_250ml_4",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G16"
+    },
+    "ethanol_2_5l": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 3.17138,
+     "id": "ethanol_2_5l",
+     "liquid_kg": {
+      "ethanol": 1.9725000000000001
+     },
+     "masses_kg": {
+      "ethanol": 1.9725000000000001
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "flammables_cabinet:S1-01"
+    },
+    "ethanol_500ml": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.7521899999999999,
+     "id": "ethanol_500ml",
+     "liquid_kg": {
+      "ethanol": 0.3945
+     },
+     "masses_kg": {
+      "ethanol": 0.3945
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "bench_shelf:T1-02"
+    },
+    "ethyl_acetate_2_5l": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 3.45388,
+     "id": "ethyl_acetate_2_5l",
+     "liquid_kg": {
+      "ethyl_acetate": 2.255
+     },
+     "masses_kg": {
+      "ethyl_acetate": 2.255
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "flammables_cabinet:S2-02"
+    },
+    "evap_flask_250ml_1": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.12422,
+     "id": "evap_flask_250ml_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G75"
+    },
+    "evap_flask_250ml_2": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.12422,
+     "id": "evap_flask_250ml_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G76"
+    },
+    "expansion_adapter_1": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.05912,
+     "id": "expansion_adapter_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G97"
+    },
+    "expansion_adapter_2": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.05912,
+     "id": "expansion_adapter_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G98"
+    },
+    "ferrocene_ref": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.1616,
+     "id": "ferrocene_ref",
+     "liquid_kg": {},
+     "masses_kg": {
+      "ferrocene": 0.005
+     },
+     "solid_kg": {
+      "ferrocene": 0.005
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "flammables_cabinet:S2-04"
+    },
+    "filter_flask_1": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.20322,
+     "id": "filter_flask_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G63"
+    },
+    "filter_flask_2": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.20322,
+     "id": "filter_flask_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G64"
+    },
+    "filter_paper_box": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.0002067,
+     "id": "filter_paper_box",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "hood_shelf:S1"
+    },
+    "g30_1": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.0404,
+     "id": "g30_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G71"
+    },
+    "g30_2": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.0404,
+     "id": "g30_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G72"
+    },
+    "g30_3": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.0404,
+     "id": "g30_3",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G73"
+    },
+    "g30_4": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.0404,
+     "id": "g30_4",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G74"
+    },
+    "h2o2_30_500ml": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.6130500000000001,
+     "id": "h2o2_30_500ml",
+     "liquid_kg": {
+      "hydrogen_peroxide": 0.1665,
+      "water": 0.3885
+     },
+     "masses_kg": {
+      "hydrogen_peroxide": 0.1665,
+      "water": 0.3885
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "oxidizers_cabinet:S1-01"
+    },
+    "h2so4_96_1l": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 2.34319,
+     "id": "h2so4_96_1l",
+     "liquid_kg": {
+      "sulfuric_acid": 1.7616,
+      "water": 0.0734
+     },
+     "masses_kg": {
+      "sulfuric_acid": 1.7616,
+      "water": 0.0734
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "acids_cabinet:A:S1-03"
+    },
+    "hbs_ep_plus_10x": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.5880500000000001,
+     "id": "hbs_ep_plus_10x",
+     "liquid_kg": {
+      "hbs_ep_plus_10x": 0.53
+     },
+     "masses_kg": {
+      "hbs_ep_plus_10x": 0.53
+     },
+     "solid_kg": {},
+     "temperature_K": 291.0233765682126,
+     "vented_kg": {},
+     "where": "fridge_4c:S1-04"
+    },
+    "hcl_37_1l": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 1.69219,
+     "id": "hcl_37_1l",
+     "liquid_kg": {
+      "hydrochloric_acid": 0.43810000000000004,
+      "water": 0.7459
+     },
+     "masses_kg": {
+      "hydrochloric_acid": 0.43810000000000004,
+      "water": 0.7459
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "acids_cabinet:A:S1-01"
+    },
+    "hexane_2_5l": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 2.8503800000000004,
+     "id": "hexane_2_5l",
+     "liquid_kg": {
+      "hexane": 1.6515000000000002
+     },
+     "masses_kg": {
+      "hexane": 1.6515000000000002
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "flammables_cabinet:S2-03"
+    },
+    "hno3_65_1l": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 1.8992900000000001,
+     "id": "hno3_65_1l",
+     "liquid_kg": {
+      "nitric_acid": 0.9042000000000001,
+      "water": 0.4869
+     },
+     "masses_kg": {
+      "nitric_acid": 0.9042000000000001,
+      "water": 0.4869
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "acids_cabinet:A:S1-02"
+    },
+    "hood_needles_120mm": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.0014178,
+     "id": "hood_needles_120mm",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "hood_needle_tray:N2"
+    },
+    "hood_needles_70mm": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.0009971,
+     "id": "hood_needles_70mm",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "hood_needle_tray:N1"
+    },
+    "hood_sharps": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.211745,
+     "id": "hood_sharps",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "hood_needle_tray:N3"
+    },
+    "hs_vial_20ml_1": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.02262,
+     "id": "hs_vial_20ml_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G29"
+    },
+    "hs_vial_20ml_2": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.02262,
+     "id": "hs_vial_20ml_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G30"
+    },
+    "hs_vial_20ml_3": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.02262,
+     "id": "hs_vial_20ml_3",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G31"
+    },
+    "hs_vial_20ml_4": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.02262,
+     "id": "hs_vial_20ml_4",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G32"
+    },
+    "hs_vial_20ml_5": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.02262,
+     "id": "hs_vial_20ml_5",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G33"
+    },
+    "hs_vial_20ml_6": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.02262,
+     "id": "hs_vial_20ml_6",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G34"
+    },
+    "ir_polystyrene_film": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.00255,
+     "id": "ir_polystyrene_film",
+     "liquid_kg": {},
+     "masses_kg": {
+      "polystyrene": 5e-05
+     },
+     "solid_kg": {
+      "polystyrene": 5e-05
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "standards_cabinet:S3-06"
+    },
+    "isopropanol_2_5l": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 3.1616299999999997,
+     "id": "isopropanol_2_5l",
+     "liquid_kg": {
+      "propan_2_ol": 1.96275
+     },
+     "masses_kg": {
+      "propan_2_ol": 1.96275
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "flammables_cabinet:S1-03"
+    },
+    "kbr_ir_grade": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.24519999999999997,
+     "id": "kbr_ir_grade",
+     "liquid_kg": {},
+     "masses_kg": {
+      "potassium_bromide": 0.0886
+     },
+     "solid_kg": {
+      "potassium_bromide": 0.0886
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "desiccator:S1-03"
+    },
+    "khp_primary_std": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.2066,
+     "id": "khp_primary_std",
+     "liquid_kg": {},
+     "masses_kg": {
+      "potassium_hydrogen_phthalate": 0.05
+     },
+     "solid_kg": {
+      "potassium_hydrogen_phthalate": 0.05
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "desiccator:S2-01"
+    },
+    "membrane_box_nl17": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 7.387e-05,
+     "id": "membrane_box_nl17",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "consumables_cabinet:S4-02"
+    },
+    "methanol_hplc_2_5l": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 3.17738,
+     "id": "methanol_hplc_2_5l",
+     "liquid_kg": {
+      "methanol": 1.9785
+     },
+     "masses_kg": {
+      "methanol": 1.9785
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "flammables_cabinet:S1-04"
+    },
+    "naoh_0_1n_1l": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 1.10324,
+     "id": "naoh_0_1n_1l",
+     "liquid_kg": {
+      "sodium_hydroxide": 0.004,
+      "water": 0.998
+     },
+     "masses_kg": {
+      "sodium_hydroxide": 0.004,
+      "water": 0.998
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "bases_cabinet:B:S1-02"
+    },
+    "naoh_pellets_1kg": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.56774,
+     "id": "naoh_pellets_1kg",
+     "liquid_kg": {},
+     "masses_kg": {
+      "sodium_hydroxide": 0.5
+     },
+     "solid_kg": {
+      "sodium_hydroxide": 0.5
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "bases_cabinet:B:S1-01"
+    },
+    "nitrobenzene_100ml": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.47805999999999993,
+     "id": "nitrobenzene_100ml",
+     "liquid_kg": {
+      "nitrobenzene": 0.12037
+     },
+     "masses_kg": {
+      "nitrobenzene": 0.12037
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "toxics_cabinet:S1-03"
+    },
+    "nmr_tube_1": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00246,
+     "id": "nmr_tube_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "nmr_tube_rack:R1"
+    },
+    "nmr_tube_2": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00246,
+     "id": "nmr_tube_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "nmr_tube_rack:R2"
+    },
+    "nmr_tube_3": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00246,
+     "id": "nmr_tube_3",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "nmr_tube_rack:R3"
+    },
+    "nmr_tube_4": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00246,
+     "id": "nmr_tube_4",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "nmr_tube_rack:R4"
+    },
+    "phenol_100g": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.2566,
+     "id": "phenol_100g",
+     "liquid_kg": {},
+     "masses_kg": {
+      "phenol": 0.1
+     },
+     "solid_kg": {
+      "phenol": 0.1
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "toxics_cabinet:S1-01"
+    },
+    "plate_96_flat_ready": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.04226,
+     "id": "plate_96_flat_ready",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "bench_shelf:T2-05"
+    },
+    "prep_needles_120mm": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.0014178,
+     "id": "prep_needles_120mm",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "prep_needle_tray:N2"
+    },
+    "prep_needles_70mm": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.0009971,
+     "id": "prep_needles_70mm",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "prep_needle_tray:N1"
+    },
+    "prep_sharps": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.211745,
+     "id": "prep_sharps",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "prep_needle_tray:N3"
+    },
+    "press_probe_1": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.0058,
+     "id": "press_probe_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "press_tool_tray:T1"
+    },
+    "protein_ladder": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.0017749999999999999,
+     "id": "protein_ladder",
+     "liquid_kg": {
+      "protein_ladder_prestained": 0.0005499999999999999
+     },
+     "masses_kg": {
+      "protein_ladder_prestained": 0.0005499999999999999
+     },
+     "solid_kg": {},
+     "temperature_K": 263.69398944945243,
+     "vented_kg": {},
+     "where": "freezer_m20c:D1-01"
+    },
+    "qh_caco3_1": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.056069999999999995,
+     "id": "qh_caco3_1",
+     "liquid_kg": {},
+     "masses_kg": {
+      "calcium_carbonate": 0.004
+     },
+     "solid_kg": {
+      "calcium_carbonate": 0.004
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "inside:mt_quantos_q2_xpe206dr:head_slot"
+    },
+    "qh_kbr_1": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.06347,
+     "id": "qh_kbr_1",
+     "liquid_kg": {},
+     "masses_kg": {
+      "potassium_bromide": 0.0114
+     },
+     "solid_kg": {
+      "potassium_bromide": 0.0114
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "bench_shelf:T2-04"
+    },
+    "quantos_vial_1": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.02262,
+     "id": "quantos_vial_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "vial_rack_bench:A01"
+    },
+    "quantos_vial_2": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.02262,
+     "id": "quantos_vial_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "vial_rack_bench:A02"
+    },
+    "quantos_vial_3": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.02262,
+     "id": "quantos_vial_3",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "vial_rack_bench:A03"
+    },
+    "quantos_vial_pan": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.02262,
+     "id": "quantos_vial_pan",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "inside:mt_quantos_q2_xpe206dr:balance_pan"
+    },
+    "quartz_control_plate": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.031818,
+     "id": "quartz_control_plate",
+     "liquid_kg": {},
+     "masses_kg": {
+      "silica": 0.001
+     },
+     "solid_kg": {
+      "silica": 0.001
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "standards_cabinet:S3-03"
+    },
+    "rbf_100ml_1": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.07261,
+     "id": "rbf_100ml_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G59"
+    },
+    "rbf_100ml_2": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.07261,
+     "id": "rbf_100ml_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G60"
+    },
+    "rbf_50ml_1": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.06411,
+     "id": "rbf_50ml_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G55"
+    },
+    "rbf_50ml_2": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.06411,
+     "id": "rbf_50ml_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G56"
+    },
+    "rbf_50ml_3": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.06411,
+     "id": "rbf_50ml_3",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G57"
+    },
+    "rbf_50ml_4": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.06411,
+     "id": "rbf_50ml_4",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G58"
+    },
+    "reflux_tube_1": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.0538,
+     "id": "reflux_tube_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G77"
+    },
+    "reflux_tube_2": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.0538,
+     "id": "reflux_tube_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G78"
+    },
+    "reflux_tube_3": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.0538,
+     "id": "reflux_tube_3",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G79"
+    },
+    "reflux_tube_4": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.0538,
+     "id": "reflux_tube_4",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G80"
+    },
+    "silver_nitrate_100g": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.2566,
+     "id": "silver_nitrate_100g",
+     "liquid_kg": {},
+     "masses_kg": {
+      "silver_nitrate": 0.1
+     },
+     "solid_kg": {
+      "silver_nitrate": 0.1
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "oxidizers_cabinet:S1-02"
+    },
+    "sodium_carbonate_primary": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.2066,
+     "id": "sodium_carbonate_primary",
+     "liquid_kg": {},
+     "masses_kg": {
+      "sodium_carbonate": 0.05
+     },
+     "solid_kg": {
+      "sodium_carbonate": 0.05
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "desiccator:S2-02"
+    },
+    "tga_calcium_oxalate": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.1666,
+     "id": "tga_calcium_oxalate",
+     "liquid_kg": {},
+     "masses_kg": {
+      "calcium_oxalate_monohydrate": 0.01
+     },
+     "solid_kg": {
+      "calcium_oxalate_monohydrate": 0.01
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "standards_cabinet:S2-05"
+    },
+    "tga_nickel_curie": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.02312,
+     "id": "tga_nickel_curie",
+     "liquid_kg": {},
+     "masses_kg": {
+      "nickel": 0.0005
+     },
+     "solid_kg": {
+      "nickel": 0.0005
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "standards_cabinet:S2-04"
+    },
+    "toc_khp_1000": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.5581127,
+     "id": "toc_khp_1000",
+     "liquid_kg": {
+      "potassium_hydrogen_phthalate": 0.0010627,
+      "water": 0.499
+     },
+     "masses_kg": {
+      "potassium_hydrogen_phthalate": 0.0010627,
+      "water": 0.499
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "standards_cabinet:S2-08"
+    },
+    "toluene_2_5l": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 3.35463,
+     "id": "toluene_2_5l",
+     "liquid_kg": {
+      "toluene": 2.15575
+     },
+     "masses_kg": {
+      "toluene": 2.15575
+     },
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "flammables_cabinet:S2-01"
+    },
+    "tube_15ml_1": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00558,
+     "id": "tube_15ml_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G41"
+    },
+    "tube_15ml_2": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00558,
+     "id": "tube_15ml_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G42"
+    },
+    "tube_15ml_3": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00558,
+     "id": "tube_15ml_3",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G43"
+    },
+    "tube_15ml_4": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00558,
+     "id": "tube_15ml_4",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G44"
+    },
+    "tube_15ml_5": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00558,
+     "id": "tube_15ml_5",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G45"
+    },
+    "tube_15ml_6": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00558,
+     "id": "tube_15ml_6",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G46"
+    },
+    "tube_50ml_1": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.0123,
+     "id": "tube_50ml_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G35"
+    },
+    "tube_50ml_2": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.0123,
+     "id": "tube_50ml_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G36"
+    },
+    "tube_50ml_3": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.0123,
+     "id": "tube_50ml_3",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G37"
+    },
+    "tube_50ml_4": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.0123,
+     "id": "tube_50ml_4",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G38"
+    },
+    "tube_50ml_5": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.0123,
+     "id": "tube_50ml_5",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G39"
+    },
+    "tube_50ml_6": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.0123,
+     "id": "tube_50ml_6",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "glassware_cabinet:G40"
+    },
+    "upyc_calibration_sphere": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.110818,
+     "id": "upyc_calibration_sphere",
+     "liquid_kg": {},
+     "masses_kg": {
+      "iron": 0.08
+     },
+     "solid_kg": {
+      "iron": 0.08
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "standards_cabinet:S3-05"
+    },
+    "vial_2ml_1": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.0031942280428516392,
+     "id": "vial_2ml_1",
+     "liquid_kg": {
+      "water": 0.0010042280428516391
+     },
+     "masses_kg": {
+      "water": 0.0010042280428516391
+     },
+     "solid_kg": {},
+     "temperature_K": 295.1461573406024,
+     "vented_kg": {
+      "water": 9.57880996797002e-09
+     },
+     "where": "bench_pad:P3"
+    },
+    "vial_2ml_10": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00219,
+     "id": "vial_2ml_10",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "vial_2ml_tray:V10"
+    },
+    "vial_2ml_11": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00219,
+     "id": "vial_2ml_11",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "vial_2ml_tray:V11"
+    },
+    "vial_2ml_12": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00219,
+     "id": "vial_2ml_12",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "vial_2ml_tray:V12"
+    },
+    "vial_2ml_2": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00219,
+     "id": "vial_2ml_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "vial_2ml_tray:V2"
+    },
+    "vial_2ml_3": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00219,
+     "id": "vial_2ml_3",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "vial_2ml_tray:V3"
+    },
+    "vial_2ml_4": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00219,
+     "id": "vial_2ml_4",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "vial_2ml_tray:V4"
+    },
+    "vial_2ml_5": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00219,
+     "id": "vial_2ml_5",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "vial_2ml_tray:V5"
+    },
+    "vial_2ml_6": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00219,
+     "id": "vial_2ml_6",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "vial_2ml_tray:V6"
+    },
+    "vial_2ml_7": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00219,
+     "id": "vial_2ml_7",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "vial_2ml_tray:V7"
+    },
+    "vial_2ml_8": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00219,
+     "id": "vial_2ml_8",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "vial_2ml_tray:V8"
+    },
+    "vial_2ml_9": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.00219,
+     "id": "vial_2ml_9",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "vial_2ml_tray:V9"
+    },
+    "watch_glass_1": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.007747,
+     "id": "watch_glass_1",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "watch_glass_tray:W1"
+    },
+    "watch_glass_2": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.007747,
+     "id": "watch_glass_2",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "watch_glass_tray:W2"
+    },
+    "watch_glass_3": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.007747,
+     "id": "watch_glass_3",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "watch_glass_tray:W3"
+    },
+    "watch_glass_4": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.007747,
+     "id": "watch_glass_4",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "watch_glass_tray:W4"
+    },
+    "watch_glass_5": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.007747,
+     "id": "watch_glass_5",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "watch_glass_tray:W5"
+    },
+    "watch_glass_6": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.007747,
+     "id": "watch_glass_6",
+     "liquid_kg": {},
+     "masses_kg": {},
+     "solid_kg": {},
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "watch_glass_tray:W6"
+    },
+    "water_ultrapure_1l": {
+     "cap": "off",
+     "gas_kg": {},
+     "gross_kg": 1.4389134384382505,
+     "id": "water_ultrapure_1l",
+     "liquid_kg": {
+      "water": 0.9580034384382504
+     },
+     "masses_kg": {
+      "water": 0.9580034384382504
+     },
+     "solid_kg": {},
+     "temperature_K": 295.14952614239417,
+     "vented_kg": {
+      "water": 9.466639807050114e-07
+     },
+     "where": "bench_pad:P2"
+    },
+    "xps_ag_au_foils": {
+     "cap": "on",
+     "gas_kg": {},
+     "gross_kg": 0.031018,
+     "id": "xps_ag_au_foils",
+     "liquid_kg": {},
+     "masses_kg": {
+      "copper": 0.0001,
+      "silver": 0.0001
+     },
+     "solid_kg": {
+      "copper": 0.0001,
+      "silver": 0.0001
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "standards_cabinet:S3-02"
+    },
+    "xrd_calcite_holder": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.009338,
+     "id": "xrd_calcite_holder",
+     "liquid_kg": {},
+     "masses_kg": {
+      "calcium_carbonate": 0.0005
+     },
+     "solid_kg": {
+      "calcium_carbonate": 0.0005
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "standards_cabinet:S1-01"
+    },
+    "xrd_corundum_srm676_holder": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.009338,
+     "id": "xrd_corundum_srm676_holder",
+     "liquid_kg": {},
+     "masses_kg": {
+      "aluminium_oxide": 0.0005
+     },
+     "solid_kg": {
+      "aluminium_oxide": 0.0005
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "standards_cabinet:S1-02"
+    },
+    "xrd_quartz_holder": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.009338,
+     "id": "xrd_quartz_holder",
+     "liquid_kg": {},
+     "masses_kg": {
+      "silica": 0.0005
+     },
+     "solid_kg": {
+      "silica": 0.0005
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "standards_cabinet:S3-07"
+    },
+    "xrd_si_srm640_holder": {
+     "cap": null,
+     "gas_kg": {},
+     "gross_kg": 0.009338,
+     "id": "xrd_si_srm640_holder",
+     "liquid_kg": {},
+     "masses_kg": {
+      "silicon": 0.0005
+     },
+     "solid_kg": {
+      "silicon": 0.0005
+     },
+     "temperature_K": 295.15,
+     "vented_kg": {},
+     "where": "bench_shelf:T1-01"
+    }
+   },
+   "events": [],
+   "reactions": {
+    "beaker_100ml_1": {
+     "water_electrolysis_sodium_sulfate": {
+      "active": false,
+      "extent_mol": 0.0,
+      "progress": 0.0
+     }
+    },
+    "vial_2ml_1": {
+     "water_electrolysis_sodium_sulfate": {
+      "active": false,
+      "extent_mol": 0.0,
+      "progress": 0.0
+     }
+    },
+    "water_ultrapure_1l": {
+     "water_electrolysis_sodium_sulfate": {
+      "active": false,
+      "extent_mol": 0.0,
+      "progress": 0.0
+     }
+    }
+   },
+   "robot": {
+    "holding": null,
+    "station": "storage"
+   },
+   "time_s": 487.01515328612595
+  }
+ }
+}

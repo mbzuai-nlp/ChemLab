@@ -312,6 +312,7 @@ class Basic40VacuumTests(unittest.TestCase):
         self.assertTrue(self.agent.logs())
 
     def test_write_routes_to_capability_and_rejects_read_only_slots(self):
+        self.agent.invoke(instance_id="source", capability_id="power.set", arguments={"enabled": True}, request_id="power_on")   # fix
         response = self.agent.write(instance_id="source", state_id="vacuum.target_pressure_pa", value=4000, request_id="write")
         self.assertEqual(response["status"], "succeeded")
         self.assertEqual(self.value("vacuum.target_pressure_pa"), 4000)
@@ -410,6 +411,7 @@ if __name__ == "__main__":
 # CHEM-024 tests appended independently of the original CHEM-188 suite.
 # Use unittest discovery or validate_rv10_runtime(); the unchanged earlier main
 # guard intentionally retains the original direct-script invocation behavior.
+from basic40_runtime_vacuum import RV10_LIFT_SPEED_M_S  # noqa: E402  (fix: 50 mm/s, manual p.27; was 0.02 m/s)
 from basic40_runtime_vacuum import (RV10_ASSET_TYPE_ID, RV10_MINIMUM_SPEED_RAD_S,
     RV10_MAXIMUM_SPEED_RAD_S, RV10_STATE_SLOTS, RV10_CAPABILITY_ARGUMENTS,
     RV10Host, RV10SceneSynchronizationError, export_rv10_contract_metadata)
@@ -501,13 +503,13 @@ class Basic40RV10Tests(unittest.TestCase):
         self.assertEqual(self.value("lift.position_m", truth=True), 0)
         self.assertTrue(self.value("lift.moving"))
         self.host.step(2)
-        self.assertAlmostEqual(self.value("lift.position_m", truth=True), .04)
+        self.assertAlmostEqual(self.value("lift.position_m", truth=True), 2 * RV10_LIFT_SPEED_M_S)
         self.host.step(100)
         self.assertEqual(self.value("lift.position_m", truth=True), .14)
         self.assertFalse(self.value("lift.moving"))
         self.ok("lift.set_position", position_m=0)
         self.host.step(1)
-        self.assertAlmostEqual(self.value("lift.position_m", truth=True), .12)
+        self.assertAlmostEqual(self.value("lift.position_m", truth=True), .14 - RV10_LIFT_SPEED_M_S)
         self.host.step(10)
         self.assertEqual(self.value("lift.position_m", truth=True), 0)
         self.assertEqual(self.value("rotation.angle_rad", truth=True), 0)
@@ -539,17 +541,17 @@ class Basic40RV10Tests(unittest.TestCase):
         self.assertEqual(before["rotation.angle_rad"], 0)
         self.assertEqual(before["thermal.temperature_k"], 293.15)
         self.host.step(2)
-        self.assertAlmostEqual(self.value("lift.position_m", truth=True), .04)
+        self.assertAlmostEqual(self.value("lift.position_m", truth=True), 2 * RV10_LIFT_SPEED_M_S)
         self.assertAlmostEqual(self.value("rotation.angle_rad", truth=True), 20)
         self.assertAlmostEqual(self.value("thermal.temperature_k", truth=True), 293.15 + 1350 * 2 / 1000)
         self.ok("rotation.stop")
         self.host.step(2)
-        self.assertAlmostEqual(self.value("lift.position_m", truth=True), .08)
+        self.assertAlmostEqual(self.value("lift.position_m", truth=True), min(.14, 4 * RV10_LIFT_SPEED_M_S))
         self.assertAlmostEqual(self.value("rotation.angle_rad", truth=True), 20)
         self.assertAlmostEqual(self.value("thermal.temperature_k", truth=True), 293.15 + 1350 * 4 / 1000)
         self.ok("thermal.stop")
         self.host.step(2)
-        self.assertAlmostEqual(self.value("lift.position_m", truth=True), .12)
+        self.assertAlmostEqual(self.value("lift.position_m", truth=True), min(.14, 6 * RV10_LIFT_SPEED_M_S))
         self.assertAlmostEqual(self.value("thermal.temperature_k", truth=True), 293.15 + 1350 * 4 / 1000)
 
     def test_heater_bounded_energy_and_setpoint_does_not_heat_immediately(self):
@@ -777,7 +779,7 @@ class Basic40RV10Tests(unittest.TestCase):
         self.start_all()
         self.host.step(2)
         updates = self.calls[-1][1]
-        self.assertAlmostEqual(updates["lift.position_m"], .04)
+        self.assertAlmostEqual(updates["lift.position_m"], 2 * RV10_LIFT_SPEED_M_S)
         self.assertAlmostEqual(updates["rotation.angle_rad"], 20)
         self.assertAlmostEqual(updates["thermal.indicated_temperature_k"], 295.8)
         def broken(instance, updates):
@@ -803,7 +805,7 @@ class Basic40RV10Tests(unittest.TestCase):
         with self.assertRaises(RV10SceneSynchronizationError):
             self.host.step(2)
         self.assertEqual(self.host.time_s, 2)
-        self.assertAlmostEqual(self.value("lift.position_m", truth=True), .04)
+        self.assertAlmostEqual(self.value("lift.position_m", truth=True), 2 * RV10_LIFT_SPEED_M_S)
         self.assertEqual(seen, ["rv10", "other"])
         self.assertTrue(self.host.debug_snapshot()["scene_faults"])
         self.assertNotIn("private_rv10_scene_marker", json.dumps(self.agent.logs()))
@@ -1093,6 +1095,7 @@ class Basic40LyovaporTests(unittest.TestCase):
             self.assertEqual(result["error"]["code"], "INVALID_ARGUMENT", (cap, args))
             self.assertEqual(result["error"]["side_effects"], "none")
             self.assertEqual(before, self.host.debug_snapshot())
+        self.ok("power.set", enabled=True)   # fix: set points need the unit switched on
         self.ok("thermal.set_temperature", temperature_k=180)
 
     def test_invalid_host_mutations_and_zero_step_are_atomic(self):
@@ -1960,11 +1963,11 @@ class Basic40InertPureLabTests(unittest.TestCase):
         for source, typ in (("", INERT_PURELAB_EXTERNAL_VACUUM_TYPE_ID), ("box", INERT_PURELAB_EXTERNAL_VACUUM_TYPE_ID), ("p", "instrument.some_other_pump")):
             with self.assertRaises(ValueError): self.host.connect_vacuum_source("box", source, asset_type_id=typ)
         self.configure()
-        for low, high in ((199, 101325), (1000, 500), (True, 101325), (1000, float("inf"))):
+        for low, high in ((9, 101325), (1000, 500), (True, 101325), (1000, float("inf"))):   # 1.2.1 (fixR5): floor 10 Pa (was 200)
             before = self.host.debug_snapshot()
             with self.assertRaises(ValueError): self.host.configure_cycle_boundaries("box", evacuation_pressure_pa=low, backfill_pressure_pa=high, evidence="engineering_assumption: fixture")
             self.assertEqual(before, self.host.debug_snapshot())
-        for p in (199, -1, True, float("inf"), float("nan")):
+        for p in (9, -1, True, float("inf"), float("nan")):   # 1.2.1 (fixR5): floor 10 Pa (was 200)
             before = self.host.debug_snapshot()
             with self.assertRaises(ValueError): self.boundary(p)
             self.assertEqual(before, self.host.debug_snapshot())
@@ -2459,3 +2462,94 @@ def _extrahera_test_async_completion_timing(self):
 
 
 Basic40ExtraheraTests.test_async_completion_timing_is_declared = _extrahera_test_async_completion_timing
+
+
+class LyovaporPlantTests(unittest.TestCase):
+    """Round 4, Lyovapor 1.3.3): the instrument's own plant (host.configure_plant) - conditioning cools the ice condenser
+    (p.19, p.40), the pump evacuates to the set point during drying (p.19), aeration vents, the shelves follow the set point (p.19, p.45),
+    set_boundary hands the boundary back to the host, world samples and condensate (world_sample)."""
+
+    def setUp(self):
+        import basic40_runtime_vacuum as rt
+        self.rt = rt
+        self.host = rt.LyovaporHost()
+        self.host.create_instance("lyo")
+        self.host.register_principal("a")
+        self.host.register_principal("j", visibility="evaluator")
+        self.a, self.j = self.host.session("a"), self.host.session("j")
+        self.n = 0
+        self.host.connect_vacuum("lyo", source_instance_id="pump", asset_type_id="instrument.rotary_vane_pump", minimum_pressure_pa=5.0, evidence="test")
+        self.host.configure_plant("lyo", evidence="test")
+
+    def call(self, cap, **args):
+        self.n += 1
+        return self.a.invoke(instance_id="lyo", capability_id=cap, arguments=args, request_id="p%d" % self.n)
+
+    def v(self, sid):
+        return self.j.read(instance_id="lyo", state_ids=[sid])["observations"][sid]["value"]
+
+    def test_standby_is_vented_and_warm_and_the_chamber_opens(self):
+        self.assertEqual(self.call("power.set", enabled=True)["status"], "succeeded")
+        self.host.step(600)
+        self.assertEqual(self.v("system.status"), "Standby")
+        self.assertAlmostEqual(self.v("vacuum.pressure_pa"), 101325.0)
+        self.assertAlmostEqual(self.v("condenser.temperature_k"), 295.15)
+        self.assertEqual(self.call("chamber.set_open", open=True)["status"], "succeeded")
+
+    def test_conditioning_cools_the_condenser_in_about_30_min(self):
+        self.call("power.set", enabled=True)
+        self.assertEqual(self.call("process.condition")["status"], "succeeded")
+        self.host.step(1200)
+        r = self.call("process.start")
+        self.assertEqual(r["error"]["code"], "CONDITIONING")
+        self.assertGreater(self.v("condenser.temperature_k"), 190.0)
+        self.host.step(601)
+        self.assertEqual(self.v("system.status"), "Unload / Load")
+        self.assertLess(self.v("condenser.temperature_k"), 189.2)          # within ~1 K of -85 C (p.19) at the end of conditioning (p.40)
+
+    def test_drying_evacuates_to_the_set_point_and_aerate_vents(self):
+        self.call("power.set", enabled=True)
+        self.call("process.condition")
+        self.host.step(1801)
+        self.assertEqual(self.call("chamber.set_open", open=True)["status"], "succeeded")
+        self.host.world_sample("lyo", loaded=True, sample_temperature_k=243.15, dry_mass_kg=1e-3, ice_mass_kg=9e-3, evidence="test")
+        self.call("chamber.set_open", open=False)
+        self.call("process.set_parameter", pressure_pa=20.0, shelf_temperature_k=263.15)
+        self.assertEqual(self.call("process.start")["status"], "succeeded")
+        self.host.step(60)
+        p1 = self.v("vacuum.pressure_pa")
+        self.assertTrue(10000 < p1 < 101325, p1)
+        self.host.step(600)
+        self.assertAlmostEqual(self.v("vacuum.pressure_pa"), 20.0, delta=0.5)     # p.19: 0.1 mbar typically within 10 min
+        self.assertEqual(self.call("chamber.set_open", open=True)["status"], "rejected")
+        self.assertLess(self.v("thermal.shelf_temperature_k"), 295.15)
+        self.assertEqual(self.call("process.aerate")["status"], "succeeded")
+        self.host.step(60)
+        self.assertGreater(self.v("vacuum.pressure_pa"), 90000)
+        self.assertEqual(self.v("system.status"), "Unload / Load")
+        self.assertEqual(self.call("chamber.set_open", open=True)["status"], "succeeded")
+
+    def test_shelf_heats_at_most_3_K_per_min_to_at_most_60_C(self):
+        self.call("power.set", enabled=True)
+        self.call("process.condition")
+        self.host.step(1801)
+        self.call("process.set_parameter", shelf_temperature_k=333.15)
+        t0 = self.v("thermal.shelf_temperature_k")
+        self.host.step(60)
+        self.assertAlmostEqual(self.v("thermal.shelf_temperature_k") - t0, 3.0, delta=0.05)
+        self.host.step(3600)
+        self.assertAlmostEqual(self.v("thermal.shelf_temperature_k"), 333.15, delta=0.01)
+
+    def test_set_boundary_hands_the_boundary_back_and_condensate_is_capped(self):
+        self.call("power.set", enabled=True)
+        self.call("chamber.set_open", open=True)
+        self.host.world_sample("lyo", loaded=True, sample_temperature_k=240.0, ice_mass_kg=1e-3, evidence="test")
+        left = self.host.world_sample("lyo", loaded=True, sample_temperature_k=240.0, ice_mass_kg=0.0, condensed_kg=6.0, evidence="test")
+        self.assertAlmostEqual(left, 1.0)
+        self.assertAlmostEqual(self.v("condenser.ice_mass_kg"), 5.0)                # p.19: condenser capacity <= 5 kg
+        self.host.set_boundary("lyo", pressure_pa=20.0, shelf_temperature_k=253.15, sample_temperature_k=243.15, condenser_temperature_k=188.15,
+                               evidence="test")
+        self.host.step(600)
+        self.assertEqual(self.v("vacuum.pressure_pa"), 20.0)
+        with self.assertRaises(ValueError):
+            self.host.world_sample("lyo", loaded=False, evidence="test")

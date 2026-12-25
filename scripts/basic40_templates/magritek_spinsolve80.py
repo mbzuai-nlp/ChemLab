@@ -1,7 +1,8 @@
 """Template-backed samples for the Magritek Spinsolve 80 runtime (CHEM-068).
 
 Library: ``assets/reactions/magritek_spinsolve80_nmr_library/templates.json`` (built from the shared
-``spectral_library/nmr.json``: HMDB experimental 1H/13C peak lists via PubChem). A trusted host registers a
+``spectral_library/nmr.json``: HMDB experimental 1H/13C peak lists via PubChem, and since 2026-10-26 also cited literature tables / text,
+instrument application notes and nmrshiftdb2 records - each spectrum names its source_kind and citation). A trusted host registers a
 sample by composition (library ids + amounts in mol); this module turns the reference peak lists into the
 runtime's existing damped-sinusoid signal list at the Spinsolve field, so the unchanged acquisition, FID,
 DFT spectrum and ``nmr.integrate`` paths measure it. Two agent queries are added:
@@ -44,7 +45,7 @@ SYNTHETIC_PARTS = [
     "13C lines are the 1H-decoupled reference singlets; 13C intensities follow source peak heights (not quantitative)",
 ]
 LIMITATIONS = [
-    "Chemical shifts and multiplet line offsets come from HMDB experimental peak lists (via PubChem) at the source field; line offsets in Hz are kept as a first-order J pattern at 80 MHz, so strong-coupling (second-order) effects of the benchtop field are not recomputed.",
+    "Chemical shifts and multiplet line offsets come from the source of each reference spectrum (its source_kind: HMDB experimental peak lists via PubChem by default; literature_table / literature_text / reference_table_row from cited papers, application_note_text from instrument application notes, nmrshiftdb2 records - 2026-10-26) at the source field; measured line offsets in Hz are kept as a first-order J pattern at 80 MHz, so strong-coupling (second-order) effects of the benchtop field are not recomputed; singlet-only literature records carry no J pattern.",
     "Source lists give shifts to 0.01 ppm: line offsets carry +/- 0.5e-2 ppm x source MHz quantisation (0.45 Hz at 90 MHz, 3 Hz at 600 MHz).",
     "Proton counts per multiplet are derived from source peak heights constrained to whole RDKit symmetry-equivalent H groups; heights are not areas, so crowded multiplets can be misassigned by one group (per-molecule totals are exact).",
     "No solvent, lock, residual-solvent, water or reference (TMS/DSS) signals, no relaxation weighting, NOE, exchange broadening, concentration or temperature shifts; solvent choice only selects which reference spectrum is used.",
@@ -269,7 +270,7 @@ def spectrum_on_ppm_axis(inst: dict[str, Any], completed_scans: int) -> dict[str
     return {"samples": points, "nucleus": nucleus, "observe_frequency_hz": OBSERVE_FREQUENCY_HZ.get(nucleus),
             "reference_shift_ppm": REFERENCE_SHIFT_PPM.get(nucleus), "status": inst["status"], "completed_scans": completed_scans,
             "template_source": TEMPLATE_REL, "library_sha256": library_sha256(TEMPLATE_REL),
-            "evidence": "measured_literature shifts and J-line offsets (HMDB via PubChem); derived proton counts; assumed line shape",
+            "evidence": "measured_literature shifts and J-line offsets (per reference spectrum: HMDB via PubChem, cited literature, application notes or nmrshiftdb2 - see template.read source_kind); derived proton counts; assumed line shape",
             "synthetic": False, "synthetic_parts": list(SYNTHETIC_PARTS), "limitations": list(LIMITATIONS)}
 
 

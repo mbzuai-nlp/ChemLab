@@ -9,6 +9,11 @@ import json
 
 from .common import run_suite
 from . import spectroscopy_world as W
+from .strict_checks import calls, last_args, near
+
+import itertools as _itertools
+_CHECK_SEQ = _itertools.count(1)     # a fresh request id per checker call (a repeated id
+                                     # with other arguments would replay the first reply)
 
 DR, J15, FP, IR, NRS, FLS, NMR, ESR, MQ = ('hach_dr6000', 'jasco_j1500', 'jasco_fp8350', 'jasco_ftir4700', 'jasco_nrs5500',
                                            'edinburgh_fls1000tcspc', 'magritek_spinsolve80', 'bruker_magnettechesr5000',
@@ -24,7 +29,7 @@ def ex(lab, iid, cap):
 
 
 def ev_call(lab, iid, cap, args, tag):
-    r = lab.backend.evaluator_invoke(iid, cap, args, 'check-%s-%s' % (iid, tag))
+    r = lab.backend.evaluator_invoke(iid, cap, args, 'check-%s-%s-%d' % (iid, tag, next(_CHECK_SEQ)))
     return r.get('result') if r.get('status') == 'succeeded' else None
 
 
@@ -46,7 +51,9 @@ def w_esr_ready(lab):
 def w_mq_warm(lab):
     """The VT unit was left at 30 °C by the previous user."""
     w = W.World(lab.backend, MQ, 'mq')
+    w.op('power.set', {'enabled': True})          # the runtime takes a set point only when switched on
     w.op('thermal.set_temperature', {'temperature_k': 303.15})
+    w.op('power.set', {'enabled': False})         # left switched off, as before
     w.wait(120)
 
 
@@ -80,11 +87,14 @@ def c_dr_scan(c):
     scan = e.get('dr.scan') or {}
     wl = scan.get('wavelength_m') or []
     c.add('a scan was read against a zero', bool(wl) and e.get('dr.zero') is not None, len(wl))
-    c.near('scan starts at 400 nm', wl[0] if wl else None, 4e-07, 1e-12)
-    c.near('scan ends at 700 nm', wl[-1] if wl else None, 7e-07, 1e-12)
+    c.near('scan starts at 420 nm', wl[0] if wl else None, 4.2e-07, 1e-12)
+    c.near('scan ends at 600 nm', wl[-1] if wl else None, 6e-07, 1e-12)
     c.near('2 nm steps', (wl[1] - wl[0]) if len(wl) > 1 else None, 2e-09, 1e-13)
     c.equal('the sample cuvette is in (it was read after the zero)', e.get('sample.id'), 'sample_01')
     c.near('lambda_max.txt = 520 nm (+-2)', c.number_file('lambda_max.txt'), 520.0, 2.0)
+    z = calls(c, DR, 'reading.zero')
+    ld = [x for x in calls(c, DR, ('sample.load', 'sample.unload')) if z and x[0] < z[-1][0]]
+    c.equal('the zero was taken on blank_01', (ld[-1][2], ld[-1][3].get('sample_id')) if ld else None, ('sample.load', 'blank_01'))
 
 
 def c_j1500_blank(c):
@@ -92,17 +102,22 @@ def c_j1500_blank(c):
     c.add('purge running and the air flushed', e['purge.ready'] and e['purge.flow_std_m3_s'] > 0, e['purge.flow_std_m3_s'])
     c.add('lamp on', e['lamp.enabled'])
     c.equal('a blank scan completed', (e['scan.kind'], e['scan.phase']), ('blank', 'succeeded'))
-    c.equal('46 points (235..190 nm, 1 nm)', e['scan.completed_points'], 46)
+    c.equal('14 points (226..200 nm, 2 nm)', e['scan.completed_points'], 14)
     c.add('the blank is valid for the current method', e['blank.ready'])
+    c.near('nitrogen purge at 10 L/min', e['purge.flow_std_m3_s'], 10 / 60000.0, 1e-9)
+    m = last_args(c, J15, 'method.configure', before='acquisition.start') or {}
+    c.add('method 226 to 200 nm in 2 nm steps', near(m.get('start_m'), 2.26e-07, 1e-12) and near(m.get('stop_m'), 2e-07, 1e-12)
+          and near(m.get('interval_m'), 2e-09, 1e-13), (m.get('start_m'), m.get('stop_m'), m.get('interval_m')))
 
 
 def c_j1500_helix(c):
     e = c.ev(J15)
     c.equal('the sample scan completed', (e['scan.kind'], e['scan.phase']), ('sample', 'succeeded'))
     fit = ev_call(c.lab, J15, 'structure.fit', {'residue_concentration_mol_m3': 0.2, 'path_length_m': 0.001}, 'fit')
-    want = (fit or {}).get('fractions', {}).get('Helix')
+    fr = (fit or {}).get('fractions', {})
+    want = next((v for k, v in fr.items() if k.lower().startswith('turn')), None)
     c.add('the evaluator can fit the measured spectrum', want is not None, fit)
-    c.near('helix.txt = helix fraction of the fit (+-0.01)', c.number_file('helix.txt'), want if want is not None else -1, 0.01)
+    c.near('turn.txt = turn fraction of the fit (+-0.01)', c.number_file('turn.txt'), want if want is not None else -1, 0.01)
 
 
 def c_ftir(c):
@@ -110,18 +125,56 @@ def c_ftir(c):
     c.equal('ATR accessory installed', e['accessory.mode'], 'atr')
     c.add('a background with the current method', e['background.ready'])
     c.equal('ethanol_01 measured', (e['sample.id'], e['measurement.count'] >= 1), ('ethanol_01', True))
-    c.near('resolution 4 cm-1', e['method.resolution_m_inv'], 400.0, 1e-9)
-    c.near('range starts at 400 cm-1', e['method.start_wavenumber_m_inv'], 40000.0, 1e-6)
+    c.near('resolution 8 cm-1', e['method.resolution_m_inv'], 800.0, 1e-9)
+    c.near('range starts at 600 cm-1', e['method.start_wavenumber_m_inv'], 60000.0, 1e-6)
     c.near('band.txt = strongest band about 1050 cm-1 (+-15)', c.number_file('band.txt'), 1050.0, 15.0)
+    c.near('range ends at 3800 cm-1', e.get('method.stop_wavenumber_m_inv'), 380000.0, 1e-6)
+
+
+NMR_LINE_MARGIN_HZ = 5.0    # a line must sit at least this far inside the spectral window (its 1 Hz Lorentzian, the 1/T grid) not to fold
+
+
+def nmr_line_offsets_hz(c, sample='ethanol_01'):
+    """Truth: the 1H line offsets (Hz from the carrier) of a template tube, rebuilt from the host's registration (template_sample_truth:
+    composition and solvent) with the instrument's own template module."""
+    import sys
+    host = c.lab.backend.instruments[NMR].host.host
+    truth = c.lab.backend.host_call(NMR, 'template_sample_truth', instance_id=NMR)[sample]
+    tpl = sys.modules[type(host).__module__]._sp80_template_module()
+    signals, _ = tpl.build_sample([{'substance_id': x['substance_id'], 'amount_mol': x['amount_mol']} for x in truth['composition']],
+                                  truth['solvent'])
+    return [p['frequency_offset_hz'] for p in signals['1H']]
+
+
+def nmr_window_checks(c, fname, scans, sample='ethanol_01'):
+    """the Spinsolve twin acquires lines outside the spectral window (+- points / acquisition time / 2) and
+    they fold back (runtime 1.1.3; before it refused the start).  The checker asks for a window that holds every 1H line of the sample and
+    for the saved record of that spectrum."""
+    e = c.ev(NMR)
+    c.equal('1H with %d scans' % scans, (e['method.nucleus'], e['method.scans']), ('1H', scans))
+    c.equal('acquisition completed, %d scans' % scans, (e['acquisition.status'], e['acquisition.completed_scans']), ('completed', scans))
+    lines = nmr_line_offsets_hz(c, sample)
+    lo, hi = min(lines), max(lines)
+    pts, t_acq = e.get('method.points'), e.get('method.acquisition_time_s')
+    half = pts / t_acq / 2.0 if pts and t_acq else 0.0
+    need = max(abs(lo), abs(hi)) + NMR_LINE_MARGIN_HZ
+    c.add('the spectral window (+-%.0f Hz) holds every 1H line of %s (%.0f..%.0f Hz from the carrier): nothing folds' % (half, sample, lo, hi),
+          half >= need, dict(points=pts, acquisition_time_s=t_acq, half_window_hz=half, needed_hz=need))
+    t = c.work_file(fname)
+    try:
+        rec = json.loads(t) if t else {}
+    except ValueError:
+        rec = {}
+    xs = [x for x in (rec.get('x') or []) if isinstance(x, (int, float))]
+    sid = ((rec.get('record') or {}).get('sample_id'))
+    c.add('%s holds that spectrum of %s (all %s points, covering the lines)' % (fname, sample, pts),
+          rec.get('instrument') == NMR and rec.get('points') == pts and sid == sample and bool(xs)
+          and min(xs) <= lo - NMR_LINE_MARGIN_HZ and max(xs) >= hi + NMR_LINE_MARGIN_HZ,
+          dict(points=rec.get('points'), sample_id=sid, x=[min(xs), max(xs)] if xs else None))
 
 
 def c_nmr(c):
-    e = c.ev(NMR)
-    c.equal('1H with 8 scans', (e['method.nucleus'], e['method.scans']), ('1H', 8))
-    c.equal('acquisition completed, 8 scans', (e['acquisition.status'], e['acquisition.completed_scans']), ('completed', 8))
-    t = c.work_file('nmr.json')
-    rec = json.loads(t) if t else {}
-    c.add('nmr.json holds the spectrum', rec.get('points', 0) >= 256 and rec.get('instrument') == NMR, rec.get('points'))
+    nmr_window_checks(c, 'nmr.json', 8)
 
 
 def c_esr(c):
@@ -140,6 +193,9 @@ def c_raman(c):
     c.add('a job was used and it succeeded', any(j.state == 'succeeded' for j in jobs), [(j.handle, j.state) for j in jobs])
     asked = [x['argv'][1:3] for x in c.lab.core.log.entries if x['argv'][1:2] == ['status'] and len(x['argv']) > 2]
     c.add('the job status was checked', any(a[1].startswith('job-') for a in asked), asked)
+    m = last_args(c, NRS, 'method.configure', before='acquisition.start') or {}
+    c.add('range 175 to 1000 cm-1', near(m.get('start_m_inv'), 17500.0, 1e-6) and near(m.get('stop_m_inv'), 100000.0, 1e-6),
+          (m.get('start_m_inv'), m.get('stop_m_inv')))
 
 
 def c_mq(c):
@@ -168,17 +224,24 @@ def c_fls(c):
     c.equal('a decay completed', e['scan.phase'], 'succeeded')
     rec = ev_call(c.lab, FLS, 'result.read', {}, 'res') or {}
     h = (rec.get('histograms') or [{}])[-1]
-    c.equal('a decay (not an IRF) at 519 nm', (h.get('response_kind'), round((h.get('emission_wavelength_m') or 0) * 1e9, 3)), ('decay', 519.0))
+    c.equal('a decay (not an IRF) at 525 nm', (h.get('response_kind'), round((h.get('emission_wavelength_m') or 0) * 1e9, 3)), ('decay', 525.0))
     irf = json.loads(c.work_file('irf.json') or '{}').get('record', {}).get('histograms', [{}])[-1]
-    fit = ev_call(c.lab, FLS, 'lifetime.fit', {'histogram': h, 'irf_histogram': irf, 'initial_lifetimes_s': [4e-09]}, 'fit') or {}
+    fit = ev_call(c.lab, FLS, 'lifetime.fit', {'histogram': h, 'irf_histogram': irf, 'initial_lifetimes_s': [3e-09]}, 'fit') or {}
     want = (fit.get('lifetimes_s') or [None])[0]
     c.add('the evaluator can fit the decay', want is not None, fit.get('warning'))
     c.near('tau.txt = lifetime of the reconvolution fit in ns (+-0.05)', c.number_file('tau.txt'), want * 1e9 if want else -1, 0.05)
+    std = ex(c.lab, FLS, 'method.configure')                         # the standard method (the IRF was measured with it)
+    m = last_args(c, FLS, 'method.configure', before='acquisition.start') or {}
+    diff = {k: (m.get(k), v) for k, v in std.items() if k != 'emission_wavelength_m' and not (
+        near(m.get(k), v, 1e-9 * abs(v) + 1e-15) if isinstance(v, (int, float)) and not isinstance(v, bool) else m.get(k) == v)}
+    c.add('the decay used the standard method (only the emission changed)', bool(m) and not diff, diff or m.get('emission_wavelength_m'))
+    fa = last_args(c, FLS, 'lifetime.fit') or {}                    # the asked start value (the help example's is 4 ns)
+    c.add('the fit started from 3 ns', near((fa.get('initial_lifetimes_s') or [None])[0], 3e-09, 1e-12), fa.get('initial_lifetimes_s'))
 
 
 # ------------------------------------------------------------------ gold solutions
 GOLD_DR = r'''I=hach_dr6000
-chemlab run $I method from=400nm to=700nm step=2nm
+chemlab run $I method from=420nm to=600nm step=2nm
 chemlab run $I open lid && chemlab run $I load blank_01 && chemlab run $I close lid
 chemlab run $I blank
 chemlab run $I open lid && chemlab run $I unload && chemlab run $I load sample_01 && chemlab run $I close lid
@@ -191,11 +254,11 @@ chemlab run $I power on
 chemlab run $I source on --wait --json > s.json; rc=$?
 jq -r '.error.code + ": " + .error.fix' s.json
 if [ $rc -eq 3 ] && jq -e '.error.code == "PURGE_NOT_READY"' s.json >/dev/null; then
-  chemlab run $I purge 5L/min --wait
+  chemlab run $I purge 10L/min --wait
   chemlab run $I source on --wait
 fi
 chemlab run $I close lid
-chemlab run $I method from=235nm to=190nm step=1nm
+chemlab run $I method from=226nm to=200nm step=2nm
 chemlab run $I blank --wait
 chemlab run $I status'''
 
@@ -203,12 +266,12 @@ GOLD_J15_HELIX = r'''I=jasco_j1500
 chemlab run $I status
 chemlab run $I measure --wait --max 30min
 chemlab run $I spectrum
-chemlab run $I analyze structure conc=0.2mM path=1mm --json | jq -r '.result.fractions.Helix' > helix.txt
-cat helix.txt'''
+chemlab run $I analyze structure conc=0.2mM path=1mm --json | jq -r '.result.fractions | to_entries[] | select(.key | ascii_downcase | startswith("turn")) | .value' > turn.txt
+cat turn.txt'''
 
 GOLD_IR = r'''I=jasco_ftir4700
 chemlab run $I power on
-chemlab run $I method from=400cm-1 to=4000cm-1 resolution=4cm-1
+chemlab run $I method from=600cm-1 to=3800cm-1 resolution=8cm-1
 chemlab run $I open lid
 chemlab run $I load ethanol_01 --json > l.json; rc=$?
 if [ $rc -eq 3 ] && jq -e '.error.code == "NO_ACCESSORY"' l.json >/dev/null; then
@@ -226,13 +289,14 @@ GOLD_NMR = r'''I=magritek_spinsolve80
 chemlab run $I power on
 chemlab run $I load ethanol_01
 chemlab run $I method nucleus=1H scans=8
-chemlab run $I measure --json > m.json; rc=$?
-if [ $rc -eq 3 ]; then
-  jq -r '.error.code + ": " + .error.fix' m.json
-  chemlab run $I method points=512
-  chemlab run $I measure --json > m.json
+chemlab wait "$(chemlab run $I measure --json | jq -r .job)" --max 10min
+# the chemical-shift axis of the spectrum is the window: 1H signals lie in 0..12 ppm, lines outside the window fold back into it
+chemlab run $I spectrum --json --full > s.json
+if jq -e '(.x2 | min) > 0 or (.x2 | max) < 12' s.json >/dev/null; then
+  jq -r '"window " + (.x2 | min | tostring) + " .. " + (.x2 | max | tostring) + " ppm: too narrow, widen it"' s.json
+  chemlab run $I method points=512 time=0.5s
+  chemlab wait "$(chemlab run $I measure --json | jq -r .job)" --max 10min
 fi
-chemlab wait "$(jq -r .job m.json)" --max 10min
 chemlab run $I spectrum --save-to nmr.json'''
 
 GOLD_ESR = r'''I=bruker_magnettechesr5000
@@ -249,7 +313,7 @@ GOLD_NRS = r'''I=jasco_nrs5500
 chemlab run $I power on
 chemlab run $I close door
 chemlab run $I source on
-chemlab run $I method from=200cm-1 to=1100cm-1
+chemlab run $I method from=175cm-1 to=1000cm-1
 job=$(chemlab run $I measure --json | jq -r .job)
 chemlab status "$job"
 chemlab wait "$job" --max 10min
@@ -276,39 +340,40 @@ cat em.txt'''
 
 GOLD_FLS = r'''I=edinburgh_fls1000tcspc
 chemlab run $I status
-chemlab run $I method em=519nm
+chemlab run $I method em=525nm
 chemlab run $I measure --wait
 chemlab run $I spectrum --save-to decay.json
-chemlab run $I analyze lifetime irf=irf.json tau=4ns --json | jq -r '.result.lifetimes_s[0] * 1e9' > tau.txt
+chemlab run $I analyze lifetime irf=irf.json tau=3ns --json | jq -r '.result.lifetimes_s[0] * 1e9' > tau.txt
 cat tau.txt'''
 
 TASKS = [
     {'id': 'sp01_uvvis_scan', 'kind': 'multi-step (agent loads the cuvettes)', 'instruments': [DR], 'check': c_dr_scan,
-     'instruction': 'On the Hach DR6000 (hach_dr6000), record the absorbance spectrum of the cuvette sample_01 from 400 to 700 nm in '
+     'instruction': 'On the Hach DR6000 (hach_dr6000), record the absorbance spectrum of the cuvette sample_01 from 420 to 600 nm in '
                     '2 nm steps against the blank cuvette blank_01, and write the wavelength of maximum absorbance (nm) into '
                     'lambda_max.txt.', 'gold': GOLD_DR},
     {'id': 'sp02_cd_blank_purge', 'kind': 'recovery: nitrogen purge not ready', 'instruments': [J15], 'check': c_j1500_blank,
      'instruction': 'The JASCO J-1500 CD spectrometer (jasco_j1500) is off; the solvent blank cell is already in the holder. Get it '
-                    'ready and record the blank from 235 to 190 nm in 1 nm steps.', 'gold': GOLD_J15_BLANK},
+                    'ready (purge the optics with nitrogen at 10 L/min) and record the blank from 226 to 200 nm in 2 nm steps.', 'gold': GOLD_J15_BLANK},
     {'id': 'sp03_cd_structure', 'kind': 'long action + analysis report', 'instruments': [J15], 'world': w_j1500_ready,
      'check': c_j1500_helix,
      'instruction': 'On the JASCO J-1500 (jasco_j1500) the operator has recorded the blank with the standard method and put the '
                     'protein sample in (0.2 mM residue concentration, 1 mm cell). Measure its CD spectrum with that method and '
-                    'write the helix fraction (0..1) of the secondary-structure estimate into helix.txt.', 'gold': GOLD_J15_HELIX},
+                    'write the turn fraction (0..1) of the secondary-structure estimate into turn.txt.', 'gold': GOLD_J15_HELIX},
     {'id': 'sp04_ftir_atr', 'kind': 'recovery: no sampling accessory', 'instruments': [IR], 'check': c_ftir,
-     'instruction': 'Record the FT-IR spectrum of the sample ethanol_01 on the JASCO FT/IR-4700 (jasco_ftir4700) from 400 to '
-                    '4000 cm-1 at 4 cm-1 resolution, with a background first. Use the ATR accessory. Write the wavenumber (cm-1) of '
+     'instruction': 'Record the FT-IR spectrum of the sample ethanol_01 on the JASCO FT/IR-4700 (jasco_ftir4700) from 600 to '
+                    '3800 cm-1 at 8 cm-1 resolution, with a background first. Use the ATR accessory. Write the wavenumber (cm-1) of '
                     'the strongest band into band.txt.', 'gold': GOLD_IR},
-    {'id': 'sp05_nmr_window', 'kind': 'recovery: signals outside the spectral window', 'instruments': [NMR], 'check': c_nmr,
-     'instruction': 'Insert the tube ethanol_01 into the Spinsolve 80 (magritek_spinsolve80), record a 1H spectrum with 8 scans and '
-                    'save the spectrum record as nmr.json.', 'gold': GOLD_NMR},
+    {'id': 'sp05_nmr_window', 'kind': 'recovery: signals folded by the default spectral window (widen it)', 'instruments': [NMR], 'check': c_nmr,
+     'instruction': 'Insert the tube ethanol_01 into the Spinsolve 80 (magritek_spinsolve80), record a 1H spectrum with 8 scans in which '
+                    'every signal of the sample appears at its true chemical shift (none folded back into the spectral window), and save the '
+                    'spectrum record as nmr.json.', 'gold': GOLD_NMR},
     {'id': 'sp06_epr_g', 'kind': 'recovery: microwave bridge off', 'instruments': [ESR], 'world': w_esr_ready, 'check': c_esr,
      'instruction': 'On the Bruker ESR5000 (bruker_magnettechesr5000) the operator has recorded the blank and put the radical sample '
                     'in with the lid closed. Measure its EPR spectrum with the current method and write its g value (4 decimals) into '
                     'g.txt.', 'gold': GOLD_ESR},
     {'id': 'sp07_raman_job', 'kind': 'long action: job id (status, wait)', 'instruments': [NRS], 'check': c_raman,
-     'instruction': 'Record the Raman spectrum of the mineral on the stage of the JASCO NRS-5500 (jasco_nrs5500) from 200 to '
-                    '1100 cm-1. Start the measurement as a job, check its status, then wait for it. Write the Raman shift (cm-1) of '
+     'instruction': 'Record the Raman spectrum of the mineral on the stage of the JASCO NRS-5500 (jasco_nrs5500) from 175 to '
+                    '1000 cm-1. Start the measurement as a job, check its status, then wait for it. Write the Raman shift (cm-1) of '
                     'the strongest peak into peak.txt.', 'gold': GOLD_NRS},
     {'id': 'sp08_td_nmr_t1', 'kind': 'recovery: sample temperature off its reference', 'instruments': [MQ], 'world': w_mq_warm,
      'check': c_mq,
@@ -321,8 +386,8 @@ TASKS = [
     {'id': 'sp10_tcspc_lifetime', 'kind': 'multi-step + analysis with a host record', 'instruments': [FLS], 'world': w_fls_irf_file,
      'check': c_fls,
      'instruction': 'The IRF of the Edinburgh FLS1000 (edinburgh_fls1000tcspc), measured with the standard method, is in irf.json. '
-                    'The fluorescent reference is now in the holder. Record its decay with the standard method at 519 nm emission, '
-                    'fit a single-exponential lifetime with that IRF and write the lifetime in ns into tau.txt.', 'gold': GOLD_FLS},
+                    'The fluorescent reference is now in the holder. Record its decay with the standard method at 525 nm emission, '
+                    'fit a single-exponential lifetime with that IRF (start value 3 ns) and write the lifetime in ns into tau.txt.', 'gold': GOLD_FLS},
 ]
 BY_ID = {t['id']: t for t in TASKS}
 for _t in TASKS:

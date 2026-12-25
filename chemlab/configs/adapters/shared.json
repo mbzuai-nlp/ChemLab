@@ -3596,7 +3596,8 @@
    },
    "status_slots": [
     "power.enabled",
-    "accessory.mode"
+    "accessory.mode",
+    "measurement.phase"
    ],
    "unsupported": {
     "ack": "no alarm or message acknowledge capability",
@@ -3697,6 +3698,14 @@
        "arg": "opened",
        "open": true,
        "close": false
+      }
+     }
+    },
+    "lower": {
+     "parts": {
+      "stage": {
+       "lower_cap": "stage.lower",
+       "raise_cap": "stage.raise"
       }
      }
     },
@@ -4686,6 +4695,16 @@
      "cap": "power.set",
      "arg": "enabled"
     },
+    "open": {
+     "parts": {
+      "dust_cover": {
+       "cap": "dust_cover.set",
+       "arg": "opened",
+       "open": true,
+       "close": false
+      }
+     }
+    },
     "method": {
      "cap": "method.configure"
     }
@@ -4698,8 +4717,6 @@
     "measurement.phase"
    ],
    "unsupported": {
-    "open": "no door, lid or cover that opens with a single setting (see `chemlab describe INST` for its own capabilities)",
-    "close": "no door, lid or cover that closes with a single setting (see `chemlab describe INST`)",
     "ack": "no alarm or message acknowledge capability",
     "estop": "no emergency stop capability",
     "start": "no run or measurement start that needs no arguments (see `chemlab describe INST`)",
@@ -5679,7 +5696,7 @@
       "cover": {
        "cap": "cover.set",
        "arg": "lift_m",
-       "open": 0.14,
+       "open": 0.5,
        "close": 0
       }
      }
@@ -6007,6 +6024,16 @@
      "cap": "power.set",
      "arg": "enabled"
     },
+    "open": {
+     "parts": {
+      "door": {
+       "cap": "door.set_angle",
+       "arg": "angle_rad",
+       "open": 1.5,
+       "close": 0
+      }
+     }
+    },
     "method": {
      "cap": "method.configure"
     },
@@ -6032,8 +6059,6 @@
     "cycle.phase"
    ],
    "unsupported": {
-    "open": "no door, lid or cover that opens with a single setting (see `chemlab describe INST` for its own capabilities)",
-    "close": "no door, lid or cover that closes with a single setting (see `chemlab describe INST`)",
     "ack": "no alarm or message acknowledge capability",
     "estop": "no emergency stop capability"
    }

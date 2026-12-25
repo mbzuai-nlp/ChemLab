@@ -4,7 +4,7 @@ import copy, importlib.util, json, math
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
-SLUG='ossila_doctorblade'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-055'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.3.2'
+SLUG='ossila_doctorblade'; ASSET_TYPE_ID='instrument.'+SLUG; CATALOG_ID='CHEM-055'; PROTOCOL_VERSION='1.0.0'; ASSET_VERSION='1.3.3'
 ASSET_DIR=ROOT/'assets/expansion_batch04/t5_automation/ossila_doctorblade'
 TEMPLATE_REL='assets/reactions/ossila_doctorblade_film_library/templates.json'
 BOOL={'type':'boolean'}; TEXT={'type':'string'}
@@ -329,7 +329,7 @@ class OssilaDoctorbladeRuntime:
             self.evap_flux=self.plant['mass_transfer_m_s']*ref['vapor_pressure_pa']*self.templates[a['solvent_id']]['molar_mass_kg_mol']/(8.314462618*self.plant['temperature_k']);out={'configured':True}
         elif capability in ('power.set','power.toggle'):
             enabled=a['enabled'] if capability=='power.set' else not self.power_switch
-            # lead rule 10-19: the rear power switch (power.set / power.toggle model it) is a hard switch - physical, never refused (a power loss)
+            # rule 10-19: the rear power switch (power.set / power.toggle model it) is a hard switch - physical, never refused (a power loss)
             if enabled and self.latched and (self.pressed or not self.reset_off):raise ActionRejected('PRECONDITION_FAILED')
             if enabled and not self.powered:self.power_epoch+=1;self.crash_warning=self.secondary is not None   # manual p.24: switch the unit off and on again
             self.power_switch=enabled

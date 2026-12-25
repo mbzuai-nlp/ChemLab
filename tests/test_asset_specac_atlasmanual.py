@@ -93,5 +93,5 @@ class FixRoundB(unittest.TestCase):
   r.invoke('guard.set_raised',side='rear',raised=True);self.assertIn('safety guards',why());r.invoke('guard.set_raised',side='rear',raised=False);r.step(5)
   r.invoke('relief.set_limit',load_N=5*TF);m=why();self.assertIn('target load 68647 N exceeds the relief-valve limit 49033 N',m)
   r=configured();ag=r.session();run_manual(r);self.assertEqual(r.phase,'succeeded')
-  self.assertIn('pressing has ended',why('pump.stroke'));self.assertEqual(ASSET_VERSION,'1.0.1')
+  self.assertIn('pressing has ended',why('pump.stroke'));self.assertEqual(ASSET_VERSION,'1.0.2')
 if __name__=='__main__':unittest.main()

@@ -1,0 +1,85 @@
+# A small first try: Qwen3.5-4B on one card, 16 tasks x 4 episodes a step, the lab's plain episode reward (no turn rewards), veRL's
+# own GRPO estimator, short episodes.  Started by small.sh.
+defaults:
+  - ppo_trainer
+  - _self_
+
+algorithm:
+  adv_estimator: grpo
+  use_kl_in_reward: false
+
+data:
+  train_batch_size: 16
+  max_prompt_length: 4096
+  max_response_length: 12288
+  filter_overlong_prompts: false          # the prompt in the data file is a placeholder, the agent loop builds the real one
+  truncation: error
+  return_raw_chat: true
+  shuffle: true
+  apply_chat_template_kwargs:
+    enable_thinking: false
+
+actor_rollout_ref:
+  model:
+    path: ${oc.env:MODEL}
+    use_remove_padding: true
+    enable_gradient_checkpointing: true
+  actor:
+    strategy: fsdp2
+    optim:
+      lr: 1.0e-6
+    ppo_mini_batch_size: 16
+    use_dynamic_bsz: true
+    ppo_max_token_len_per_gpu: 32768
+    use_kl_loss: true
+    kl_loss_coef: 0.001
+    kl_loss_type: low_var_kl
+    entropy_coeff: 0
+    loss_agg_mode: token-mean
+    fsdp_config:
+      param_offload: true
+      optimizer_offload: true
+  ref:
+    log_prob_use_dynamic_bsz: true
+    log_prob_max_token_len_per_gpu: 32768
+    fsdp_config:
+      param_offload: true
+  rollout:
+    name: sglang
+    mode: async
+    tensor_model_parallel_size: 1
+    gpu_memory_utilization: 0.55
+    free_cache_engine: true
+    n: 4
+    temperature: 1.0
+    top_p: 1.0
+    log_prob_use_dynamic_bsz: true
+    log_prob_max_token_len_per_gpu: 32768
+    max_num_seqs: 128
+    val_kwargs:
+      temperature: 0.7
+      top_p: 0.8
+      do_sample: true
+      n: 1
+    multi_turn:
+      enable: true
+      format: qwen3_coder
+      max_assistant_turns: 20
+      max_tool_response_length: 4000
+      tokenization_sanity_check_mode: ignore_strippable
+    agent:
+      num_workers: 4
+      default_agent_loop: chemlab_agent
+      agent_loop_config_path: ${oc.env:TRAINING_DIR}/configs/agent_loop.yaml
+
+trainer:
+  n_gpus_per_node: 1
+  nnodes: 1
+  project_name: chemlab
+  logger: [console, file]
+  log_val_generations: 4
+  val_before_train: true
+  test_freq: -1
+  save_freq: -1
+  total_epochs: 1
+  balance_batch: false

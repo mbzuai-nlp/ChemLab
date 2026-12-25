@@ -1,0 +1,128 @@
+{
+ "about": "Ledger sidecar of inventory_lab5.json (read by Chemistry-Sim/chemlab/chemlab/lab_inventory.py when CHEMLAB_INVENTORY points at it; 2026-11-23, about text updated 2026-11-24). Adds the lab's waste containers as records, so what is poured to waste is kept in a record. Each record also stands in the 3D room (l6/lab5/lab5_l6.usda) as the library body named by its id (/World/L6/Labware/<id>) at its recorded place, with a printed waste label (labels/<id>.jpg): l6/l6waste.py, called from layout_lab5.py / labels.py, reads this file (placement in waste_placement.json). The records are not copied into inventory_lab5.json (chemlab would load them twice). Container types are existing catalog products; positions are free positions of the places.",
+ "stations": {},
+ "containers": [
+  {
+   "id": "waste_aq_spray",
+   "type": "labware.nalgene_nm_hdpe_1000ml",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "buchi_minispray",
+    "pccell_ed64002"
+   ],
+   "waste": {
+    "stream": "aqueous waste (sugar / sugar-alcohol feed left over, rinse water)",
+    "max_fill_ml": 900
+   },
+   "source": "specific product: Thermo Scientific Nalgene narrow-mouth HDPE bottle 1000 mL, cat. 312089-0032 (catalog type labware.nalgene_nm_hdpe_1000ml; HDPE resists dilute acids / bases and water-miscible solvents); collecting bottle at the spray-dryer place; fill limit 90 % of the bottle (common waste-container rule)",
+   "location": {
+    "place": "ws_spray",
+    "position": "P6"
+   },
+   "label": "WASTE - aqueous"
+  },
+  {
+   "id": "waste_org_1",
+   "type": "labware.duran_gl45_1000ml_clear",
+   "contents": [],
+   "storage_class": "flammable",
+   "for": [
+    "parr_4591",
+    "agilent_gc8890b"
+   ],
+   "waste": {
+    "stream": "non-halogenated organic solvent waste (methanol / ethanol from the Parr hydrogenation work-up and GC samples)",
+    "max_fill_ml": 900
+   },
+   "source": "specific product: DWK DURAN Original GL 45 laboratory bottle 1000 mL clear, PP screw cap (DWK 218015455; catalog type labware.duran_gl45_1000ml_clear); a closed waste bottle kept in the safety cabinet of its hazard class (EN 14470-1 type 90 cabinets are made for flammable liquids incl. waste containers); fill limit 90 % of the bottle (common waste-container rule)",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S1-03"
+   },
+   "label": "WASTE - organic solvents, non-halogenated, flammable"
+  },
+  {
+   "id": "waste_solid_quantos",
+   "type": "labware.nalgene_wm_hdpe_1000ml",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "mt_quantos_q2_xpe206dr",
+    "mt_xpr204e"
+   ],
+   "waste": {
+    "stream": "hazardous solid waste: powder spills and over-dosed powder at the Quantos and the balances (benzoic acid, salicylic acid, potassium hydrogen phthalate, caffeine, calcium carbonate); solids only - no liquids, no sharps",
+    "hazard": {
+     "pictograms": [
+      "GHS05",
+      "GHS07",
+      "GHS08"
+     ],
+     "hazard_codes": [
+      "H302",
+      "H315",
+      "H318",
+      "H361d",
+      "H372"
+     ],
+     "signal_word": "Danger",
+     "basis": "the classified solids dosed by the Quantos heads beside it (qh_<solid>_1 at ws_quantos P1-P4), entries of Chemistry-Sim assets/reactions/substances.json: benzoic acid CAS 65-85-0, EU harmonised CLP Annex VI, H315 H318 H372, GHS05 GHS08 (PubChem CID 243); salicylic acid CAS 69-72-7, EU harmonised CLP Annex VI, H302 H318 H361d, GHS05 GHS07 GHS08 (CID 338); potassium hydrogen phthalate CAS 877-24-7, ECHA C&L notifications >= 10 %, H318, GHS05 (CID 23676735); caffeine CAS 58-08-2, EU harmonised CLP Annex VI, H302, GHS07 (CID 2519); calcium carbonate CAS 471-34-1 not classified. A spill is the pure substance, so every limit is exceeded. GHS07 stays next to GHS05 for H302 (CLP Art. 26(1)(d) drops it only for skin / eye irritation)"
+    },
+    "waste_code": "EWC 16 05 06* laboratory chemicals consisting of or containing hazardous substances, including mixtures of laboratory chemicals (EU List of Waste, Commission Decision 2000/532/EC); hazardous by HP4 irritant (H315, H318), HP5 STOT (H372), HP6 acute toxicity (H302), HP10 toxic for reproduction (H361d) (Directive 2008/98/EC Annex III as replaced by Commission Regulation (EU) No 1357/2014)",
+    "max_fill_ml": 900
+   },
+   "source": "specific product: Thermo Scientific Nalgene wide-mouth HDPE bottle 1000 mL, cat. 312189-0032 (catalog type labware.nalgene_wm_hdpe_1000ml; wide mouth for scraped solids); collecting jar at the Quantos place; fill limit 90 % of the bottle (common waste-container rule)",
+   "location": {
+    "place": "ws_quantos",
+    "position": "P8"
+   },
+   "label": "WASTE - solid lab chemicals, hazardous (benzoic acid, salicylic acid, KHP, caffeine, CaCO3) - GHS05 GHS07 GHS08, Danger - solids only",
+   "provenance": {
+    "changed": "2026-11-24 (L6 lab 5, grommet round; request): the stream was recorded as non-hazardous solid waste, but the solids it receives are classified (shared substance table) - now hazardous solid waste with the pictograms, EWC code and hazardous properties above; container, place, fill limit unchanged"
+   }
+  },
+  {
+   "id": "waste_pdc_spent",
+   "type": "labware.nalgene_wm_hdpe_250ml",
+   "contents": [
+    {
+     "substance": "water",
+     "amount": {
+      "value": 100.0,
+      "unit": "mL"
+     },
+     "grade": "tap water, to keep the spent catalyst wet"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "parr_4591"
+   ],
+   "waste": {
+    "stream": "spent hydrogenation catalyst (palladium on carbon) kept wet under water; no solvent waste, no other metals",
+    "max_fill_ml": 225,
+    "hazard": {
+     "pictograms": [
+      "GHS02"
+     ],
+     "hazard_codes": [
+      "H228"
+     ],
+     "signal_word": "Danger",
+     "basis": "palladium on activated carbon is a flammable solid (H228, GHS02; Sigma-Aldrich 10 % Pd/C SDS, product 205699); a catalyst that has taken up hydrogen can ignite methanol vapour or itself when it dries in air, so it is kept water-wet (lab practice for spent hydrogenation catalysts)"
+    }
+   },
+   "waste_code": "EWC 16 08 07* spent catalysts contaminated with hazardous substances (EU List of Waste, Commission Decision 2000/532/EC); collected for palladium recovery",
+   "source": "specific product: Thermo Scientific Nalgene wide-mouth HDPE packaging bottle 250 mL, cat. 312189-0008 (catalog type labware.nalgene_wm_hdpe_250ml; wide mouth for a spatula; HDPE takes water and methanol); kept with about 100 mL water in it so a scraped-in catalyst lands under water; fill limit 90 % of the bottle (common waste-container rule)",
+   "provenance": {
+    "source": "spent-catalyst container of the Parr hydrogenation pilot L5-01 (a spent-catalyst waste record, as lab 3's heavy-metal bottle); water charge 100 mL is an assumption; no 3D body or printed label placed yet"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S1-04"
+   },
+   "label": "WASTE - spent Pd/C catalyst, keep wet (under water)"
+  }
+ ]
+}

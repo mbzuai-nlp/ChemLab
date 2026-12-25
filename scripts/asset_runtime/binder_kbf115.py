@@ -51,7 +51,7 @@ from pathlib import Path
 PROTOCOL_VERSION = "1.0.0"
 ASSET_TYPE_ID = "instrument.binder_kbf115"
 CATALOG_ID = "CHEM-198"
-ASSET_VERSION = '1.1.2'
+ASSET_VERSION = '1.1.8'   # 1.1.6 (2026-11-01): door hinges without joint friction (it held the doors shut in PhysX), hinge damping 16 / 8 N.m.s/rad (joint data only); 1.1.5 (2026-11-01): glass_gasket collision = strips + the pull in the door gap (geometry only); 1.1.4 (2026-10-31): rack_supports collision = the ladder pieces (geometry only); 1.1.3 (2026-10-27, geometry): envelope incl. fittings recorded (contract only)
 ROOT = Path(__file__).resolve().parents[2]
 ASSET_DIR = ROOT / 'assets/expansion_batch04/t2_vacuum/binder_kbf115'
 LIBS = {'instrument': 'instrument_model.json', 'sorption': 'sorption_templates.json'}
@@ -1464,7 +1464,7 @@ class BinderKbf115Runtime:
 
     # ---- commands
     def _foreign_run(self, capability_id, args):
-        """Lead rule 10-19 (1.1.2): an agent may not stop, pause, resume, replace or change (set points, controller functions, safety controller,
+        """rule 10-19 (1.1.2): an agent may not stop, pause, resume, replace or change (set points, controller functions, safety controller,
         factory reset; the clock of a running week program) another agent's running program - from the touch screen or a direct call alike (the
         session sets _caller around every call).  Doors, the main switch (a hard switch: physical, never refused; power.set / power.toggle model
         it), the evaluator and unowned programs are not restricted."""
@@ -2682,7 +2682,7 @@ def _sampling_text(k):
 
 
 OWNER_GUARDED = ('program.stop', 'program.pause', 'program.resume', 'program.start', 'timer_program.start', 'week_program.start', 'setpoint.set',
-                 'function.set', 'safety.configure', 'settings.factory_reset', 'clock.set')   # 1.1.2 owner rule (_foreign_run)
+                 'function.set', 'safety.configure', 'settings.factory_reset', 'clock.set')   # 1.1.2 rule (_foreign_run)
 
 
 def _errors_of(k):

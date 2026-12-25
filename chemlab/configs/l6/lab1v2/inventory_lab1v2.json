@@ -1,0 +1,3041 @@
+{
+ "about": "L6 lab 1 v2 (organic synthesis wet lab) physical inventory in the format of chemlab/chemlab/inventory.py: one record per container at a storage place of the lab 1 room; every record stands in l6/lab1v2/lab1v2_l6.usda as the library body named by its id (stage_prim). Written by l6/lab1v2/inventory_lab1v2.py from records_lab1v2.py.",
+ "lab": "l6_lab1v2",
+ "storage_classes": [
+  "flammable",
+  "acid",
+  "base",
+  "oxidizer",
+  "toxic",
+  "cold",
+  "compressed_gas",
+  "general"
+ ],
+ "places": [
+  {
+   "id": "flammables_cabinet",
+   "type": "asecos Q90.195.120 safety cabinet for flammable liquids (EN 14470-1 type 90), east wall north of the fume hoods, 3 shelves",
+   "storage_class": "flammable",
+   "positions": [
+    "S1-01",
+    "S1-02",
+    "S1-03",
+    "S1-04",
+    "S1-05",
+    "S1-06",
+    "S2-01",
+    "S2-02",
+    "S2-03",
+    "S2-04",
+    "S2-05",
+    "S2-06",
+    "S3-01",
+    "S3-02",
+    "S3-03",
+    "S3-04",
+    "S3-05",
+    "S3-06"
+   ],
+   "furniture": "furniture.asecos_q90_195_120",
+   "stage_prim": "/World/L6/Storage/asecos_q90_195_120_01",
+   "spark_free": false,
+   "chemlab_default_place": "flammables_cabinet",
+   "slots": 18
+  },
+  {
+   "id": "acids_cabinet",
+   "type": "asecos SL.196.120 ventilated cabinet for acids and alkalis, compartment A (acids), east wall beside the flammables cabinet",
+   "storage_class": "acid",
+   "positions": [
+    "A:S1-01",
+    "A:S1-02",
+    "A:S1-03",
+    "A:S1-04",
+    "A:S1-05",
+    "A:S1-06",
+    "A:S2-01",
+    "A:S2-02",
+    "A:S2-03",
+    "A:S2-04",
+    "A:S2-05",
+    "A:S2-06"
+   ],
+   "furniture": "furniture.asecos_sl_196_120",
+   "stage_prim": "/World/L6/Storage/asecos_sl_196_120_01",
+   "spark_free": false,
+   "chemlab_default_place": "acids_cabinet",
+   "slots": 12
+  },
+  {
+   "id": "bases_cabinet",
+   "type": "asecos SL.196.120, compartment B (alkalis), separated from the acids by the cabinet partition",
+   "storage_class": "base",
+   "positions": [
+    "B:S1-01",
+    "B:S1-02",
+    "B:S1-03",
+    "B:S1-04",
+    "B:S1-05",
+    "B:S1-06",
+    "B:S2-01",
+    "B:S2-02",
+    "B:S2-03",
+    "B:S2-04",
+    "B:S2-05",
+    "B:S2-06"
+   ],
+   "furniture": "furniture.asecos_sl_196_120",
+   "stage_prim": "/World/L6/Storage/asecos_sl_196_120_01",
+   "spark_free": false,
+   "chemlab_default_place": "bases_cabinet",
+   "slots": 12
+  },
+  {
+   "id": "toxics_cabinet",
+   "type": "asecos CS.195.105 ventilated chemical cabinet, lockable, west wall stores: toxic and carcinogenic liquids (aniline, dichloromethane, chloroform-d) and the halogenated waste",
+   "storage_class": "toxic",
+   "positions": [
+    "S1-01",
+    "S1-02",
+    "S1-03",
+    "S1-04",
+    "S1-05",
+    "S1-06",
+    "S2-01",
+    "S2-02",
+    "S2-03",
+    "S2-04",
+    "S2-05",
+    "S2-06"
+   ],
+   "furniture": "furniture.asecos_cs_195_105",
+   "stage_prim": "/World/L6/Storage/asecos_cs_195_105_01",
+   "spark_free": false,
+   "chemlab_default_place": "toxics_cabinet",
+   "slots": 12
+  },
+  {
+   "id": "fridge_4c",
+   "type": "Liebherr LKv 3910 MediLine laboratory refrigerator 2-8 C, spark-free interior (flammable solutions allowed), west wall stores",
+   "storage_class": "cold",
+   "positions": [
+    "S1-01",
+    "S1-02",
+    "S1-03",
+    "S1-04",
+    "S1-05",
+    "S1-06",
+    "S1-07",
+    "S1-08",
+    "S2-01",
+    "S2-02",
+    "S2-03",
+    "S2-04",
+    "S2-05",
+    "S2-06",
+    "S2-07",
+    "S2-08",
+    "S3-01",
+    "S3-02",
+    "S3-03",
+    "S3-04",
+    "S3-05",
+    "S3-06",
+    "S3-07",
+    "S3-08",
+    "S4-01",
+    "S4-02",
+    "S4-03",
+    "S4-04",
+    "S4-05",
+    "S4-06",
+    "S4-07",
+    "S4-08"
+   ],
+   "furniture": "furniture.liebherr_lkv3910",
+   "stage_prim": "/World/L6/Storage/liebherr_lkv3910_01",
+   "spark_free": true,
+   "chemlab_default_place": "fridge_4c",
+   "slots": 32
+  },
+  {
+   "id": "reagent_cabinet",
+   "type": "Dutscher Clearline 371182 glass-door cabinet, west wall stores: reserve solids and melting-point references",
+   "storage_class": "general",
+   "positions": [
+    "G21",
+    "G22",
+    "G23",
+    "G24",
+    "G25",
+    "G26",
+    "G27",
+    "G28",
+    "G29",
+    "G30",
+    "G31",
+    "G32",
+    "G33",
+    "G34",
+    "G35",
+    "G36",
+    "G37",
+    "G38",
+    "G39",
+    "G40",
+    "G71",
+    "G72",
+    "G73",
+    "G74",
+    "G75",
+    "G76",
+    "G77",
+    "G78",
+    "G79",
+    "G80",
+    "G81",
+    "G82",
+    "G83",
+    "G84",
+    "G85",
+    "G86",
+    "G87",
+    "G88",
+    "G89",
+    "G90"
+   ],
+   "furniture": "furniture.dutscher_clearline_371182",
+   "stage_prim": "/World/L6/Storage/dutscher_clearline_371182_01",
+   "spark_free": false,
+   "slots": 40
+  },
+  {
+   "id": "reagent_shelf_a",
+   "type": "Metro Super Erecta 1848 four-shelf unit, west wall stores: bulk silica gel and boxed consumables (vials in racks)",
+   "storage_class": "general",
+   "positions": [
+    "S1-01",
+    "S1-02",
+    "S1-03",
+    "S1-04",
+    "S1-05",
+    "S1-06",
+    "S1-07",
+    "S1-08",
+    "S2-01",
+    "S2-02",
+    "S2-03",
+    "S2-04",
+    "S2-05",
+    "S2-06",
+    "S2-07",
+    "S2-08",
+    "S3-01",
+    "S3-02",
+    "S3-03",
+    "S3-04",
+    "S3-05",
+    "S3-06",
+    "S3-07",
+    "S3-08",
+    "S4-01",
+    "S4-02",
+    "S4-03",
+    "S4-04",
+    "S4-05",
+    "S4-06",
+    "S4-07",
+    "S4-08"
+   ],
+   "furniture": "furniture.metro_super_erecta_1848_4shelf",
+   "stage_prim": "/World/L6/Storage/metro_super_erecta_1848_4shelf_01",
+   "spark_free": false,
+   "chemlab_default_place": "reagent_shelf_a",
+   "slots": 32
+  },
+  {
+   "id": "cylinder_rack_1",
+   "type": "DENIOS cylinder stand x4 with chains, south wall (W->E He, synthetic air, N2 analysis, N2 spare); every cylinder in use has a regulator and a line to its users",
+   "storage_class": "compressed_gas",
+   "positions": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8"
+   ],
+   "furniture": "furniture.denios_cylinder_stand_x4",
+   "stage_prim": "/World/L6/Storage/denios_cylinder_stand_x4_01",
+   "spark_free": false,
+   "chemlab_default_place": "cylinder_rack",
+   "slots": 8
+  },
+  {
+   "id": "cylinder_rack_2",
+   "type": "DENIOS cylinder stand x4 with chains, south wall: N2 synthesis header, Ar for the PureSolv MD 7",
+   "storage_class": "compressed_gas",
+   "positions": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8"
+   ],
+   "furniture": "furniture.denios_cylinder_stand_x4",
+   "stage_prim": "/World/L6/Storage/denios_cylinder_stand_x4_02",
+   "spark_free": false,
+   "chemlab_default_place": "cylinder_rack",
+   "slots": 8
+  },
+  {
+   "id": "gas_cabinet_flammable",
+   "type": "asecos G90.205.140 ventilated gas-cylinder cabinet (EN 14470-2 type G90), SW corner: H2 10 L in use (GC FID) + spare",
+   "storage_class": "compressed_gas",
+   "positions": [
+    "G1",
+    "G2",
+    "G3",
+    "G4"
+   ],
+   "furniture": "furniture.asecos_g90_205_140",
+   "stage_prim": "/World/L6/Storage/asecos_g90_205_140_01",
+   "spark_free": false,
+   "chemlab_default_place": "gas_cabinet_flammable",
+   "slots": 4
+  },
+  {
+   "id": "rshelf_A1",
+   "type": "two-tier reagent shelf on synthesis island A1 (Monowave, Asia flow, PhotoRedOx Box side)",
+   "storage_class": "general",
+   "positions": [
+    "T1-01",
+    "T1-02",
+    "T1-03",
+    "T1-04",
+    "T1-05",
+    "T1-06",
+    "T1-07",
+    "T1-08",
+    "T1-09",
+    "T1-10",
+    "T1-11",
+    "T1-12",
+    "T1-13",
+    "T1-14",
+    "T1-15",
+    "T2-01",
+    "T2-02",
+    "T2-03",
+    "T2-04",
+    "T2-05",
+    "T2-06",
+    "T2-07",
+    "T2-08",
+    "T2-09",
+    "T2-10",
+    "T2-11",
+    "T2-12",
+    "T2-13",
+    "T2-14",
+    "T2-15"
+   ],
+   "furniture": "lu061_reagent_shelf_2tier_1m44",
+   "stage_prim": "/World/L6/Fixtures/lu061_reagent_shelf_2tier_1m44_01",
+   "spark_free": false,
+   "slots": 30
+  },
+  {
+   "id": "rshelf_A2",
+   "type": "two-tier reagent shelf on synthesis island A2 (work-up side: separating funnels)",
+   "storage_class": "general",
+   "positions": [
+    "T1-01",
+    "T1-02",
+    "T1-03",
+    "T1-04",
+    "T1-05",
+    "T1-06",
+    "T1-07",
+    "T1-08",
+    "T1-09",
+    "T1-10",
+    "T1-11",
+    "T1-12",
+    "T1-13",
+    "T1-14",
+    "T1-15",
+    "T2-01",
+    "T2-02",
+    "T2-03",
+    "T2-04",
+    "T2-05",
+    "T2-06",
+    "T2-07",
+    "T2-08",
+    "T2-09",
+    "T2-10",
+    "T2-11",
+    "T2-12",
+    "T2-13",
+    "T2-14",
+    "T2-15"
+   ],
+   "furniture": "lu061_reagent_shelf_2tier_1m44",
+   "stage_prim": "/World/L6/Fixtures/lu061_reagent_shelf_2tier_1m44_02",
+   "spark_free": false,
+   "slots": 30
+  },
+  {
+   "id": "rshelf_A2s",
+   "type": "small two-tier reagent shelf on synthesis island A2 (drying agents)",
+   "storage_class": "general",
+   "positions": [
+    "T1-01",
+    "T1-02",
+    "T1-03",
+    "T1-04",
+    "T1-05",
+    "T1-06",
+    "T1-07",
+    "T1-08",
+    "T1-09",
+    "T2-01",
+    "T2-02",
+    "T2-03",
+    "T2-04",
+    "T2-05",
+    "T2-06",
+    "T2-07",
+    "T2-08",
+    "T2-09"
+   ],
+   "furniture": "lu061_reagent_shelf_2tier_0m95",
+   "stage_prim": "/World/L6/Fixtures/lu061_reagent_shelf_2tier_0m95_01",
+   "spark_free": false,
+   "slots": 18
+  },
+  {
+   "id": "rshelf_C1",
+   "type": "small two-tier reagent shelf on the drying island C1 (VD 56, miVac)",
+   "storage_class": "general",
+   "positions": [
+    "T1-01",
+    "T1-02",
+    "T1-03",
+    "T1-04",
+    "T1-05",
+    "T1-06",
+    "T1-07",
+    "T1-08",
+    "T1-09",
+    "T2-01",
+    "T2-02",
+    "T2-03",
+    "T2-04",
+    "T2-05",
+    "T2-06",
+    "T2-07",
+    "T2-08",
+    "T2-09"
+   ],
+   "furniture": "lu061_reagent_shelf_2tier_0m95",
+   "stage_prim": "/World/L6/Fixtures/lu061_reagent_shelf_2tier_0m95_02",
+   "spark_free": false,
+   "slots": 18
+  },
+  {
+   "id": "rshelf_C2",
+   "type": "two-tier reagent shelf on the work-up island C2 (lyophiliser side)",
+   "storage_class": "general",
+   "positions": [
+    "T1-01",
+    "T1-02",
+    "T1-03",
+    "T1-04",
+    "T1-05",
+    "T1-06",
+    "T1-07",
+    "T1-08",
+    "T1-09",
+    "T1-10",
+    "T1-11",
+    "T1-12",
+    "T1-13",
+    "T1-14",
+    "T1-15",
+    "T2-01",
+    "T2-02",
+    "T2-03",
+    "T2-04",
+    "T2-05",
+    "T2-06",
+    "T2-07",
+    "T2-08",
+    "T2-09",
+    "T2-10",
+    "T2-11",
+    "T2-12",
+    "T2-13",
+    "T2-14",
+    "T2-15"
+   ],
+   "furniture": "lu061_reagent_shelf_2tier_1m44",
+   "stage_prim": "/World/L6/Fixtures/lu061_reagent_shelf_2tier_1m44_03",
+   "spark_free": false,
+   "slots": 30
+  },
+  {
+   "id": "wallcab_r1_1",
+   "type": "glass-door wall cabinet over the analysis bench R1 by the GC (GC vials, 15 mL tubes)",
+   "storage_class": "general",
+   "positions": [
+    "T1-01",
+    "T1-02",
+    "T1-03",
+    "T1-04",
+    "T1-05",
+    "T1-06",
+    "T1-07",
+    "T1-08",
+    "T1-09",
+    "T2-01",
+    "T2-02",
+    "T2-03",
+    "T2-04",
+    "T2-05",
+    "T2-06",
+    "T2-07",
+    "T2-08",
+    "T2-09",
+    "T3-01",
+    "T3-02",
+    "T3-03",
+    "T3-04",
+    "T3-05",
+    "T3-06",
+    "T3-07",
+    "T3-08",
+    "T3-09"
+   ],
+   "furniture": "wall_cabinet_plain_1m0",
+   "stage_prim": "/World/L6/Fixtures/wallcab_01",
+   "spark_free": false,
+   "slots": 27
+  },
+  {
+   "id": "wallcab_r1_2",
+   "type": "glass-door wall cabinet over the analysis bench R1 north of the NMR (NMR tubes)",
+   "storage_class": "general",
+   "positions": [
+    "T1-01",
+    "T1-02",
+    "T1-03",
+    "T1-04",
+    "T1-05",
+    "T1-06",
+    "T1-07",
+    "T1-08",
+    "T1-09",
+    "T2-01",
+    "T2-02",
+    "T2-03",
+    "T2-04",
+    "T2-05",
+    "T2-06",
+    "T2-07",
+    "T2-08",
+    "T2-09",
+    "T3-01",
+    "T3-02",
+    "T3-03",
+    "T3-04",
+    "T3-05",
+    "T3-06",
+    "T3-07",
+    "T3-08",
+    "T3-09"
+   ],
+   "furniture": "wall_cabinet_plain_1m0",
+   "stage_prim": "/World/L6/Fixtures/wallcab_02",
+   "spark_free": false,
+   "slots": 27
+  },
+  {
+   "id": "wallcab_r1_3",
+   "type": "glass-door wall cabinet over the analysis bench R1, north end (TLC plates)",
+   "storage_class": "general",
+   "positions": [
+    "T1-01",
+    "T1-02",
+    "T1-03",
+    "T1-04",
+    "T1-05",
+    "T1-06",
+    "T1-07",
+    "T1-08",
+    "T1-09",
+    "T2-01",
+    "T2-02",
+    "T2-03",
+    "T2-04",
+    "T2-05",
+    "T2-06",
+    "T2-07",
+    "T2-08",
+    "T2-09",
+    "T3-01",
+    "T3-02",
+    "T3-03",
+    "T3-04",
+    "T3-05",
+    "T3-06",
+    "T3-07",
+    "T3-08",
+    "T3-09"
+   ],
+   "furniture": "wall_cabinet_plain_1m0",
+   "stage_prim": "/World/L6/Fixtures/wallcab_03",
+   "spark_free": false,
+   "slots": 27
+  },
+  {
+   "id": "ws_rotavap",
+   "type": "rinse acetone beside the rotary evaporators (work-up island B1)",
+   "storage_class": "general",
+   "positions": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8"
+   ],
+   "furniture": null,
+   "stage_prim": null,
+   "spark_free": false,
+   "beside": "ika_rv10_digital_v_01",
+   "bench": "B1",
+   "slots": 8
+  },
+  {
+   "id": "ws_gc",
+   "type": "GC dilution solvents beside the 8890 GC (analysis wall bench R1)",
+   "storage_class": "general",
+   "positions": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8"
+   ],
+   "furniture": null,
+   "stage_prim": null,
+   "spark_free": false,
+   "beside": "agilent_gc8890b_01",
+   "bench": "R1",
+   "slots": 8
+  },
+  {
+   "id": "ws_recryst",
+   "type": "recrystallisation ethanol beside the VD 56 vacuum oven (drying island C1)",
+   "storage_class": "general",
+   "positions": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8"
+   ],
+   "furniture": null,
+   "stage_prim": null,
+   "spark_free": false,
+   "beside": "binder_vd56_01",
+   "bench": "C1",
+   "slots": 8
+  }
+ ],
+ "container_types": {
+  "labware.agilent_hs_vial_20ml": "Headspace vial, screw top, 20 mL, 22.75 x 75 mm",
+  "labware.agilent_vial_2ml_screw": "Screw top vial 2 mL, clear, 12 x 32 mm",
+  "labware.antonpaar_monowave_vial_g30": "Reaction Vial G30, borosilicate glass, 30 mL (Monowave 200 / 400 / 450), with PEEK snap cap and PTFE-coated silicone septum",
+  "labware.belart_nmr_rack_5mm_f18854_0005": "NMR sample tube rack, 5 mm, 72 places, polypropylene",
+  "labware.belart_nowire_rack_30mm": "No-Wire autoclavable test tube rack, 25-30 mm tubes, 21 places (3 x 7), polypropylene",
+  "labware.chemglass_tlc_rack_cg1185_10": "TLC tank rack, PTFE-coated aluminium, 10 x 10 cm plates",
+  "labware.duran_gl45_1000ml_clear": "DURAN Original GL 45 laboratory bottle, clear, 1000 mL, PP screw cap + pouring ring",
+  "labware.duran_gl45_100ml_amber": "DURAN GL 45 laboratory bottle, amber, 100 mL, PP screw cap + pouring ring",
+  "labware.duran_gl45_100ml_clear": "DURAN Original GL 45 laboratory bottle, clear, 100 mL, PP screw cap + pouring ring",
+  "labware.duran_gl45_250ml_amber": "DURAN GL 45 laboratory bottle, amber, 250 mL, PP screw cap + pouring ring",
+  "labware.duran_gl45_250ml_clear": "DURAN Original GL 45 laboratory bottle, clear, 250 mL, PP screw cap + pouring ring",
+  "labware.duran_gl45_500ml_clear": "DURAN Original GL 45 laboratory bottle, clear, 500 mL, PP screw cap + pouring ring",
+  "labware.falcon_tube_15ml": "15 mL PP conical centrifuge tube",
+  "labware.gas_cylinder_10l_200bar": "Steel seamless cylinder 10 L / 200 bar, ISO 9809-1; REDLINE C 200/2",
+  "labware.gas_cylinder_50l_200bar": "Steel seamless cylinder 50 L / 200 bar, ISO 9809-1; REDLINE C 200/2",
+  "labware.merck_105629_hptlc_silica60_f254_10x10": "HPTLC silica gel 60 F254, glass plates 10 x 10 cm, 100 pcs",
+  "labware.nalgene_nm_hdpe_1000ml": "Narrow-mouth natural HDPE packaging bottle 1000 mL, 38-430 closure",
+  "labware.nalgene_nm_hdpe_500ml": "Narrow-mouth HDPE lab quality bottle 500 mL, 28 mm PP closure",
+  "labware.nalgene_unwire_rack_13mm_5970_0013": "Unwire test tube rack, 13 mm, 72 positions (6 x 12), polypropylene",
+  "labware.nalgene_unwire_rack_20mm_5970_0020": "Unwire test tube rack, 20 mm, 40 positions (4 x 10), polyketone",
+  "labware.nalgene_wm_hdpe_1000ml": "Wide-mouth HDPE packaging bottle 1000 mL, 63 mm closure",
+  "labware.nalgene_wm_hdpe_250ml": "Wide-mouth HDPE packaging bottle 250 mL, 43-415 closure",
+  "labware.nalgene_wm_hdpe_500ml": "Wide-mouth HDPE packaging bottle 500 mL, 53-415 closure",
+  "labware.norell_nmr_tube_5mm_7in": "Standard Series 500 MHz NMR tube, 5 mm x 7 in",
+  "labware.sigmaaldrich_sureseal_100ml_271004": "Sure/Seal bottle 100 mL (4 oz), crimped crown cap with elastomer liner; 271004-100ML acetonitrile anhydrous 99.8 %",
+  "labware.winchester_2500ml_amber": "Winchester bottle, amber glass, 2.5 L"
+ },
+ "container_types_source": "Chemistry-Sim assets/labware/catalog.json types (= Matterix chemsim_labware ids)",
+ "new_substances": {},
+ "conventions": "containers: one record per container in storage (Matterix spawns these). contents: shared substance ids (assets/reactions/substances.json) with a physical amount (g, kg, mg, mL, L, uL, mol, mmol); a solution lists its solvent (a liquid, by volume or mass) and every solute with its mass (or amount in mol) and its concentration; a mixture substance (kind mixture in the table) describes itself. count = number of units in the container; per_unit = true: the contents amounts are those of one unit; units = [{name, count, contents}] for a pack of different units (e.g. a kit or a standards set). instrument_contents: what the default set-up put into each instrument (the instruments' own state, not spawned): a runtime material is named with defined_by (its composition is the instrument runtime's sample / template). cap: \"on\" | \"off\" - the closure of a container whose type has one (catalog closure: screw cap, hinged or lift-off lid); absent = \"on\" (closed); \"off\" = opened, the cap set aside (e.g. vials prepared open for a dosing run). lab 1 v2: keep_class + class_note as lab 2; prepared = own-prepared solution (by: staff code, date, expires); stage_prim = the body in the 3D room (stage_body_was = the cylinder body name in the layout before the inventory); connected_to = instrument units its gas line reaches.",
+ "containers": [
+  {
+   "id": "methanol_hplc_2_5l",
+   "type": "labware.winchester_2500ml_amber",
+   "contents": [
+    {
+     "substance": "methanol",
+     "amount": {
+      "value": 2.5,
+      "unit": "L"
+     },
+     "grade": "HPLC grade"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "thalesnano_hcube",
+    "ika_rv10_digital_v"
+   ],
+   "source": "HPLC-grade methanol: H-Cube solvent",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:2378); l5_phenylpropanol / hcube_hydrogenation H-Cube solvent (labtasks/l5_phenylpropanol.py:31-63, l4_hydrogenation.py:286-305)"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S1-01"
+   },
+   "stage_prim": "/World/L6/Labware/methanol_hplc_2_5l",
+   "label": true,
+   "lot": "L470797"
+  },
+  {
+   "id": "ethyl_acetate_2_5l",
+   "type": "labware.winchester_2500ml_amber",
+   "contents": [
+    {
+     "substance": "ethyl_acetate",
+     "amount": {
+      "value": 2.5,
+      "unit": "L"
+     },
+     "grade": ">= 99.5 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "agilent_gc8890b",
+    "ika_rv10_digital_v",
+    "biotage_selekt"
+   ],
+   "source": "ethyl acetate: GC dilution solvent, extraction / flash eluent",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:2485); mw_suzuki_is GC dilution solvent (labtasks/l4_microwave.py:667-699), extraction / flash eluent"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S1-02"
+   },
+   "stage_prim": "/World/L6/Labware/ethyl_acetate_2_5l",
+   "label": true,
+   "lot": "L397170"
+  },
+  {
+   "id": "hexane_2_5l",
+   "type": "labware.winchester_2500ml_amber",
+   "contents": [
+    {
+     "substance": "hexane",
+     "amount": {
+      "value": 2.5,
+      "unit": "L"
+     },
+     "grade": ">= 97 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "agilent_gc8890b",
+    "biotage_selekt"
+   ],
+   "source": "hexane: GC dilution solvent",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:2435); reaction_monitor_gc dilution solvent (labtasks/l4_workflows.py:2479-2513)"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S1-03"
+   },
+   "stage_prim": "/World/L6/Labware/hexane_2_5l",
+   "label": true,
+   "lot": "L659812"
+  },
+  {
+   "id": "acetone_2_5l",
+   "type": "labware.winchester_2500ml_amber",
+   "contents": [
+    {
+     "substance": "acetone",
+     "amount": {
+      "value": 2.5,
+      "unit": "L"
+     },
+     "grade": ">= 99.5 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "ika_rv10_digital_v"
+   ],
+   "source": "glassware rinse, rotavap bump-trap cleaning",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:2328); typical: glassware rinse, rotavap bump-trap cleaning"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S1-04"
+   },
+   "stage_prim": "/World/L6/Labware/acetone_2_5l",
+   "label": true,
+   "lot": "L995298"
+  },
+  {
+   "id": "ethanol_2_5l",
+   "type": "labware.winchester_2500ml_amber",
+   "contents": [
+    {
+     "substance": "ethanol",
+     "amount": {
+      "value": 2.5,
+      "unit": "L"
+     },
+     "grade": ">= 99.8 %, absolute"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "binder_vd56",
+    "mt_mp70"
+   ],
+   "source": "absolute ethanol: recrystallisation solvent",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:2303); typical: recrystallisation solvent (recrystallize_mp, labtasks/l4_workup.py:833-850)"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S1-05"
+   },
+   "stage_prim": "/World/L6/Labware/ethanol_2_5l",
+   "label": true,
+   "lot": "L495609"
+  },
+  {
+   "id": "toluene_2_5l",
+   "type": "labware.winchester_2500ml_amber",
+   "contents": [
+    {
+     "substance": "toluene",
+     "amount": {
+      "value": 2.5,
+      "unit": "L"
+     },
+     "grade": ">= 99.5 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "radleys_mya4",
+    "ika_rv10_digital_v"
+   ],
+   "source": "reflux / Dean-Stark solvent of an organic synthesis lab",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:2460); typical: reflux / Dean-Stark solvent of an organic synthesis lab"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S1-06"
+   },
+   "stage_prim": "/World/L6/Labware/toluene_2_5l",
+   "label": true,
+   "lot": "L636808"
+  },
+  {
+   "id": "thf_2_5l",
+   "type": "labware.winchester_2500ml_amber",
+   "contents": [
+    {
+     "substance": "tetrahydrofuran",
+     "amount": {
+      "value": 2.5,
+      "unit": "L"
+     },
+     "grade": ">= 99.9 %, stabilised with BHT"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "inert_puresolvmd",
+    "radleys_mya4"
+   ],
+   "source": "typical: THF for the PureSolv reservoir refill and Grignard / lithiation work",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S2-01"
+   },
+   "stage_prim": "/World/L6/Labware/thf_2_5l",
+   "label": true,
+   "lot": "L394878"
+  },
+  {
+   "id": "diethyl_ether_2_5l",
+   "type": "labware.winchester_2500ml_amber",
+   "contents": [
+    {
+     "substance": "diethyl_ether",
+     "amount": {
+      "value": 2.5,
+      "unit": "L"
+     },
+     "grade": ">= 99.8 %, stabilised with BHT"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "ika_rv10_digital_v"
+   ],
+   "source": "typical: extraction solvent of an organic lab (peroxide former: dated, tested every 3 months)",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S2-02"
+   },
+   "stage_prim": "/World/L6/Labware/diethyl_ether_2_5l",
+   "label": true,
+   "lot": "L977693"
+  },
+  {
+   "id": "cyclohexane_2_5l",
+   "type": "labware.winchester_2500ml_amber",
+   "contents": [
+    {
+     "substance": "cyclohexane",
+     "amount": {
+      "value": 2.5,
+      "unit": "L"
+     },
+     "grade": ">= 99.5 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "biotage_selekt"
+   ],
+   "source": "typical: non-polar flash / TLC eluent (cyclohexane / ethyl acetate) and recrystallisation",
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S2-03"
+   },
+   "stage_prim": "/World/L6/Labware/cyclohexane_2_5l",
+   "label": true,
+   "lot": "L588229"
+  },
+  {
+   "id": "cinnamyl_alcohol_stock",
+   "type": "labware.duran_gl45_100ml_clear",
+   "contents": [
+    {
+     "substance": "cinnamyl_alcohol",
+     "amount": {
+      "value": 5.367,
+      "unit": "g"
+     },
+     "grade": "from cinnamyl_alcohol_25g",
+     "concentration": {
+      "value": 1.0,
+      "unit": "mol/L"
+     }
+    },
+    {
+     "substance": "methanol",
+     "amount": {
+      "value": 27.57,
+      "unit": "g"
+     },
+     "grade": "HPLC grade, solvent"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "thalesnano_hcube"
+   ],
+   "source": "own preparation: 40 mL of 1.00 M cinnamyl alcohol in methanol (5.367 g + 27.57 g methanol), H-Cube feed",
+   "prepared": {
+    "by": "L1-03",
+    "date": "2026-11-20",
+    "expires": "2026-12-20"
+   },
+   "provenance": {
+    "source": "task id: l5_phenylpropanol world adds cinnamyl_alcohol_stock at flammables_cabinet:S3-03, 40 mL of 1.00 M = 5.367 g + 27.57 g methanol (labtasks/l5_phenylpropanol.py:31-63)"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S3-01"
+   },
+   "stage_prim": "/World/L6/Labware/cinnamyl_alcohol_stock",
+   "label": true,
+   "lot": "own preparation"
+  },
+  {
+   "id": "isoamyl_alcohol_250ml",
+   "type": "labware.duran_gl45_250ml_clear",
+   "contents": [
+    {
+     "substance": "isoamyl_alcohol",
+     "amount": {
+      "value": 202.6,
+      "unit": "g"
+     },
+     "grade": ">= 98 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "radleys_mya4",
+    "agilent_gc8890b"
+   ],
+   "source": "isoamyl alcohol, reagent bottle",
+   "provenance": {
+    "source": "task id: reaction_monitor_gc adds isoamyl_alcohol_250ml at flammables_cabinet:S3-03 (labtasks/l4_workflows.py:2479-2513)"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S3-02"
+   },
+   "stage_prim": "/World/L6/Labware/isoamyl_alcohol_250ml",
+   "label": true,
+   "lot": "L723390"
+  },
+  {
+   "id": "bromobenzene_100ml",
+   "type": "labware.duran_gl45_100ml_clear",
+   "contents": [
+    {
+     "substance": "bromobenzene",
+     "amount": {
+      "value": 149.0,
+      "unit": "g"
+     },
+     "grade": ">= 99 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "antonpaar_monowave400"
+   ],
+   "source": "bromobenzene, reagent bottle",
+   "provenance": {
+    "source": "task id: mw_suzuki_is adds bromobenzene_100ml at flammables_cabinet:S3-03 (labtasks/l4_microwave.py:667-699)"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S3-03"
+   },
+   "stage_prim": "/World/L6/Labware/bromobenzene_100ml",
+   "label": true,
+   "lot": "L566105"
+  },
+  {
+   "id": "dodecane_100ml",
+   "type": "labware.duran_gl45_100ml_clear",
+   "contents": [
+    {
+     "substance": "dodecane",
+     "amount": {
+      "value": 74.95,
+      "unit": "g"
+     },
+     "grade": ">= 99 %, GC internal standard"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "antonpaar_monowave400",
+    "agilent_gc8890b"
+   ],
+   "source": "dodecane, GC internal standard",
+   "provenance": {
+    "source": "task id: mw_suzuki_is adds dodecane_100ml at flammables_cabinet:S3-04 (labtasks/l4_microwave.py:667-699)",
+    "class_note": "combustible liquid, not a CLP flammable liquid (flash point 70 C closed cup, above 60 C; H304): supplier storage class 10 combustible liquids (TRGS 510; Sigma-Aldrich D221104 product page), which may share the flammables cabinet - kept there with the organic liquids, where the task world puts it (flammables_cabinet:S3-04)"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S3-04"
+   },
+   "keep_class": true,
+   "class_note": "combustible liquid, not a CLP flammable liquid (flash point 70 C closed cup, above 60 C; H304): supplier storage class 10 combustible liquids (TRGS 510; Sigma-Aldrich D221104 product page), which may share the flammables cabinet - kept there with the organic liquids",
+   "stage_prim": "/World/L6/Labware/dodecane_100ml",
+   "label": true,
+   "lot": "L085808"
+  },
+  {
+   "id": "palladium_black_1g",
+   "type": "labware.duran_gl45_100ml_amber",
+   "contents": [
+    {
+     "substance": "palladium",
+     "amount": {
+      "value": 1.0,
+      "unit": "g"
+     },
+     "grade": "palladium black, >= 99.9 % (metals basis)"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "antonpaar_monowave400"
+   ],
+   "source": "palladium black (catalyst); Pd black is a flammable solid (H228)",
+   "provenance": {
+    "source": "task stock: mw_suzuki_is charges 5.3 mg palladium into g30_1 (labtasks/l4_microwave.py:667-699); Pd black is a flammable solid (H228)"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S3-05"
+   },
+   "stage_prim": "/World/L6/Labware/palladium_black_1g",
+   "label": true,
+   "lot": "L895979"
+  },
+  {
+   "id": "pd_c_10_5g",
+   "type": "labware.duran_gl45_100ml_amber",
+   "contents": [
+    {
+     "substance": "palladium",
+     "amount": {
+      "value": 0.5,
+      "unit": "g"
+     },
+     "grade": "10 % Pd on activated carbon, dry"
+    },
+    {
+     "substance": "activated_carbon",
+     "amount": {
+      "value": 4.5,
+      "unit": "g"
+     },
+     "grade": "support"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "radleys_mya4"
+   ],
+   "source": "Pd/C for flask hydrogenations (balloon), beside the H-Cube CatCarts; flammable solid, kept away from solvents in use",
+   "provenance": {
+    "source": "typical: Pd/C for flask hydrogenations (balloon) beside the H-Cube CatCarts (CatCart catcart_70mm_pd_c_10 is instrument state, labtasks/l5_phenylpropanol.py:31-63); flammable solid, kept away from solvents in use"
+   },
+   "location": {
+    "place": "flammables_cabinet",
+    "position": "S3-06"
+   },
+   "stage_prim": "/World/L6/Labware/pd_c_10_5g",
+   "label": true,
+   "lot": "L793505"
+  },
+  {
+   "id": "h2so4_96_1l",
+   "type": "labware.duran_gl45_1000ml_clear",
+   "contents": [
+    {
+     "substance": "sulfuric_acid",
+     "amount": {
+      "value": 1761.6,
+      "unit": "g"
+     },
+     "grade": "H2SO4",
+     "concentration": {
+      "value": 96.0,
+      "unit": "% w/w"
+     }
+    },
+    {
+     "substance": "water",
+     "amount": {
+      "value": 73.4,
+      "unit": "g"
+     },
+     "grade": "solvent"
+    }
+   ],
+   "storage_class": "acid",
+   "for": [
+    "radleys_mya4"
+   ],
+   "source": "1 L of 96 % w/w, 1.835 g/mL; source of h2so4_96_100ml",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:2585): 1 L of 96 % w/w, 1.835 g/mL; source of h2so4_96_100ml"
+   },
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S1-01"
+   },
+   "stage_prim": "/World/L6/Labware/h2so4_96_1l",
+   "label": true,
+   "lot": "L669174"
+  },
+  {
+   "id": "acetic_acid_1l",
+   "type": "labware.duran_gl45_1000ml_clear",
+   "contents": [
+    {
+     "substance": "acetic_acid",
+     "amount": {
+      "value": 1.0,
+      "unit": "L"
+     },
+     "grade": "glacial"
+    }
+   ],
+   "storage_class": "acid",
+   "for": [
+    "radleys_mya4"
+   ],
+   "source": "glacial acetic acid; source of acetic_acid_100ml",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:2621); source of acetic_acid_100ml (reaction_monitor_gc)"
+   },
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S1-02"
+   },
+   "stage_prim": "/World/L6/Labware/acetic_acid_1l",
+   "label": true,
+   "lot": "L650833"
+  },
+  {
+   "id": "hcl_37_1l",
+   "type": "labware.duran_gl45_1000ml_clear",
+   "contents": [
+    {
+     "substance": "hydrochloric_acid",
+     "amount": {
+      "value": 438.1,
+      "unit": "g"
+     },
+     "grade": "HCl",
+     "concentration": {
+      "value": 37.0,
+      "unit": "% w/w"
+     }
+    },
+    {
+     "substance": "water",
+     "amount": {
+      "value": 745.9,
+      "unit": "g"
+     },
+     "grade": "solvent"
+    }
+   ],
+   "storage_class": "acid",
+   "for": [],
+   "source": "1 L of 37 % w/w, 1.184 g/mL; work-up acid (1 M HCl) and amine salt formation",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:2510): 1 L of 37 % w/w, 1.184 g/mL; work-up acid (1 M HCl) and amine salt formation"
+   },
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S1-03"
+   },
+   "stage_prim": "/World/L6/Labware/hcl_37_1l",
+   "label": true,
+   "lot": "L921531"
+  },
+  {
+   "id": "acetic_anhydride_100ml",
+   "type": "labware.duran_gl45_100ml_amber",
+   "contents": [
+    {
+     "substance": "acetic_anhydride",
+     "amount": {
+      "value": 108.2,
+      "unit": "g"
+     },
+     "grade": ">= 99 %"
+    }
+   ],
+   "storage_class": "acid",
+   "for": [
+    "radleys_mya4"
+   ],
+   "source": "acetic anhydride >= 99 %, 100 mL; an older bottle of the same product is the separate record acetic_anhydride_100ml_old",
+   "provenance": {
+    "source": "task id: l5_acetanilide adds acetic_anhydride_100ml at acids_cabinet:A:S2-01, 108.2 g (labtasks/l5_acetanilide.py:183-197; an older bottle of the same product is the separate record acetic_anhydride_100ml_old, below)"
+   },
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S2-01"
+   },
+   "stage_prim": "/World/L6/Labware/acetic_anhydride_100ml",
+   "label": true,
+   "lot": "L258426"
+  },
+  {
+   "id": "acetic_acid_100ml",
+   "type": "labware.duran_gl45_100ml_clear",
+   "contents": [
+    {
+     "substance": "acetic_acid",
+     "amount": {
+      "value": 25.0,
+      "unit": "mL"
+     },
+     "grade": "glacial"
+    }
+   ],
+   "storage_class": "acid",
+   "for": [
+    "radleys_mya4",
+    "agilent_gc8890b"
+   ],
+   "source": "25 mL glacial acetic acid, working bottle",
+   "provenance": {
+    "source": "task id: reaction_monitor_gc adds acetic_acid_100ml at acids_cabinet:A:S2-06, 25 mL glacial (labtasks/l4_workflows.py:2479-2513)"
+   },
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S2-02"
+   },
+   "stage_prim": "/World/L6/Labware/acetic_acid_100ml",
+   "label": true,
+   "lot": "L657962"
+  },
+  {
+   "id": "h2so4_96_100ml",
+   "type": "labware.duran_gl45_100ml_clear",
+   "contents": [
+    {
+     "substance": "sulfuric_acid",
+     "amount": {
+      "value": 44.0,
+      "unit": "g"
+     },
+     "grade": "H2SO4",
+     "concentration": {
+      "value": 96.0,
+      "unit": "% w/w"
+     }
+    },
+    {
+     "substance": "water",
+     "amount": {
+      "value": 1.8,
+      "unit": "g"
+     },
+     "grade": "solvent"
+    }
+   ],
+   "storage_class": "acid",
+   "for": [
+    "radleys_mya4"
+   ],
+   "source": "25 mL of 96 % sulfuric acid, working bottle",
+   "provenance": {
+    "source": "task id: reaction_monitor_gc adds h2so4_96_100ml at acids_cabinet:A:S2-03, 25 mL of 96 % (labtasks/l4_workflows.py:2479-2513)"
+   },
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S2-03"
+   },
+   "stage_prim": "/World/L6/Labware/h2so4_96_100ml",
+   "label": true,
+   "lot": "L224545"
+  },
+  {
+   "id": "hcl_1m_500ml",
+   "type": "labware.duran_gl45_500ml_clear",
+   "contents": [
+    {
+     "substance": "hydrochloric_acid",
+     "amount": {
+      "value": 18.2,
+      "unit": "g"
+     },
+     "grade": "from 37 % HCl",
+     "concentration": {
+      "value": 1.0,
+      "unit": "mol/L"
+     }
+    },
+    {
+     "substance": "water",
+     "amount": {
+      "value": 0.5,
+      "unit": "L"
+     },
+     "grade": "solvent"
+    }
+   ],
+   "storage_class": "acid",
+   "for": [],
+   "source": "typical: 1 M HCl for extractive work-up (washing out amines, e.g. unreacted aniline after the acetanilide synthesis)",
+   "prepared": {
+    "by": "L1-03",
+    "date": "2026-11-20",
+    "expires": "2027-05-20"
+   },
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S1-04"
+   },
+   "stage_prim": "/World/L6/Labware/hcl_1m_500ml",
+   "label": true,
+   "lot": "own preparation"
+  },
+  {
+   "id": "acetic_anhydride_100ml_old",
+   "type": "labware.duran_gl45_100ml_amber",
+   "contents": [
+    {
+     "substance": "acetic_anhydride",
+     "amount": {
+      "value": 45.1,
+      "unit": "g"
+     },
+     "grade": ">= 99 % as supplied; about half hydrolysed in the bottle"
+    },
+    {
+     "substance": "acetic_acid",
+     "amount": {
+      "value": 53.058512,
+      "unit": "g"
+     },
+     "grade": "formed in the bottle: moist air through the cap (Ac2O + H2O -> 2 AcOH)"
+    }
+   ],
+   "storage_class": "acid",
+   "for": [
+    "radleys_mya4"
+   ],
+   "source": "same product and container as acetic_anhydride_100ml: acetic anhydride >= 99 %, 100 mL in a DWK DURAN GL 45 laboratory bottle, amber, 100 mL, PP screw cap (catalog type labware.duran_gl45_100ml_amber; DWK DURAN amber series cat. 21806, assets/labware/catalog.json source duran_gl45_amber); an older bottle, opened 2019-05-14.  Lot and expiry: house numbering like every lab 1 lot; expiry = an assumed 3-year supplier shelf life of a late-2018 lot",
+   "lot": "L181127",
+   "expires": "2021-11",
+   "opened": "2019-05-14",
+   "label_mark": "opened 2019-05-14 - use first",
+   "as_supplied": [
+    {
+     "substance": "acetic_anhydride",
+     "amount": {
+      "value": 108.2,
+      "unit": "g"
+     },
+     "grade": ">= 99 %"
+    }
+   ],
+   "provenance": {
+    "decision": "11-23 (late): an aged acetic anhydride bottle in lab 1, the bottle of l5_acetanilide_old_anhydride_lab1v2",
+    "condition": "old opened bottle, partly hydrolysed: opened on 2019-05-14 and closed again with about 83 mL (90.2 g) left; moist air through the cap has hydrolysed half of the anhydride since (Ac2O + H2O -> 2 AcOH): 0.442 mol Ac2O (45.1 g) + 0.884 mol AcOH (53.06 g), 1/3 mol fraction anhydride (as found in real labs)",
+    "contents_source": "the l5_acetanilide_old_anhydride case (labtasks/l5_acetanilide.py: OLD_ANHYDRIDE_ORIGINAL_KG, OLD_ANHYDRIDE_HYDROLYSED, old_anhydride_contents, OLD_ANHYDRIDE_LABEL)",
+    "label": "the label shows the product as supplied (as_supplied) and the opening date only (\"use first\", label_mark), not the composition"
+   },
+   "location": {
+    "place": "acids_cabinet",
+    "position": "A:S2-04"
+   },
+   "stage_prim": "/World/L6/Labware/acetic_anhydride_100ml_old",
+   "label": true
+  },
+  {
+   "id": "naoh_pellets_1kg",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "sodium_hydroxide",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "pellets >= 98 %"
+    }
+   ],
+   "storage_class": "base",
+   "for": [],
+   "source": "500 g pack: base baths, neutralising acid waste, 2 M NaOH",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:2645, 500 g pack): base baths, neutralising acid waste, 2 M NaOH"
+   },
+   "location": {
+    "place": "bases_cabinet",
+    "position": "B:S1-01"
+   },
+   "stage_prim": "/World/L6/Labware/naoh_pellets_1kg",
+   "label": true,
+   "lot": "L168238"
+  },
+  {
+   "id": "naoh_2m_500ml",
+   "type": "labware.nalgene_nm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "sodium_hydroxide",
+     "amount": {
+      "value": 40.0,
+      "unit": "g"
+     },
+     "grade": "from pellets",
+     "concentration": {
+      "value": 2.0,
+      "unit": "mol/L"
+     }
+    },
+    {
+     "substance": "water",
+     "amount": {
+      "value": 0.5,
+      "unit": "L"
+     },
+     "grade": "solvent"
+    }
+   ],
+   "storage_class": "base",
+   "for": [],
+   "source": "typical: 2 M NaOH for extractive work-up (acid removal, phenol / carboxylic acid extraction)",
+   "prepared": {
+    "by": "L1-03",
+    "date": "2026-11-20",
+    "expires": "2027-05-20"
+   },
+   "location": {
+    "place": "bases_cabinet",
+    "position": "B:S1-02"
+   },
+   "stage_prim": "/World/L6/Labware/naoh_2m_500ml",
+   "label": true,
+   "lot": "own preparation"
+  },
+  {
+   "id": "kmno4_stain_250ml",
+   "type": "labware.duran_gl45_250ml_amber",
+   "contents": [
+    {
+     "substance": "potassium_permanganate",
+     "amount": {
+      "value": 1.5,
+      "unit": "g"
+     },
+     "grade": "ACS reagent"
+    },
+    {
+     "substance": "potassium_carbonate",
+     "amount": {
+      "value": 10.0,
+      "unit": "g"
+     },
+     "grade": "anhydrous"
+    },
+    {
+     "substance": "sodium_hydroxide",
+     "amount": {
+      "value": 0.125,
+      "unit": "g"
+     },
+     "grade": "from 10 % NaOH (1.25 mL)"
+    },
+    {
+     "substance": "water",
+     "amount": {
+      "value": 200.0,
+      "unit": "mL"
+     },
+     "grade": "solvent"
+    }
+   ],
+   "storage_class": "base",
+   "for": [],
+   "source": "typical: basic KMnO4 TLC stain (1.5 g KMnO4, 10 g K2CO3, 1.25 mL 10 % NaOH in 200 mL water - the standard recipe); alkaline, kept with the bases, away from the solvent cabinet",
+   "prepared": {
+    "by": "L1-03",
+    "date": "2026-11-20",
+    "expires": "2027-02-20"
+   },
+   "location": {
+    "place": "bases_cabinet",
+    "position": "B:S2-01"
+   },
+   "keep_class": true,
+   "class_note": "dilute aqueous stain, not an oxidizer: 1.5 g KMnO4 in about 212 g (0.7 % w/w); the supplier SDS of a KMnO4 solution with 0.25-<1 % KMnO4 classifies it Aquatic Chronic 3 H412 only - no Ox. Liq., no pictogram (Carlo Erba Reagents SDS CH0843 \"Potassium permanganate 0,02 mol/L\", v17, 2026-04-03).  Alkaline (4.7 % K2CO3 + 0.06 % NaOH, pH about 11-12), though not corrosive or irritant by calculation (NaOH below 0.5 %, its lowest specific limit in CLP Annex VI 011-002-00-6; K2CO3 below the 10 % generic limit for irritants): kept in the alkali compartment, behind the partition from the acids - permanganate and concentrated sulfuric acid give explosive Mn2O7 - and away from the solvent cabinet",
+   "stage_prim": "/World/L6/Labware/kmno4_stain_250ml",
+   "label": true,
+   "lot": "own preparation"
+  },
+  {
+   "id": "aniline_100ml",
+   "type": "labware.duran_gl45_100ml_clear",
+   "contents": [
+    {
+     "substance": "aniline",
+     "amount": {
+      "value": 0.1,
+      "unit": "L"
+     },
+     "grade": ">= 99.5 %"
+    }
+   ],
+   "storage_class": "toxic",
+   "for": [
+    "radleys_mya4"
+   ],
+   "source": "aniline >= 99.5 %, 100 mL",
+   "provenance": {
+    "source": "task id: l5_acetanilide adds aniline_100ml at toxics_cabinet:S1-02, aniline 0.1 L (labtasks/l5_acetanilide.py:183-197; replaces the INV record configs/inventory_default.json:2833)"
+   },
+   "location": {
+    "place": "toxics_cabinet",
+    "position": "S1-01"
+   },
+   "stage_prim": "/World/L6/Labware/aniline_100ml",
+   "label": true,
+   "lot": "L833284"
+  },
+  {
+   "id": "dcm_2_5l",
+   "type": "labware.winchester_2500ml_amber",
+   "contents": [
+    {
+     "substance": "dichloromethane",
+     "amount": {
+      "value": 2.5,
+      "unit": "L"
+     },
+     "grade": ">= 99.8 %, stabilised with amylene"
+    }
+   ],
+   "storage_class": "toxic",
+   "for": [
+    "biotage_selekt",
+    "ika_rv10_digital_v"
+   ],
+   "source": "typical: the extraction / flash solvent of an organic lab; suspected carcinogen (Carc. 2, H351), not flammable: kept in the ventilated, lockable chemical cabinet, not with the flammables",
+   "location": {
+    "place": "toxics_cabinet",
+    "position": "S1-02"
+   },
+   "keep_class": true,
+   "class_note": "supplier storage class 6.1D - non-combustible, acute toxic Cat. 3 / toxic or chronically acting substances (TRGS 510; Sigma-Aldrich dichloromethane product pages 24233 / 34856, SDS 91301 section 7): stored with the toxics in the ventilated, lockable chemical cabinet.  The shared table class is general because it is derived from the harmonised CLP entry only (602-004-00-3: Carc. 2 H351)",
+   "stage_prim": "/World/L6/Labware/dcm_2_5l",
+   "label": true,
+   "lot": "L309612"
+  },
+  {
+   "id": "chloroform_d_100ml",
+   "type": "labware.sigmaaldrich_sureseal_100ml_271004",
+   "contents": [
+    {
+     "substance": "chloroform_d",
+     "amount": {
+      "value": 100.0,
+      "unit": "g"
+     },
+     "grade": "99.8 atom % D, without TMS (Sigma-Aldrich 151823)"
+    }
+   ],
+   "storage_class": "toxic",
+   "for": [
+    "magritek_spinsolve80"
+   ],
+   "source": "chloroform-d 99.8 atom % D without TMS, Sigma-Aldrich 151823-100G (100 g); the standard NMR solvent of the Spinsolve 80; Acute Tox. 3 H331: kept locked in the toxics cabinet beside the dichloromethane and the halogenated waste (supplier storage class 6.1D, TRGS 510: Sigma-Aldrich 151823 product page)",
+   "provenance": {
+    "pack": "Sigma-Aldrich 151823-100G (GTIN 4061837648878), sizes listed at https://www.sigmaaldrich.com/BE/en/product/aldrich/151823 (50 g, 100 g; 0.6 mL to 1 kg): 100 g = 66.7 mL at 1.500 g/mL, in the 100 mL bottle of the scene; the listing does not name the bottle material, so the catalog 100 mL bottle already in the scene is kept.  Was 150 g (no 151823 pack size)",
+    "decision": "11-23 (late): CDCl3 in the lockable toxics cabinet with its real class (toxic) from substances.json, no keep_class",
+    "before": "fridge_4c S2-01, class pinned cold (\"kept cold as the supplier specifies\")",
+    "source": "typical: the standard NMR solvent (Spinsolve 80 read-outs of acetanilide, 3-phenylpropanol, Suzuki product); Acute Tox. 3 H331: kept locked in the toxics cabinet beside the dichloromethane and the halogenated waste (supplier storage class 6.1D, TRGS 510: Sigma-Aldrich 151823 product page)"
+   },
+   "location": {
+    "place": "toxics_cabinet",
+    "position": "S2-01"
+   },
+   "stage_prim": "/World/L6/Labware/chloroform_d_100ml",
+   "label": true,
+   "lot": "L655677"
+  },
+  {
+   "id": "cinnamyl_alcohol_25g",
+   "type": "labware.duran_gl45_100ml_amber",
+   "contents": [
+    {
+     "substance": "cinnamyl_alcohol",
+     "amount": {
+      "value": 25.0,
+      "unit": "g"
+     },
+     "grade": "98 %"
+    }
+   ],
+   "storage_class": "cold",
+   "for": [
+    "thalesnano_hcube"
+   ],
+   "source": "the neat reagent the cinnamyl_alcohol_stock is made from (5.367 g per 40 mL); low-melting solid (mp 33 C), kept cool",
+   "provenance": {
+    "source": "typical: the neat reagent the cinnamyl_alcohol_stock is made from (5.367 g per 40 mL, labtasks/l5_phenylpropanol.py:31-63); low-melting solid (mp 33 C), kept cool"
+   },
+   "location": {
+    "place": "fridge_4c",
+    "position": "S2-02"
+   },
+   "stage_prim": "/World/L6/Labware/cinnamyl_alcohol_25g",
+   "label": true,
+   "lot": "L547560"
+  },
+  {
+   "id": "gc_cal_isoamyl_acetate",
+   "type": "labware.duran_gl45_100ml_amber",
+   "contents": [
+    {
+     "substance": "isoamyl_acetate",
+     "amount": {
+      "value": 0.5,
+      "unit": "g"
+     },
+     "grade": ">= 99 %, reference",
+     "concentration": {
+      "value": 5.0,
+      "unit": "g/L"
+     }
+    },
+    {
+     "substance": "dodecane",
+     "amount": {
+      "value": 0.25,
+      "unit": "g"
+     },
+     "grade": "internal standard",
+     "concentration": {
+      "value": 2.5,
+      "unit": "g/L"
+     }
+    },
+    {
+     "substance": "hexane",
+     "amount": {
+      "value": 100.0,
+      "unit": "mL"
+     },
+     "grade": "solvent"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "agilent_gc8890b"
+   ],
+   "source": "GC calibration standard of isoamyl acetate (vs the dodecane internal standard), kept cold against evaporation",
+   "prepared": {
+    "by": "L1-03",
+    "date": "2026-11-20",
+    "expires": "2026-12-20"
+   },
+   "provenance": {
+    "source": "typical: GC calibration standard for reaction_monitor_gc (isoamyl acetate vs dodecane internal standard, labtasks/l4_workflows.py:2479-2513), kept cold against evaporation"
+   },
+   "location": {
+    "place": "fridge_4c",
+    "position": "S3-01"
+   },
+   "stage_prim": "/World/L6/Labware/gc_cal_isoamyl_acetate",
+   "label": true,
+   "lot": "own preparation"
+  },
+  {
+   "id": "sodium_chloride_500g",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "sodium_chloride",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "for analysis"
+    }
+   ],
+   "storage_class": "general",
+   "for": [],
+   "source": "typical: salt for brine (saturated NaCl wash)",
+   "location": {
+    "place": "reagent_cabinet",
+    "position": "G21"
+   },
+   "stage_prim": "/World/L6/Labware/sodium_chloride_500g",
+   "label": true,
+   "lot": "L045418"
+  },
+  {
+   "id": "sodium_bicarbonate_500g",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "sodium_bicarbonate",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "for analysis"
+    }
+   ],
+   "storage_class": "general",
+   "for": [],
+   "source": "typical: saturated NaHCO3 wash, quench of acid",
+   "location": {
+    "place": "reagent_cabinet",
+    "position": "G22"
+   },
+   "stage_prim": "/World/L6/Labware/sodium_bicarbonate_500g",
+   "label": true,
+   "lot": "L149044"
+  },
+  {
+   "id": "calcium_chloride_anh_500g",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "calcium_chloride",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "anhydrous, granular 2-6 mm"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "binder_vd56"
+   ],
+   "source": "typical: drying tubes and desiccator charge",
+   "location": {
+    "place": "reagent_cabinet",
+    "position": "G23"
+   },
+   "stage_prim": "/World/L6/Labware/calcium_chloride_anh_500g",
+   "label": true,
+   "lot": "L154147"
+  },
+  {
+   "id": "celite_545_jar",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "celite_545",
+     "amount": {
+      "value": 120.0,
+      "unit": "g"
+     },
+     "grade": "Celite 545 filter aid (Thermo Scientific Chemicals 34967)"
+    }
+   ],
+   "storage_class": "general",
+   "for": [],
+   "source": "filtration of Pd / Pd-C after hydrogenation and Suzuki coupling",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:3376): filtration of Pd / Pd-C after hydrogenation and Suzuki coupling"
+   },
+   "location": {
+    "place": "reagent_cabinet",
+    "position": "G24"
+   },
+   "stage_prim": "/World/L6/Labware/celite_545_jar",
+   "label": true,
+   "lot": "L043043"
+  },
+  {
+   "id": "acetanilide_mp_ref_5g",
+   "type": "labware.duran_gl45_100ml_clear",
+   "contents": [
+    {
+     "substance": "acetanilide",
+     "amount": {
+      "value": 5.0,
+      "unit": "g"
+     },
+     "grade": "reference substance, mp 114.3 C"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "mt_mp70"
+   ],
+   "source": "acetanilide: MP70 check standard and authentic sample",
+   "provenance": {
+    "source": "typical: MP70 check standard and authentic sample for recrystallize_mp / l5_acetanilide (labtasks/l4_workup.py:833-850)"
+   },
+   "location": {
+    "place": "reagent_cabinet",
+    "position": "G25"
+   },
+   "stage_prim": "/World/L6/Labware/acetanilide_mp_ref_5g",
+   "label": true,
+   "lot": "L118497"
+  },
+  {
+   "id": "benzoic_acid_mp_5g",
+   "type": "labware.duran_gl45_100ml_clear",
+   "contents": [
+    {
+     "substance": "benzoic_acid",
+     "amount": {
+      "value": 5.0,
+      "unit": "g"
+     },
+     "grade": "melting-point standard, certified 122.4 C"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "mt_mp70"
+   ],
+   "source": "benzoic acid: MP70 calibration standard",
+   "provenance": {
+    "source": "typical: MP70 calibration standard (recrystallize_mp samples are acetanilide / benzoic acid, labtasks/l4_workup.py:833-850)"
+   },
+   "location": {
+    "place": "reagent_cabinet",
+    "position": "G71"
+   },
+   "stage_prim": "/World/L6/Labware/benzoic_acid_mp_5g",
+   "label": true,
+   "lot": "L795698"
+  },
+  {
+   "id": "silica_gel_60_1kg",
+   "type": "labware.nalgene_wm_hdpe_1000ml",
+   "contents": [
+    {
+     "substance": "silica",
+     "amount": {
+      "value": 450.0,
+      "unit": "g"
+     },
+     "grade": "silica gel 60, 0.040-0.063 mm (230-400 mesh), for column chromatography"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "biotage_selekt"
+   ],
+   "source": "typical: flash / column silica (1 L jar, bulk density about 0.45 g/mL), refilled from the 25 kg drum",
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S2-01"
+   },
+   "stage_prim": "/World/L6/Labware/silica_gel_60_1kg",
+   "label": true,
+   "lot": "L814354"
+  },
+  {
+   "id": "cons_vials_hs",
+   "type": "labware.agilent_hs_vial_20ml",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "mt_mp70"
+   ],
+   "source": "20 mL headspace vials",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:3127): 20 mL headspace vials - quantos_vial_1 type (configs/inventory_default.json:2249) used by l5_acetanilide and recrystallize_mp"
+   },
+   "count": 12,
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S3-01"
+   },
+   "stored_in": "labware.belart_nowire_rack_30mm",
+   "description": "rack of 12 empty agilent_hs_vial_20ml",
+   "stage_prim": "/World/L6/Labware/cons_vials_hs",
+   "label": false,
+   "lot": "L860141"
+  },
+  {
+   "id": "cons_g30_vials",
+   "type": "labware.antonpaar_monowave_vial_g30",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "antonpaar_monowave400"
+   ],
+   "source": "empty Monowave G30 vials",
+   "provenance": {
+    "source": "typical: empty Monowave G30 vials (mw_suzuki_is charges g30_1, labtasks/l4_microwave.py:667-699)"
+   },
+   "count": 12,
+   "location": {
+    "place": "reagent_shelf_a",
+    "position": "S3-03"
+   },
+   "stored_in": "labware.belart_nowire_rack_30mm",
+   "description": "rack of 12 empty antonpaar_monowave_vial_g30",
+   "stage_prim": "/World/L6/Labware/cons_g30_vials",
+   "label": false,
+   "lot": "L550944"
+  },
+  {
+   "id": "phenylboronic_acid_25g",
+   "type": "labware.duran_gl45_100ml_amber",
+   "contents": [
+    {
+     "substance": "phenylboronic_acid",
+     "amount": {
+      "value": 25.0,
+      "unit": "g"
+     },
+     "grade": ">= 97 %"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "antonpaar_monowave400"
+   ],
+   "source": "phenylboronic acid, reagent",
+   "provenance": {
+    "source": "task stock: mw_suzuki_is charges 0.9145 g phenylboronic acid into g30_1 (labtasks/l4_microwave.py:667-699)"
+   },
+   "location": {
+    "place": "rshelf_A1",
+    "position": "T1-01"
+   },
+   "stage_prim": "/World/L6/Labware/phenylboronic_acid_25g",
+   "label": true,
+   "lot": "L060939"
+  },
+  {
+   "id": "potassium_carbonate_500g",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "potassium_carbonate",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "anhydrous, >= 99 %"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "antonpaar_monowave400"
+   ],
+   "source": "potassium carbonate, anhydrous",
+   "provenance": {
+    "source": "task stock: mw_suzuki_is charges 1.0365 g K2CO3 into g30_1 (labtasks/l4_microwave.py:667-699)"
+   },
+   "location": {
+    "place": "rshelf_A1",
+    "position": "T1-02"
+   },
+   "stage_prim": "/World/L6/Labware/potassium_carbonate_500g",
+   "label": true,
+   "lot": "L105867"
+  },
+  {
+   "id": "water_ultrapure_1l",
+   "type": "labware.duran_gl45_1000ml_clear",
+   "contents": [
+    {
+     "substance": "water",
+     "amount": {
+      "value": 1.0,
+      "unit": "L"
+     },
+     "grade": "ASTM type I, 18.2 MOhm cm"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "antonpaar_monowave400",
+    "radleys_mya4"
+   ],
+   "source": "type I water, filled each morning from the PURELAB flex 3 on the sink bench",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:606): used by l5_acetanilide, l5_phenylpropanol, recrystallize_mp, mw_suzuki_is, hcube_hydrogenation; filled each morning from the PURELAB flex 3 on the sink bench"
+   },
+   "location": {
+    "place": "rshelf_A1",
+    "position": "T1-03"
+   },
+   "stage_prim": "/World/L6/Labware/water_ultrapure_1l",
+   "label": true,
+   "lot": "L794226"
+  },
+  {
+   "id": "brine_sat_1l",
+   "type": "labware.nalgene_nm_hdpe_1000ml",
+   "contents": [
+    {
+     "substance": "sodium_chloride",
+     "amount": {
+      "value": 306.0,
+      "unit": "g"
+     },
+     "grade": "from sodium_chloride_500g",
+     "concentration": {
+      "value": 26.4,
+      "unit": "% w/w"
+     }
+    },
+    {
+     "substance": "water",
+     "amount": {
+      "value": 0.85,
+      "unit": "L"
+     },
+     "grade": "solvent"
+    }
+   ],
+   "storage_class": "general",
+   "for": [],
+   "source": "typical: saturated brine (36 g NaCl / 100 mL water) for the last wash of an organic extract",
+   "prepared": {
+    "by": "L1-03",
+    "date": "2026-11-20",
+    "expires": "2027-05-20"
+   },
+   "location": {
+    "place": "rshelf_A2",
+    "position": "T1-01"
+   },
+   "stage_prim": "/World/L6/Labware/brine_sat_1l",
+   "label": true,
+   "lot": "own preparation"
+  },
+  {
+   "id": "nahco3_sat_1l",
+   "type": "labware.nalgene_nm_hdpe_1000ml",
+   "contents": [
+    {
+     "substance": "sodium_bicarbonate",
+     "amount": {
+      "value": 81.0,
+      "unit": "g"
+     },
+     "grade": "from sodium_bicarbonate_500g",
+     "concentration": {
+      "value": 8.7,
+      "unit": "% w/w"
+     }
+    },
+    {
+     "substance": "water",
+     "amount": {
+      "value": 0.85,
+      "unit": "L"
+     },
+     "grade": "solvent"
+    }
+   ],
+   "storage_class": "general",
+   "for": [],
+   "source": "typical: saturated NaHCO3 (9.6 g / 100 mL water at 20 C) for neutralising acidic extracts (acetanilide / ester work-ups)",
+   "prepared": {
+    "by": "L1-03",
+    "date": "2026-11-20",
+    "expires": "2027-02-20"
+   },
+   "location": {
+    "place": "rshelf_A2",
+    "position": "T1-02"
+   },
+   "stage_prim": "/World/L6/Labware/nahco3_sat_1l",
+   "label": true,
+   "lot": "own preparation"
+  },
+  {
+   "id": "magnesium_sulfate_anh_500g",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "magnesium_sulfate",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "anhydrous, >= 99.5 %, powder"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "ika_rv10_digital_v"
+   ],
+   "source": "typical: drying agent for organic extracts before the rotavap",
+   "location": {
+    "place": "rshelf_A2s",
+    "position": "T1-01"
+   },
+   "stage_prim": "/World/L6/Labware/magnesium_sulfate_anh_500g",
+   "label": true,
+   "lot": "L061415"
+  },
+  {
+   "id": "sodium_sulfate_anh_500g",
+   "type": "labware.nalgene_wm_hdpe_500ml",
+   "contents": [
+    {
+     "substance": "sodium_sulfate",
+     "amount": {
+      "value": 500.0,
+      "unit": "g"
+     },
+     "grade": "anhydrous, granular, >= 99 %"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "ika_rv10_digital_v"
+   ],
+   "source": "typical: neutral drying agent for organic extracts",
+   "location": {
+    "place": "rshelf_A2s",
+    "position": "T1-02"
+   },
+   "stage_prim": "/World/L6/Labware/sodium_sulfate_anh_500g",
+   "label": true,
+   "lot": "L484988"
+  },
+  {
+   "id": "water_ultrapure_1l_c1",
+   "type": "labware.duran_gl45_1000ml_clear",
+   "contents": [
+    {
+     "substance": "water",
+     "amount": {
+      "value": 1.0,
+      "unit": "L"
+     },
+     "grade": "ASTM type I"
+    }
+   ],
+   "storage_class": "general",
+   "for": [
+    "binder_vd56",
+    "genevac_mivac2"
+   ],
+   "source": "second type I water bottle on the drying / prep island",
+   "provenance": {
+    "source": "typical: second type I water bottle on the drying / prep island (recrystallize_mp water, labtasks/l4_workup.py:833-850)"
+   },
+   "location": {
+    "place": "rshelf_C1",
+    "position": "T1-01"
+   },
+   "stage_prim": "/World/L6/Labware/water_ultrapure_1l_c1",
+   "label": true,
+   "lot": "L318839"
+  },
+  {
+   "id": "sodium_chloride_250g_c2",
+   "type": "labware.nalgene_wm_hdpe_250ml",
+   "contents": [
+    {
+     "substance": "sodium_chloride",
+     "amount": {
+      "value": 250.0,
+      "unit": "g"
+     },
+     "grade": "for analysis"
+    }
+   ],
+   "storage_class": "general",
+   "for": [],
+   "source": "typical: salting-out / brine refill on the work-up island C2",
+   "location": {
+    "place": "rshelf_C2",
+    "position": "T1-01"
+   },
+   "stage_prim": "/World/L6/Labware/sodium_chloride_250g_c2",
+   "label": true,
+   "lot": "L129690"
+  },
+  {
+   "id": "sodium_bicarbonate_250g_c2",
+   "type": "labware.nalgene_wm_hdpe_250ml",
+   "contents": [
+    {
+     "substance": "sodium_bicarbonate",
+     "amount": {
+      "value": 250.0,
+      "unit": "g"
+     },
+     "grade": "for analysis"
+    }
+   ],
+   "storage_class": "general",
+   "for": [],
+   "source": "typical: quench / neutralisation on the work-up island C2",
+   "location": {
+    "place": "rshelf_C2",
+    "position": "T1-02"
+   },
+   "stage_prim": "/World/L6/Labware/sodium_bicarbonate_250g_c2",
+   "label": true,
+   "lot": "L089150"
+  },
+  {
+   "id": "cons_vials_gc",
+   "type": "labware.agilent_vial_2ml_screw",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "agilent_gc8890b"
+   ],
+   "source": "2 mL GC vials",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:3086): 2 mL GC vials (reaction_monitor_gc about 11 vials, mw_suzuki_is GC sample)"
+   },
+   "count": 72,
+   "location": {
+    "place": "wallcab_r1_1",
+    "position": "T1-01"
+   },
+   "stored_in": "labware.nalgene_unwire_rack_13mm_5970_0013",
+   "description": "rack of 72 empty agilent_vial_2ml_screw",
+   "stage_prim": "/World/L6/Labware/cons_vials_gc",
+   "label": false,
+   "lot": "L005958"
+  },
+  {
+   "id": "cons_tubes_15ml",
+   "type": "labware.falcon_tube_15ml",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "genevac_mivac2"
+   ],
+   "source": "15 mL tubes",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:3033): 15 mL tubes (mivac_dry_fractions fractions)"
+   },
+   "count": 40,
+   "location": {
+    "place": "wallcab_r1_1",
+    "position": "T1-04"
+   },
+   "stored_in": "labware.nalgene_unwire_rack_20mm_5970_0020",
+   "description": "rack of 40 empty falcon_tube_15ml",
+   "stage_prim": "/World/L6/Labware/cons_tubes_15ml",
+   "label": false,
+   "lot": "L479045"
+  },
+  {
+   "id": "cons_nmr_tubes",
+   "type": "labware.norell_nmr_tube_5mm_7in",
+   "contents": [],
+   "storage_class": "general",
+   "for": [
+    "magritek_spinsolve80"
+   ],
+   "source": "5 mm NMR tubes for the Spinsolve 80",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:3254): 5 mm NMR tubes for the Spinsolve 80"
+   },
+   "count": 72,
+   "location": {
+    "place": "wallcab_r1_2",
+    "position": "T1-01"
+   },
+   "stored_in": "labware.belart_nmr_rack_5mm_f18854_0005",
+   "description": "rack of 72 empty norell_nmr_tube_5mm_7in",
+   "stage_prim": "/World/L6/Labware/cons_nmr_tubes",
+   "label": false,
+   "lot": "L040648"
+  },
+  {
+   "id": "cons_tlc_plates",
+   "type": "labware.merck_105629_hptlc_silica60_f254_10x10",
+   "contents": [],
+   "storage_class": "general",
+   "for": [],
+   "source": "typical: HPTLC silica gel 60 F254 glass plates 10 x 10 cm (Merck 105629) for reaction monitoring, standing in the TLC rack",
+   "count": 12,
+   "location": {
+    "place": "wallcab_r1_3",
+    "position": "T1-01"
+   },
+   "stored_in": "labware.chemglass_tlc_rack_cg1185_10",
+   "description": "rack of 12 empty merck_105629_hptlc_silica60_f254_10x10",
+   "stage_prim": "/World/L6/Labware/cons_tlc_plates",
+   "label": false,
+   "lot": "L935677"
+  },
+  {
+   "id": "acetone_500ml",
+   "type": "labware.duran_gl45_500ml_clear",
+   "contents": [
+    {
+     "substance": "acetone",
+     "amount": {
+      "value": 0.5,
+      "unit": "L"
+     },
+     "grade": ">= 99.5 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "ika_rv10_digital_v"
+   ],
+   "source": "rinse acetone at the rotary evaporators (bump trap, evaporating flasks)",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:654): rinse acetone at the rotary evaporators (bump trap, evaporating flasks)"
+   },
+   "location": {
+    "place": "ws_rotavap",
+    "position": "P1"
+   },
+   "stage_prim": "/World/L6/Labware/acetone_500ml",
+   "label": true,
+   "lot": "L194683"
+  },
+  {
+   "id": "ethyl_acetate_250ml_gc",
+   "type": "labware.duran_gl45_250ml_clear",
+   "contents": [
+    {
+     "substance": "ethyl_acetate",
+     "amount": {
+      "value": 0.25,
+      "unit": "L"
+     },
+     "grade": ">= 99.5 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "agilent_gc8890b"
+   ],
+   "source": "working bottle for GC sample dilution, refilled from ethyl_acetate_2_5l",
+   "provenance": {
+    "source": "typical: working bottle for GC sample dilution (mw_suzuki_is, labtasks/l4_microwave.py:667-699), refilled from ethyl_acetate_2_5l"
+   },
+   "location": {
+    "place": "ws_gc",
+    "position": "P1"
+   },
+   "stage_prim": "/World/L6/Labware/ethyl_acetate_250ml_gc",
+   "label": true,
+   "lot": "L296087"
+  },
+  {
+   "id": "hexane_250ml_gc",
+   "type": "labware.duran_gl45_250ml_clear",
+   "contents": [
+    {
+     "substance": "hexane",
+     "amount": {
+      "value": 0.25,
+      "unit": "L"
+     },
+     "grade": ">= 97 %"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "agilent_gc8890b"
+   ],
+   "source": "working bottle for GC sample dilution, refilled from hexane_2_5l",
+   "provenance": {
+    "source": "typical: working bottle for GC sample dilution (reaction_monitor_gc, labtasks/l4_workflows.py:2479-2513), refilled from hexane_2_5l"
+   },
+   "location": {
+    "place": "ws_gc",
+    "position": "P2"
+   },
+   "stage_prim": "/World/L6/Labware/hexane_250ml_gc",
+   "label": true,
+   "lot": "L652148"
+  },
+  {
+   "id": "ethanol_500ml",
+   "type": "labware.duran_gl45_500ml_clear",
+   "contents": [
+    {
+     "substance": "ethanol",
+     "amount": {
+      "value": 0.5,
+      "unit": "L"
+     },
+     "grade": ">= 99.8 %, absolute"
+    }
+   ],
+   "storage_class": "flammable",
+   "for": [
+    "binder_vd56",
+    "mt_mp70"
+   ],
+   "source": "recrystallisation solvent beside the vacuum oven (500 mL working bottle)",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:630): recrystallisation solvent beside the vacuum oven (recrystallize_mp, labtasks/l4_workup.py:833-850)"
+   },
+   "location": {
+    "place": "ws_recryst",
+    "position": "P1"
+   },
+   "stage_prim": "/World/L6/Labware/ethanol_500ml",
+   "label": true,
+   "lot": "L676795"
+  },
+  {
+   "id": "cyl_he_1",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "helium",
+     "amount": {
+      "value": 410.0,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "agilent_gc8890b"
+   ],
+   "source": "GC carrier; a 50 L cylinder at 200 bar holds about 410 mol of a permanent gas (pV/RT at 20 C)",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:3557): GC carrier; typical: a 50 L cylinder at 200 bar holds about 410 mol of a permanent gas (pV/RT at 20 °C)"
+   },
+   "connected_to": [
+    "agilent_gc8890b_01"
+   ],
+   "location": {
+    "place": "cylinder_rack_1",
+    "position": "C4"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_he_1",
+   "stage_body_was": "gas_cylinder_50l_200bar_04",
+   "label": true,
+   "lot": "L321780"
+  },
+  {
+   "id": "cyl_air_1",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "nitrogen",
+     "amount": {
+      "value": 325.95,
+      "unit": "mol"
+     },
+     "grade": "synthetic air, hydrocarbon-free",
+     "mole_fraction": 0.795
+    },
+    {
+     "substance": "oxygen",
+     "amount": {
+      "value": 84.05,
+      "unit": "mol"
+     },
+     "grade": "synthetic air, hydrocarbon-free",
+     "mole_fraction": 0.205
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "agilent_gc8890b"
+   ],
+   "source": "FID oxidant; a 50 L cylinder at 200 bar holds about 410 mol of a permanent gas (pV/RT at 20 C)",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:3631): FID oxidant; typical: a 50 L cylinder at 200 bar holds about 410 mol of a permanent gas (pV/RT at 20 °C)"
+   },
+   "connected_to": [
+    "agilent_gc8890b_01"
+   ],
+   "location": {
+    "place": "cylinder_rack_1",
+    "position": "C3"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_air_1",
+   "stage_body_was": "gas_cylinder_50l_200bar_03",
+   "label": true,
+   "lot": "L151020"
+  },
+  {
+   "id": "cyl_n2_1",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "nitrogen",
+     "amount": {
+      "value": 410.0,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "agilent_gc8890b",
+    "jasco_ftir4700"
+   ],
+   "source": "GC make-up and FT/IR purge (analysis trunk); a 50 L cylinder at 200 bar holds about 410 mol of a permanent gas (pV/RT at 20 C)",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:3442): GC make-up and FT/IR purge (analysis trunk); typical: a 50 L cylinder at 200 bar holds about 410 mol of a permanent gas (pV/RT at 20 °C)"
+   },
+   "connected_to": [
+    "agilent_gc8890b_01",
+    "jasco_ftir4700_01"
+   ],
+   "location": {
+    "place": "cylinder_rack_1",
+    "position": "C2"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_n2_1",
+   "stage_body_was": "gas_cylinder_50l_200bar_02",
+   "label": true,
+   "lot": "L532893"
+  },
+  {
+   "id": "cyl_n2_spare",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "nitrogen",
+     "amount": {
+      "value": 400.1,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [],
+   "source": "full spare N2 cylinder (valve cap on); 8.0018 mol/L x 50 L = 400.1 mol",
+   "provenance": {
+    "source": "typical: full spare N2 cylinder (valve cap on); 8.0018 mol/L x 50 L as INV cyl_n2_2 (configs/inventory_default.json:3483)"
+   },
+   "connected_to": [],
+   "location": {
+    "place": "cylinder_rack_1",
+    "position": "C1"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_n2_spare",
+   "stage_body_was": "gas_cylinder_50l_200bar_01",
+   "label": true,
+   "lot": "L473887"
+  },
+  {
+   "id": "cyl_n2_2",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "nitrogen",
+     "amount": {
+      "value": 400.1,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "antonpaar_monowave400",
+    "binder_vd56",
+    "esco_efa5uduvw",
+    "radleys_mya4",
+    "syrris_asiadiscovery",
+    "syrris_asiafllex"
+   ],
+   "source": "synthesis N2 trunk (hood / island inert gas)",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:3483): synthesis N2 trunk (hood / island inert gas)"
+   },
+   "connected_to": [
+    "antonpaar_monowave400_01",
+    "binder_vd56_01",
+    "esco_efa5uduvw_01",
+    "esco_efa5uduvw_02",
+    "esco_efa5uduvw_03",
+    "esco_efa5uduvw_04",
+    "radleys_mya4_01",
+    "radleys_mya4_02",
+    "syrris_asiadiscovery_01",
+    "syrris_asiafllex_01"
+   ],
+   "location": {
+    "place": "cylinder_rack_2",
+    "position": "C2"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_n2_2",
+   "stage_body_was": "gas_cylinder_50l_200bar_06",
+   "label": true,
+   "lot": "L583463"
+  },
+  {
+   "id": "cyl_ar_1",
+   "type": "labware.gas_cylinder_50l_200bar",
+   "contents": [
+    {
+     "substance": "argon",
+     "amount": {
+      "value": 447.7,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "inert_puresolvmd"
+   ],
+   "source": "PureSolv MD 7 push gas",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:3522): PureSolv MD 7 push gas"
+   },
+   "connected_to": [
+    "inert_puresolvmd_01"
+   ],
+   "location": {
+    "place": "cylinder_rack_2",
+    "position": "C1"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_ar_1",
+   "stage_body_was": "gas_cylinder_50l_200bar_05",
+   "label": true,
+   "lot": "L667531"
+  },
+  {
+   "id": "cyl_h2_1",
+   "type": "labware.gas_cylinder_10l_200bar",
+   "contents": [
+    {
+     "substance": "hydrogen",
+     "amount": {
+      "value": 72.0,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [
+    "agilent_gc8890b"
+   ],
+   "source": "GC FID fuel; 10 L at 200 bar: 7.2 mol/L (hydrogen Z = 1.13 at 15 C) -> 72 mol in the 10 L water capacity",
+   "provenance": {
+    "source": "default inventory id (configs/inventory_default.json:3704, there 50 L): GC FID fuel; typical: 10 L at 200 bar: INV cyl_h2_1 holds 360 mol in 50 L (7.2 mol/L, hydrogen Z = 1.13 at 15 C) -> 72 mol in the 10 L water capacity"
+   },
+   "connected_to": [
+    "agilent_gc8890b_01"
+   ],
+   "location": {
+    "place": "gas_cabinet_flammable",
+    "position": "G2"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_h2_1",
+   "stage_body_was": "gas_cylinder_10l_200bar_02",
+   "label": true,
+   "lot": "L306305"
+  },
+  {
+   "id": "cyl_h2_spare",
+   "type": "labware.gas_cylinder_10l_200bar",
+   "contents": [
+    {
+     "substance": "hydrogen",
+     "amount": {
+      "value": 72.0,
+      "unit": "mol"
+     },
+     "grade": "5.0 (99.999 %)"
+    }
+   ],
+   "storage_class": "compressed_gas",
+   "for": [],
+   "source": "typical: spare H2 (valve cap on); typical: 10 L at 200 bar: INV cyl_h2_1 holds 360 mol in 50 L (7.2 mol/L, hydrogen Z = 1.13 at 15 C) -> 72 mol in the 10 L water capacity",
+   "connected_to": [],
+   "location": {
+    "place": "gas_cabinet_flammable",
+    "position": "G1"
+   },
+   "stage_prim": "/World/L6/Labware/cyl_h2_spare",
+   "stage_body_was": "gas_cylinder_10l_200bar_01",
+   "label": true,
+   "lot": "L626968"
+  }
+ ],
+ "cryogens": [],
+ "cryogens_note": "none in lab 1",
+ "instrument_contents_note": "not part of this file: the PureSolv MD 7 reservoirs, the H-Cube CatCart and water reservoir and the solvent in the Selekt stay the instruments' runtime state (chemlab default_world)",
+ "gas_connections": [
+  {
+   "instrument": "agilent_gc8890b_01",
+   "medium": "helium 5.0 (carrier)",
+   "source": "gas_cylinder_50l_200bar_04 (helium 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> wall trunk -> GC gas panel regulator",
+   "port": "carrier_port (port frame geometry_manifest)",
+   "via": "gas_he_to_gc",
+   "line": "316 SS tube 1/8 in OD (Swagelok) regulator outlet -> GC bulkhead"
+  },
+  {
+   "instrument": "agilent_gc8890b_01",
+   "medium": "hydrogen 5.0 (FID fuel)",
+   "source": "gas_cylinder_10l_200bar_02 (hydrogen 5.0, 10 L in the asecos G90, Linde REDLINE C 200/2 regulator inside the cabinet) -> wall trunk -> GC gas panel regulator",
+   "port": "hydrogen_port (port frame geometry_manifest)",
+   "via": "gas_h2_to_gc",
+   "line": "316 SS tube 1/8 in OD (Swagelok) regulator outlet -> GC bulkhead"
+  },
+  {
+   "instrument": "agilent_gc8890b_01",
+   "medium": "synthetic air (20.5 % O2 in N2) (FID oxidant)",
+   "source": "gas_cylinder_50l_200bar_03 (synthetic air (20.5 % O2 in N2) (in use), two-stage regulator Linde REDLINE C 200/2) -> wall trunk -> GC gas panel regulator",
+   "port": "air_port (port frame geometry_manifest)",
+   "via": "gas_air_to_gc",
+   "line": "316 SS tube 1/8 in OD (Swagelok) regulator outlet -> GC bulkhead"
+  },
+  {
+   "instrument": "agilent_gc8890b_01",
+   "medium": "nitrogen 5.0 (make-up)",
+   "source": "gas_cylinder_50l_200bar_02 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> wall trunk -> GC gas panel regulator",
+   "port": "makeup_port (port frame geometry_manifest)",
+   "via": "gas_n2a_to_gc",
+   "line": "316 SS tube 1/8 in OD (Swagelok) regulator outlet -> GC bulkhead"
+  },
+  {
+   "instrument": "jasco_ftir4700_01",
+   "medium": "nitrogen 5.0 (optics purge, optional per manual)",
+   "source": "gas_cylinder_50l_200bar_02 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> GC gas panel N2 regulator (tee)",
+   "port": "purge (rear panel (no port frame in the asset))",
+   "via": "gas_n2a_to_ftir",
+   "line": "Festo PUN-6 polyurethane hose 6 mm, N2 purge of the optics (tee after the N2 panel regulator)"
+  },
+  {
+   "instrument": "esco_efa5uduvw_01",
+   "medium": "nitrogen 5.0 (hood gas cock: Schlenk / balloon work)",
+   "source": "gas_cylinder_50l_200bar_06 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> east-wall header",
+   "port": "gas_cock (no port frame: hood roof service entry)",
+   "via": "gas_n2b_hood_esco_efa5uduvw_01",
+   "line": "316 SS tube 1/4 in OD, N2 header -> hood service fixture (gas cock, knob on the left post)"
+  },
+  {
+   "instrument": "esco_efa5uduvw_02",
+   "medium": "nitrogen 5.0 (hood gas cock: Schlenk / balloon work)",
+   "source": "gas_cylinder_50l_200bar_06 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> east-wall header",
+   "port": "gas_cock (no port frame: hood roof service entry)",
+   "via": "gas_n2b_hood_esco_efa5uduvw_02",
+   "line": "316 SS tube 1/4 in OD, N2 header -> hood service fixture (gas cock, knob on the left post)"
+  },
+  {
+   "instrument": "esco_efa5uduvw_03",
+   "medium": "nitrogen 5.0 (hood gas cock: Schlenk / balloon work)",
+   "source": "gas_cylinder_50l_200bar_06 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> east-wall header",
+   "port": "gas_cock (no port frame: hood roof service entry)",
+   "via": "gas_n2b_hood_esco_efa5uduvw_03",
+   "line": "316 SS tube 1/4 in OD, N2 header -> hood service fixture (gas cock, knob on the left post)"
+  },
+  {
+   "instrument": "esco_efa5uduvw_04",
+   "medium": "nitrogen 5.0 (hood gas cock: Schlenk / balloon work)",
+   "source": "gas_cylinder_50l_200bar_06 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> east-wall header",
+   "port": "gas_cock (no port frame: hood roof service entry)",
+   "via": "gas_n2b_hood_esco_efa5uduvw_04",
+   "line": "316 SS tube 1/4 in OD, N2 header -> hood service fixture (gas cock, knob on the left post)"
+  },
+  {
+   "instrument": "radleys_mya4_01",
+   "medium": "nitrogen 5.0 (inert purge, 3-15 L/min)",
+   "source": "gas_cylinder_50l_200bar_06 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> hood 1 gas cock (turret nozzle)",
+   "port": "inert_gas (left face; asset has no port frame)",
+   "via": "gas_n2b_to_mya4_hood1",
+   "line": "PU hose 3/8 in ID (12.7 mm OD) from the hood gas turret nozzle to the Mya 4 inert-gas barb (3/8 in per its spec)"
+  },
+  {
+   "instrument": "inert_puresolvmd_01",
+   "medium": "argon 5.0 (inert blanket, 15 psig)",
+   "source": "gas_cylinder_50l_200bar_05 (argon 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> east-wall trunk -> regulator",
+   "port": "gas_inlet (rear panel (no port frame in the asset))",
+   "via": "gas_ar_to_puresolv",
+   "line": "316 SS tube 1/4 in OD, Ar at 15 psig to the solvent-system gas inlet"
+  },
+  {
+   "instrument": "syrris_asiadiscovery_01",
+   "medium": "nitrogen 5.0 (pressure controller / input store 2-25 bar)",
+   "source": "gas_cylinder_50l_200bar_06 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> header -> island A service drop regulator",
+   "port": "gas_inlet (port frame geometry_manifest)",
+   "via": "gas_n2b_to_syrris_asiadiscovery_01",
+   "line": "Festo PUN-4 polyurethane hose 4 mm OD (push-fit), N2 4-10 bar (up through grommet_syrris_asiadiscovery_01)"
+  },
+  {
+   "instrument": "syrris_asiafllex_01",
+   "medium": "nitrogen 5.0 (FLLEX gas input 4-10 bar)",
+   "source": "gas_cylinder_50l_200bar_06 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> header -> island A service drop regulator",
+   "port": "gas_inlet (port frame geometry_manifest; south face, in the gap to the Asia)",
+   "via": "gas_n2b_to_syrris_asiafllex_01",
+   "line": "Festo PUN-4 polyurethane hose 4 mm OD (push-fit), N2 4-10 bar (up through grommet_syrris_asiafllex_01)"
+  },
+  {
+   "instrument": "antonpaar_monowave400_01",
+   "medium": "nitrogen 5.0 (vessel cooling gas)",
+   "source": "gas_cylinder_50l_200bar_06 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> island A service drop regulator",
+   "port": "cooling_gas_inlet (port frame geometry_manifest)",
+   "via": "gas_n2b_to_monowave",
+   "line": "Festo PUN-6 polyurethane hose 6 mm, cooling gas (site SOP: N2 ~4.5 bar instead of compressed air) (up through grommet_antonpaar_monowave400_01)"
+  },
+  {
+   "instrument": "radleys_mya4_02",
+   "medium": "nitrogen 5.0 (inert purge)",
+   "source": "gas_cylinder_50l_200bar_06 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> island A service drop regulator",
+   "port": "inert_gas (left face; asset has no port frame)",
+   "via": "gas_n2b_to_mya4_A1",
+   "line": "PU hose 3/8 in ID (12.7 mm OD) on the Mya 4 inert-gas barb (up through grommet_radleys_mya4_02)"
+  },
+  {
+   "instrument": "binder_vd56_01",
+   "medium": "nitrogen 5.0 (inert-gas backfill, max 1 bar)",
+   "source": "gas_cylinder_50l_200bar_06 (nitrogen 5.0 (in use), two-stage regulator Linde REDLINE C 200/2) -> south-wall header -> island C service drop regulator",
+   "port": "inert_gas_backfill (port frame geometry_manifest)",
+   "via": "gas_n2b_to_vd56",
+   "line": "Festo PUN-6 polyurethane hose 6 mm, N2 backfill (regulator set <= 1 bar, flow limiter in the oven) (up through grommet_binder_vd56_01)"
+  }
+ ],
+ "task_coverage": {
+  "source": "SPEC.md lab 1 task set + Chemistry-Sim/chemlab/chemlab/labtasks (read-only, extracted in l6/lab1v2/task_needs_research.txt); task samples are created by the task at its start (not stock); INV = configs/inventory_default.json",
+  "tasks": [
+   {
+    "task": "l5_acetanilide (+ l5_acetanilide_old_anhydride)",
+    "file": "labtasks/l5_acetanilide.py:183-197, 576-596",
+    "stock": {
+     "aniline_100ml": "aniline_100ml",
+     "acetic_anhydride_100ml": "acetic_anhydride_100ml",
+     "old, half-hydrolysed acetic anhydride (_old_anhydride variant, lab 1 version l5_acetanilide_old_anhydride_lab1v2)": "acetic_anhydride_100ml_old",
+     "water_ultrapure_1l": "water_ultrapure_1l",
+     "quantos_vial_1 (20 mL HS vial)": "cons_vials_hs",
+     "work-up (1 M HCl, NaHCO3, brine, drying agent)": "hcl_1m_500ml, nahco3_sat_1l, brine_sat_1l, magnesium_sulfate_anh_500g",
+     "NMR / MP check": "chloroform_d_100ml, cons_nmr_tubes, acetanilide_mp_ref_5g"
+    },
+    "not_covered": [
+     "acetanilide product (task sample)",
+     "waste_aqueous nalgene_nm_hdpe_1000ml at hood_pad:P6 (task-created empty waste bottle, not stock)"
+    ]
+   },
+   {
+    "task": "l5_phenylpropanol (+ l5_phenylpropanol_short_cart)",
+    "file": "labtasks/l5_phenylpropanol.py:31-63",
+    "stock": {
+     "cinnamyl_alcohol_stock": "cinnamyl_alcohol_stock",
+     "neat cinnamyl alcohol (source of the stock)": "cinnamyl_alcohol_25g",
+     "methanol_hplc_2_5l": "methanol_hplc_2_5l",
+     "water_ultrapure_1l": "water_ultrapure_1l"
+    },
+    "not_covered": [
+     "H-Cube CatCart catcart_70mm_pd_c_10 / 30 mm and the 0.150 kg reservoir water (instrument state, H2 by electrolysis: no cylinder)",
+     "waste_organic at thalesnano_hcube:waste_out (task-created)",
+     "ika_rv10_101_receiving_flask_250ml and expansion adapters (glassware, not chemical stock)"
+    ]
+   },
+   {
+    "task": "rotavap_concentrate",
+    "file": "labtasks/l4_rotavap.py:170-195",
+    "stock": {
+     "rinse solvent at the rotavaps": "acetone_500ml"
+    },
+    "not_covered": [
+     "crude flasks rbf_100ml with EtOAc / acetone / toluene / MeOH + solute (task samples)",
+     "rv10 receiving flask (glassware)"
+    ]
+   },
+   {
+    "task": "recrystallize_mp",
+    "file": "labtasks/l4_workup.py:833-850",
+    "stock": {
+     "water_ultrapure_1l": "water_ultrapure_1l",
+     "second water bottle on the drying island": "water_ultrapure_1l_c1",
+     "recrystallisation ethanol": "ethanol_500ml",
+     "MP references": "acetanilide_mp_ref_5g, benzoic_acid_mp_5g"
+    },
+    "not_covered": [
+     "crude in agilent_hs_vial_20ml (acetanilide / benzoic acid + NaCl, task sample)",
+     "MP70 capillaries (no catalog model)",
+     "waste_aqueous (task-created)"
+    ]
+   },
+   {
+    "task": "reaction_monitor_gc",
+    "file": "labtasks/l4_workflows.py:2479-2513",
+    "stock": {
+     "isoamyl_alcohol_250ml": "isoamyl_alcohol_250ml",
+     "acetic_acid_100ml": "acetic_acid_100ml",
+     "h2so4_96_100ml": "h2so4_96_100ml",
+     "source bottles": "acetic_acid_1l, h2so4_96_1l",
+     "hexane_2_5l": "hexane_2_5l",
+     "hexane working bottle at the GC": "hexane_250ml_gc",
+     "quantos_vial_1": "cons_vials_hs",
+     "2 mL GC vials (~11)": "cons_vials_gc",
+     "GC calibration standard": "gc_cal_isoamyl_acetate",
+     "GC gases": "cyl_he_1, cyl_h2_1, cyl_air_1, cyl_n2_1"
+    },
+    "not_covered": []
+   },
+   {
+    "task": "mw_suzuki_is",
+    "file": "labtasks/l4_microwave.py:667-699",
+    "stock": {
+     "phenylboronic acid (0.9145 g into g30_1)": "phenylboronic_acid_25g",
+     "potassium carbonate (1.0365 g into g30_1)": "potassium_carbonate_500g",
+     "palladium (5.3 mg into g30_1)": "palladium_black_1g",
+     "bromobenzene_100ml": "bromobenzene_100ml",
+     "dodecane_100ml": "dodecane_100ml",
+     "water_ultrapure_1l": "water_ultrapure_1l",
+     "ethyl_acetate_2_5l": "ethyl_acetate_2_5l",
+     "ethyl acetate working bottle at the GC": "ethyl_acetate_250ml_gc",
+     "empty G30 vial": "cons_g30_vials",
+     "Pd filtration": "celite_545_jar",
+     "GC vials": "cons_vials_gc"
+    },
+    "not_covered": [
+     "g30_1 charge (task sample: the task weighs the three solids into it at its start)"
+    ]
+   },
+   {
+    "task": "hcube_hydrogenation",
+    "file": "labtasks/l4_hydrogenation.py:286-305",
+    "stock": {
+     "methanol_hplc_2_5l": "methanol_hplc_2_5l",
+     "water_ultrapure_1l": "water_ultrapure_1l",
+     "neat cinnamyl alcohol": "cinnamyl_alcohol_25g"
+    },
+    "not_covered": [
+     "cinnamyl_feed_NNN (0.40-0.45 M cinnamyl alcohol in methanol, 45-50 mL each, created per task instance at flammables_cabinet:S3-03: task samples, made from cinnamyl_alcohol_25g + methanol)",
+     "CatCart 10 % Pd/C 70 / 30 mm (instrument state)",
+     "waste_organic (task-created)"
+    ]
+   },
+   {
+    "task": "mivac_dry_fractions",
+    "file": "labtasks/l4_sampleprep.py:555-570",
+    "stock": {
+     "15 mL tubes": "cons_tubes_15ml"
+    },
+    "not_covered": [
+     "fractions in falcon_tube_15ml (methanol + mg solute, task samples)"
+    ]
+   }
+  ]
+ }
+}

@@ -57,7 +57,8 @@ for k in ['initial','retained','collected','waste','removed']:slot('truth.'+k+'_
 slot('truth.cell_tracer_mol',arr(arr(number('mol',0),2),7),'mol','process_truth','evaluator','chip');slot('truth.loop_remaining_m3',arr(number('m^3',0),2),'m^3','process_truth','evaluator','injector')
 # ---- module front ends (Asia manuals, PDF pages: 'pump p.N' syringe pump v1.7, 'pc p.N' pressure controller v1.3, 'ccc p.N' chip climate
 # controller v1.4, 'ri p.N' reagent injector v1.3)
-ASSET_VERSION='1.2.1';ASSET_DIR=ROOT/'assets/expansion_batch03/t5_automation/syrris_asiadiscovery'
+ASSET_VERSION='1.2.4';   # 1.2.4 (2026-11-02): collector.move (Move to Vial, systems manual v1.2 p.67)
+ASSET_DIR=ROOT/'assets/expansion_batch03/t5_automation/syrris_asiadiscovery'
 SYRINGE_UL={'yellow':(50,100),'green':(250,500),'blue':(500,1000),'red':(2500,5000)}   # syringe pair volumes (µl), pump p.26
 AMBIENT_K=298.15;INIT_S=10.;LOG_MAX=200;CLOCK0=datetime.datetime(2026,1,1)   # assumptions: room temperature, INITIALISE duration, pump log length, pump clock at t=0
 FIRMWARE=dict(top='0.9.31',channel_sw='1.60',channel_hw='2.00',serial='SIM-0001',pressure='01.01',injector='1.3')   # simulated unit (pump p.29-30 figures, pc p.27, ri p.22)
@@ -86,6 +87,14 @@ ERROR_CAPS={
  'sensor.configure_error':(obj({'sensor':{'type':'string','enum':SENSORS},'offset_pa':number('Pa',-2e5,2e5)}),obj({'sensor':{'type':'string','enum':SENSORS},'offset_pa':number('Pa',-2e5,2e5)}),['pump','pressure'],'评测者：泵通道或压力控制器压力传感器的零点偏置（原始读数 = 真实表压 + 偏置；默认0即理想传感器）；ZERO PRESSURE / tare存下的零点抵消它','simulation','evaluator',{'sensor':'P1','offset_pa':3e4},['truth.pressure_sensor_offset_pa','pressure.indicated_pa','pressure.controller_pa','pressure.vapor_margin_pa','truth.backpressure_pa']),
 }
 CAPS.update(ERROR_CAPS)
+# 1.2.4 (2026-11-02, world-side, lead): the automated collector's 'Move to Vial' (Asia Manager PC Software manual v1.2 p.67, Manual
+# Controls - Automated Collector: "the position of the collector can be moved to a specific vial location by selecting from the drop-down
+# menu and clicking the 'Move to Vial' button").  Waste is the collector valve's 'Divert to Waste' (same page; the arm has no waste
+# position), not modelled as a command here: when no collection window is active the outlet goes to waste anyway.
+COLLECTOR_CAPS={
+ 'collector.move':(obj({'vial':integer(1,8)}),obj({'vial':integer(1,8),'x_m':number('m',0,.30),'y_m':number('m',0,.10)}),['collector'],'自动收集器臂移到指定收集瓶位（Asia Manager软件手册v1.2 p.67 Manual Controls – Automated Collector：Move to Vial）；输送运行中拒绝（BUSY）；瞬时虚拟XY移动，位置同方法收集窗口所用瓶位','device_command','agent',{'vial':2},['collector.x_m','collector.y_m']),
+}
+CAPS.update(COLLECTOR_CAPS)
 for k,s,u,o,c,w in [('cycle.manual',BOOL,'1','derived','pump',None),('pump.flow_set_m3_s',arr(FLOW0,2),'m^3/s','setpoint','pump',None),('pump.channels',arr(CHANNEL,2),'1','setpoint','pump',None),
                     ('pump.log',arr(LOGREC),'1','derived','pump',None),('pump.usb',USB,'1','derived','pump',None),('pump.clock',TEXT,'1','setpoint','pump',None),
                     ('pressure.enabled',BOOL,'1','setpoint','pressure',('pressure.enable','enabled')),('pressure.controller_pa',number('Pa',0),'Pa','derived','pressure',None),
@@ -132,9 +141,14 @@ class SyrrisAsiadiscoveryRuntime:
   return SyrrisAsiadiscoverySession(self,principal_id)
  def describe(self):return self.session().describe(instance_id=self.instance_id)
  def vapor(self,t):
+  # 1.2.3: the carrier's NIST Antoine fits together - the configured fit where it covers t, else another fit of the
+  # same substance that does (methanol: 288-357 K and 353-423 K); one fit per load kept a chip from being heated from room temperature
+  # into the upper range (e.g. methanol above 83.7 C).  Outside every fit the refusal stays TEMPLATE_RANGE_UNAVAILABLE.
   if not self.plant:return None
   f=self.fit;lo,hi=f['runtime_temperature_range_k']
-  if not lo<=t<=hi:raise ActionRejected('TEMPLATE_RANGE_UNAVAILABLE')
+  if not lo<=t<=hi:
+   f=next((g for g in (self.templates.get(self.plant['substance_id']) or {}).get('fits') or [] if g['runtime_temperature_range_k'][0]<=t<=g['runtime_temperature_range_k'][1]),None)
+   if f is None:raise ActionRejected('TEMPLATE_RANGE_UNAVAILABLE')
   return 1e5*10**(f['A']-f['B_k']/(t+f['C_k']))
  def pressures(self):
   if not self.plant or self.phase!='running':return [0.,0.]
@@ -187,7 +201,7 @@ class SyrrisAsiadiscoveryRuntime:
    if not f['runtime_temperature_range_k'][0]<=a['initial_temperature_k']<=f['runtime_temperature_range_k'][1] or (a['initial_temperature_k']<293.15 and not a['low_temperature_available']):raise ActionRejected('TEMPLATE_RANGE_UNAVAILABLE')
    for i,s in enumerate(a['syringes']):
     lo,hi=SYRINGES[s]
-    if not lo*ULMIN<=self.method['flow_rates_m3_s'][i]<=hi*ULMIN:raise ActionRejected('INVALID_ARGUMENT')
+    if not lo*ULMIN*(1-1e-9)<=self.method['flow_rates_m3_s'][i]<=hi*ULMIN*(1+1e-9):raise ActionRejected('INVALID_ARGUMENT')   # 1.2.3: the pump front's tolerance
    if self.bpr>a['gas_supply_pa']:raise ActionRejected('PRECONDITION_FAILED')
    self.plant=copy.deepcopy(a);self.fit=f;self.temp_k=a['initial_temperature_k'];self.target_k=self.temp_k;self.reservoirs=a['reservoir_volumes_m3'][:];self.loops=a['loop_volumes_m3'][:];self.volumes=a['dead_volumes_m3'][:2]+[a['chip_volume_m3']/4]*4+[a['dead_volumes_m3'][2]];self.initial_volume=sum(self.reservoirs)+sum(self.loops)+sum(self.volumes);self.initial_tracer=[self.loops[i]*a['loop_concentrations_mol_m3'][i] for i in range(2)];self.ch=[self._channel(x) for x in a['syringes']];out=dict(configured=True,attachment_events=['host_attach:'+x for x in a['container_ids']+[a['chip_id']]])
   elif capability=='method.configure':
@@ -199,7 +213,7 @@ class SyrrisAsiadiscoveryRuntime:
    if self.plant:
     for i,s in enumerate(self.plant['syringes']):
      lo,hi=SYRINGES[s]
-     if not lo*ULMIN<=a['flow_rates_m3_s'][i]<=hi*ULMIN:raise ActionRejected('INVALID_ARGUMENT')
+     if not lo*ULMIN*(1-1e-9)<=a['flow_rates_m3_s'][i]<=hi*ULMIN*(1+1e-9):raise ActionRejected('INVALID_ARGUMENT')   # 1.2.3: as pump.set_flow
    self.method=copy.deepcopy(a);out={'configured':True}
   elif capability=='temperature.set':
    if not self.plant or (a['target_k']<293.15 and not self.plant['low_temperature_available']):raise ActionRejected('PRECONDITION_FAILED')
@@ -230,6 +244,9 @@ class SyrrisAsiadiscoveryRuntime:
    if not self.plant:raise ActionRejected('PRECONDITION_FAILED')
    q=self.method['flow_rates_m3_s'];total=sum(q);taus=[self.volumes[i]/q[i] for i in range(2)];mean_in=sum(taus[i]*q[i]/total for i in range(2));var_in=sum(q[i]/total*(taus[i]**2+(taus[i]-mean_in)**2) for i in range(2));chip=self.plant['chip_volume_m3']/total;outlet=self.volumes[-1]/total
    return dict(mean_s=mean_in+chip+outlet,variance_s2=var_in+chip**2/4+outlet**2,chip_mean_s=chip,evidence='synthetic_linear_CSTR_network_analytic_moments; injection_loop_pulse_not_included')
+  elif capability=='collector.move':
+   if type(a['vial']) is not int or not 1<=a['vial']<=8:raise ActionRejected('INVALID_ARGUMENT')
+   k=a['vial']-1;self.collector_xy=[(k%4)*.1,(k//4)*.1];out=dict(vial=a['vial'],x_m=self.collector_xy[0],y_m=self.collector_xy[1])
   elif capability in FRONT_CAPS:return self._front(capability,a)
   elif capability in PANEL_CAPS:return self._panel_cmd(capability,a)
   elif capability=='sensor.configure_error':self.p_offset[SENSORS.index(a['sensor'])]=float(a['offset_pa']);out=dict(a)
@@ -242,7 +259,9 @@ class SyrrisAsiadiscoveryRuntime:
   """Delivered / set volume when the S. VOL setting differs from the fitted syringes (the drive speed follows the setting, pump p.26)."""
   return SYRINGE_UL[self.plant['syringes'][i]][1]/SYRINGE_UL[self.ch[i]['syringe']][1] if self.plant else 1.
  def _flows(self):
-  if self.manual:return [self.pump_q[i]*self._ratio(i) if self.ch[i]['drive']=='pumping' else 0. for i in range(2)]
+  if self.manual:return [self.pump_q[i]*self._ratio(i) if self.ch[i]['drive']=='pumping' and self.reservoirs[i]>1e-15 else 0. for i in range(2)]
+  # 1.2.2 (fix round E5): a channel whose bottle is empty keeps pumping at its set flow (the pump does not detect an empty bottle; the
+  # manual warns not to run the syringes dry, syringe pump manual v1.7 PDF p.43; it pumps continuously until stopped, p.23), but it delivers no liquid
   return [x*self._ratio(i) for i,x in enumerate(self.method['flow_rates_m3_s'])]
  def _bpr(self):return self.bpr if self.p_enabled else 0.
  def _target(self):return self.target_k if self.t_enabled else AMBIENT_K
@@ -388,7 +407,7 @@ class SyrrisAsiadiscoveryRuntime:
    active=self.phase=='running';q=self._flows();total=sum(q)
    if active:
     lim=[.2*self.volumes[i]/(q[i] if i<2 else total) for i in range(7) if (q[i] if i<2 else total)>0]
-    if self.manual:h=min([h]+lim)
+    if self.manual:h=min([h]+lim+[self.reservoirs[i]/q[i] for i in range(2) if q[i]>0])   # the sub-step ends when a bottle runs dry
     else:
      h=min(h,self.method['duration_s']-self.elapsed_s,*lim)
      events=self.method['injection_times_s']+[x[k] for x in self.method['collection_windows'] for k in ['start_s','end_s']]
@@ -396,7 +415,7 @@ class SyrrisAsiadiscoveryRuntime:
       if event>self.elapsed_s+1e-9:h=min(h,event-self.elapsed_s)
     dest=None if self.manual else next((x['slot'] for x in self.method['collection_windows'] if x['start_s']-1e-9<=self.elapsed_s<x['end_s']-1e-9),None)
     fault=self._guard(q,self.manual)
-    if min(self.reservoirs[i]-q[i]*h for i in range(2))< -1e-15:fault='reservoir_empty'
+    if not self.manual and min(self.reservoirs[i]-q[i]*h for i in range(2))< -1e-15:fault='reservoir_empty'   # a method run cannot deliver its programme
     if dest is not None and self.collected[dest]+total*h>5e-6+1e-15:fault='collector_full'
     if fault:
      self.phase='failed';self.fault=fault;self.valves=[False]*2;active=False
@@ -525,7 +544,7 @@ class SyrrisAsiadiscoverySession:
 
     def _guard(self,capability_id,arguments):
         """An agent may not stop or change another agent's running method or manual run (direct call or module front alike).  The rear ON/OFF
-        switches (power.set) are hard switches (lead rule 2026-10-19): never refused, the system reacts as to a power loss."""
+        switches (power.set) are hard switches (rule 2026-10-19): never refused, the system reacts as to a power loss."""
         h=self._host; owner=h._owners.get(h.operation_id)
         if self._role=='agent' and h.phase=='running' and owner is not None and owner!=self._principal and capability_id in RUN_GUARDED: raise ActionRejected('ACCESS_DENIED')
 
@@ -570,7 +589,8 @@ def export_syrris_asiadiscovery_contract_metadata():
          'temperature.enable':('供电、不在PC方法运行；关闭时室温须在拟合温段内',['power.enabled','cycle.phase'],'powered and not method_run'),
          'pressure.enable':('供电、不在PC方法运行',['power.enabled','cycle.phase'],'powered and not method_run'),
          'pressure.tare':('供电、不在PC方法运行',['power.enabled','cycle.phase'],'powered and not method_run'),
-         'sensor.configure_error':('无（评测者设定，缺省0）',['truth.pressure_sensor_offset_pa'],'always')}
+         'sensor.configure_error':('无（评测者设定，缺省0）',['truth.pressure_sensor_offset_pa'],'always'),
+         'collector.move':('输送不在运行（Move to Vial，systems manual v1.2 p.67）；瓶位1–8',['cycle.phase'],'phase!=running')}
         if key in conditions:
             description,states,check=conditions[key]
             pre=[dict(description_zh=description,state_ids=states,enforced_by='runtime',check=check)]
@@ -591,6 +611,6 @@ def export_syrris_asiadiscovery_contract_metadata():
     for key in ['plant.configure','collector.unload']:
         caps[key]['state_effects'] += [dict(state_id=k,timing='immediate',description_zh='宿主装入/移除引起库存变化') for k in evolving if k.startswith('truth.') and k not in [e['state_id'] for e in caps[key]['state_effects']]]
     caps['temperature.set']['state_effects'].append(dict(state_id='temperature.indicated_k',timing='on_step',description_zh='一阶未标定设定响应，非真实热量账本'))
-    mechanism=dict(component_ids=['pump','injector','chip','climate','pressure','collector'],state_ids=evolving,meaning_zh='同纯载液两种被动示踪物的守恒有限体积网络，真实蒸气压仅限文献温段',implementation='lumped',equations=['Psat=1e5*10**(A-B/(T+C)); valid single NIST fit only','Ppump_i=BPR+Rcommon*(q0+q1)+Rbranch_i*qi <=2e6 Pa gauge','single_phase_guard: 101325+BPR > max(Psat(T),Psat(Ttarget))','two inlet CSTRs -> four equal chip CSTRs -> outlet CSTR; explicit conservative transfers','dMcell_i=Min-Mout; Mout=C_old*Q*dt; dt<=0.2*V/Q','sample loops ideal plug displacement; equal carrier refill, constant loop volume','initial=retained+collected+waste+removed for volume, constant-density mass and each tracer','tau_chip=Vchip/Qtotal; variance_chip=tau_chip**2/4; branch residence mixture plus outlet','T=Ttarget+(Told-Ttarget)*exp(-dt/tau_thermal), no calibrated energy model'],parameters={},source_ids=['manufacturer_primary','flow_templates','simulation_assumption'],limitations=['Host resistances/dead volumes/density/thermal tau explicit assumptions; no calibrated hydraulics or RTD.','Same pure carrier and passive dilute tracers; no true chemistry, product yield, mixing-solvent activity or multiphase simulation.','Pre-primed/pre-equilibrated liquid confirmed by host; no startup filling/purge or complete drainage.','8x5mL collector subset; instant virtual XY motion and static visible vial proxies.'])
+    mechanism=dict(component_ids=['pump','injector','chip','climate','pressure','collector'],state_ids=evolving,meaning_zh='同纯载液两种被动示踪物的守恒有限体积网络，真实蒸气压仅限文献温段',implementation='lumped',equations=['Psat=1e5*10**(A-B/(T+C)); the configured NIST fit where it covers T, else another NIST fit of the same carrier covering T (1.2.3); none: TEMPLATE_RANGE_UNAVAILABLE','Ppump_i=BPR+Rcommon*(q0+q1)+Rbranch_i*qi <=2e6 Pa gauge','single_phase_guard: 101325+BPR > max(Psat(T),Psat(Ttarget))','two inlet CSTRs -> four equal chip CSTRs -> outlet CSTR; explicit conservative transfers','dMcell_i=Min-Mout; Mout=C_old*Q*dt; dt<=0.2*V/Q','sample loops ideal plug displacement; equal carrier refill, constant loop volume','initial=retained+collected+waste+removed for volume, constant-density mass and each tracer','tau_chip=Vchip/Qtotal; variance_chip=tau_chip**2/4; branch residence mixture plus outlet','T=Ttarget+(Told-Ttarget)*exp(-dt/tau_thermal), no calibrated energy model'],parameters={},source_ids=['manufacturer_primary','flow_templates','simulation_assumption'],limitations=['Host resistances/dead volumes/density/thermal tau explicit assumptions; no calibrated hydraulics or RTD.','Same pure carrier and passive dilute tracers; no true chemistry, product yield, mixing-solvent activity or multiphase simulation.','Pre-primed/pre-equilibrated liquid confirmed by host; no startup filling/purge or complete drainage.','8x5mL collector subset; instant virtual XY motion and static visible vial proxies.'])
     _ann.annotate_export('syrris_asiadiscovery',caps,slots,{'flow_transport':mechanism},inputs={'plant.configure':(PLANT,EXAMPLE)})
     return dict(asset_type_id=ASSET_TYPE_ID,catalog_id=CATALOG_ID,capabilities=caps,state_slots=slots,mechanisms={'flow_transport':mechanism})

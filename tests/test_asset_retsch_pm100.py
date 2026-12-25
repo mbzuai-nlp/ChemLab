@@ -20,6 +20,11 @@ class Tests(unittest.TestCase):
  def test_clamp_balance(self):
   for field in ['clamped','balanced']:
    r=ready();setattr(r,field,False);self.rejected(r,'acquisition.start')
+ def test_lid_stop_and_loading_rule(self):
+  # the cover stops at 1.55 rad (about vertical: manual Fig. 7; D112 2026-11-14); the jar goes in only with the lid fully open
+  r=RetschPm100Runtime();r.invoke('plant.configure',**PLANT_EXAMPLE);r.invoke('method.configure',**METHOD_EXAMPLE);self.rejected(r,'lid.set',angle_rad=1.6);r.invoke('lid.set',angle_rad=1.31);r.step(4);self.rejected(r,'sample.configure',**example_sample())
+  r.invoke('lid.set',angle_rad=1.2);r.step(4);self.rejected(r,'sample.configure',**example_sample())
+  r.invoke('lid.set',angle_rad=1.55);r.step(1);self.assertAlmostEqual(r.lid,1.55);r.invoke('sample.configure',**example_sample());self.assertEqual(ASSET_VERSION,'1.2.6')
  def test_open_lid_interlock(self):
   r=ready();r.invoke('lid.set',angle_rad=1.55);self.rejected(r,'acquisition.start');r.step(1);self.assertAlmostEqual(r.lid,.4);r.invoke('lid.set',angle_rad=0.);self.rejected(r,'acquisition.start');r.step(1);r.invoke('acquisition.start');r.step(1);self.rejected(r,'lid.set',angle_rad=1.)
  def test_cancel_inertia(self):
@@ -75,4 +80,25 @@ class Tests(unittest.TestCase):
   after=r.debug_snapshot();before.pop('_requests');after.pop('_requests');self.assertEqual(before,after);self.assertEqual(a.poll(op)['status'],'running')
   self.assertEqual(inv(b,'power.set','boff',enabled=False)['status'],'succeeded')       # the main switch is a hard switch (1.2.1): a power loss,
   self.assertEqual((r.powered,r.interrupted),(False,True))                               # the grinding is interrupted (remaining time kept, H45)
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled);
+    switched off they are refused with PRECONDITION_FAILED and nothing changes."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.retsch_pm100 import RetschPm100Runtime as _Rt, ActionRejected as _Rej
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.retsch_pm100 import RetschPm100Runtime as _Rt, ActionRejected as _Rej
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch03/t1_thermal/retsch_pm100/asset.contract.json').read_text())
+        h = _Rt()
+        for cap in ['milling.set_speed']:
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+
+
 if __name__=='__main__':unittest.main()

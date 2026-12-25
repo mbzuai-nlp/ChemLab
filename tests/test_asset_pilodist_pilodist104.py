@@ -87,5 +87,38 @@ class FixRoundB(unittest.TestCase):
   for cap,arg in [('plant.configure',PLANT_EXAMPLE),('column.configure',COLUMN_EXAMPLE),('method.configure',METHOD_EXAMPLE)]:r.invoke(cap,**arg)
   before=r.debug_snapshot();x=r.session().invoke(instance_id='p',capability_id='fraction.select',arguments={'index':1},request_id='ev4')
   self.assertEqual(x['error']['code'],'PRECONDITION_FAILED');self.assertIn('no charge',x['error']['message']);self.assertEqual(before,r.debug_snapshot())
-  r=prepared();self.assertEqual(r.invoke('fraction.select',index=1),{'index':1});self.assertEqual(ASSET_VERSION,'1.0.1')
+  r=prepared();self.assertEqual(r.invoke('fraction.select',index=1),{'index':1});self.assertGreaterEqual(tuple(map(int,ASSET_VERSION.split('.'))),(1,0,1))   # 1.0.2: was == '1.0.1'
+class FixRound5World(unittest.TestCase):
+ """1.0.2: a trusted world host owns the matter; the runtime is controller and display (world_attach/update/status)."""
+ def attached(self,charged=True,vols=None,boiler=1e-3):
+  r=prepared();r.world_attach(instance_id='p',evidence='test',bath_tau_s=600.)
+  self.assertFalse(r.read('evaluator')['sample.configured']);self.assertEqual(r.inventory.size,0);self.assertEqual(r.plant['bath_tau_s'],600.)
+  r.world_update(instance_id='p',charged=charged,boiler_volume_m3=boiler,fraction_volumes_m3=vols or [0.]*6,boiler_temperature_k=300.,top_temperature_k=296.,boilup_mol_s=0.,boiler_mol=10.)
+  return r
+ def test_attach_and_pushed_observations(self):
+  r=self.attached();v=r.read('evaluator');self.assertTrue(v['sample.configured']);self.assertEqual(v['truth.boiler_mol'],10.);self.assertEqual(v['thermal.boiler_temperature_k'],300.)
+  r.world_update(instance_id='p',charged=True,boiler_volume_m3=1e-3,fraction_volumes_m3=[0.]*6,boiler_temperature_k=351.,top_temperature_k=350.,boilup_mol_s=.004)
+  r.invoke('acquisition.start');r.step(10.);m=r.invoke('distillation.measure')
+  self.assertEqual((m['boiler_temperature_k'],m['top_temperature_k'],m['boilup_mol_s']),(351.,350.,.004));self.assertEqual(r.fractions.size,0);self.assertTrue(r.history)
+  s=r.world_status(instance_id='p');self.assertTrue(s['running']);self.assertTrue(s['conditioned']);self.assertEqual(s['method']['pressure_pa'],METHOD_EXAMPLE['pressure_pa'])
+ def test_recipe_between_runs(self):
+  r=self.attached();m=dict(METHOD_EXAMPLE,duration_s=3600.,timeout_s=4000.,pressure_pa=20000.)
+  self.assertEqual(r.invoke('method.configure',**m),{'configured':True})
+  r.invoke('acquisition.start')
+  with self.assertRaises(ActionRejected):r.invoke('method.configure',**m)
+  r.step(30.);r.invoke('acquisition.stop');self.assertEqual(r.phase,'cancelled');self.assertGreater(r.elapsed_s,0)
+  r.invoke('method.configure',**dict(m,pressure_pa=10000.));self.assertEqual((r.phase,r.elapsed_s),('idle',0.));r.invoke('acquisition.start');r.step(20.);self.assertEqual(r.pressure,10000.)
+ def test_collector_and_end_from_world_volumes(self):
+  r=self.attached(vols=[1e-4,0.,0.,0.,0.,0.]);r.invoke('acquisition.start');r.step(15.);self.assertEqual(r.receiver,1)
+  r.world_update(instance_id='p',charged=True,boiler_volume_m3=1e-5,fraction_volumes_m3=[1e-4,2e-5,0.,0.,0.,0.],boiler_temperature_k=360.,top_temperature_k=355.,boilup_mol_s=.001)
+  r.step(1.);self.assertEqual(r.phase,'succeeded')
+  with self.assertRaises(ActionRejected) as e:r.invoke('fraction.select',index=0)
+  self.assertEqual(str(e.exception),'RECEIVER_FULL')
+ def test_world_refusals(self):
+  r=self.attached(charged=False);self.assertRaises(ActionRejected,r.invoke,'acquisition.start')
+  with self.assertRaises(ActionRejected):r.invoke('sample.configure',**example_sample())
+  self.assertRaises(ActionRejected,r.world_update,instance_id='p',charged=True,boiler_volume_m3=float('nan'),fraction_volumes_m3=[0.]*6,boiler_temperature_k=300.,top_temperature_k=300.,boilup_mol_s=0.)
+  self.assertRaises(ActionRejected,r.world_attach,instance_id='other')
+ def test_unattached_unchanged(self):
+  a=prepared();b=prepared();a.invoke('acquisition.start');b.invoke('acquisition.start');a.step(20.);b.step(20.);self.assertIsNone(a.world);np.testing.assert_allclose(a.inventory,b.inventory);self.assertGreater(a.fractions.sum()+a.inventory[1:].sum(),0)
 if __name__=='__main__':unittest.main()

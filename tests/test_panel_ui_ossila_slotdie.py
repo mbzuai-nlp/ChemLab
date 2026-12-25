@@ -369,7 +369,7 @@ class CallerRules(unittest.TestCase):
     """Keys pressed through a session act as that session's caller (1.3.0): a run, homing, jog or priming started with a key belongs to the caller, and
     another agent can stop or switch off the operation neither through the keys nor directly; the emergency stop works for everyone."""
     def test_hard_power_switch_is_never_refused(self):
-        """Lead rule 10-19 (1.3.1): the rear power switch is a physical action; another agent switching it off stops the run as a power loss, and
+        """rule 10-19 (1.3.1): the rear power switch is a physical action; another agent switching it off stops the run as a power loss, and
         power.set / power.toggle, which model that switch, follow it."""
         g = Rig()
         g.program((50, 10, 20, 0.0))
@@ -406,7 +406,7 @@ class CallerRules(unittest.TestCase):
         self.assertEqual(g.message(), 'Access denied')
         for cap, args in (('acquisition.stop', {}),
                           ('thermal.set_temperature', dict(temperature_k=313.15)), ('thermal.set_enabled', dict(enabled=True)),
-                          ('thermal.set_offset', dict(offset_k=3.0))):               # lead rule 10-19: nor change the hotplate under it
+                          ('thermal.set_offset', dict(offset_k=3.0))):               # rule 10-19: nor change the hotplate under it
             r = b.invoke(instance_id=INST, capability_id=cap, arguments=args, request_id='b-' + cap)
             self.assertEqual((r['status'], r['error']['code']), ('rejected', 'ACCESS_DENIED'), cap)
         after = g.h.debug_snapshot()
@@ -654,7 +654,7 @@ class PanelRules(unittest.TestCase):
         for k in rt.SIM_CAPS:
             self.assertEqual(c['capabilities'][k]['visibility'], 'evaluator')
         self.assertNotIn('理想显示偏置', c['capabilities']['thermal.set_offset']['function_zh'])
-        self.assertEqual(sorted(f['id'] for f in c['extensions']['chemistry_lab.fixes']), ['crash_warning_fault', 'hotplate_offset_controls',
+        self.assertEqual(sorted(f['id'] for f in c['extensions']['chemistry_lab.fixes']), ['crash_warning_fault', 'e2_switch_kind', 'fix_f6_setpoints_need_power', 'hotplate_offset_controls',
                                                                                              'older_operations_pollable', 'panel_caller_rules',
                                                                                              'sweep_hard_power_switch'])
         for cid in ('led_coating', 'led_heater', 'gauge_keys_left', 'gauge_keys_right'):

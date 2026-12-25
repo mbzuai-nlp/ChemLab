@@ -1,0 +1,63 @@
+The training ground of ChemLab: what in this folder was made by others, and its terms
+
+Our own programs and texts in this folder are licensed under the MIT licence (LICENSE), like all code of ours in ChemLab.
+Copyright (c) 2026 Zirui Song, Jiadong Zhang, Jiahao Zhang, Xiaosong Ma, Xiaojun Chang, Xiuying Chen
+The labs (lab/, on Hugging Face) are licensed under Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0), our programs in them under MIT;
+lab/LICENSE, lab/NOTICE and lab/licenses/ hold their terms and the licence texts of the parts made by others, CREDITS names their makers.
+
+What others made keeps its own licence.  Ours does not cover it and takes nothing away from it.
+
+
+1. Copies of others' work, not changed by us
+
+- third_party/x-as-policies: X-Harness, https://github.com/google-research/x-as-policies, Apache-2.0, copyright 2026 Google LLC.  Its LICENSE and
+  THIRD_PARTY_NOTICES.md lie with it; its documents and pictures (docs, assets) are licensed CC BY 4.0, as its README says.
+- rua/bodies/_vendor/unitree_ros: https://github.com/unitreerobotics/unitree_ros, BSD-3-Clause, copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY
+  CO.,LTD. ("Unitree Robotics").  The robot descriptions and meshes of the G1-D, the Dex3-1 hand and the H2 Plus (LICENSE there).
+- rua/bodies/_vendor/unitree_sim_isaaclab: https://github.com/unitreerobotics/unitree_sim_isaaclab, Apache-2.0, copyright 2025 HangZhou YuShu
+  TECHNOLOGY CO.,LTD. ("Unitree Robotics").  Five of its files, for reference (LICENSE there).
+Which commit and which files: rua/bodies/_vendor/SOURCE.txt.
+
+
+2. Files of ours that hold code or numbers taken from others under the Apache License 2.0
+
+The parts named here stay under the Apache License 2.0 (text: licenses/Apache-2.0.txt).  ALL OF THEM WERE CHANGED BY US.  The rest of each file is
+ours (MIT).
+
+From veRL, https://github.com/volcengine/verl, copyright 2024 Bytedance Ltd. and/or its affiliates, copyright 2022 The HuggingFace Team:
+- rua/rl_lab/train_ppo.py: clipped_loss(), the policy loss, after verl/trainer/ppo/core_algos.py; without its dual clip.
+
+From Hugging Face transformers, https://github.com/huggingface/transformers, copyright 2025 The Qwen Team and The HuggingFace Inc. team:
+- rua/rl_lab/tree_lm.py: the formulas of the layers, after models/qwen3_5/modeling_qwen3_5.py; rewritten for a tree of texts.
+
+From SGLang, https://github.com/sgl-project/sglang, copyright 2023-2024 SGLang Team:
+- rua/rl_lab/sglang_plugin/rua_sglang_lora.py: a GPU kernel after sglang/kernels/ops/gemm/chunked_sgmv_shrink.py; the work is divided in another way.
+  (rua_sglang_speed.py beside it is ours; it uses the hooks SGLang has for plug-ins.)
+
+From unitree_sim_isaaclab, copyright 2025 Unitree Robotics Co., Ltd.:
+- rua/bodies/unitree_g1d_dex3/session.py: _carry_write() and _slew(), the carried base, after action_provider/action_provider_g1d_dds.py and
+  base_response.py; written for one robot, with our own bounds.
+- rua/bodies/unitree_g1d_dex3/sim/cfg.py and spec.py: drive gains, speed and acceleration limits, after robots/unitree_g1d.py and robots/sysid/g1d.py.
+- rua/bodies/unitree_g1d_dex3/cameras.json and rua/bodies/unitree_h2plus/cameras.json: the places of the cameras, after its calibration files.
+
+From X-Harness, copyright 2026 Google LLC:
+- rua/vlm/local_openai.py and rua/vlm/claude_code.py: the sending of a request, the cache and the repeating, after x_harness/harness/vlm.py.
+- rua/perception/detector.py, truth.py and holders.py, with their tests test_perception.py and test_truth_tools.py: detection replies and points from a
+  depth picture, after x_harness/tools/vision.py, tools/perception.py and benchmarks/base.py.
+- rua/isaac/observe.py: mat_quat(), after benchmarks/robocasa/primitives.py; rua/host2/session.py: _rotvec(), after benchmarks/libero/primitives.py;
+  rua/host2/hand_words.py: two small matrix functions, after tools/geometry/micro_search.py.
+The other files of ours that work with X-Harness call it from third_party/x-as-policies and hold none of its code.
+
+
+3. BSD-3-Clause
+
+- rua/bodies/unitree_g1d_dex3/model and rua/bodies/unitree_h2plus/model: made by us from Unitree's robot descriptions (section 1, unitree_ros).
+- rua/host2, rua/isaac: ours; they work on Matterix, the lab framework on Isaac Lab, whose copy is part of lab/.  Some drive values of the robots'
+  hands and arms are Isaac Lab's (https://github.com/isaac-sim/IsaacLab); rua/bodies/_twohand/forcehold.py calls its operational-space controller.
+  Text for both: licenses/BSD-3-Clause_Matterix_and_Isaac_Lab.txt
+
+
+Not part of this folder; you install or fetch them yourself, under their own terms: NVIDIA Isaac Sim and Omniverse (NVIDIA's licence: the start
+scripts ask for your consent), Isaac Lab, PyTorch, SGLang, transformers, and the weights of any model.
+
+Product names are the names of their makers, who have not made, checked or approved this work.

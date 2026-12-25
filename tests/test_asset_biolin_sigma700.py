@@ -128,4 +128,38 @@ class FixRoundB(unittest.TestCase):
   self.assertIn('FORCE_NOT_SETTLED',[e['code'] for e in rt.export_biolin_sigma700_contract_metadata()['capabilities']['balance.tare']['errors']])
  def test_plate_tension_after_a_settled_tare(self):
   h=ex.build();ex.call(h,'acquisition.start');h.step(30);r=ex.call(h,'acquisition.result');self.assertAlmostEqual(r['tension_n_m'],.022454,delta=3e-6)
+class FixRoundE(unittest.TestCase):
+ """chemlab fix (2026-10-26): set points are refused while the instrument is switched off (NOT_READY with a message, state
+ unchanged); the same set points are taken once it is on."""
+ def test_set_points_need_power(self):
+  h=rt.BiolinSigma700Runtime();h.invoke('plant.configure',**dict(rt.PLANT_EXAMPLE))
+  s=h.session('agent');n=[0]
+  def inv(cap,args):
+   n[0]+=1;return s.invoke(instance_id=h.instance_id,capability_id=cap,arguments=args,request_id='e3_%d'%n[0])
+  meta=rt.export_biolin_sigma700_contract_metadata()['capabilities']
+  caps=['thermal.set_temperature', 'stirrer.set_speed']
+  for cap in caps:
+   ex=meta[cap]['example_arguments'];args=copy.deepcopy(ex[0] if isinstance(ex,list) else ex)
+   before=copy.deepcopy(h.__dict__);r=inv(cap,args)
+   self.assertEqual((r['status'],r['error']['code']),('rejected','NOT_READY'),cap);self.assertIn('switched off',r['error']['message'])
+   self.assertEqual({k:v for k,v in before.items() if k not in ('_requests','_owners')},{k:v for k,v in h.__dict__.items() if k not in ('_requests','_owners')})
+  h.invoke('power.set',enabled=True)
+  for cap in caps:
+   ex=meta[cap]['example_arguments'];args=copy.deepcopy(ex[0] if isinstance(ex,list) else ex)
+   self.assertEqual(inv(cap,args)['status'],'succeeded',cap)
+class Round5WorldSample(unittest.TestCase):
+ """1.0.3: host_load_world_sample - gamma(T) of the host's model, its true density in the buoyancy and the ledger."""
+ def test_world_liquid_tension_density_and_ledger(self):
+  h=rt.BiolinSigma700Runtime();h.invoke('plant.configure',**dict(rt.PLANT_EXAMPLE));h.invoke('door.set',angle_rad=2.35)
+  model=dict(a_n_m=.07275,b_n_m_k=.0001,temperature_min_k=273.15,temperature_max_k=323.15)       # a water-like line (test values)
+  h.host_load_world_sample(3e-5,298.15,997.,4180.,model,label='w',evidence='test')
+  self.assertAlmostEqual(h.gamma,.07275-.0025,12)
+  h.invoke('door.set',angle_rad=0.);h.invoke('method.configure',**dict(rt.METHOD_EXAMPLE,analysis_density_difference_kg_m3=997.-rt.PLANT_EXAMPLE['upper_density_kg_m3']))
+  h.invoke('power.set',enabled=True);h.invoke('thermal.set_temperature',temperature_k=298.15);h.step(2.);h.invoke('balance.tare')
+  h.invoke('acquisition.start');h.step(30);r=h.invoke('acquisition.result')
+  self.assertEqual(r['phase'],'succeeded');self.assertAlmostEqual(r['tension_n_m'],.07025,delta=5e-6);self.assertIn('world',r['template_source'])
+  with self.assertRaisesRegex(rt.ActionRejected,'UNSUPPORTED'):h.invoke('dose.start',volume_m3=1e-6,flow_m3_s=1e-7)
+  led=h.invoke('ledger.read');self.assertLess(abs(led['mass_error_kg']),1e-12)
+  h.invoke('door.set',angle_rad=2.35);h.invoke('sample.remove');led=h.invoke('ledger.read');self.assertAlmostEqual(led['waste_kg'],3e-5*997.,12);self.assertIsNone(h.world)
+  with self.assertRaisesRegex(rt.ActionRejected,'TEMPERATURE_RANGE'):h.host_load_world_sample(3e-5,330.,997.,4180.,model)
 if __name__=='__main__':unittest.main()

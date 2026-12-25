@@ -1,0 +1,17 @@
+# Single-step evaluation on the Isaac host (B1 rua/isaac/host.py, started ONLY through rua/isaac_guard.sh start RUN_DIR PORT).
+# With truth perception + placeholder frames these are PLUMBING numbers; RUA results need perception detector + real pictures.
+kind: step_eval
+backend: isaac
+host: {url: "http://127.0.0.1:18970", guard: rua/isaac_guard.sh}
+model: {name: claude-opus-5-5, effort: medium}
+perception: truth
+frames: placeholder
+exec_mode: offline
+rescue: {enabled: false, mode: full_watchdog, max_turns: 6}
+split: test                        # the 10 acceptance tasks (rua/splits.py); frozen programs only, no diagnostics
+classes: [pick, place, press, door]
+step_index: rua/isaac/data/step_tasks.jsonl   # step tasks = index lines with split == test and verb_class in classes
+max_per_class: null
+programs_dir: rua/results/1205_1525/programs
+use_frozen: true
+rows: rua/results/1205_1525/steps.jsonl

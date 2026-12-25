@@ -123,5 +123,117 @@ class TestMq20(unittest.TestCase):
  def test_schema_layers_unsupported(self):
   m=export_bruker_minispecmq20_contract_metadata()
   for k in UNSUPPORTED:self.assertTrue(all(v=='absent' for v in m['capabilities'][k]['implementation'].values()))
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled);
+    switched off they are refused with PRECONDITION_FAILED and nothing changes."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.bruker_minispecmq20 import BrukerMinispecMq20Runtime as _Rt, ActionRejected as _Rej
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.bruker_minispecmq20 import BrukerMinispecMq20Runtime as _Rt, ActionRejected as _Rej
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch04/t3_analytical/bruker_minispecmq20/asset.contract.json').read_text())
+        h = _Rt()
+        for cap in ['thermal.set_temperature']:
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+
+
+class WorldPoolsR5(unittest.TestCase):
+    """Material world (2026-10-28): a tube from the chemlab material world as proton pools (register_world_sample, 1.0.2): oil and
+    water relax with their own T1/T2 (spectral_library/td_nmr_relaxation.json), the signal scales with the protons, the tube enters
+    unpolarised (user manual E1400011 ch.10, Fig. 10.1) and relaxation.fit components=2 separates the two T2."""
+    LIB = json.loads((__import__('pathlib').Path(__file__).resolve().parents[1] / 'assets/reactions/spectral_library/td_nmr_relaxation.json').read_text())['records']
+
+    def pools(self, oil_kg, water_kg):
+        out = []
+        for sid, kg in (('olive_oil', oil_kg), ('water', water_kg)):
+            if kg > 0:
+                r = self.LIB[sid]
+                out.append({'label': sid, 'protons_mol': kg * r['h_mass_fraction'] / 1.008e-3, 'r1_s_inv': r['r1_s_inv'], 'r2_s_inv': r['r2_s_inv']})
+        return out
+
+    def host(self, **plant):
+        h = BrukerMinispecMq20Runtime(); h.invoke('plant.configure', **dict(FAST_PLANT, **plant)); h.invoke('power.set', enabled=True)
+        return h
+
+    def cpmg(self, h, sid, recycle=25., points=1500, wait=0.):
+        h.invoke('lid.set', opened=True)
+        if h.active:
+            h.invoke('sample.unload', recipient_id='rack')
+        h.invoke('sample.load', sample_id=sid); h.invoke('lid.set', opened=False)
+        if wait:
+            h.step(wait)
+        h.invoke('method.configure', **dict(METHOD_EXAMPLE, sequence='cpmg', recycle_s=recycle, echo_spacing_s=.002, points=points, averages=1))
+        h.invoke('acquisition.start')
+        while h.phase == 'running':
+            h.step(5.)
+        self.assertEqual(h.phase, 'succeeded', h.warning)
+        return h
+
+    def test_two_pools_separate_and_calibrate(self):
+        h = self.host()
+        for sid, o, w in (('mix', 3e-4, 5e-4), ('oil', 4e-4, 0.), ('water', 0., 5e-4)):
+            h.register_world_sample(sid, self.pools(o, w), o / 911.4 + w / 997., .01)
+        fits = {}
+        for sid in ('oil', 'water', 'mix'):
+            self.cpmg(h, sid)
+            fits[sid] = h.invoke('relaxation.fit', components=2 if sid == 'mix' else 1)
+        self.assertEqual(len(fits['oil']['components']), 1)
+        c = fits['mix']['components']
+        self.assertEqual(len(c), 2)
+        self.assertAlmostEqual(c[0]['time_s'], fits['oil']['time_s'], delta=.01 * fits['oil']['time_s'])     # oil T2 (37 C: 141.9 ms)
+        self.assertAlmostEqual(fits['oil']['time_s'], 1 / 7.047, delta=.003)
+        self.assertGreater(c[1]['time_s'], 4.)                                                             # water T2 = T1 (37 C: 4.49 s)
+        mo = c[0]['amplitude'] / (fits['oil']['amplitude'] / 4e-4); mw = c[1]['amplitude'] / (fits['water']['amplitude'] / 5e-4)
+        self.assertAlmostEqual(mo / (mo + mw), 3 / 8, delta=.003)
+        raw = c[0]['amplitude'] / (c[0]['amplitude'] + c[1]['amplitude'])
+        self.assertGreater(raw - 3 / 8, .008)                     # oil carries more protons per gram than water (0.1184 vs 0.1119 kg H/kg)
+
+    def test_world_tube_enters_unpolarised(self):
+        h = self.host()
+        h.register_world_sample('w', self.pools(0., 5e-4), 5e-7, .01)
+        early = self.cpmg(h, 'w', recycle=.5, points=50).points[0]['signal']
+        late = self.cpmg(h, 'w', recycle=25., points=50).points[0]['signal']
+        self.assertLess(early, .2 * late)                          # 0.5 s of a 4.5 s T1: about 11 % polarised
+
+    def test_temperature_outside_the_tables_refused(self):
+        h = self.host()
+        h.register_world_sample('o', self.pools(4e-4, 0.), 4.4e-7, .01)
+        h.invoke('lid.set', opened=True); h.invoke('sample.load', sample_id='o'); h.invoke('lid.set', opened=False)
+        h.invoke('method.configure', **dict(METHOD_EXAMPLE, sequence='cpmg', echo_spacing_s=.002, points=10))
+        h.invoke('thermal.set_temperature', temperature_k=318.15)  # 45 C: the oil data stop at 38 C
+        h.step(60.)
+        with self.assertRaises(ActionRejected) as e:
+            h.invoke('acquisition.start')
+        self.assertEqual(str(e.exception), 'TEMPLATE_TEMPERATURE_MISMATCH')
+
+    def test_fit_default_unchanged_and_schema(self):
+        h = ready(); run(h)
+        f = h.invoke('relaxation.fit')
+        self.assertEqual(f['components'], [dict(time_s=f['time_s'], rate_s_inv=f['rate_s_inv'], amplitude=f['amplitude'])])
+        s = export_bruker_minispecmq20_contract_metadata()['capabilities']['relaxation.fit']['input_schema']
+        self.assertEqual(s['required'], []); self.assertIn('components', s['properties'])
+        with self.assertRaises(ActionRejected):
+            h.invoke('relaxation.fit', components=3)
+
+    def test_bad_pools_refused(self):
+        h = self.host()
+        p = self.pools(4e-4, 0.)
+        with self.assertRaises(ActionRejected):
+            h.register_world_sample('x', [dict(p[0], r2_s_inv=[[300., 1.]], r1_s_inv=[[300., 5.]])], 4e-7, .01)   # 2 R2 < R1
+        with self.assertRaises(ActionRejected):
+            h.register_world_sample('y', p, 4e-7, .012)                                                              # tube above 10 mm
+        self.assertEqual(h.samples, {})
+
+    def test_version(self):
+        self.assertEqual(ASSET_VERSION, '1.0.2')
+
+
 if __name__=='__main__':unittest.main()
 

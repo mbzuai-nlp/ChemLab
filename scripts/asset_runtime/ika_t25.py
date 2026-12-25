@@ -4,7 +4,7 @@ import copy,importlib.util,json,math
 from pathlib import Path
 from asset_runtime.mt_hx204 import ActionRejected,number,obj,BOOL,TEXT
 from asset_runtime.pccell_ed64002 import validate
-ROOT=Path(__file__).resolve().parents[2];SLUG='ika_t25';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-043';PROTOCOL_VERSION='1.0.0';TEMPLATE_REL='assets/reactions/ika_t25_dispersion_library/templates.json'
+ROOT=Path(__file__).resolve().parents[2];SLUG='ika_t25';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-043';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.2';TEMPLATE_REL='assets/reactions/ika_t25_dispersion_library/templates.json'
 MIN_SPEED=3000*math.tau/60;MAX_SPEED=25000*math.tau/60;ROTOR_D=.0127;GAP=.0003;VESSEL_R=.06;AREA=math.pi*VESSEL_R**2;BASE_VOLUME=.001;BASE_IMMERSION=.06;DRIVE_Z=.02+BASE_VOLUME/AREA-BASE_IMMERSION+.194
 PHASE=dict(type='string',enum=['idle','running','succeeded','cancelled','failed'])
 def array(s,n=None):return dict(type='array',items=s,minItems=n or 0,**({'maxItems':n} if n else {}))
@@ -53,6 +53,7 @@ SLOTS={k.lower():v for k,v in SLOTS.items()};SLOT_ZH={k.lower():v for k,v in SLO
 class IkaT25Runtime:
  def __init__(self,instance_id='t25_01'):
   self.instance_id=instance_id;self.plant=self.method=self.sample=None;self.templates={r['substance_id']:r for r in json.loads((ROOT/TEMPLATE_REL).read_text())['templates']};self.powered=self.mounted=self.motor=False;self.phase=self.mode='idle';self.time_s=self.elapsed_s=self.angle=self.speed=self.lift=self.lift_target=0.;self.immersion_target=BASE_IMMERSION;self.mass=[0.,0.];self.initial=[0.,0.];self.collected=[0.,0.];self.temperature=298.15;self.size=0.;self.capacity=0.;self.bounds=None;self.heat=self.loss=self.storage=self.energy=0.;self.observation=None;self.revision=0;self.operation_id='';self._operation_count=0;self._principals={'__public_agent__':'agent'};self._requests={};self._owners={}
+  self.area=AREA  # 1.0.2: inside cross-section of the vessel under the tool (host_load_sample gives the real vessel's; default the 120 mm teaching vessel)
  def register_principal(self,principal_id,visibility):
   if visibility not in ['agent','debug','evaluator'] or not isinstance(principal_id,str) or not principal_id:raise ActionRejected('INVALID_ARGUMENT')
   if principal_id in self._principals:raise ActionRejected('REQUEST_CONFLICT')
@@ -62,7 +63,7 @@ class IkaT25Runtime:
   return IkaT25Session(self,principal_id)
  def describe(self):return self.session().describe(instance_id=self.instance_id)
  def volume(self):return self.mass[0]/self.sample['carrier_density_kg_m3']+self.mass[1]/self.sample['dispersed_density_kg_m3'] if self.sample else 0.
- def immersion(self):return self.volume()/AREA-(DRIVE_Z+self.lift-.194-.02) if self.sample else 0.
+ def immersion(self):return self.volume()/self.area-(DRIVE_Z+self.lift-.194-.02) if self.sample else 0.
  def indicated(self):return min(25000.,math.floor(self.speed*60/math.tau/200+.5)*200)*math.tau/60 if self.motor else 0.
  def load(self,w):
   if not self.sample or not self.plant:return 0.,0.,0.
@@ -75,10 +76,10 @@ class IkaT25Runtime:
  def _values(self):return {k.lower():v for k,v in self._raw_values().items()}
  def read(self,visibility='agent'):return copy.deepcopy({k:v for k,v in self._values().items() if SLOTS[k][3]=='agent' or visibility in ['debug','evaluator']})
  def debug_snapshot(self):return copy.deepcopy({k:v for k,v in self.__dict__.items() if k!='templates'})
- def _can_start(self):return all([self.plant,self.method,self.sample,self.powered,self.mounted]) and self.phase=='idle' and abs(self.lift-self.lift_target)<1e-10 and .055-1e-10<=self.immersion()<=.165 and DRIVE_Z+self.lift-.194-.02>=.01-1e-10
+ def _can_start(self):return all([self.plant,self.method,self.sample,self.powered,self.mounted]) and self.phase in ('idle','succeeded','cancelled') and self.speed<=1e-12 and abs(self.lift-self.lift_target)<1e-10 and .055-1e-10<=self.immersion()<=.165 and DRIVE_Z+self.lift-.194-.02>=.01-1e-10
  def _start(self):
   if not self._can_start():raise ActionRejected('PRECONDITION_FAILED')
-  self._operation_count+=1;self.operation_id=self.instance_id+':'+str(self._operation_count);self.phase='running';self.mode='dispersing';self.motor=True
+  self._operation_count+=1;self.operation_id=self.instance_id+':'+str(self._operation_count);self.phase='running';self.mode='dispersing';self.motor=True;self.elapsed_s=0.  # 1.0.2: every start is a new cycle (the drive can be switched on again)
  def invoke(self,capability,**a):
   if capability not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
   validate(CAPS[capability][0],a)
@@ -94,9 +95,9 @@ class IkaT25Runtime:
    if a['carrier_id'] not in self.templates:raise ActionRejected('UNKNOWN_REFERENCE')
    r=self.templates[a['carrier_id']];bounds=r['allowed_approximation_interval_K'];volume=a['carrier_mass_kg']/a['carrier_density_kg_m3']+a['dispersed_mass_kg']/a['dispersed_density_kg_m3']
    if not r['runtime_eligible'] or not bounds or not bounds[0]<=a['temperature_K']<=bounds[1] or not bounds[0]<=self.plant['ambient_K']<=bounds[1]:raise ActionRejected('REFERENCE_RANGE')
-   if not 1e-5<=volume<=.0015 or volume/AREA-self.immersion_target<.01:raise ActionRejected('CAPACITY_LIMIT')
+   if not 1e-5<=volume<=.0015 or volume/self.area-self.immersion_target<.01:raise ActionRejected('CAPACITY_LIMIT')
    if a['initial_size_m']<self.plant['minimum_size_m']:raise ActionRejected('INVALID_ARGUMENT')
-   self.sample=copy.deepcopy(a);self.mass=[a['carrier_mass_kg'],a['dispersed_mass_kg']];self.initial=self.mass.copy();self.bounds=bounds.copy();self.temperature=a['temperature_K'];self.size=a['initial_size_m'];self.capacity=self.mass[0]*r['value']+self.mass[1]*a['dispersed_cp_J_kg_K']+self.plant['vessel_heat_capacity_J_K'];self.lift_target=(volume-BASE_VOLUME)/AREA;out=dict(configured=True,attachment_event='host_finite_loading_not_robot')
+   self.sample=copy.deepcopy(a);self.mass=[a['carrier_mass_kg'],a['dispersed_mass_kg']];self.initial=self.mass.copy();self.bounds=bounds.copy();self.temperature=a['temperature_K'];self.size=a['initial_size_m'];self.capacity=self.mass[0]*r['value']+self.mass[1]*a['dispersed_cp_J_kg_K']+self.plant['vessel_heat_capacity_J_K'];self.lift_target=volume/self.area-BASE_VOLUME/AREA+BASE_IMMERSION-self.immersion_target;out=dict(configured=True,attachment_event='host_finite_loading_not_robot')
   elif capability=='mount.configure':self.mounted=a['head_locked'] and a['vessel_clamped'];out=dict(ready=self.mounted)
   elif capability=='power.set':
    self.powered=a['enabled']
@@ -109,8 +110,8 @@ class IkaT25Runtime:
    self.method['speed_rad_s']=a['speed_rad_s'];out=a
   elif capability=='mount.set_immersion':
    if not self.sample or self.phase!='idle':raise ActionRejected('PRECONDITION_FAILED')
-   if self.volume()/AREA-a['immersion_m']<.01:raise ActionRejected('PRECONDITION_FAILED')
-   self.immersion_target=a['immersion_m'];self.lift_target=(self.volume()-BASE_VOLUME)/AREA+BASE_IMMERSION-self.immersion_target;out=a
+   if self.volume()/self.area-a['immersion_m']<.01:raise ActionRejected('PRECONDITION_FAILED')
+   self.immersion_target=a['immersion_m'];self.lift_target=self.volume()/self.area-BASE_VOLUME/AREA+BASE_IMMERSION-self.immersion_target;out=a
   elif capability=='acquisition.start':self._start();out=dict(phase=self.phase,operation_id=self.operation_id)
   elif capability=='acquisition.stop':
    if self.phase!='running':raise ActionRejected('PRECONDITION_FAILED')
@@ -133,6 +134,39 @@ class IkaT25Runtime:
    if a['substance_id'] not in self.templates:raise ActionRejected('UNKNOWN_REFERENCE')
    r=self.templates[a['substance_id']];return dict(cp_J_kg_K=r['value'],temperature_K=r['conditions']['temperature_K'],runtime_eligible=r['runtime_eligible'],source=r['source'],evidence=r['evidence'],template_source=TEMPLATE_REL)
   self.revision+=1;return copy.deepcopy(out)
+ # ---- trusted host (1.0.2, chemlab world bridge): the vessel the robot clamps under the tool
+ _HOST_KEYS=('sample','mass','initial','collected','bounds','temperature','size','capacity','lift_target','immersion_target','area','plant','phase','mode','revision')
+ def host_load_sample(self,*,sample,vessel_radius_m=None,ambient_K=None,vessel_heat_capacity_J_K=None,evidence=''):
+  """The vessel standing under the tool holds this sample now: it replaces the set-up or an earlier sample (a vessel set in or refilled by the
+  host's robot).  Not while the rotor turns (BUSY).  vessel_radius_m: the vessel's inside radius - the liquid height, the immersion and the 10 mm
+  bottom clearance follow it (default the 120 mm teaching vessel); ambient_K and vessel_heat_capacity_J_K: the room the vessel cools to and the
+  vessel's own heat capacity (host knowledge, as in plant.configure).  The sample is checked as by sample.configure; a refusal keeps the old one.
+  The drive then moves the tool over the next steps (lift) to the default 60 mm immersion or, in a shallower liquid, to 10 mm above the bottom
+  (at least the 55 mm minimum)."""
+  if self.speed>1e-10 or self.phase=='running':raise ActionRejected('BUSY')
+  if not self.plant:raise ActionRejected('PRECONDITION_FAILED')
+  num=lambda v,lo,hi:v is None or (not isinstance(v,bool) and isinstance(v,(int,float)) and math.isfinite(v) and lo<=v<=hi)
+  if not isinstance(sample,dict) or not num(vessel_radius_m,.005,.1) or not num(ambient_K,278.15,313.15) or not num(vessel_heat_capacity_J_K,0.,5000.):raise ActionRejected('INVALID_ARGUMENT')
+  saved={k:copy.deepcopy(getattr(self,k)) for k in self._HOST_KEYS}
+  try:
+   self.sample=None;self.area=math.pi*vessel_radius_m**2 if vessel_radius_m else AREA;self.plant=copy.deepcopy(self.plant)
+   v=sample.get('carrier_mass_kg',0)/max(sample.get('carrier_density_kg_m3',1000),1e-9)+sample.get('dispersed_mass_kg',0)/max(sample.get('dispersed_density_kg_m3',1000),1e-9)
+   self.immersion_target=max(.055,min(BASE_IMMERSION,v/self.area-.01)) if v/self.area-.01>=.055 else BASE_IMMERSION   # shallow liquid: the tool 10 mm above the bottom (>= 55 mm in)
+   if ambient_K is not None:self.plant['ambient_K']=float(ambient_K)
+   if vessel_heat_capacity_J_K is not None:self.plant['vessel_heat_capacity_J_K']=float(vessel_heat_capacity_J_K)
+   self.invoke('sample.configure',**sample)
+  except Exception:
+   for k,v in saved.items():setattr(self,k,v)
+   raise
+  self.collected=[0.,0.]
+  if self.phase=='failed':self.phase='idle';self.mode='idle'   # a model-boundary stop belonged to the old sample
+  return dict(configured=True,liquid_height_m=self.volume()/self.area,evidence=evidence)
+ def host_unload_sample(self):
+  """The host's robot took the vessel away: no sample under the tool (not while the rotor turns)."""
+  if self.speed>1e-10 or self.phase=='running':raise ActionRejected('BUSY')
+  self.sample=None;self.mass=[0.,0.];self.initial=[0.,0.];self.collected=[0.,0.];self.bounds=None;self.capacity=0.;self.size=0.;self.area=AREA;self.lift_target=0.;self.immersion_target=BASE_IMMERSION
+  if self.phase=='failed':self.phase='idle';self.mode='idle'
+  self.revision+=1;return dict(unloaded=True)
  def step(self,dt_s):
   if isinstance(dt_s,bool) or not isinstance(dt_s,(int,float)) or not math.isfinite(dt_s) or not 0<=dt_s<=3600:raise ActionRejected('INVALID_ARGUMENT')
   left=float(dt_s)
@@ -176,7 +210,7 @@ class IkaT25Session:
         if instance_id is not None: self._target(instance_id)
         if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID: raise ActionRejected('UNKNOWN_INSTANCE')
         meta=export_ika_t25_contract_metadata()
-        return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',
+        return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,
           capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},
           state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
 

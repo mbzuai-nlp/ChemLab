@@ -1,0 +1,34 @@
+{
+ "about": "Cameras of this body for the picture program (rua/host2/vision). Mount = pose of the camera in its link's frame (x forward, y left, z up), xyz in m, rpy in rad.",
+ "sources": {
+  "head": "the vendor model's own camera frame Body_Depth_Camera_Link (g1_d_with_dex3_1.urdf, joint Body_Depth_Camera_Joint: 47.6 deg down); no extra mount",
+  "wrists": "OUR CHOICE: the vendor model has no wrist camera frame; placed 7 cm off the last arm link, looking along the hand",
+  "field of view and picture size": "OUR CHOICE for this pilot (90 deg horizontal, 640x480); not taken from a product data sheet"
+ },
+ "cameras": [
+  {"name": "head", "link": "Body_Depth_Camera_Link", "xyz": [0, 0, 0], "rpy": [0, 0, 0], "hfov_deg": 90, "w": 640, "h": 480},
+  {"name": "left wrist", "link": "left_wrist_yaw_link", "xyz": [0, 0, 0.07], "rpy": [0, 0, 0], "hfov_deg": 90, "w": 640, "h": 480},
+  {"name": "right wrist", "link": "right_wrist_yaw_link", "xyz": [0, 0, 0.07], "rpy": [0, 0, 0], "hfov_deg": 90, "w": 640, "h": 480}
+ ],
+ "about real": "used with RUA_CLOSE_VIEW=1 (rua/host2/vision/zoom.py): the add-on kit Unitree lists for the G1 (a lab buys and mounts it; a G1-D does not come with it: see \"own\"), for cut-outs at their own number of pixels.",
+ "sources real": {
+  "head": "Unitree xr_teleoperate Device.md 5.1: built-in RealSense D435i; colour 1920 x 1080, 69.4 x 42.5 deg (RealSense D400 series datasheet); frame Body_Depth_Camera_Link as above",
+  "wrists": "Unitree xr_teleoperate Device.md 5.2.3: RealSense D405 in the 'Wrist Camera Dex3-1 Bracket' (hardware/*.STEP, commit 7cd188c); colour 1280 x 720, 87 x 58 deg. Read from the STEP file: lens 9 cm off the wrist's axis, axis turned 25 deg toward the hand and 20 deg sideways. OUR CHOICE: the ring's angle round the wrist (30 deg from the thumb side toward the palm: shows the finger ends best of 24 tried) and 3 cm ahead of the wrist link; the bracket itself is not a body in the simulation"
+ },
+ "real": [
+  {"name": "head", "link": "Body_Depth_Camera_Link", "xyz": [0, 0, 0], "rpy": [0, 0, 0], "hfov_deg": 69.4, "w": 1920, "h": 1080},
+  {"name": "left wrist", "link": "left_wrist_yaw_link", "xyz": [0.03, -0.045, 0.0779], "rpy": [0.5829, 0.548, -0.067], "hfov_deg": 87, "w": 1280, "h": 720},
+  {"name": "right wrist", "link": "right_wrist_yaw_link", "xyz": [0.03, 0.045, 0.0779], "rpy": [-0.5829, 0.548, 0.067], "hfov_deg": 87, "w": 1280, "h": 720}
+ ],
+ "about own": "RUA_ROBOT_CAMERAS=own (default kit = \"real\"): the cameras a G1-D comes with.",
+ "sources own": {
+  "all": "Unitree's calibration of a real G1-D: github.com/unitreerobotics/unitree_sim_isaaclab calib/uniclib_calibration_g1_d.json (2026-11-21, commit e805fe1): handeye.head (left eye, in head_link; here in torso_link through the URDF's fixed head_joint), handeye.left_arm / right_arm (wrist_yaw_link); fields of view from the calibrated lens, 640 x 480 is the size they calibrated at (the sensor may give more: not published there)",
+  "hands": "measured on a G1-D with these Dex3-1 hands (the maker's g1d_camera_configs.py says so of the same numbers). The wrist cameras sit at the root of the palm and look along the fingers: a closed hand fills their picture",
+  "not modelled": "the lens distortion (wrists: k1 -0.4), the second eye"
+ },
+ "own": [
+  {"name": "head", "link": "torso_link", "xyz": [0.0672, 0.031, 0.4225], "rpy": [0.0057, 0.847, -0.0079], "hfov_deg": 99.0, "w": 640, "h": 480},
+  {"name": "left wrist", "link": "left_wrist_yaw_link", "xyz": [0.0474, -0.0305, 0.0022], "rpy": [-1.5701, 0.0023, -0.0503], "hfov_deg": 90.2, "w": 640, "h": 480},
+  {"name": "right wrist", "link": "right_wrist_yaw_link", "xyz": [0.052, 0.0248, -0.0019], "rpy": [1.5756, -0.0216, 0.0957], "hfov_deg": 92.1, "w": 640, "h": 480}
+ ]
+}

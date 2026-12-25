@@ -108,4 +108,21 @@ class TestDia(unittest.TestCase):
     d=build(mode);d.invoke('acquisition.start');d.invoke('sim.step',dt_s=.5);d.invoke('acquisition.stop');d.invoke('power.set',enabled=False);d.invoke('lid.set',angle_rad=1.55);d.invoke('sample.recover')
    q=r.AntonpaarLitesizerdiaRuntime();q.invoke('plant.configure',**dict(r.PLANT_EXAMPLE,ambient_k=298.15));q.invoke('power.set',enabled=True);q.invoke('background.capture');q.invoke('power.set',enabled=False);q.invoke('latch.set',angle_rad=.65);q.invoke('module.withdraw',distance_m=.32);q.invoke('module.select',mode='dry')
   self.assertTrue(set(r.IMMEDIATE_EFFECTS)<=observed)
+class FixRound5WorldSample(unittest.TestCase):
+ """Material world (2026-10-28, asset 1.0.1): trusted host load_world_sample - particles of a material-world powder (true number
+ size quantiles and shape) imaged and measured like a library quantile record."""
+ def opened(self):
+  h=build('liquid');h.invoke('power.set',enabled=False);h.invoke('lid.set',angle_rad=1.55);h.invoke('sample.recover') if False else None
+  h.population=[];h.collected=[];return h
+ def test_world_particles_are_imaged_and_sized(self):
+  h=self.opened();out=h.load_world_sample(particle_count=64,density_kg_m3=2710.,diameter_quantiles_m=[20e-6,40e-6,80e-6],aspect_ratio_quantiles=[.55,.65,.75],sphericity_quantiles=[.75,.8,.85],label='jar',source='world')
+  self.assertTrue(out['reference_id'].startswith('world:'));h.invoke('lid.set',angle_rad=0.);h.invoke('power.set',enabled=True)
+  h.invoke('acquisition.start');h.step(6.);self.assertEqual(h.phase,'succeeded',h.error)
+  self.assertLess(abs(h.summary['d50_m']/40e-6-1),.4);self.assertLess(abs(h.summary['median_aspect_ratio']-.65),.08)
+  self.assertEqual(h.invoke('acquisition.result')['template_source'],'world')
+ def test_world_refusals_atomic(self):
+  h=build('liquid');before=pickle.dumps(h.__dict__)
+  with self.assertRaisesRegex(r.ActionRejected,'SAMPLE_ACCESS'):h.load_world_sample(particle_count=8,density_kg_m3=2710.,diameter_quantiles_m=[20e-6,40e-6,80e-6],aspect_ratio_quantiles=[.55,.65,.75],sphericity_quantiles=[.75,.8,.85])
+  with self.assertRaisesRegex(r.ActionRejected,'INVALID_ARGUMENT'):h.load_world_sample(particle_count=8,density_kg_m3=2710.,diameter_quantiles_m=[80e-6,40e-6,20e-6],aspect_ratio_quantiles=[.55,.65,.75],sphericity_quantiles=[.75,.8,.85])
+  self.assertEqual(before,pickle.dumps(h.__dict__))
 if __name__=='__main__':unittest.main()

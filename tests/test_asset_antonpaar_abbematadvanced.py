@@ -20,8 +20,9 @@ class AntonpaarAbbematadvancedTests(unittest.TestCase):
     def calibration(self,matrix='ethanol',temperature=293.15):
         return dict(matrix_id=matrix,temperature_k=temperature,points=[{'index':1.35,'mass_fraction':0.},{'index':1.38,'mass_fraction':1.}],source='synthetic test calibration, not experiment')
     def test_setpoints_are_not_temperature(self):
+        self.h.invoke('power.set',enabled=True)   # fix: set points need the instrument switched on
         self.h.invoke('thermal.set_temperature',temperature_k=313.15); self.assertEqual(self.h.temperature_k,293.15); self.assertEqual(self.h.time_s,0)
-        self.h.invoke('power.set',enabled=True); self.h.step(10); self.assertGreater(self.h.temperature_k,293.15); self.assertLess(self.h.temperature_k,313.15)
+        self.h.step(10); self.assertGreater(self.h.temperature_k,293.15); self.assertLess(self.h.temperature_k,313.15)
     def test_reads_and_describe_pure_detached(self):
         self.ready(); self.start(); self.h.step(4); before=copy.deepcopy(self.h.__dict__)
         for _ in range(3):
@@ -124,5 +125,91 @@ class AntonpaarAbbematadvancedTests(unittest.TestCase):
         self.assertIn('has not reached the set point',why())
         self.h.invoke('thermal.set_temperature',temperature_k=293.15); self.h.step(600); self.h.invoke('method.configure',mode='calibrated_concentration')
         self.assertIn('no concentration calibration',why())
-        self.assertEqual(rt.ASSET_VERSION,'1.1.3')
+        self.assertGreaterEqual(tuple(map(int, rt.ASSET_VERSION.split('.'))), (1, 1, 4))   # fix bump; 1.1.5: G5
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled, added
+    with the manual locator); switched off they are refused with PRECONDITION_FAILED and the set point is unchanged."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.antonpaar_abbematadvanced import AntonpaarAbbematadvancedRuntime as _Rt, ActionRejected as _Rej, export_antonpaar_abbematadvanced_contract_metadata as _export
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.antonpaar_abbematadvanced import AntonpaarAbbematadvancedRuntime as _Rt, ActionRejected as _Rej, export_antonpaar_abbematadvanced_contract_metadata as _export
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch03/t4_measure/antonpaar_abbematadvanced/asset.contract.json').read_text())
+        _m = _export()                                                    # the runtime export (the contract copies its preconditions)
+        h = _Rt()
+        if h.powered:
+            h.invoke('power.set', enabled=False)
+        for cap in ['thermal.set_temperature']:
+            self.assertIn('power.enabled', [s for p in _m['capabilities'][cap]['preconditions'] for s in p['state_ids']], cap)
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            before = h.read('evaluator') if callable(getattr(h, 'read', None)) else None
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+            if before is not None:
+                self.assertEqual(before, h.read('evaluator'), cap)
+
+
+class FixRoundG(unittest.TestCase):
+    """chemlab fix (2026-10-27, G5): multi-temperature PubChem strings are one record per 'value at T' pair; the reference is the one
+    nearest 20 C.  propan-2-ol read 1.3804 at 20 C (library 1.3852 at 8 C - the first pair of 'Index of refraction: 1.3852 at 8 °C/D; 1.3802 at
+    15 °C/D; 1.37723 at 20 °C/D; 1.3749 at 25 °C/D' (HSDB / Merck Index 1996 p.889) - with the -4e-4/K proxy); now it reads the measured 1.37723."""
+    setUp, ready, start = AntonpaarAbbematadvancedTests.setUp, AntonpaarAbbematadvancedTests.ready, AntonpaarAbbematadvancedTests.start
+    def test_propan_2_ol_reads_its_20_c_value(self):
+        row = self.h.templates['propan_2_ol']
+        self.assertEqual((row['value'], row['temperature_k']), (1.37723, 293.15))
+        self.assertEqual(sorted((r['temperature_k'], r['value']) for r in row['records']),
+                         [(281.15, 1.3852), (288.15, 1.3802), (293.15, 1.37723), (298.15, 1.3749)])
+        self.ready({'propan_2_ol': 1.})
+        self.start(); self.h.step(15)
+        self.assertAlmostEqual(self.h.invoke('refractometry.measure')['index'], 1.37723, places=6)
+    def test_single_pair_strings_unchanged(self):
+        self.assertEqual((self.h.templates['ethanol']['temperature_k'], len(self.h.templates['ethanol']['records']) >= 1), (293.15, True))
+        for sid in ('tert_butanol', 'glycerol', 'bromobenzene'):
+            self.assertEqual(self.h.templates[sid]['temperature_k'], 293.15, sid)
+
+
 if __name__=='__main__': unittest.main()
+
+
+class FixRoundJSucrose(unittest.TestCase):
+    """chemlab fix (2026-10-27, J6): an aqueous sucrose solution on the prism (trusted host load_aqueous_solution) reads the OIV OENO
+    21/2004 (ICUMSA-coordinated) refractive index: Table IV at 20 C, Table I temperature correction 5-40 C; no data -> the start is refused."""
+    def setUp(self):
+        self.h=rt.AntonpaarAbbematadvancedRuntime(); self.h.invoke('power.set',enabled=True)
+    def measure(self,tk=293.15):
+        self.h.invoke('thermal.set_temperature',temperature_k=tk)
+        for _ in range(400):
+            if abs(self.h.temperature_k-tk)<=1e-5: break
+            self.h.step(1.)
+        self.h.invoke('acquisition.start')
+        for _ in range(12): self.h.step(1.)
+        return self.h.result
+    def load(self,w):
+        self.h.invoke('lid.set_angle',angle_rad=1.5); out=self.h.load_aqueous_solution('sucrose',w,5e-7); self.h.invoke('lid.set_angle',angle_rad=0.)
+        return out
+    def test_table_iv_points(self):
+        for w,n in ((0.,1.332986),(10.,1.347824),(50.,1.420087),(85.,1.50398)):
+            self.assertEqual(rt.sucrose_n20(w),n)
+    def test_reading_at_20_and_25_c(self):
+        n_lib=len(self.h.templates)
+        self.assertEqual(self.load(.1)['nd_20c'],1.347824)
+        r=self.measure(293.15); self.assertEqual(r['index'],1.347824); self.assertEqual(r['evidence'],'derived')
+        self.assertEqual(len(self.h.templates),n_lib)                       # nothing written into the nD library
+        r=self.measure(298.15)                                              # Table I: +0.36 % at 25 C for 10 %: reads n20(9.64 %)
+        self.assertAlmostEqual(r['index'],rt.sucrose_n20(10.-.36),places=6)
+        self.assertAlmostEqual(rt.sucrose_nd(25.,0.),rt.water_nd(25.),places=9)   # the low end meets the runtime's water at 0 %
+    def test_no_data_refused_and_cleaning(self):
+        self.load(.5)
+        self.h.invoke('thermal.set_temperature',temperature_k=318.15)      # 45 C: outside OIV Table I (5-40 C)
+        for _ in range(400): self.h.step(1.)
+        with self.assertRaises(rt.ActionRejected) as e: self.h.invoke('acquisition.start')
+        self.assertIn('OIV Table I',e.exception.detail)
+        with self.assertRaises(rt.ActionRejected): self.h.load_aqueous_solution('sodium_chloride',.1,5e-7)
+        self.h.invoke('lid.set_angle',angle_rad=1.5); self.h.invoke('cleaning.start',volume_m3=1e-6)
+        for _ in range(40): self.h.step(1.)
+        self.assertIsNone(self.h.solution); self.assertEqual(sum(self.h.remaining.values()),0.)

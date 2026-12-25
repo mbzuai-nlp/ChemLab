@@ -706,5 +706,24 @@ class ContractEntries(unittest.TestCase):
         self.assertEqual(c['asset_version'], rt.HS8697_ASSET_VERSION)
 
 
+
+class FixRoundI(unittest.TestCase):
+    """Fix (2026-10-27, pilotH): hs.method shows the oven / loop / transfer-line setpoints and the vial equilibration time the
+    commands thermal.set_temperature and method.set_equilibration_time set (the same values the Method > Headspace page shows)."""
+
+    def test_hs_method_mirrors_the_setpoint_commands(self):
+        r = Rig()
+        for z, k in (('oven', 363.15), ('loop_valve', 373.15), ('transfer_line', 383.15)):
+            r.call(r.A, 'thermal.set_temperature', zone=z, temperature_K=k)
+        r.call(r.A, 'method.set_equilibration_time', duration_s=1200.0)
+        m = r.A.read(state_ids=['hs.method'])['observations']['hs.method']['value']
+        self.assertEqual((m['oven_K'], m['loop_K'], m['transfer_K'], m['equilibration_s']), (363.15, 373.15, 383.15, 1200.0))
+        self.assertEqual(m['oven_K'], r.val('thermal.oven.setpoint_k'))
+        self.assertEqual(m['equilibration_s'], r.val('method.equilibration_time_s'))
+        r.call(r.A, 'hs.method.configure', settings={'shake': 3})               # a method edit keeps the mirrored fields
+        m = r.val('hs.method')
+        self.assertEqual((m['shake'], m['oven_K'], m['equilibration_s']), (3, 363.15, 1200.0))
+
+
 if __name__ == '__main__':
     unittest.main()

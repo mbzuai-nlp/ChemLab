@@ -1,0 +1,9 @@
+# plumbing of the image path without Isaac: the mock test backend draws a schematic PNG per look --image
+name: mock-camera__react__shell_vision
+tasks: [l4_leak_hunt_1, l4_trace_moisture_1]
+executor: mock
+executor_cfg: {camera: true}
+agent: react
+agent_cfg: {base_url: "http://127.0.0.1:30412/v1", model: Qwen3.5-4B, max_turns: 60, temperature: 0.7, top_p: 0.8, seed: 0}
+profile: shell_vision
+workers: 2

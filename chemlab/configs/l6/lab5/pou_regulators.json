@@ -1,0 +1,554 @@
+{
+ "about": "Point-of-use regulators of lab5 (l6/tools/pou_regulators.py; read by chemlab/world/gas.py when this inventory is switched on): each drop regulator sets the outlet pressure its instruments see (at most the header's); header_regulators: the first-stage panel that sets a header cylinder's outlet.",
+ "lab": "l6_lab5",
+ "layout": "l6/lab5/layout.json",
+ "inventory": "l6/lab5/inventory_lab5.json",
+ "generated": "2026-11-25",
+ "generator": "l6/tools/pou_regulators.py",
+ "regulators": {
+  "drop_gb_0": {
+   "alias": [
+    "reg_06"
+   ],
+   "site": "reg_06",
+   "stage_prim": "/World/L6/Fixtures/reg_06",
+   "slug": "regulator_w40b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 40 B point-of-use regulator on a wall console (Wandentnahmestelle)",
+    "art_no": "3251",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w40b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "n2",
+   "header": "n2 header",
+   "header_cylinders": [
+    "cyl_n2_1"
+   ],
+   "serves": [
+    {
+     "unit": "alicat_mc_1slpm_rev6_01",
+     "instrument": "alicat_mc_1slpm_rev6",
+     "zone": "fume_hood"
+    }
+   ],
+   "outlet_line": {
+    "name": "pou_gb_0",
+    "length_m": 0.9,
+    "product": "316 SS tube 1/4 in OD to the instrument inlet"
+   },
+   "evidence": "layout.json connections: alicat_mc_1slpm_rev6_01 n2 via 'drop gb_0, regulator at 1.45 m' (source 'n2 header (cage manifold)'); reg_06 is the regulator_w40b_wall item nearest to the start of pou_gb_0 (0.17 m)"
+  },
+  "drop_gb_1": {
+   "alias": [
+    "reg_07"
+   ],
+   "site": "reg_07",
+   "stage_prim": "/World/L6/Fixtures/reg_07",
+   "slug": "regulator_w40b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 40 B point-of-use regulator on a wall console (Wandentnahmestelle)",
+    "art_no": "3251",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w40b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "co2",
+   "header": "co2 header",
+   "header_cylinders": [
+    "cyl_co2_ref"
+   ],
+   "serves": [
+    {
+     "unit": "alicat_mc_1slpm_rev6_02",
+     "instrument": null,
+     "zone": null
+    }
+   ],
+   "outlet_line": {
+    "name": "pou_gb_1",
+    "length_m": 0.9,
+    "product": "316 SS tube 1/4 in OD to the instrument inlet"
+   },
+   "evidence": "layout.json connections: alicat_mc_1slpm_rev6_02 co2 via 'drop gb_1, regulator at 1.45 m' (source 'co2 header (cage manifold)'); reg_07 is the regulator_w40b_wall item nearest to the start of pou_gb_1 (0.17 m)"
+  },
+  "drop_gb_2": {
+   "alias": [
+    "reg_08"
+   ],
+   "site": "reg_08",
+   "stage_prim": "/World/L6/Fixtures/reg_08",
+   "slug": "regulator_w40b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 40 B point-of-use regulator on a wall console (Wandentnahmestelle)",
+    "art_no": "3251",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w40b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "n2",
+   "header": "n2 header",
+   "header_cylinders": [
+    "cyl_n2_1"
+   ],
+   "serves": [
+    {
+     "unit": "bronkhorst_p702cv_5bar_gauge_n2_01",
+     "instrument": "bronkhorst_p702cv_5bar_gauge_n2",
+     "zone": "fume_hood"
+    }
+   ],
+   "outlet_line": {
+    "name": "pou_gb_2",
+    "length_m": 0.89,
+    "product": "316 SS tube 1/4 in OD to the instrument inlet"
+   },
+   "evidence": "layout.json connections: bronkhorst_p702cv_5bar_gauge_n2_01 n2 via 'drop gb_2, regulator at 1.45 m' (source 'n2 header (cage manifold)'); reg_08 is the regulator_w40b_wall item nearest to the start of pou_gb_2 (0.17 m)"
+  },
+  "drop_gb_3": {
+   "alias": [
+    "reg_09"
+   ],
+   "site": "reg_09",
+   "stage_prim": "/World/L6/Fixtures/reg_09",
+   "slug": "regulator_w40b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 40 B point-of-use regulator on a wall console (Wandentnahmestelle)",
+    "art_no": "3251",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w40b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "ar",
+   "header": "ar header",
+   "header_cylinders": [
+    "cyl_ar_1"
+   ],
+   "serves": [
+    {
+     "unit": "vici_euta_2sd6mwe_01",
+     "instrument": "vici_euta_2sd6mwe",
+     "zone": "fume_hood"
+    }
+   ],
+   "outlet_line": {
+    "name": "pou_gb_3",
+    "length_m": 0.99,
+    "product": "316 SS tube 1/4 in OD to the instrument inlet"
+   },
+   "evidence": "layout.json connections: vici_euta_2sd6mwe_01 ar via 'drop gb_3, regulator at 1.45 m' (source 'ar header (cage manifold)'); reg_09 is the regulator_w40b_wall item nearest to the start of pou_gb_3 (0.17 m)"
+  },
+  "drop_ga_0": {
+   "alias": [
+    "reg_10"
+   ],
+   "site": "reg_10",
+   "stage_prim": "/World/L6/Fixtures/reg_10",
+   "slug": "regulator_w40b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 40 B point-of-use regulator on a wall console (Wandentnahmestelle)",
+    "art_no": "3251",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w40b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "he",
+   "header": "he header",
+   "header_cylinders": [
+    "cyl_he_1"
+   ],
+   "serves": [
+    {
+     "unit": "agilent_gc8890b_01",
+     "instrument": "agilent_gc8890b",
+     "zone": "analysis"
+    }
+   ],
+   "outlet_line": {
+    "name": "pou_ga_0",
+    "length_m": 0.65,
+    "product": "316 SS tube 1/4 in OD to the instrument inlet"
+   },
+   "evidence": "layout.json connections: agilent_gc8890b_01 he via 'drop ga_0, regulator at 1.48 m' (source 'he header (cage manifold)'); reg_10 is the regulator_w40b_wall item nearest to the start of pou_ga_0 (0.17 m)"
+  },
+  "drop_ga_1": {
+   "alias": [
+    "reg_11"
+   ],
+   "site": "reg_11",
+   "stage_prim": "/World/L6/Fixtures/reg_11",
+   "slug": "regulator_w40b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 40 B point-of-use regulator on a wall console (Wandentnahmestelle)",
+    "art_no": "3251",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w40b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "air",
+   "header": "air header",
+   "header_cylinders": [
+    "cyl_air_1"
+   ],
+   "serves": [
+    {
+     "unit": "agilent_gc8890b_01",
+     "instrument": "agilent_gc8890b",
+     "zone": "analysis"
+    }
+   ],
+   "outlet_line": {
+    "name": "pou_ga_1",
+    "length_m": 0.65,
+    "product": "316 SS tube 1/4 in OD to the instrument inlet"
+   },
+   "evidence": "layout.json connections: agilent_gc8890b_01 air via 'drop ga_1, regulator at 1.48 m' (source 'air header (cage manifold)'); reg_11 is the regulator_w40b_wall item nearest to the start of pou_ga_1 (0.17 m)"
+  },
+  "drop_ga_2": {
+   "alias": [
+    "reg_12"
+   ],
+   "site": "reg_12",
+   "stage_prim": "/World/L6/Fixtures/reg_12",
+   "slug": "regulator_w40b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 40 B point-of-use regulator on a wall console (Wandentnahmestelle)",
+    "art_no": "3251",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w40b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "n2",
+   "header": "n2 header",
+   "header_cylinders": [
+    "cyl_n2_1"
+   ],
+   "serves": [
+    {
+     "unit": "agilent_gc8890b_01",
+     "instrument": "agilent_gc8890b",
+     "zone": "analysis"
+    }
+   ],
+   "outlet_line": {
+    "name": "pou_ga_2",
+    "length_m": 0.65,
+    "product": "316 SS tube 1/4 in OD to the instrument inlet"
+   },
+   "evidence": "layout.json connections: agilent_gc8890b_01 n2 via 'drop ga_2, regulator at 1.48 m' (source 'n2 header (cage manifold)'); reg_12 is the regulator_w40b_wall item nearest to the start of pou_ga_2 (0.17 m)"
+  },
+  "drop_ga_3": {
+   "alias": [
+    "reg_13"
+   ],
+   "site": "reg_13",
+   "stage_prim": "/World/L6/Fixtures/reg_13",
+   "slug": "regulator_w40b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 40 B point-of-use regulator on a wall console (Wandentnahmestelle)",
+    "art_no": "3251",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w40b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "n2",
+   "header": "n2 header",
+   "header_cylinders": [
+    "cyl_n2_1"
+   ],
+   "serves": [
+    {
+     "unit": "stanford_rga100_01",
+     "instrument": "stanford_rga100",
+     "zone": "analysis"
+    }
+   ],
+   "outlet_line": {
+    "name": "pou_ga_3",
+    "length_m": 0.62,
+    "product": "316 SS tube 1/4 in OD to the instrument inlet"
+   },
+   "evidence": "layout.json connections: stanford_rga100_01 n2 via 'drop ga_3, regulator at 1.48 m' (source 'n2 header (cage manifold)'); reg_13 is the regulator_w40b_wall item nearest to the start of pou_ga_3 (0.17 m)"
+  },
+  "drop_rb_0": {
+   "alias": [
+    "reg_14"
+   ],
+   "site": "reg_14",
+   "stage_prim": "/World/L6/Fixtures/reg_14",
+   "slug": "regulator_w40b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 40 B point-of-use regulator on a wall console (Wandentnahmestelle)",
+    "art_no": "3251",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w40b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "n2",
+   "header": "n2 header",
+   "header_cylinders": [
+    "cyl_n2_1"
+   ],
+   "serves": [
+    {
+     "unit": "parr_4591_01",
+     "instrument": "parr_4591",
+     "zone": "fume_hood"
+    }
+   ],
+   "outlet_line": {
+    "name": "pou_rb_0",
+    "length_m": 0.72,
+    "product": "316 SS tube 1/4 in OD to the instrument inlet"
+   },
+   "evidence": "layout.json connections: parr_4591_01 n2 via 'drop rb_0, regulator at 1.45 m' (source 'n2 header (cage manifold)'); reg_14 is the regulator_w40b_wall item nearest to the start of pou_rb_0 (0.17 m)"
+  },
+  "drop_rb_1": {
+   "alias": [
+    "reg_15"
+   ],
+   "site": "reg_15",
+   "stage_prim": "/World/L6/Fixtures/reg_15",
+   "slug": "regulator_w40b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 40 B point-of-use regulator on a wall console (Wandentnahmestelle)",
+    "art_no": "3251",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w40b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": "n2",
+   "header": "n2 header",
+   "header_cylinders": [
+    "cyl_n2_1"
+   ],
+   "serves": [
+    {
+     "unit": "mt_rc1mxhfcal_01",
+     "instrument": "mt_rc1mxhfcal",
+     "zone": "fume_hood"
+    }
+   ],
+   "outlet_line": {
+    "name": "pou_rb_1",
+    "length_m": 1.01,
+    "product": "316 SS tube 1/4 in OD to the instrument inlet"
+   },
+   "evidence": "layout.json connections: mt_rc1mxhfcal_01 n2 via 'drop rb_1, regulator at 1.55 m' (source 'n2 header (cage manifold)'); reg_15 is the regulator_w40b_wall item nearest to the start of pou_rb_1 (0.17 m)"
+  },
+  "reg_16": {
+   "alias": [],
+   "site": "reg_16",
+   "stage_prim": "/World/L6/Fixtures/reg_16",
+   "slug": "regulator_w50b_wall",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE W 50 B point-of-use regulator with shut-off valve on a wall bracket (Wandentnahmestelle)",
+    "art_no": "7201",
+    "outlet_range_bar": [
+     0.5,
+     6
+    ],
+    "max_inlet_bar": 40,
+    "source": "usd_lib/gas/regulator_w50b_wall/meta.json"
+   },
+   "range_bar_g": [
+    0.5,
+    6
+   ],
+   "medium": null,
+   "header": null,
+   "header_cylinders": [],
+   "serves": [],
+   "capped": true,
+   "evidence": "layout.json item reg_16: N2 point-of-use regulator on the process stanchion, outlet plugged (no N2 user on the island)"
+  }
+ },
+ "header_regulators": {
+  "cyl_n2_1": {
+   "site": "reg_01",
+   "stage_prim": "/World/L6/Fixtures/reg_01",
+   "slug": "regulator_s201_panel",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE S 201 supply panel 1 x 1 cylinder / bundle (Entspannungsstation), with connection coil",
+    "art_no": "3569",
+    "outlet_range_bar": [
+     1,
+     14
+    ],
+    "max_inlet_bar": 230,
+    "source": "usd_lib/gas/regulator_s201_panel/meta.json"
+   },
+   "range_bar_g": [
+    1,
+    14
+   ],
+   "evidence": "l6/regtest_1124/site_table.json site reg_01 (cylinder cyl_n2_1, nitrogen 5.0 (>= 99.999 %) (in use on the manifold, N2 header)); layout.json item reg_01"
+  },
+  "cyl_ar_1": {
+   "site": "reg_02",
+   "stage_prim": "/World/L6/Fixtures/reg_02",
+   "slug": "regulator_s201_panel",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE S 201 supply panel 1 x 1 cylinder / bundle (Entspannungsstation), with connection coil",
+    "art_no": "3569",
+    "outlet_range_bar": [
+     1,
+     14
+    ],
+    "max_inlet_bar": 230,
+    "source": "usd_lib/gas/regulator_s201_panel/meta.json"
+   },
+   "range_bar_g": [
+    1,
+    14
+   ],
+   "evidence": "l6/regtest_1124/site_table.json site reg_02 (cylinder cyl_ar_1, argon 5.0 (>= 99.999 %) (in use on the manifold, Ar header)); layout.json item reg_02"
+  },
+  "cyl_he_1": {
+   "site": "reg_03",
+   "stage_prim": "/World/L6/Fixtures/reg_03",
+   "slug": "regulator_s201_panel",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE S 201 supply panel 1 x 1 cylinder / bundle (Entspannungsstation), with connection coil",
+    "art_no": "3569",
+    "outlet_range_bar": [
+     1,
+     14
+    ],
+    "max_inlet_bar": 230,
+    "source": "usd_lib/gas/regulator_s201_panel/meta.json"
+   },
+   "range_bar_g": [
+    1,
+    14
+   ],
+   "evidence": "l6/regtest_1124/site_table.json site reg_03 (cylinder cyl_he_1, helium 5.0 (>= 99.999 %) (in use on the manifold, He header)); layout.json item reg_03"
+  },
+  "cyl_co2_ref": {
+   "site": "reg_04",
+   "stage_prim": "/World/L6/Fixtures/reg_04",
+   "slug": "regulator_s201_panel",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE S 201 supply panel 1 x 1 cylinder / bundle (Entspannungsstation), with connection coil",
+    "art_no": "3569",
+    "outlet_range_bar": [
+     1,
+     14
+    ],
+    "max_inlet_bar": 230,
+    "source": "usd_lib/gas/regulator_s201_panel/meta.json"
+   },
+   "range_bar_g": [
+    1,
+    14
+   ],
+   "evidence": "l6/regtest_1124/site_table.json site reg_04 (cylinder cyl_co2_ref, carbon dioxide 4.5 (>= 99.995 %) (in use on the manifold, CO2 header)); layout.json item reg_04"
+  },
+  "cyl_air_1": {
+   "site": "reg_05",
+   "stage_prim": "/World/L6/Fixtures/reg_05",
+   "slug": "regulator_s201_panel",
+   "product": {
+    "maker": "Linde (HiQ REDLINE)",
+    "model": "REDLINE S 201 supply panel 1 x 1 cylinder / bundle (Entspannungsstation), with connection coil",
+    "art_no": "3569",
+    "outlet_range_bar": [
+     1,
+     14
+    ],
+    "max_inlet_bar": 230,
+    "source": "usd_lib/gas/regulator_s201_panel/meta.json"
+   },
+   "range_bar_g": [
+    1,
+    14
+   ],
+   "evidence": "l6/regtest_1124/site_table.json site reg_05 (cylinder cyl_air_1, synthetic air, hydrocarbon-free (O2 20.5 %) (in use on the manifold, synthetic-air header)); layout.json item reg_05"
+  }
+ }
+}

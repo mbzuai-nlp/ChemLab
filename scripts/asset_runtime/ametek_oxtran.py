@@ -34,7 +34,7 @@ import tempfile
 from pathlib import Path
 
 PROTOCOL_VERSION = '1.0.0'
-ASSET_VERSION = '1.1.2'
+ASSET_VERSION = '1.1.3'
 SLUG = 'ametek_oxtran'
 ASSET_TYPE_ID = 'instrument.' + SLUG
 CATALOG_ID = 'CHEM-147'
@@ -1937,7 +1937,7 @@ class AmetekOxtranSession:
             raise ActionRejected('ACCESS_DENIED')
         if capability_id in _SHARED_GUARDED and any(self._foreign(c) and h._test_active(c) for c in CELLS):
             raise ActionRejected('ACCESS_DENIED')
-        # the I/O power switch (power.set) is a hard switch (lead clarification 10-19): physical, never refused; power off cancels the
+        # the I/O power switch (power.set) is a hard switch (clarification 10-19): physical, never refused; power off cancels the
         # running tests (POWER_OFF) as on a power loss
 
     def invoke(self, *, instance_id, capability_id, arguments, request_id):

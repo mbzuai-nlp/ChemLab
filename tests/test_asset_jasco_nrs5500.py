@@ -197,7 +197,7 @@ class TestRaman(unittest.TestCase):
   r.step(.25);moved=r.read('evaluator');self.assertLessEqual({k for k in after if after[k]!=moved[k]},later);self.assertAlmostEqual(moved['stage.x_m'],.00025)
   self.assertEqual(m['spectrum.peaks']['observes'],[]);self.assertEqual(m['map.band']['observes'],[]);self.assertEqual(m['method.configure']['observes'],['method.configured'])
  def test_contract_numeric_units_and_examples(self):
-  m=export_jasco_nrs5500_contract_metadata();self.assertEqual(len(m['capabilities']),23)
+  m=export_jasco_nrs5500_contract_metadata();self.assertEqual(len(m['capabilities']),25)   # 23 +  stage.lower / stage.raise
   def visit(v):
    if isinstance(v,dict):
     if v.get('type') in ['number','integer']:self.assertIn('x-unit',v)
@@ -206,5 +206,57 @@ class TestRaman(unittest.TestCase):
     for x in v:visit(x)
   visit(m)
   for k,v in CAPS.items():validate(v[0],v[6])
+class FixRoundG(unittest.TestCase):
+ def test_source_coverage_names_the_range(self):
+  # fix (G9, 2026-10-27): the NRS-5500 measures 50-8000 cm-1 (specification), the twin only inside the sample's RRUFF reference data;
+  # the refusal now says which range that is (and stays SOURCE_COVERAGE)
+  r=configured(method=dict(METHOD_EXAMPLE,start_m_inv=5000.,stop_m_inv=800000.))
+  with self.assertRaises(ActionRejected) as c:r.invoke('acquisition.start')
+  self.assertEqual(str(c.exception),'SOURCE_COVERAGE');self.assertIn('cm-1',c.exception.detail);self.assertIn('50-8000',c.exception.detail)
+class WorldTemplatesR5(unittest.TestCase):
+ """material world (2026-10-28): trusted-host add_world_templates with the shared library's RRUFF organic solids."""
+ LIB=json.load(open(ROOT/'assets/reactions/spectral_library/raman_solids.json'))['records']
+ def test_organic_solid_measures_its_bands(self):
+  r=JascoNrs5500Runtime();r.invoke('plant.configure',**copy.deepcopy(PLANT_EXAMPLE));out=r.add_world_templates(list(self.LIB.values()))
+  self.assertIn('rruff_xd120010',out['added']);self.assertEqual(r.add_world_templates(list(self.LIB.values()))['added'],[])
+  r.invoke('sample.register',**dict(SAMPLE_EXAMPLE,sample_id='asp',mass_kg=5e-6,thickness_m=1e-3,regions=[dict(SAMPLE_EXAMPLE['regions'][0],template_id='rruff_xd120010')]))
+  r.invoke('sample.load',sample_id='asp');r.invoke('door.set',opened=False);r.invoke('power.set',enabled=True);r.invoke('laser.set',enabled=True)
+  r.invoke('method.configure',**dict(METHOD_EXAMPLE,start_m_inv=20000.,stop_m_inv=130000.,integration_s=1.));r.invoke('acquisition.start');r.step(30)
+  sp=r.invoke('result.read')['spectra'][-1];pk=r.invoke('spectrum.peaks',raman_shift_m_inv=sp['raman_shift_m_inv'],count_rate_s_inv=sp['count_rate_s_inv'],minimum_prominence_s_inv=500.)
+  got={round(x/100) for x in pk['peak_shift_m_inv']}
+  for band in (751,785,1046,1192,1293):self.assertTrue(any(abs(band-g)<=3 for g in got),band)
+  self.assertEqual(r.invoke('template.read',substance_id='rruff_xd120006')['name'],'Caffeine')
+ def test_conflicting_record_refused(self):
+  r=JascoNrs5500Runtime();rec=dict(self.LIB['aspirin']);rec['normalized_shape']=[0.5]*len(rec['normalized_shape']);r.add_world_templates([self.LIB['aspirin']])
+  with self.assertRaisesRegex(ActionRejected,'REQUEST_CONFLICT'):r.add_world_templates([rec])
+ def test_version(self):
+  self.assertEqual(JascoNrs5500Runtime().describe()['asset_version'],'1.0.3')
+class StageLowerRaise585(unittest.TestCase):
+ """(2026-11-08): agent stage.lower / stage.raise = the standard manual Z stage by hand (door open, laser off)."""
+ def test_lower_raise_change_z_only(self):
+  r=configured();r.invoke('door.set',opened=True);r.invoke('stage.manual_position',position_m=[.001,-.002,.003])
+  self.assertEqual(r.invoke('stage.lower'),{'position_m':[.001,-.002,STAGE_Z_LOWERED_M]});self.assertEqual(r.read()['stage.z_m'],-.015)
+  self.assertEqual(r.invoke('stage.lower')['position_m'][2],-.015)   # again: stays at the bottom
+  self.assertEqual(r.invoke('stage.raise')['position_m'],[.001,-.002,0.]);self.assertEqual(r.target.tolist(),[.001,-.002,0.])
+ def test_guards_atomic(self):
+  r=configured()   # door closed, laser on
+  for k in ('stage.lower','stage.raise'):
+   before=r.debug_snapshot()
+   with self.assertRaisesRegex(ActionRejected,'SAMPLE_ACCESS_REQUIRED'):r.invoke(k)
+   self.assertEqual(before,r.debug_snapshot())
+  with self.assertRaisesRegex(ActionRejected,'PLANT_REQUIRED'):JascoNrs5500Runtime().invoke('stage.lower')
+ def test_focus_back_after_raise(self):
+  r=measured();full=r.invoke('result.read')['spectra'][-1]['counts']
+  r.invoke('door.set',opened=True);r.invoke('stage.lower');r.invoke('door.set',opened=False);r.invoke('laser.set',enabled=True);r.invoke('acquisition.start');r.step(2)
+  self.assertLess(max(r.invoke('result.read')['spectra'][-1]['counts']),1e-6*max(full))   # 15 mm under the focus: no signal
+  r.invoke('door.set',opened=True);r.invoke('stage.raise');r.invoke('door.set',opened=False);r.invoke('laser.set',enabled=True);r.invoke('acquisition.start');r.step(2)
+  np.testing.assert_allclose(r.invoke('result.read')['spectra'][-1]['counts'],full)
+ def test_agent_session_and_contract(self):
+  r=configured();r.invoke('door.set',opened=True);s=r.session();d=s.describe(instance_id=r.instance_id)
+  self.assertIn('stage.lower',d['capabilities']);self.assertIn('stage.raise',d['capabilities']);self.assertNotIn('stage.manual_position',d['capabilities'])
+  v=s.invoke(instance_id=r.instance_id,capability_id='stage.lower',arguments={},request_id='lo');self.assertEqual(v['status'],'succeeded');self.assertEqual(v['result']['position_m'][2],-.015)
+  c=json.loads((ROOT/'assets/expansion_batch04/t3_analytical/jasco_nrs5500/asset.contract.json').read_text(encoding='utf-8'))
+  for k in ('stage.lower','stage.raise'):
+   self.assertEqual(c['capabilities'][k]['visibility'],'agent');self.assertEqual(c['capabilities'][k]['input_schema'],CAPS[k][0]);self.assertIn(k,c['components']['stage_z']['capability_ids'])
 if __name__=='__main__':unittest.main()
 

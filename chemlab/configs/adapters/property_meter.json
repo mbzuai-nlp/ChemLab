@@ -606,9 +606,9 @@
      {
       "slot": "sample.loaded",
       "code": "NO_SAMPLE",
-      "message": "no cell is in the sample compartment of {inst}.",
-      "fix": "the cell (blank, quartz plate or sample) is put in by the lab operator - the lab operator does this (it is not an instrument command); tell them what is missing.",
-      "label": "cell in place"
+      "message": "nothing is in the light path of {inst}: no cell lies in the cell holder and the quartz control plate is not in.",
+      "fix": "a cell is laid into the cell holder with the lid open (`chemlab run {inst} open lid`).",
+      "label": "cell or control plate in the light path"
      }
     ],
     "calibrate": [
@@ -630,9 +630,9 @@
      {
       "slot": "sample.loaded",
       "code": "NO_SAMPLE",
-      "message": "no cell is in the sample compartment of {inst}.",
-      "fix": "the cell (blank, quartz plate or sample) is put in by the lab operator - the lab operator does this (it is not an instrument command); tell them what is missing.",
-      "label": "cell in place"
+      "message": "nothing is in the light path of {inst}: no cell lies in the cell holder and the quartz control plate is not in.",
+      "fix": "a cell is laid into the cell holder with the lid open (`chemlab run {inst} open lid`).",
+      "label": "cell or control plate in the light path"
      },
      {
       "slot": "blank.ready",
@@ -661,9 +661,9 @@
      {
       "slot": "sample.loaded",
       "code": "NO_SAMPLE",
-      "message": "no cell is in the sample compartment of {inst}.",
-      "fix": "the cell (blank, quartz plate or sample) is put in by the lab operator - the lab operator does this (it is not an instrument command); tell them what is missing.",
-      "label": "cell in place"
+      "message": "nothing is in the light path of {inst}: no cell lies in the cell holder and the quartz control plate is not in.",
+      "fix": "a cell is laid into the cell holder with the lid open (`chemlab run {inst} open lid`).",
+      "label": "cell or control plate in the light path"
      },
      {
       "slot": "blank.ready",
@@ -684,8 +684,8 @@
    "codes": {
     "SAMPLE_KIND_MISMATCH": {
      "code": "WRONG_CELL",
-     "message": "the cell in {inst} is not the kind this step needs (zero needs the blank cell, calibrate the quartz plate, measure the sample cell).",
-     "fix": "the lab operator puts the right cell in; then retry."
+     "message": "what is in the light path of {inst} is not what this step reads: zero and measure read a liquid cell lying in the cell holder, calibrate reads the quartz control plate, which is in the light path only while no cell lies in the cell holder.",
+     "fix": "see what is in the cell holder; a cell is laid in or taken out with the lid open (`chemlab run {inst} open lid`)."
     },
     "REFERENCE_TEMPERATURE_MISMATCH": {
      "code": "TEMPERATURE_MISMATCH",
@@ -709,8 +709,8 @@
     },
     "SAMPLE_METHOD_REQUIRED": {
      "code": "NO_METHOD",
-     "message": "{inst} needs a method and a cell in place.",
-     "fix": "`chemlab run {inst} method ...`; the cell is put in by the lab operator."
+     "message": "{inst} needs a method, and a cell or the quartz control plate in the light path.",
+     "fix": "`chemlab run {inst} method ...`; a cell is laid into the cell holder with the lid open (`chemlab run {inst} open lid`)."
     },
     "INVALID_CALIBRATION": {
      "code": "CALIBRATION_REJECTED",
@@ -731,14 +731,36 @@
     "value_decimals": 4,
     "tolerance_k": 0.2,
     "ready_word": "quartz calibration",
-    "sample_word": "cell in place"
+    "sample_word": "cell or control plate in the light path"
+   },
+   "help_preconditions": {
+    "zero": [
+     "a solvent-only (blank) cell lies in the cell holder",
+     "method set",
+     "lid closed",
+     "no run in progress"
+    ],
+    "calibrate": [
+     "the quartz control plate is in the light path: it is there whenever no cell lies in the cell holder",
+     "a blank reading at these conditions (zero)",
+     "method set",
+     "lid closed",
+     "no run in progress"
+    ],
+    "measure": [
+     "power on",
+     "the sample cell lies in the cell holder",
+     "lid closed",
+     "no run in progress",
+     "method set; a blank reading (zero) and a quartz calibration at these conditions"
+    ]
    },
    "notes": {
     "zero": [
-     "reads the blank cell (acquisition.start kind blank); a new blank clears the quartz calibration"
+     "reads the solvent-only (blank) cell lying in the cell holder (acquisition.start kind blank); a new blank clears the quartz calibration"
     ],
     "calibrate": [
-     "reads the quartz plate (acquisition.start kind quartz) and sets the gain (calibration.quartz); the simulated plate is acknowledged (accept_simulated_standard true)"
+     "reads the quartz control plate (acquisition.start kind quartz) and sets the gain (calibration.quartz); the plate is in the light path whenever no cell lies in the cell holder; the simulated plate is acknowledged (accept_simulated_standard true)"
     ]
    }
   },
@@ -1053,6 +1075,30 @@
       "quality"
      ],
      "decimals": 4
+    },
+    "open": {
+     "parts": {
+      "lid": {
+       "cap": "lid.set_angle",
+       "arg": "angle_rad",
+       "open": 1.5707963267948966,
+       "close": 0
+      },
+      "latch": {
+       "cap": "latch.set_angle",
+       "arg": "angle_rad",
+       "open": 0,
+       "close": 1.5707963267948966,
+       "note": "AQUALAB 4 manual 18280-6 p.7, 2.3 steps 4 and 8: the chamber lever is OPEN (latch released, 0 rad) to lift the lid and READ (1.5708 rad) to seal the chamber; 'open latch' / 'open lever' releases it, 'close' seals it (round 5, t1prop: the shared mapping had them inverted)"
+      },
+      "lever": {
+       "cap": "latch.set_angle",
+       "arg": "angle_rad",
+       "open": 0,
+       "close": 1.5707963267948966,
+       "note": "AQUALAB 4 manual 18280-6 p.7, 2.3 steps 4 and 8: the chamber lever is OPEN (latch released, 0 rad) to lift the lid and READ (1.5708 rad) to seal the chamber; 'open latch' / 'open lever' releases it, 'close' seals it (round 5, t1prop: the shared mapping had them inverted)"
+      }
+     }
     }
    },
    "slots": {

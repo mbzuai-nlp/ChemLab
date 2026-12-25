@@ -147,6 +147,24 @@ class TestGC8890BTemplates(unittest.TestCase):
         hot = self.call("chromatography.measure")["result"]["chromatogram"]["retention_time_s"][0]
         self.assertLess(hot, cold)
 
+    def test_fix_round_e_template_run_uses_the_method_split_ratio(self):
+        """2026-10-26, 1.6.2 (E17): the template chromatogram used gc_runtime's default 20:1 whatever the Active Method said."""
+        self.gc.register_template_sample("tol", composition_kg={"toluene": 1e-7})
+        self.ready("tol")
+        self.gc.host_step(60.0)                                                # past the 30 s power-up (method edits are BUSY before)
+        def run():
+            ch = self.call("chromatography.measure")["result"]["chromatogram"]
+            return ch["peak_area_C"][0], ch["retention_time_s"][0], ch["split_ratio"]
+        a20, t20, s20 = run()
+        self.call("method.configure", component="inlet", settings={"split_ratio": 50.0})
+        a50, t50, s50 = run()
+        self.assertEqual((s20, s50), (20.0, 50.0))
+        self.assertAlmostEqual(a50 / a20, 21.0 / 51.0, delta=0.02)             # column share 1/(1 + split ratio)
+        self.assertLess(abs(t50 - t20), 2.0)                                   # same column flow: same retention
+        self.call("method.configure", component="inlet", settings={"mode": "Splitless"})
+        a0, _, _ = run()
+        self.assertGreater(a0, 5 * a20)                                        # splitless: the vent stays shut until the purge time
+
     def test_unlit_fid_setpoint_rejects_template_measure_without_side_effects(self):
         self.gc.register_template_sample("tol", composition_kg={"toluene": 1e-7})
         self.ready("tol")
@@ -154,7 +172,7 @@ class TestGC8890BTemplates(unittest.TestCase):
         self.call.unchanged("chromatography.measure", "PRECONDITION_FAILED")
 
     def test_legacy_fixture_path_is_unchanged_and_template_read_is_public(self):
-        self.gc.register_sample("fixture")
+        self.gc.register_sample("fixture", peaks=[(60.0, 4.0, 1e-10), (125.0, 8.0, 6e-11), (220.0, 12.0, 8e-11)])          # explicit peaks: the synthetic test signal
         self.ready("fixture")
         legacy = self.call("chromatography.measure")["result"]["chromatogram"]
         self.assertTrue(legacy["synthetic"])
@@ -163,6 +181,33 @@ class TestGC8890BTemplates(unittest.TestCase):
         self.assertEqual(record["cas"], "141-78-6")
         self.assertEqual(record["model_fingerprint"]["nonpolar"]["retention_index_used"], 612.0)
         self.call.unchanged("template.read", "INVALID_ARGUMENT", substance_id="not_a_compound")
+
+    def test_fix_round_g_default_vial_is_the_checkout_standard_and_follows_the_method(self):
+        """2026-10-27, 1.6.4 (G1): register_sample without peaks gave three Gaussians at 60 / 125 / 220 s whatever the oven program; it is now
+        the FID checkout standard 5188-5372 (C13-C16 n-alkanes in isooctane) as a template vial, so retention follows the program and the flow."""
+        self.gc.register_sample("std")
+        tpl = self.gc.debug_snapshot()["registered_samples"]["std"]["template"]
+        self.assertEqual(set(tpl["composition_kg"]), {"isooctane", "tridecane", "tetradecane", "pentadecane", "hexadecane"})
+        self.assertAlmostEqual(tpl["composition_kg"]["pentadecane"] / tpl["composition_kg"]["tridecane"], 10.0, places=9)
+        self.assertAlmostEqual(tpl["injection_fraction"], 0.002, places=12)                  # 1 uL of the 0.5 mL ampoule
+        self.ready("std")
+        self.gc.host_step(60.0)
+        def run(prog, flow=None):
+            self.call("chromatography.set_oven_program", **prog)
+            if flow is not None:
+                self.call("method.configure", component="column", settings={"flow_m3_s": flow})
+            return self.call("chromatography.measure")["result"]["chromatogram"]["retention_time_s"]
+        slow = run(dict(initial_temperature_K=333.15, initial_hold_s=60.0, ramps=[dict(rate_K_s=20 / 60, final_temperature_K=493.15, final_hold_s=120.0)]))
+        fast = run(dict(initial_temperature_K=333.15, initial_hold_s=60.0, ramps=[dict(rate_K_s=40 / 60, final_temperature_K=553.15, final_hold_s=120.0)]))
+        self.assertEqual((len(slow), len(fast)), (5, 5))                                   # isooctane + C13..C16
+        self.assertLess(fast[1], slow[1] - 120.0)                                           # C13 ~335 s at 40 C/min, ~492 s at 20 C/min (the
+                                                                                            # template oven is the 8890 oven: it follows the ramp)
+        cold = run(dict(initial_temperature_K=313.15, initial_hold_s=60.0, ramps=[dict(rate_K_s=30 / 60, final_temperature_K=473.15, final_hold_s=60.0)]))
+        self.assertEqual(len(cold), 2)                                                      # 40 C start, 200 C after 6.3 min: only C13 within 440 s
+        more_flow = run(dict(initial_temperature_K=333.15, initial_hold_s=60.0, ramps=[dict(rate_K_s=20 / 60, final_temperature_K=493.15, final_hold_s=120.0)]),
+                        flow=2e-6 / 60)
+        self.assertLess(more_flow[0], slow[0] * 0.7)                                         # twice the column flow: the solvent at ~112 s, not ~187 s
+        self.assertLess(more_flow[1], slow[1] - 60.0)
 
     def test_registration_rejects_unknown_or_unsupported_species(self):
         for composition, column in (({"unobtainium": 1e-7}, "nonpolar"), ({"glycerol": 1e-7}, "nonpolar"),
@@ -372,11 +417,22 @@ class TestDR6000Templates(unittest.TestCase):
         self.assertTrue(self.call("spectroscopy.measure")["result"]["spectrum"]["synthetic"])
 
 
+class _ScanTimeCaller(Caller):
+    """Round H (2026-10-27): an FT-IR acquisition takes scan time on the lab clock; the test waits it out after each one."""
+    def __call__(self, cid, expect="succeeded", **arguments):
+        response = super().__call__(cid, expect=expect, **arguments)
+        if cid in ("measure", "background.acquire") and response["status"] == "succeeded":
+            self.test.now += response["result"]["duration_s"]
+            self.device.host_update()
+        return response
+
+
 class TestFTIR4700Templates(unittest.TestCase):
     def setUp(self):
-        self.ir = JascoFTIR4700("ir_tpl", scene_adapter=scene)
+        self.now = 0.0
+        self.ir = JascoFTIR4700("ir_tpl", scene_adapter=scene, clock=lambda: self.now)
         self.meta = export_jasco_ftir4700_contract_metadata()
-        self.call = Caller(self, self.ir, self.meta)
+        self.call = _ScanTimeCaller(self, self.ir, self.meta)
 
     def measure(self, sample_id, accessory="atr", resolution=400.0, start=40000.0, stop=400000.0):
         self.call("power.set", enabled=True)
@@ -432,9 +488,9 @@ class TestFTIR4700Templates(unittest.TestCase):
         self.call("sample.load", sample_id="ea")
         self.call("lid.set_angle", angle_rad=0.0)
         self.call.unchanged("measure", "PRECONDITION_FAILED")
-        other = JascoFTIR4700("ir_legacy", scene_adapter=scene)
+        other = JascoFTIR4700("ir_legacy", scene_adapter=scene, clock=lambda: self.now)
         other.register_sample("fixture")
-        self.ir, self.call = other, Caller(self, other, self.meta)
+        self.ir, self.call = other, _ScanTimeCaller(self, other, self.meta)
         self.assertTrue(self.measure("fixture")["result"]["spectrum"]["synthetic"])
 
     def test_fix_round_c_polystyrene_film_standard(self):
@@ -460,7 +516,7 @@ class TestFTIR4700Templates(unittest.TestCase):
         self.call("sample.unload")
         full = self.measure("ps_film", accessory="transmission", resolution=40.0)["result"]["spectrum"]
         self.assertLessEqual(len(full["wavenumber_m_inv"]), 901)                  # 1 cm^-1 grid, at most 901 output points
-        self.assertEqual(self.meta["asset_version"], "1.1.2")
+        self.assertGreaterEqual(tuple(int(x) for x in self.meta["asset_version"].split(".")), (1, 1, 2))   # later rounds bump Z
 
 
 class TestEppendorf5910RiTemplates(unittest.TestCase):
@@ -555,6 +611,41 @@ class TestLibrariesAndMetadata(unittest.TestCase):
             self.assertIn("template.read", contract["capabilities"], slug)
             for rel in LIBRARIES[slug]:
                 self.assertIn(rel, ext["library"], slug)
+
+
+
+class TestDR6000MixtureFixRoundJ(TestDR6000Templates):
+    """chemlab fix (2026-10-27, J3): a cuvette with several absorbers (host register_template_mixture) reads the sum of their
+    Beer-Lambert absorbances; a component adds 0 beyond the long end of its curve once that has decayed below 10 % of its maximum."""
+    def test_mixture_is_the_sum_of_the_absorbances(self):
+        comps = [{"template_id": "caffeine", "concentration_mol_m3": 0.05}, {"template_id": "salicylic_acid", "concentration_mol_m3": 0.2}]
+        self.dr.register_template_mixture("mix", components=comps, path_length_m=0.01)
+        self.load("mix")
+        self.call("spectroscopy.set_scan", start_m=250e-9, stop_m=295e-9, step_m=5e-9)          # inside both curves (caffeine ends 295.5 nm)
+        spectrum = self.call("spectroscopy.measure")["result"]["spectrum"]
+        self.assertEqual(spectrum["template_kind"], "mixture")
+        self.assertTrue(any("additivity" in x for x in spectrum["limitations"]))
+        self.assertEqual(len(spectrum["wavelength_m"]), 10)
+        for wavelength, absorbance in zip(spectrum["wavelength_m"], spectrum["absorbance"]):
+            want = (common.uv_epsilon("caffeine", wavelength) * 0.05 + common.uv_epsilon("salicylic_acid", wavelength) * 0.2) * 0.01
+            self.assertAlmostEqual(absorbance, want, places=12)
+
+    def test_band_ended_component_adds_zero_and_rules(self):
+        tol = common.uv_curve(common.resolve_compound_id("toluene"))
+        self.assertLessEqual(tol["epsilon_m2_mol"][-1], dr_t.TAIL_FRACTION * max(tol["epsilon_m2_mol"]))
+        comps = [{"template_id": "toluene", "concentration_mol_m3": 1.0}, {"template_id": "salicylic_acid", "concentration_mol_m3": 0.2}]
+        self.dr.register_template_mixture("mix2", components=comps)
+        self.load("mix2")
+        self.call("spectroscopy.set_scan", start_m=290e-9, stop_m=320e-9, step_m=10e-9)       # beyond toluene's curve (ends 275 nm)
+        spectrum = self.call("spectroscopy.measure")["result"]["spectrum"]
+        for wavelength, absorbance in zip(spectrum["wavelength_m"], spectrum["absorbance"]):
+            self.assertAlmostEqual(absorbance, common.uv_epsilon("salicylic_acid", wavelength) * 0.2 * 0.01, places=12)
+        with self.assertRaises(ValueError):
+            self.dr.register_template_mixture("bad", components=[{"template_id": "hach_prog_490", "concentration_mol_m3": 1.0}])
+        with self.assertRaises(ValueError):
+            self.dr.register_template_mixture("bad", components=comps + [comps[0]])
+        with self.assertRaises(ValueError):
+            self.dr.register_template_mixture("mix2", components=comps)                       # a new sample id each time
 
 
 if __name__ == "__main__":

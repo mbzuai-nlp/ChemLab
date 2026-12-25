@@ -111,4 +111,35 @@ class TestLitesizerDls(unittest.TestCase):
   ex.call(h,'method.configure',**dict(rt.METHOD_EXAMPLE,temperature_k=323.15,timeout_s=10.));new_op=s.invoke(instance_id=h.instance_id,capability_id='acquisition.start',arguments={},request_id='second')['operation_id'];h.step(11.);failed=s.poll(new_op);self.assertEqual(failed['status'],'failed');h.step(1.);self.assertEqual(failed,s.poll(new_op));self.assertEqual(frozen,s.poll(op))
   with self.assertRaisesRegex(rt.ActionRejected,'ACCESS_DENIED'):h.session('b').poll(op)
   copied=s.poll(op);copied['result']['g2'].clear();self.assertEqual(frozen,s.poll(op))
+class FixRound5WorldSample(unittest.TestCase):
+ """Material world (2026-10-28, asset 1.0.1): trusted host load_world_sample - a material-world colloid with its true size
+ distribution and the dispersant's true viscosity / refractive index; the analysis uses the entered values."""
+ def opened(self,kind='quartz'):
+  h=ex.configure(rt.AntonpaarLitesizerdlsRuntime(),kind=kind);ex.unload(h);ex.call(h,'cell.configure',kind=kind);return h
+ def world(self,h,**kw):
+  d=np.geomspace(60e-9,160e-9,41);n=np.exp(-.5*(np.log(d/100e-9)/.05)**2)
+  a=dict(sample_id='w1',volume_m3=1e-6,particle_mass_kg=1e-7,initial_temperature_k=298.15,aqueous=True,diameters_m=d.tolist(),number_fractions=n.tolist(),
+         true_viscosity_pa_s=.000890,viscosity_reference_k=298.15,viscosity_activation_j_mol=15500.,true_refractive_index=1.3325,label='latex',source='world')
+  a.update(kw);return h.load_world_sample(**a)
+ def measure(self,h,eta):
+  ex.call(h,'cell_cap.set',lift_m=0.);ex.call(h,'cuvette.set',lift_m=0.);ex.call(h,'lid.set',angle_rad=0.)
+  ex.call(h,'method.configure',**dict(rt.METHOD_EXAMPLE,temperature_k=298.15,entered_viscosity_pa_s=eta,entered_refractive_index=1.3325));return ex.run(h)
+ def test_world_colloid_entered_viscosity(self):
+  h=self.opened();self.world(h);v=self.measure(h,.000890);self.assertEqual(v['phase'],'succeeded');self.assertLess(abs(v['dls']['z_average_m']/100e-9-1),.03,v['dls']['z_average_m'])
+  self.assertIn('material world',v['evidence'])
+  g=self.opened();self.world(g);w=self.measure(g,.001002);self.assertLess(abs(w['dls']['z_average_m']/v['dls']['z_average_m']-.000890/.001002),.01)
+ def test_world_refusals_atomic_and_rules(self):
+  import pickle
+  h=ex.configure(rt.AntonpaarLitesizerdlsRuntime(),kind='quartz');before=pickle.dumps(h.__dict__)
+  with self.assertRaisesRegex(rt.ActionRejected,'SAMPLE_ACCESS_INTERLOCK'):self.world(h)
+  self.assertEqual(before,pickle.dumps(h.__dict__))
+  g=self.opened()
+  with self.assertRaisesRegex(rt.ActionRejected,'CELL_VOLUME'):self.world(g,volume_m3=.5e-6)
+  with self.assertRaisesRegex(rt.ActionRejected,'INVALID_ARGUMENT'):self.world(g,number_fractions=[-1.]+[1.]*40)
+  self.world(g,particle_mass_kg=1e-12);v=self.measure(g,.000890);self.assertEqual(v['phase'],'failed');self.assertIn('LOW_COUNT_RATE',v['warnings'])
+  z=self.opened('omega');self.world(z,volume_m3=.7e-6);ex.call(z,'cell_cap.set',lift_m=0.);ex.call(z,'cuvette.set',lift_m=0.);ex.call(z,'lid.set',angle_rad=0.)
+  ex.call(z,'method.configure',**dict(rt.METHOD_EXAMPLE,mode='zeta',angle_deg=15))
+  with self.assertRaisesRegex(rt.ActionRejected,'ZETA_UNAVAILABLE'):z.invoke('acquisition.start')
+ def test_describe_reports_runtime_version(self):
+  h=self.opened();h.register_principal('agent');self.assertEqual(h.session('agent').describe(instance_id=h.instance_id)['asset_version'],rt.ASSET_VERSION)
 if __name__=='__main__':unittest.main()

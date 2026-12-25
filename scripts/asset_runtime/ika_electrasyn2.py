@@ -49,7 +49,7 @@ for k,u in [('working_reduced_mol','mol'),('working_oxidized_mol','mol'),('count
 for axis,u in [('kg','kg'),('m3','m^3')]:
  for k in ['input','retained','removed']:slot(f'sample.{k}_{axis}',number(u,0),u,'process_truth','evaluator','sample_vial')
 # ---------------------------------------------------------------- IKA Menu Guide functions (operating instructions 06/2018 p.6-7, p.15-16, p.20)
-ASSET_VERSION='1.1.2';ASSET_DIR=ROOT/'assets/expansion_batch03/t5_automation/ika_electrasyn2';MEMORY_SLOTS=5;CONTINUOUS_S=360000.
+ASSET_VERSION='1.1.5';ASSET_DIR=ROOT/'assets/expansion_batch03/t5_automation/ika_electrasyn2';MEMORY_SLOTS=5;CONTINUOUS_S=360000.   # 1.1.5 (2026-10-28, echem): host_load_world_cell / host_update_world_cell; 1.1.4 (2026-10-27, geometry): device mass 1.5 kg (manual p.21) + URDF mass budget (contract / geometry only)
 ENUM=lambda *v:{'type':'string','enum':list(v)};SLOT_NO={'type':'integer','x-unit':'1','minimum':1,'maximum':MEMORY_SLOTS}
 EXPERIMENT=obj({'duration_mode':ENUM('charge','timer','continuous'),'substrate_mmol':nullable(number('mmol',.01,10)),'equivalents':nullable(number('F/mol',.1,20)),'alternate_polarity':BOOL,'interval_s':number('s',1,3600)})
 EXPERIMENT_DEFAULT=dict(duration_mode='timer',substrate_mmol=None,equivalents=None,alternate_polarity=False,interval_s=60.)
@@ -80,6 +80,36 @@ class IkaElectrasyn2Runtime:
   self.experiment=dict(EXPERIMENT_DEFAULT);self.memory=[None]*MEMORY_SLOTS;self.cv=dict(CV_DEFAULT);self.locked=False;self.power_epoch=0;self.panel_capture_dir=None
   self.film=[0.,0.]                                                    # charge passed while each physical electrode held the fouling (working) role
   self._caller=None                                                    # session principal while a session call runs (panel gestures act as that caller)
+ # ---- 1.1.5 (2026-10-28: trusted-host entry points for the chemlab material world (world/bridges_echem.py)
+ WORLD_CELL=obj({'container_id':TEXT,'volume_m3':number('m^3',1e-6,1e-5),'mass_kg':number('kg',.0001,.1),'conductivity_s_m':number('S/m',1e-6,100),
+                 'electrode_area_m2':number('m^2',1e-7,.001),'electrode_gap_m':number('m',.0001,.02),'emf_v':number('V',0,30),
+                 'temperature_k':number('K',278.15,323.15),'working_material':TEXT,'counter_material':TEXT,
+                 'polarization_resistance_ohm':number('ohm',0,1e6),'passivation_ohm_per_c':number('ohm/C',0,1e5)})
+ def host_load_world_cell(self,**cell):
+  """Trusted host only: a vial of the material world under the lowered-from-raised electrode cap.  The world owns the chemistry (its
+  Faraday templates take the current this circuit passes); the runtime keeps the two-electrode circuit: cell voltage = emf_v (the world's
+  decomposition voltage of the reaction pair) + I (gap / (conductivity area) + polarization + passivation per charge), the voltage limit,
+  constant current / constant voltage, the charge counter, stirring and the run screen.  No formal redox inventory: the run is not stopped
+  for lack of a library substrate (the world stops the chemistry when the reactant is used up).  Same preconditions as sample.configure
+  (cap raised, no sample); the electrodes of the world cell count as connected."""
+  cell=dict(dict(temperature_k=298.15,working_material='graphite',counter_material='graphite',polarization_resistance_ohm=0.,passivation_ohm_per_c=0.),**cell)
+  validate(self.WORLD_CELL,cell)
+  if self.sample or self.lift<.079 or self.phase=='running':raise ActionRejected('PRECONDITION_FAILED')
+  self.sample=dict(cell,world=True,faradaic_efficiency=1.,working_substance_id=None,counter_substance_id=None)
+  self.extent=0.;self.sample_charge=0.;self.film=[0.,0.];self.electrical_energy=0.;self.ohmic_energy=0.;self.redox_work=0.
+  self.input_kg+=cell['mass_kg'];self.input_m3+=cell['volume_m3'];self.connected=True;self.revision+=1
+  return dict(configured=True,attachment_event='host_attach:'+cell['container_id'])
+ def host_update_world_cell(self,**changes):
+  """Trusted host only: the world cell's solution changed (conductivity as ions are used up or made, the immersed electrode area as the
+  volume changes, the decomposition voltage): new circuit values, also during a run."""
+  s=self.sample
+  if not s or not s.get('world'):raise ActionRejected('PRECONDITION_FAILED')
+  allowed={'conductivity_s_m','electrode_area_m2','emf_v','mass_kg','volume_m3','temperature_k'}
+  if set(changes)-allowed:raise ActionRejected('INVALID_ARGUMENT')
+  new=dict(s);new.update(changes)
+  validate(self.WORLD_CELL,{k:new[k] for k in self.WORLD_CELL['properties']})
+  self.sample=new;self.revision+=1
+  return {k:new[k] for k in changes}
  def register_principal(self,principal_id,visibility='agent'):
   if visibility not in ('agent','evaluator','debug'):raise ActionRejected('INVALID_ARGUMENT')
   if principal_id in self._principals:raise ActionRejected('REQUEST_CONFLICT')
@@ -89,7 +119,10 @@ class IkaElectrasyn2Runtime:
   return IkaElectrasyn2Session(self,principal_id)
  def describe(self):return self.session().describe(instance_id=self.instance_id)
  def _redox(self):
-  s=self.sample;wr=s['working_mol']*s['working_reduced_fraction']+self.extent;cr=s['counter_mol']*s['counter_reduced_fraction']-self.extent
+  s=self.sample
+  if s.get('world'):                                                   # 1.1.5 (echem): a material-world cell: circuit only, no formal inventory
+   return None,None,float(s['emf_v']),s['electrode_gap_m']/(s['conductivity_s_m']*s['electrode_area_m2'])+s['polarization_resistance_ohm']+s['passivation_ohm_per_c']*self.film[self._pole()]
+  wr=s['working_mol']*s['working_reduced_fraction']+self.extent;cr=s['counter_mol']*s['counter_reduced_fraction']-self.extent
   ew=s['working_e0']+R*s['temperature_k']/F*math.log(max(1e-15,s['working_mol']-wr)/max(1e-15,wr));ec=s['counter_e0']+R*s['temperature_k']/F*math.log(max(1e-15,s['counter_mol']-cr)/max(1e-15,cr))
   resistance=s['electrode_gap_m']/(s['conductivity_s_m']*s['electrode_area_m2'])+s['polarization_resistance_ohm']+s['passivation_ohm_per_c']*self.film[self._pole()]
   return wr,cr,ec-ew,resistance
@@ -103,7 +136,7 @@ class IkaElectrasyn2Runtime:
   v={'power.enabled':self.powered,'cap.lift_m':self.lift,'stir.target_rad_s':self.target_speed,'stir.actual_rad_s':self.actual_speed,'cycle.phase':self.phase,'cycle.elapsed_s':self.elapsed_s,'cycle.fault':self.fault,'sample.loaded':bool(s),'attachment.container_id':s['container_id'] if s else None,'electrodes.connected':self.connected,'electrochem.indicated_current_a':round(self.current/.0001)*.0001 if self.powered and s else None,'electrochem.indicated_cell_voltage_v':round(self.voltage,1) if self.powered and s else None,'electrochem.charge_c':self.charge}
   v['electrochem.indicated_cell_voltage_v']=round(self.voltage,1) if self.powered and s else None
   for k in self.method:v['method.'+k]=self.method[k]
-  vals={'working_reduced_mol':wr,'working_oxidized_mol':s['working_mol']-wr if s else None,'counter_reduced_mol':cr,'counter_oxidized_mol':s['counter_mol']-cr if s else None,'extent_mol':self.extent,'sample_charge_c':self.sample_charge,'target_charge_c':F*self.extent,'side_charge_c':self.sample_charge-F*self.extent,'resistance_ohm':res,'current_a':self.current,'cell_voltage_v':self.voltage,'electrical_energy_j':self.electrical_energy,'ohmic_energy_j':self.ohmic_energy,'redox_work_j':self.redox_work}
+  vals={'working_reduced_mol':wr,'working_oxidized_mol':s['working_mol']-wr if s and wr is not None else None,'counter_reduced_mol':cr,'counter_oxidized_mol':s['counter_mol']-cr if s and cr is not None else None,'extent_mol':self.extent,'sample_charge_c':self.sample_charge,'target_charge_c':F*self.extent,'side_charge_c':self.sample_charge-F*self.extent,'resistance_ohm':res,'current_a':self.current,'cell_voltage_v':self.voltage,'electrical_energy_j':self.electrical_energy,'ohmic_energy_j':self.ohmic_energy,'redox_work_j':self.redox_work}
   for k,x in vals.items():v['truth.'+k]=x if s else None
   for ax in ['kg','m3']:v['sample.input_'+ax]=getattr(self,'input_'+ax);v['sample.removed_'+ax]=getattr(self,'removed_'+ax);v['sample.retained_'+ax]=s['mass_kg' if ax=='kg' else 'volume_m3'] if s else 0.
   v.update({'experiment.settings':dict(self.experiment),'experiment.memory':copy.deepcopy(self.memory),'cv.parameters':dict(self.cv),'controls.locked':self.locked,'display.run':self._run_display()})
@@ -131,6 +164,7 @@ class IkaElectrasyn2Runtime:
   if capability in PANEL_CAPS:return self._panel_command(capability,a)
   if capability not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
   validate(CAPS[capability][0],a)
+  if capability in ('stir.set_speed',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (switched off its controller takes no input)
   if self.phase=='running' and capability not in ('power.set','acquisition.stop','electrochem.measure','history.read','product.read','stir.set_speed','lock.set'):raise ActionRejected('BUSY')
   if capability=='power.set':
    if a['enabled'] and not self.powered:self.power_epoch+=1
@@ -161,7 +195,7 @@ class IkaElectrasyn2Runtime:
   elif capability=='acquisition.start':
    if not self.powered or not self.sample or not self.connected or self.lift>1e-5:raise ActionRejected('PRECONDITION_FAILED')
    wr,cr,emf,res=self._redox()
-   if self.sample['working_mol']-wr<=1e-12 or cr<=1e-12 or emf<0:raise ActionRejected('PRECONDITION_FAILED')
+   if emf<0 or (not self.sample.get('world') and (self.sample['working_mol']-wr<=1e-12 or cr<=1e-12)):raise ActionRejected('PRECONDITION_FAILED')
    self._operation_count+=1;self.operation_id=f'{self.instance_id}:electrolysis:{self._operation_count}';self.phase='running';self.fault='';self.elapsed_s=0.;self.charge=0.;self.run_start_s=self.time_s;self.history=[];self.history_truncated=False;self.next_record_s=self.time_s+1.;out=dict(phase=self.phase,operation_id=self.operation_id)
   elif capability=='acquisition.stop':
    if self.phase=='running':self.phase='cancelled'
@@ -203,7 +237,7 @@ class IkaElectrasyn2Runtime:
      run_h=min(h,max(0.,m['duration_s']-self.elapsed_s))
      q=current*run_h
      if m['stop_by']=='charge':q=min(q,max(0.,m['charge_target_c']-self.charge));run_h=q/current if current>0 else run_h
-     capacity=max(0.,min(s['working_mol']-wr,cr)-1e-12)*F/s['faradaic_efficiency'];q_used=min(q,capacity)
+     capacity=float('inf') if s.get('world') else max(0.,min(s['working_mol']-wr,cr)-1e-12)*F/s['faradaic_efficiency'];q_used=min(q,capacity)
      if q>capacity+1e-12:self.phase='failed';self.fault='formal_redox_inventory_exhausted';run_h=q_used/current if current else 0.
      self.current=current;self.voltage=voltage if current>0 else min(m['cell_voltage_v'],max(0.,emf)) if m['mode']=='constant_cell_voltage' else 0.;self.charge+=q_used;self.sample_charge+=q_used;self.film[pole]+=q_used;self.extent+=q_used*s['faradaic_efficiency']/F;self.elapsed_s+=run_h;self.electrical_energy+=q_used*voltage;self.ohmic_energy+=q_used*current*res;self.redox_work+=q_used*emf
      if self.phase=='running' and ((m['stop_by']=='charge' and self.charge>=m['charge_target_c']-1e-12) or (m['stop_by']=='time' and self.elapsed_s>=m['duration_s']-1e-9)):self.phase='succeeded'
@@ -336,6 +370,7 @@ PANEL_PRECONDITION_ZH='面板按当前屏幕与手册规则处理手势：待机
 PANEL_LIMITATION_ZH='面板层按panel_ui.json（操作说明书PDF页码证据）解释手势并调用本运行层的同名能力；手势不推进仿真时钟；手册未写之处（主菜单项、取值范围、交替极性间隔、存储位、提示文字）的选择见panel_ui.json的assumptions。'
 
 
+F6_POWER={'stir.set_speed': '供电：搅拌转速在开机后的旋钮/显示界面设定（ElectraSyn 2.0说明书p.15：第1步开机，再在新实验里设定参数）'}   # fix (2026-10-26): set points that need the instrument switched on (manual locators)
 def export_ika_electrasyn2_contract_metadata():
     caps={}; slots={}
     for key,(schema,unit,origin,visibility,components,write) in SLOTS.items():
@@ -359,6 +394,7 @@ def export_ika_electrasyn2_contract_metadata():
         if key in conditions:
             description,states,check=conditions[key]
             pre=[dict(description_zh=description,state_ids=states,enforced_by='runtime',check=check)]
+        if key in F6_POWER:pre=pre+[dict(description_zh=F6_POWER[key],state_ids=['power.enabled'],enforced_by='runtime',check='powered')]   # fix
         caps[key]=dict(function_zh=meaning,kind=kind,visibility=vis,component_ids=components,availability='implemented',
           input_schema=copy.deepcopy(inp),output_schema=copy.deepcopy(out),
           implementation=dict(process='implemented',scene='absent',robot='absent',hardware='absent',host='implemented'),

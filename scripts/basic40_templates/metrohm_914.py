@@ -5,7 +5,9 @@ Libraries:
   electrolytic-conductivity reference solutions κ(T), and the Benson–Krause dissolved-oxygen saturation model used
   by USGS DOTABLES;
 * ``assets/reactions/metrohm_omnis_acidbase_library/templates.json`` — stepwise pKa(T) and pKw(T) (stored once,
-  shared with the OMNIS titrator) for the pH of an arbitrary weak acid/base solution (ideal charge balance).
+  shared with the OMNIS titrator) for the pH of an arbitrary weak acid/base solution (ideal charge balance);
+* ``assets/reactions/pccell_ed64002_ion_library/templates.json`` — limiting molar conductivities Λ0 of salts (PHREEQC
+  D25 via Nernst–Einstein, shared with the ED 64002) for the conductance of dilute 1:1 salt solutions (1.2.5).
 
 The trusted host turns a solution description into the complete explicit truth sample of the legacy
 ``Metrohm914Runtime.host_step`` (``host_template_sample``) or does both in one call (``host_step_template``).
@@ -19,17 +21,34 @@ import math
 from typing import Any
 
 from . import _acidbase as ab
-from ._echem_common import (BOOL, LN10, T_REF, TEXT, arr, get_template, index_by_id, interp_linear, matches, nullable, num,
+from ._echem_common import (BOOL, F, LN10, R, T_REF, TEXT, arr, get_template, index_by_id, interp_linear, matches, nullable, num,
                             number, obj, provenance, public_record)
 
 TEMPLATE_REL = "assets/reactions/metrohm_914_standards_library/templates.json"
 ACIDBASE_REL = ab.ACIDBASE_REL
+ION_REL = "assets/reactions/pccell_ed64002_ion_library/templates.json"
+# Conductance of dilute 1:1 salt solutions (1.2.5, material world 2026-10-28).  Debye–Hückel–Onsager limiting law for a 1:1 electrolyte in
+# water at 25 °C: Λ = Λ0 − (A + B Λ0) √c, A = 60.20 S cm2 mol-1 (mol/L)^-1/2, B = 0.2289 (mol/L)^-1/2 (Robinson & Stokes, Electrolyte
+# Solutions, 2nd ed. 1959, ch. 7).  Against measured NaCl (Robinson & Stokes appendix 6.1: 123.74 / 118.51 S cm2/mol at 1 / 10 mmol/L)
+# it is 0.2 % / 1.0 % low with the library Λ0, so the range ends at 10 mol/m3 (refused above).  Mixtures: √ of the total 1:1 salt
+# concentration (= ionic strength) for every salt (assumption, Kohlrausch independent migration).
+DHO_A_S_CM2_MOL = 60.20
+DHO_B = 0.2289
+DHO_MAX_MOL_M3 = 10.0
+# Self-ionisation of water: Λ0(H+) + Λ0(OH−) from the PHREEQC D25 of H+ (9.31e-9 m2/s, phreeqc.dat line 65) and OH− (5.27e-9 m2/s,
+# line 208; same database file and Nernst–Einstein formula as the ion library) with √Kw(T) of the shared table: 0.0551 µS/cm at 25 °C.
+WATER_D25_M2_S = {"H+": 9.31e-9, "OH-": 5.27e-9}
+WATER_D25_SOURCE = "https://raw.githubusercontent.com/phreeqc-dev/phreeqc3/master/database/phreeqc.dat (sha256 5b80d45c…, lines 65 and 208)"
+# Temperature: κ(t) = κ25 [1 + α (t − 25 °C)], α = 0.0191 /K - assumption: the meter's own default linear compensation (DIN EN 27888
+# approximated by 1.91 %/°C in the runtime), so a compensated reading returns κ25; only 5-45 °C (refused outside).
+COND_ALPHA_K_INV = 0.0191
+COND_T_RANGE_K = (278.15, 318.15)
 TEMPLATE_CAPABILITY_IDS = ("template.list", "template.read", "electrochemistry.template_reading")
 CHANNEL_KEY = {"ph": "ph", "conductance": "conductance_s", "do": "do_kg_m3"}
 LIMITATIONS = [
     "NIST pH(S) values are certified for the stated buffer compositions only, interpolated linearly between certificate temperatures (no extrapolation).",
     "Weak acid/base solution pH uses the shared pKa table with an ideal-solution charge balance (activity coefficients = 1).",
-    "Conductance = κ(T) / cell constant; the cell constant is a host-supplied probe parameter (not invented); no conductance is computed for arbitrary solutions.",
+    "Conductance = κ(T) / cell constant; the cell constant is a host-supplied probe parameter (not invented). κ comes from the certified conductivity standards, from the self-ionisation of water (kind 'water' with a cell constant), or (kind 'solution' with 'electrolytes') for dilute 1:1 salts of the ED 64002 ion library: Kohlrausch Λ0 (PHREEQC D25, Nernst–Einstein) with the Debye–Hückel–Onsager limiting law (total ≤ 10 mol/m3, refused above) plus the self-ionisation of water, temperature κ25[1 + 0.0191 (t − 25 °C)] (assumption, 5–45 °C). Not modelled: salts other than 1:1, solutions that also hold acid/base components or strong acids/bases (no conductance computed), ion pairing, dissolved CO2.",
     "Dissolved oxygen comes from the Benson–Krause saturation equations times a host-supplied saturation fraction (assumption, default none).",
     "Electrode response, drift, junction potential and DO probe dynamics remain the legacy engineering assumptions (ideal Nernst, instantaneous).",
 ]
@@ -59,6 +78,40 @@ def conductivity_s_m(rec: dict[str, Any], temperature_k: float) -> float:
         t_ref = float(coefficient.get("reference_temperature_k", pairs[0][0]))
         return pairs[0][1] * (1.0 + float(coefficient["alpha_per_k"]) * (t - t_ref))
     return interp_linear([p[0] for p in pairs], [p[1] for p in pairs], t)
+
+
+def electrolyte_conductivity(electrolytes: list[dict[str, Any]], temperature_k: float) -> dict[str, Any]:
+    """κ(T) in S/m of a dilute solution of 1:1 salts in water (see ION_REL / DHO_* / WATER_D25_M2_S / COND_ALPHA_K_INV)."""
+    t = float(temperature_k)
+    if not COND_T_RANGE_K[0] <= t <= COND_T_RANGE_K[1]:
+        raise ValueError("electrolyte conductance only from 5 to 45 °C")
+    recs = index_by_id(ION_REL)
+    rows, total = [], 0.0
+    for item in electrolytes:
+        rec = recs.get(item["substance_id"])
+        if rec is None:
+            raise ValueError("unknown electrolyte (not in the ion library)")
+        ions = rec.get("stoichiometry") or []
+        if rec.get("equivalents_per_mol") != 1 or len(ions) != 2 or any(abs(i.get("charge", 0)) != 1 or i.get("count") != 1 for i in ions):
+            raise ValueError("only 1:1 electrolytes (the limiting law used is the 1:1 form)")
+        c = float(item["concentration_mol_m3"])
+        rows.append((rec, c))
+        total += c
+    if total > DHO_MAX_MOL_M3:
+        raise ValueError("electrolyte concentration above the limiting-law range (10 mol/m3)")
+    root = math.sqrt(total / 1000.0)                                   # (mol/L)^1/2
+    kappa25, per = 0.0, {}
+    for rec, c in rows:
+        lam0 = float(rec["value"]) * 1e4                               # S m2/mol -> S cm2/mol
+        lam = lam0 - (DHO_A_S_CM2_MOL + DHO_B * lam0) * root
+        kappa25 += lam * 1e-4 * c                                      # S m2/mol x mol/m3 = S/m
+        per[rec["substance_id"]] = {"lambda0_s_cm2_mol": lam0, "lambda_s_cm2_mol": lam, "concentration_mol_m3": c}
+    pkw, kw_model = ab.pkw_at(t)
+    lam_w = F * F / (R * T_REF) * sum(WATER_D25_M2_S.values())         # S m2/mol
+    water25 = lam_w * 10 ** (-pkw / 2.0) * 1000.0                       # S/m with [H+] = [OH-] = sqrt(Kw(T))
+    factor = 1.0 + COND_ALPHA_K_INV * (t - T_REF)
+    return {"kappa_s_m": (kappa25 + water25) * factor, "kappa25_salts_s_m": kappa25, "water_s_m": water25 * factor, "per_salt": per,
+            "pkw_model": kw_model}
 
 
 def do_model_record() -> dict[str, Any]:
@@ -102,6 +155,8 @@ SOLUTION_SCHEMA = obj({
                           required=["substance_id", "concentration_mol_m3"]), 16),
     "strong_electrolytes": arr(obj({"substance_id": {"type": "string", "minLength": 1, "maxLength": 128},
                                     "concentration_mol_m3": num("mol/m^3", 0, 1e4)}), 8),
+    "electrolytes": arr(obj({"substance_id": {"type": "string", "minLength": 1, "maxLength": 128},
+                             "concentration_mol_m3": num("mol/m^3", 0, 1e4)}, required=["substance_id", "concentration_mol_m3"]), 8),
     "temperature_k": num("K", 273.15, 368.15),
     "cell_constant_m_inv": nullable(num("1/m", exclusive_minimum=0, maximum=1e5)),
     "do_saturation_fraction": nullable(num("1", 0, 3)),
@@ -109,7 +164,7 @@ SOLUTION_SCHEMA = obj({
     "electrode_isopotential_ph": num("1", 0, 14), "electrode_isopotential_v": num("V", -1, 1),
     "standard_channel": nullable({"type": "string", "enum": ["ph", "conductance", "do"]}),
 }, required=["kind", "temperature_k"])
-SOLUTION_DEFAULTS = {"substance_id": None, "components": [], "strong_electrolytes": [], "cell_constant_m_inv": None,
+SOLUTION_DEFAULTS = {"substance_id": None, "components": [], "strong_electrolytes": [], "electrolytes": [], "cell_constant_m_inv": None,
                      "do_saturation_fraction": None, "pressure_pa": 101325.0, "salinity": 0.0,
                      "electrode_isopotential_ph": 7.0, "electrode_isopotential_v": 0.0, "standard_channel": None}
 
@@ -127,7 +182,7 @@ def build_sample(solution: dict[str, Any]) -> dict[str, Any]:
         rec = standard(spec["substance_id"] or "")
         if rec is None or rec.get("record_type") != kind:
             raise ValueError("unknown standard for this kind")
-        if spec["components"] or spec["strong_electrolytes"]:
+        if spec["components"] or spec["strong_electrolytes"] or spec["electrolytes"]:
             raise ValueError("standards are fixed compositions")
         if kind == "ph_buffer":
             values["ph"] = buffer_ph(rec, t)
@@ -166,8 +221,26 @@ def build_sample(solution: dict[str, Any]) -> dict[str, Any]:
         evidence["ph"] = "derived (ideal charge balance from measured_literature pKa)"
         sources["ph"] = {"template_source": ACIDBASE_REL, "pka_models": solved["pka_models"], "pkw_model": solved["pkw_model"],
                          "records": {c["record"]["substance_id"]: provenance(ACIDBASE_REL, c["record"])["template_record_source"] for c in comps}}
-    elif spec["components"] or spec["strong_electrolytes"] or spec["substance_id"]:
+        if spec["electrolytes"]:                                           # 1.2.5: conductance of dilute 1:1 salt solutions
+            if comps or spec["strong_electrolytes"]:
+                raise ValueError("electrolyte conductance only for neutral 1:1 salt solutions (no acid/base components or strong acids/bases)")
+            if spec["cell_constant_m_inv"] is None:
+                raise ValueError("cell constant required to turn conductivity into conductance")
+            cond = electrolyte_conductivity(spec["electrolytes"], t)
+            values["conductance_s"] = cond["kappa_s_m"] / spec["cell_constant_m_inv"]
+            evidence["conductance"] = ("derived (Kohlrausch: Λ0 from PHREEQC D25 via Nernst–Einstein, Debye–Hückel–Onsager limiting law, "
+                                       "self-ionisation of water; temperature coefficient 0.0191 /K is an assumption)")
+            recs = index_by_id(ION_REL)
+            sources["conductance"] = {"template_source": ION_REL, "pkw_model": cond["pkw_model"], "water_ions": WATER_D25_SOURCE,
+                                      "limiting_law": "Robinson & Stokes, Electrolyte Solutions, 2nd ed. (1959), ch. 7: A = 60.20, B = 0.2289 (25 °C)",
+                                      "records": {sid: provenance(ION_REL, recs[sid])["template_record_source"] for sid in cond["per_salt"]}}
+    elif spec["components"] or spec["strong_electrolytes"] or spec["electrolytes"] or spec["substance_id"]:
         raise ValueError("kind 'water' takes no components")
+    elif spec["cell_constant_m_inv"] is not None:                          # 1.2.5: pure water - its self-ionisation only
+        cond = electrolyte_conductivity([], t)
+        values["conductance_s"] = cond["kappa_s_m"] / spec["cell_constant_m_inv"]
+        evidence["conductance"] = "derived (self-ionisation of water: PHREEQC D25 of H+ and OH-, Nernst-Einstein, sqrt Kw(T); temperature coefficient 0.0191 /K is an assumption)"
+        sources["conductance"] = {"template_source": ACIDBASE_REL, "pkw_model": cond["pkw_model"], "water_ions": WATER_D25_SOURCE}
     if spec["do_saturation_fraction"] is not None:
         rec = do_model_record()
         values["do_kg_m3"] = spec["do_saturation_fraction"] * do_saturation_kg_m3(t, spec["pressure_pa"], spec["salinity"])

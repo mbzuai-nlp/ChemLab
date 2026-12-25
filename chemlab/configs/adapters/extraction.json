@@ -188,8 +188,8 @@
      {
       "slot": "sample.configured",
       "code": "METHOD_LOCKED",
-      "message": "the method of {inst} is fixed once the sample is loaded (this instrument takes a method only before loading).",
-      "fix": "change only what has its own verb now (set-temp / pressure / flow); a new method needs a new sample from the lab.",
+      "message": "the method of {inst} is locked: a sample is loaded (sample.configured is true) and this instrument takes a method only before the sample is loaded.",
+      "fix": "run with the method as it is (`chemlab run {inst} start`). The method (and its pressure) is taken again when no cells are loaded: sample.configured is false with all extraction cells out of the heating block (in a lab with a robot see `chemlab robot look {inst}`); in a lab without a robot the loaded cells are part of the lab's set-up and stay.",
       "value": false
      }
     ],
@@ -197,8 +197,8 @@
      {
       "slot": "sample.configured",
       "code": "METHOD_LOCKED",
-      "message": "the method of {inst} is fixed once the sample is loaded (this instrument takes a method only before loading).",
-      "fix": "change only what has its own verb now (set-temp / pressure / flow); a new method needs a new sample from the lab.",
+      "message": "the method of {inst} is locked: a sample is loaded (sample.configured is true) and this instrument takes a method (and its pressure) only before the sample is loaded.",
+      "fix": "run with the method as it is (`chemlab run {inst} start`). The method (and its pressure) is taken again when no cells are loaded: sample.configured is false with all extraction cells out of the heating block (in a lab with a robot see `chemlab robot look {inst}`); in a lab without a robot the loaded cells are part of the lab's set-up and stay.",
       "value": false
      }
     ],
@@ -268,8 +268,8 @@
      {
       "slot": "sample.configured",
       "code": "NO_SAMPLE",
-      "message": "no sample cells are loaded in {inst} (loading is the lab's set-up).",
-      "fix": "ask the lab to load the cells.",
+      "message": "no sample is loaded in {inst} (sample.configured is false).",
+      "fix": "the instrument takes its samples from the closed extraction cells standing in its heating block: in a lab with a robot see `chemlab robot look {inst}`; in a lab without a robot the cells are part of the lab's set-up. `chemlab read {inst} sample.configured` is true when a sample is loaded.",
       "value": true
      },
      {
@@ -301,7 +301,7 @@
       "slot": "cycle.phase",
       "code": "NOT_IDLE",
       "message": "{inst} is not ready for a new run (run state {value}).",
-      "fix": "a running run: `chemlab run {inst} stop` first; a finished run: the lab must unload and reload before the next run.",
+      "fix": "a running run: stop it first (`chemlab run {inst} stop`). A finished run is cleared when its cells are taken out of the heating block (the run state is idle again: `chemlab read {inst} cycle.phase`); in a lab without a robot the cells are part of the lab's set-up and the finished run stays.",
       "in": [
        "idle",
        "cancelled"
@@ -312,8 +312,8 @@
    "codes": {
     "method.configure:PRECONDITION_FAILED": {
      "code": "METHOD_LOCKED",
-     "message": "the method of {inst} cannot change now (cells loaded, a process ran, or a flush / test is active).",
-     "fix": "a new method needs new cells from the lab."
+     "message": "the method of {inst} cannot change now: cells are loaded (sample.configured), a process ran, or a flush / test is active.",
+     "fix": "run with the method as it is (`chemlab run {inst} start`), or wait for the flush / test to end. After a process the method is taken again when the cells of that batch are out of the heating block (`chemlab read {inst} sample.configured cycle.phase`); in a lab without a robot the cells are part of the lab's set-up and stay."
     },
     "method.configure:LIQUID_PHASE_GUARD": {
      "kind": "usage",
@@ -330,6 +330,62 @@
      "code": "NOT_RUNNING",
      "message": "{inst} has no run to stop.",
      "fix": "nothing to do; see `chemlab run {inst} status`."
+    },
+    "drawer.set_extension:PRECONDITION_FAILED": {
+     "code": "DRAWER_NOT_MOVED",
+     "message": "the drawer (heating block) of {inst} did not move: it moves only with the protective shield up, the cells depressurised and the heating block and the collection rack lowered.",
+     "fix": "check `chemlab read {inst} shield.lift_m pressure.max_gauge_pa heater.lift_m rack.lift_m`.",
+     "conditions": [
+      {
+       "slot": "heater.lift_m",
+       "max": 1e-09,
+       "code": "HEATER_RAISED",
+       "message": "the heating block of {inst} is raised (cells sealed, heater.lift_m = {value} m); the shield and the drawer move only with it lowered.",
+       "fix": "it is lowered when the run has ended."
+      },
+      {
+       "slot": "rack.lift_m",
+       "max": 1e-09,
+       "code": "RACK_RAISED",
+       "message": "the collection rack of {inst} is raised (rack.lift_m = {value} m); the shield and the drawer move only with it lowered.",
+       "fix": "it is lowered when the run has ended."
+      },
+      {
+       "slot": "shield.lift_m",
+       "min": 0.179,
+       "code": "SHIELD_DOWN",
+       "message": "the protective shield of {inst} is down (shield.lift_m = {value} m); the drawer (heating block) moves only with the shield up.",
+       "fix": "open it: `chemlab run {inst} open shield`."
+      }
+     ]
+    },
+    "shield.set_lift:PRECONDITION_FAILED": {
+     "code": "SHIELD_NOT_MOVED",
+     "message": "the protective shield of {inst} did not move: it moves only with the cells depressurised and the heating block and the collection rack lowered, and it closes only with the drawer pushed in.",
+     "fix": "check `chemlab read {inst} drawer.extension_m pressure.max_gauge_pa heater.lift_m rack.lift_m`.",
+     "conditions": [
+      {
+       "slot": "heater.lift_m",
+       "max": 1e-09,
+       "code": "HEATER_RAISED",
+       "message": "the heating block of {inst} is raised (cells sealed, heater.lift_m = {value} m); the shield and the drawer move only with it lowered.",
+       "fix": "it is lowered when the run has ended."
+      },
+      {
+       "slot": "rack.lift_m",
+       "max": 1e-09,
+       "code": "RACK_RAISED",
+       "message": "the collection rack of {inst} is raised (rack.lift_m = {value} m); the shield and the drawer move only with it lowered.",
+       "fix": "it is lowered when the run has ended."
+      },
+      {
+       "slot": "drawer.extension_m",
+       "max": 1e-09,
+       "code": "DRAWER_OPEN",
+       "message": "the drawer (heating block) of {inst} is pulled out (drawer.extension_m = {value} m); the protective shield closes only with it pushed in.",
+       "fix": "close it: `chemlab run {inst} close drawer`."
+      }
+     ]
     }
    },
    "path": "acquisition",
@@ -354,7 +410,7 @@
    },
    "notes": {
     "method": [
-     "a setting left out is kept from the current method (the per-cycle step list is rebuilt from cycles / hold / discharge); the method can change only before the lab loads the cells.",
+     "a setting left out is kept from the current method (the per-cycle step list is rebuilt from cycles / hold / discharge); the method can change only while no cells are loaded (sample.configured false).",
      "manual: operating manual pp. 50-60 (creating methods, parameters)"
     ],
     "set-temp": [
@@ -466,15 +522,15 @@
      {
       "slot": "utilities.compressed_air_ready",
       "code": "NO_GAS",
-      "message": "the compressed-air supply of {inst} is not ready (a lab utility).",
-      "fix": "ask the lab to open the air supply.",
+      "message": "the compressed-air supply of {inst} is not ready (utilities.compressed_air_ready is false; a utility of the lab, not a part of the instrument).",
+      "fix": "no chemlab command switches the lab's compressed air line; `chemlab read {inst} utilities.compressed_air_ready` is true when the supply is on.",
       "value": true
      },
      {
       "slot": "utilities.nitrogen_ready",
       "code": "NO_GAS",
-      "message": "the nitrogen supply of {inst} is not ready (a lab utility).",
-      "fix": "ask the lab to open the nitrogen supply.",
+      "message": "the nitrogen supply of {inst} is not ready (utilities.nitrogen_ready is false; a utility of the lab, not a part of the instrument).",
+      "fix": "no chemlab command switches the lab's nitrogen line; `chemlab read {inst} utilities.nitrogen_ready` is true when the supply is on.",
       "value": true
      },
      {
@@ -533,22 +589,22 @@
      {
       "slot": "utilities.vacuum_ready",
       "code": "NO_UTILITIES",
-      "message": "the vacuum supply of {inst} is not ready (a lab utility).",
-      "fix": "ask the lab to connect the vacuum.",
+      "message": "the vacuum supply of {inst} is not ready (utilities.vacuum_ready is false; a utility of the lab, not a part of the instrument).",
+      "fix": "no chemlab command switches the lab's vacuum line; `chemlab read {inst} utilities.vacuum_ready` is true when the supply is on.",
       "value": true
      },
      {
       "slot": "utilities.compressed_air_ready",
       "code": "NO_UTILITIES",
-      "message": "the compressed-air supply of {inst} is not ready (a lab utility).",
-      "fix": "ask the lab to open the air supply.",
+      "message": "the compressed-air supply of {inst} is not ready (utilities.compressed_air_ready is false; a utility of the lab, not a part of the instrument).",
+      "fix": "no chemlab command switches the lab's compressed air line; `chemlab read {inst} utilities.compressed_air_ready` is true when the supply is on.",
       "value": true
      },
      {
       "slot": "utilities.nitrogen_ready",
       "code": "NO_UTILITIES",
-      "message": "the nitrogen supply of {inst} is not ready (a lab utility).",
-      "fix": "ask the lab to open the nitrogen supply.",
+      "message": "the nitrogen supply of {inst} is not ready (utilities.nitrogen_ready is false; a utility of the lab, not a part of the instrument).",
+      "fix": "no chemlab command switches the lab's nitrogen line; `chemlab read {inst} utilities.nitrogen_ready` is true when the supply is on.",
       "value": true
      },
      {
@@ -580,12 +636,12 @@
     "method.start:PRECONDITION_FAILED": {
      "code": "NOT_ENOUGH_LIQUID",
      "message": "{inst} refused the start although deck, method, utilities, manifold and pressure are ready: the solvent reservoirs do not hold enough for every stroke, or liquid is left in the pipette / extraction position.",
-     "fix": "ask the lab to refill the reservoirs (or use smaller volumes / fewer repetitions in the method)."
+     "fix": "the start is accepted when every deck position holds at least volume x repetitions of the step that draws from it (load, wash, elute) and nothing is left in the pipette / extraction position: smaller volumes or fewer repetitions in the method, or more liquid in the position (in a lab with a robot `chemlab robot look {inst}` shows what stands in each position; in a lab without a robot the reservoirs are the lab's set-up)."
     },
     "run.prime:NOT_ENOUGH_SOLVENT": {
      "code": "NOT_ENOUGH_SOLVENT",
      "message": "the reservoir of that inlet on {inst} does not hold the prime volume.",
-     "fix": "prime a smaller volume, or ask the lab to refill it."
+     "fix": "give a smaller --volume; the inlet reservoirs are the lab's solvent supply and no chemlab command refills them."
     },
     "run.prime:INVALID_ARGUMENT": {
      "code": "NO_SOLVENT",
@@ -731,8 +787,8 @@
      {
       "slot": "sample.configured",
       "code": "METHOD_LOCKED",
-      "message": "the method of {inst} is fixed once the sample is loaded (this instrument takes a method only before loading).",
-      "fix": "change only what has its own verb now (set-temp / pressure / flow); a new method needs a new sample from the lab.",
+      "message": "the method of {inst} is locked: a sample is loaded (sample.configured is true) and this instrument takes a method only before the sample is loaded.",
+      "fix": "run with the method as it is (`chemlab run {inst} start`), or change what has its own verb now (set-temp / pressure). A new method needs the sample out of the instrument first: in a lab with a robot the sample is unloaded when the sample basket is taken out of the extraction vessel (`chemlab robot look {inst}`) - then set the method and put the basket back; in a lab without a robot the loaded sample is part of the lab's set-up and stays.",
       "value": false
      }
     ],
@@ -765,32 +821,33 @@
      {
       "slot": "sample.configured",
       "code": "NO_SAMPLE",
-      "message": "no sample is loaded in {inst} (loading is the lab's set-up, not an agent action).",
-      "fix": "ask the lab to load the sample; `chemlab run {inst} status` shows when it is there.",
+      "message": "no sample is loaded in {inst} (sample.configured is false).",
+      "fix": "the instrument takes its sample from the sample basket standing in its extraction vessel, once a method is set: in a lab with a robot see `chemlab robot look {inst}`; in a lab without a robot the sample is part of the lab's set-up. `chemlab read {inst} sample.configured` is true when it is loaded.",
       "value": true
      },
      {
       "slot": "door.angle_rad",
       "code": "DOOR_OPEN",
-      "message": "the oven door of {inst} is open.",
-      "fix": "ask the lab to close the vessel and the door.",
+      "message": "the oven door of {inst} is open (door.angle_rad = {value} rad); a run starts only with it closed.",
+      "fix": "close it: `chemlab run {inst} close door`.",
       "max": 0.0
      },
      {
       "slot": "cap.lift_m",
       "code": "VESSEL_OPEN",
-      "message": "the extraction vessel cap of {inst} is not closed.",
-      "fix": "ask the lab to close the vessel.",
+      "message": "the extraction vessel cap of {inst} is not closed (cap.lift_m = {value} m).",
+      "fix": "the vessel is closed by hand with its screw cap (no verb of the instrument does it); `chemlab read {inst} cap.lift_m` is 0 when it is closed.",
       "max": 0.0
      },
      {
       "slot": "cycle.phase",
       "code": "NOT_IDLE",
       "message": "{inst} is not ready for a new run (run state {value}).",
-      "fix": "a running run: `chemlab run {inst} stop` first; a finished run: the lab must unload and reload before the next run.",
+      "fix": "a running run: stop it first (`chemlab run {inst} stop`). A failed run (`chemlab read {inst} cycle.fault` names the fault) is cleared when the sample is unloaded: in a lab with a robot by taking the sample basket out of the extraction vessel; in a lab without a robot the sample is part of the lab's set-up and the run stays failed.",
       "in": [
        "idle",
-       "cancelled"
+       "cancelled",
+       "succeeded"
       ]
      }
     ],
@@ -810,6 +867,13 @@
       "not": [
        "running"
       ]
+     },
+     {
+      "slot": "door.angle_rad",
+      "code": "DOOR_OPEN",
+      "message": "the oven door of {inst} is open (door.angle_rad = {value} rad); it vents only with the door closed.",
+      "fix": "close it: `chemlab run {inst} close door`.",
+      "max": 0.0
      },
      {
       "slot": "pressure.indicated_gauge_pa",
@@ -841,6 +905,52 @@
      "code": "NOT_RUNNING",
      "message": "{inst} has no run to stop.",
      "fix": "nothing to do; see `chemlab run {inst} status`."
+    },
+    "method.configure:PRECONDITION_FAILED": {
+     "code": "METHOD_REFUSED",
+     "message": "{inst} did not take that method: the oven and restrictor set points must not be below the room temperature, and static + dynamic time must be more than zero.",
+     "fix": "see `chemlab help {inst} method` for the keys and `chemlab read {inst} thermal.temperature_k` for the oven now."
+    },
+    "setpoint.set:PRECONDITION_FAILED": {
+     "code": "SETPOINT_REFUSED",
+     "message": "{inst} did not take that set point: the oven set point must not be below the room temperature.",
+     "fix": "give a set point at or above the room temperature."
+    },
+    "pressure.vent:PRECONDITION_FAILED": {
+     "code": "NOT_CLOSED",
+     "message": "{inst} did not start venting: it vents only the closed vessel (oven door closed, vessel cap on) with pressure in it.",
+     "fix": "check `chemlab read {inst} door.angle_rad cap.lift_m pressure.indicated_gauge_pa`."
+    },
+    "acquisition.start:PRECONDITION_FAILED": {
+     "code": "NOT_READY",
+     "message": "{inst} did not start: it starts only switched on, with a sample loaded, the oven door closed, the vessel cap on and no run in progress or failed.",
+     "fix": "check `chemlab read {inst} power.enabled sample.configured door.angle_rad cap.lift_m cycle.phase`."
+    },
+    "door.set_angle:BUSY": {
+     "code": "BUSY",
+     "message": "{inst} is extracting; its oven door stays as it is during a run.",
+     "fix": "the door is moved after the run has ended or been stopped (`chemlab run {inst} stop`) and the vessel has been vented."
+    },
+    "door.set_angle:PRECONDITION_FAILED": {
+     "code": "DOOR_NOT_MOVED",
+     "message": "the oven door of {inst} did not move: it is moved only with no run in progress, the vessel vented and not above its handling temperature limit, and it closes only over the closed vessel.",
+     "fix": "check `chemlab read {inst} cycle.phase pressure.indicated_gauge_pa thermal.temperature_k cap.lift_m`.",
+     "conditions": [
+      {
+       "slot": "pressure.indicated_gauge_pa",
+       "max": 1000.0,
+       "code": "PRESSURIZED",
+       "message": "the extraction vessel of {inst} is under pressure ({value} Pa gauge); the oven door is moved only when the vessel is vented.",
+       "fix": "vent it first: `chemlab run {inst} vent` (a job; wait for it)."
+      },
+      {
+       "slot": "thermal.temperature_k",
+       "max": 323.15,
+       "code": "HOT",
+       "message": "the vessel of {inst} is at {value} K, above its handling limit of 323.15 K (50 C); the oven door is moved only below it.",
+       "fix": "the vessel cools with the oven set point lowered or the oven heater off (`chemlab read {inst} thermal.temperature_k`)."
+      }
+     ]
     }
    },
    "path": "acquisition",
@@ -880,7 +990,16 @@
     "start": [
      "manual: technical FAQ (static and dynamic extraction)"
     ]
-   }
+   },
+   "host_status": [
+    {
+     "role": "co2_supply_kg",
+     "label": "CO2 supply (cylinder)",
+     "slot": "truth.tank_co2_kg",
+     "kind": "mass",
+     "round": 4
+    }
+   ]
   },
   "syrris_asiafllex": {
    "role": "primary",
@@ -976,8 +1095,8 @@
      {
       "slot": "sample.configured",
       "code": "METHOD_LOCKED",
-      "message": "the method of {inst} is fixed once the sample is loaded (this instrument takes a method only before loading).",
-      "fix": "change only what has its own verb now (set-temp / pressure / flow); a new method needs a new sample from the lab.",
+      "message": "the method of {inst} is locked: a sample is loaded (sample.configured is true) and this instrument takes a method only before the sample is loaded.",
+      "fix": "run with the method as it is (`chemlab run {inst} start`), or unload the sample first: in a lab with a robot take one feed bottle or receiver off the module (`chemlab robot pick BOTTLE`; that unloads the sample and releases the pressures), set the method (`chemlab run {inst} method ...`), then put the bottle back (`chemlab robot place BOTTLE {inst}:SLOT`) - with all four positions taken (organic_feed, aqueous_feed, aqueous_out, organic_out) and a method set, the sample is loaded again. In a lab without a robot the connected sample is part of the lab's set-up and stays.",
       "value": false
      }
     ],
@@ -990,31 +1109,38 @@
       "value": true
      },
      {
+      "slot": "membrane.wetted",
+      "code": "MEMBRANE_WETTED",
+      "message": "the PTFE membrane of {inst} is wetted by the aqueous phase (it then lets water through and no longer separates).",
+      "fix": "change the membrane (manual 6.1.4): release the pressure (`chemlab run {inst} vent`, or `chemlab run {inst} pressure 0`), then `chemlab call {inst} membrane.replace`; a run stopped by the wetting then goes on with `chemlab run {inst} start` (set the main pressure back first if you set it to 0). Lower the cross-membrane pressure (cmp) so it does not happen again.",
+      "value": false
+     },
+     {
       "slot": "sample.configured",
       "code": "NO_SAMPLE",
-      "message": "no sample is loaded in {inst} (loading is the lab's set-up, not an agent action).",
-      "fix": "ask the lab to load the sample; `chemlab run {inst} status` shows when it is there.",
+      "message": "no sample is loaded in {inst} (sample.configured is false).",
+      "fix": "in a lab with a robot connect all four positions (`chemlab robot place BOTTLE {inst}:organic_feed`, then aqueous_feed, aqueous_out, organic_out) and set a method (`chemlab run {inst} method ...`): the sample is loaded then; in a lab without a robot the connected sample is part of the lab's set-up. `chemlab read {inst} sample.configured` turns true when it is loaded.",
       "value": true
      },
      {
       "slot": "tray.extension_m",
       "code": "TRAY_OUT",
-      "message": "the tray of {inst} is pulled out.",
-      "fix": "ask the lab to close the tray.",
+      "message": "the tray of {inst} is pulled out (tray.extension_m = {value} m); a run starts only with it pushed in.",
+      "fix": "no chemlab command moves the tray; `chemlab read {inst} tray.extension_m` is 0 when it is in.",
       "max": 0.0
      },
      {
       "slot": "separator.opening_m",
       "code": "SEPARATOR_OPEN",
-      "message": "the membrane separator of {inst} is open.",
-      "fix": "ask the lab to close it.",
+      "message": "the membrane separator of {inst} is open (separator.opening_m = {value} m); a run starts only with it closed.",
+      "fix": "no chemlab command closes the separator; `chemlab read {inst} separator.opening_m` is 0 when it is closed.",
       "max": 0.0
      },
      {
       "slot": "cycle.phase",
       "code": "NOT_IDLE",
       "message": "{inst} is not ready for a new run (run state {value}).",
-      "fix": "a running run: `chemlab run {inst} stop` first; a finished run: the lab must unload and reload before the next run.",
+      "fix": "a running run: stop it first (`chemlab run {inst} stop`). A run that failed on a wetted membrane: change the membrane (`chemlab call {inst} membrane.replace`, pressure released first) and start again. A finished run is cleared when the sample is unloaded (a feed bottle or receiver taken off the module); in a lab without a robot the connected sample is part of the lab's set-up and the finished run stays.",
       "in": [
        "idle",
        "cancelled"
@@ -1064,6 +1190,23 @@
      "code": "NOT_RUNNING",
      "message": "{inst} has no run to stop.",
      "fix": "nothing to do; see `chemlab run {inst} status`."
+    },
+    "method.configure:METHOD_ENVELOPE": {
+     "kind": "usage",
+     "code": "OUT_OF_RANGE",
+     "message": "{inst} refused the method: {detail}.",
+     "fix": "give values inside that limit (flows per phase, timeout >= run time); `chemlab help {inst} method` lists the keys."
+    },
+    "method.configure:GAS_PRESSURE_MARGIN": {
+     "kind": "usage",
+     "code": "ABOVE_GAS_SUPPLY",
+     "message": "{inst} refused the method: {detail}.",
+     "fix": "give a lower back pressure (bpr=...)."
+    },
+    "membrane.replace:PRESSURIZED": {
+     "code": "PRESSURIZED",
+     "message": "{inst} cannot have its membrane changed now: {detail}.",
+     "fix": "release the pressure first: `chemlab run {inst} vent` (or set the main pressure to 0: `chemlab run {inst} pressure 0`), then `chemlab call {inst} membrane.replace`."
     }
    },
    "path": "acquisition",
@@ -1073,7 +1216,7 @@
    "unsupported": {
     "set-temp": "runs at room temperature (no heater)",
     "flow": "the two phase flows come from the external pumps of the method (method aqueous=... organic=...)",
-    "prime": "the external pumps and the pre-wetted membrane are the lab's set-up (no prime function)"
+    "prime": "no prime function: the external pumps come primed and the membrane pre-wetted"
    },
    "alternatives": {
     "flow": "`chemlab run INST method aqueous=0.1mL/min organic=0.1mL/min ...` before the sample is connected."
@@ -1164,8 +1307,8 @@
      {
       "slot": "sample.configured",
       "code": "METHOD_LOCKED",
-      "message": "the method of {inst} is fixed once the sample is loaded (this instrument takes a method only before loading).",
-      "fix": "change only what has its own verb now (set-temp / pressure / flow); a new method needs a new sample from the lab.",
+      "message": "the method of {inst} is locked: a sample is loaded (sample.configured is true) and this instrument takes a method only before the sample is loaded.",
+      "fix": "run with the method as it is (`chemlab run {inst} start`). The method is taken only while no sample is primed in the cassette (sample.configured false): the sample is unloaded when its sample reservoir is taken away from the cassette (in a lab with a robot see `chemlab robot look {inst}`); in a lab without a robot the attached sample is part of the lab's set-up and stays.",
       "value": false
      }
     ],
@@ -1173,15 +1316,15 @@
      {
       "slot": "sample.configured",
       "code": "NO_SAMPLE",
-      "message": "no sample is loaded in {inst} (loading is the lab's set-up, not an agent action).",
-      "fix": "ask the lab to load the sample; `chemlab run {inst} status` shows when it is there.",
+      "message": "no sample is loaded in {inst} (sample.configured is false).",
+      "fix": "the sample is the feed in the sample reservoir connected to the cassette; it is primed once a reservoir and a permeate vessel are connected and a method is set: in a lab with a robot see `chemlab robot look {inst}`; in a lab without a robot the attached sample is part of the lab's set-up. `chemlab read {inst} sample.configured` is true when a sample is loaded.",
       "value": true
      },
      {
       "slot": "cycle.phase",
       "code": "NOT_IDLE",
       "message": "{inst} is not ready for a new run (run state {value}).",
-      "fix": "a running run: `chemlab run {inst} stop` first; a finished run: the lab must unload and reload before the next run.",
+      "fix": "a running run: stop it first (`chemlab run {inst} stop`). A finished run is cleared when its sample reservoir is taken away from the cassette (the run state is idle again: `chemlab read {inst} cycle.phase`); in a lab without a robot the attached sample is part of the lab's set-up and the finished run stays.",
       "in": [
        "idle",
        "cancelled"
@@ -1210,7 +1353,7 @@
     "set-temp": "a passive cassette at room temperature (no heater)",
     "pressure": "the transmembrane pressure is a method setting (method tmp=...), set before the sample is attached; the cassette has no pressure controller",
     "flow": "the circulation flow comes from the external peristaltic pump of the method (method circulation=...)",
-    "prime": "flushing the cassette is the lab's set-up (it is attached wet)",
+    "prime": "no flush function: the cassette is attached flushed and wet",
     "vent": "an open system: nothing to vent"
    },
    "alternatives": {
@@ -1231,7 +1374,7 @@
    },
    "notes": {
     "method": [
-     "all of mode (concentrate|diafilter), circulation, tmp, retentate (target retentate volume), diavolumes, timeout; only before the lab attaches the sample.",
+     "all of mode (concentrate|diafilter), circulation, tmp, retentate (target retentate volume), diavolumes, timeout; only while no sample is primed (sample.configured false).",
      "manual: operating manual pp. 15-20 (set-up), pp. 21-24 (concentration, diafiltration)"
     ],
     "start": [
@@ -1304,8 +1447,8 @@
      {
       "slot": "sample.configured",
       "code": "METHOD_LOCKED",
-      "message": "the method of {inst} is fixed once the sample is loaded (this instrument takes a method only before loading).",
-      "fix": "change only what has its own verb now (set-temp / pressure / flow); a new method needs a new sample from the lab.",
+      "message": "the method of {inst} is locked: a sample is loaded (sample.configured is true) and this instrument takes a method only before the sample is loaded.",
+      "fix": "run with the method as it is (`chemlab run {inst} start`), or change the loop flow, which has its own verb (`chemlab run {inst} flow ...`). The method is taken only with the loops empty: they are filled while both the diluate and the concentrate tank stand under the pump hoses and drain when a tank is taken away (in a lab with a robot see `chemlab robot look {inst}`); in a lab without a robot the filled loops are part of the lab's set-up and stay.",
       "value": false
      }
     ],
@@ -1329,15 +1472,15 @@
      {
       "slot": "sample.configured",
       "code": "NO_SAMPLE",
-      "message": "no sample is loaded in {inst} (loading is the lab's set-up, not an agent action).",
-      "fix": "ask the lab to load the sample; `chemlab run {inst} status` shows when it is there.",
+      "message": "no sample is loaded in {inst} (sample.configured is false).",
+      "fix": "the sample is the solution in the loops: they fill from the diluate and the concentrate tank while both stand under the pump hoses and the stack is idle: in a lab with a robot see `chemlab robot look {inst}`; in a lab without a robot the filled loops are part of the lab's set-up. `chemlab read {inst} sample.configured` is true when a sample is loaded.",
       "value": true
      },
      {
       "slot": "cycle.phase",
       "code": "NOT_IDLE",
       "message": "{inst} is not ready for a new run (run state {value}).",
-      "fix": "a running run: `chemlab run {inst} stop` first; a finished run: the lab must unload and reload before the next run.",
+      "fix": "a running run: stop it first (`chemlab run {inst} stop`). A finished run is cleared when the loops are drained (a tank taken away from the pump hoses: the run state is idle again, `chemlab read {inst} cycle.phase`); in a lab without a robot the filled loops are part of the lab's set-up and the finished run stays.",
       "in": [
        "idle",
        "cancelled"
@@ -1365,7 +1508,7 @@
    "unsupported": {
     "set-temp": "no temperature control (the stack runs at the solution temperature)",
     "pressure": "no pressure setting (the loops run at the pump pressure)",
-    "prime": "the diluate, concentrate and electrode loops are filled by the lab",
+    "prime": "no prime function: the diluate and concentrate loops fill from their two tanks (both under the pump hoses, stack idle); the electrode rinse is a loop of its own that stays filled",
     "vent": "an open loop system: nothing to vent"
    },
    "params": {
@@ -1375,7 +1518,7 @@
    },
    "notes": {
     "method": [
-     "all of mode (constant_current|constant_voltage), voltage, current, flow, time, timeout, endpoint (diluate conductivity); only before the lab fills the loops.",
+     "all of mode (constant_current|constant_voltage), voltage, current, flow, time, timeout, endpoint (diluate conductivity); only while the loops are empty (sample.configured false).",
      "manual: technical manual pp. 10-22 (max voltage / current), pp. 28-37 (batch desalination)"
     ],
     "flow": [

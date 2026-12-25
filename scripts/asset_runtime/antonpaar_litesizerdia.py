@@ -1,7 +1,7 @@
 """CHEM-119 finite liquid/dry/freefall image morphology with real silhouette references."""
 from pathlib import Path
 import copy,math,json,importlib.util
-PROTOCOL_VERSION='1.0.0';SLUG='antonpaar_litesizerdia';CATALOG_ID='CHEM-119';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.2';SLUG='antonpaar_litesizerdia';CATALOG_ID='CHEM-119';ASSET_TYPE_ID='instrument.'+SLUG  # 1.0.2 (2026-11-02): liquid tank collides as its wall (collision only)
 ROOT=Path(__file__).resolve().parents[2];ASSET=ROOT/'assets/expansion_batch03/t4_measure'/SLUG
 class ActionRejected(ValueError):pass
 def number(unit='1',lo=None,hi=None):
@@ -70,6 +70,18 @@ def particle(sid,index):
   if val>sp:lo=mid
   else:hi=mid
  p,_=outline((lo+hi)/2);p-=p.min(axis=0);p*=220/p.max();mask=np.zeros((int(np.ceil(p[:,1].max()))+5,225),np.uint8);cv2.fillPoly(mask,[np.round(p+2).astype(np.int32)],1);pitch=d/(2*np.sqrt(mask.sum()/math.pi));return mask,pitch,v['source'],'synthetic_outline_from_measured_marginal_quantiles; independent joint distribution assumed',d
+
+def world_particle(v,index):
+ """Material world (1.0.1): the synthetic outline of particle() for a material-world record v (same marginal-quantile construction)."""
+ rng=np.random.default_rng(119+index);q=v['value'];d=quantile(q['diameter_quantiles_m'],float(rng.random()));ar=quantile(q['aspect_ratio_quantiles'],float(rng.random()),False);sp=quantile(q['qicpic_sphericity_quantiles'],float(rng.random()),False);theta=np.arange(512)*2*math.pi/512
+ def outline(amp):
+  p=np.column_stack([np.cos(theta),np.sin(theta)])*(1+amp*np.cos(8*theta))[:,None];p[:,1]*=ar/np.ptp(p[:,1])*np.ptp(p[:,0]);area=.5*abs(np.sum(p[:,0]*np.roll(p[:,1],-1)-np.roll(p[:,0],-1)*p[:,1]));per=np.linalg.norm(np.roll(p,-1,axis=0)-p,axis=1).sum();return p,2*math.sqrt(math.pi*area)/per
+ lo,hi=0.,.45
+ for _ in range(24):
+  mid=(lo+hi)/2;_,val=outline(mid)
+  if val>sp:lo=mid
+  else:hi=mid
+ p,_=outline((lo+hi)/2);p-=p.min(axis=0);p*=220/p.max();mask=np.zeros((int(np.ceil(p[:,1].max()))+5,225),np.uint8);cv2.fillPoly(mask,[np.round(p+2).astype(np.int32)],1);pitch=d/(2*np.sqrt(mask.sum()/math.pi));return mask,pitch,v['source'],'material world sample: synthetic outline from the world size distribution and shape (host load_world_sample)',d
 
 PLANT_EXAMPLE=dict(accept_engineering=True,true_pixel_at_1x_m=3e-6,liquid_density_kg_m3=998.20715,liquid_cp_j_kg_k=4184.0509,ambient_k=293.15,heat_loss_w_k=.3,ultrasound_absorption=.6,pump_heat_w=3.,pump_flow_m3_s=1e-5,drain_flow_m3_s=3e-5,air_flow_std_m3_s=.001,air_reference_pa=101325.,air_reference_k=293.15,dry_velocity_m_s=5.,liquid_velocity_m_s=.05,freefall_height_m=.05,optical_blur_pixel=.0,pixel_noise_sd=0.,seed=119)
 PLANT=obj({k:(BOOL if isinstance(v,bool) else INT(0,2147483647) if k=='seed' else number({'true_pixel_at_1x_m':'m','liquid_density_kg_m3':'kg/m^3','liquid_cp_j_kg_k':'J/kg/K','ambient_k':'K','heat_loss_w_k':'W/K','pump_heat_w':'W','pump_flow_m3_s':'m^3/s','drain_flow_m3_s':'m^3/s','air_flow_std_m3_s':'m^3/s','air_reference_pa':'Pa','air_reference_k':'K','dry_velocity_m_s':'m/s','liquid_velocity_m_s':'m/s','freefall_height_m':'m'}.get(k,'1'),0)) for k,v in PLANT_EXAMPLE.items()})
@@ -142,7 +154,7 @@ class AntonpaarLitesizerdiaRuntime:
  def read(self,role='evaluator'):
   d={'plant.configured':self.plant is not None,'power.enabled':self.power,'power.angle_rad':.32 if self.power else 0.,'lamp.tank':self.power and self.mode=='liquid' and self.withdraw<1e-6,'clock.time_s':self.time_s,'lid.angle_rad':self.lid,'module.withdraw_m':self.withdraw,'latch.angle_rad':self.latch,'service.slide_m':self.service,'pump.angle_rad':self.pump,'objective.angle_rad':{.3:0.,1.:2*math.pi/3,6.:4*math.pi/3}[self.method['magnification']],'module.kind':self.mode,'camera.magnification':self.method['magnification'],'camera.pixel_size_m':self.method['pixel_size_m'],'vacuum.ready':self.vacuum,'background.ready':self.bg,'liquid.level_ok':self.liquid>=.00015-1e-10,'truth.solid_kg':sum(x['mass'] for x in self.population+self.collected),'truth.particles':len(self.population),'truth.liquid_volume_m3':self.liquid,'truth.air_mol':self.air,'truth.temperature_k':self.temperature,'acquisition.phase':self.phase,'acquisition.stage':self.stage,'acquisition.elapsed_s':self.elapsed,'camera.frames':self.frames,'particles.accepted':len(self.images),'particles.rejected':self.rejected,'diameter.d50_m':None if not self.summary else self.summary['d50_m'],'shape.circularity':None if not self.summary else self.summary['median_circularity'],'shape.aspect_ratio':None if not self.summary else self.summary['median_aspect_ratio']}
   return {k:copy.deepcopy(v) for k,v in d.items() if role!='agent' or SLOTS[k][3]=='agent'}
- def _result(self):return dict(phase=self.phase,stage=self.stage,operation_id=self.operation_id,elapsed_s=self.elapsed,frames=self.frames,rejected_images=self.rejected,throughput_missed=self.missed,particles=copy.deepcopy(self.images),summary=copy.deepcopy(self.summary),template_source=None if not self.result_sid else LIB['substances'][self.result_sid]['source'],evidence=None if not self.result_sid else 'measured_literature reference; derived pixel observation or explicitly synthetic marginal reconstruction',error_code=self.error)
+ def _result(self):return dict(phase=self.phase,stage=self.stage,operation_id=self.operation_id,elapsed_s=self.elapsed,frames=self.frames,rejected_images=self.rejected,throughput_missed=self.missed,particles=copy.deepcopy(self.images),summary=copy.deepcopy(self.summary),template_source=None if not self.result_sid else self._ref(self.result_sid)['source'],evidence=None if not self.result_sid else 'measured_literature reference; derived pixel observation or explicitly synthetic marginal reconstruction',error_code=self.error)
  def _ledger(self):
   p=self.plant or PLANT_EXAMPLE;pm=sum(x['mass'] for x in self.population);cm=sum(x['mass'] for x in self.collected);lm=self.liquid*p['liquid_density_kg_m3'];heat=lm*p['liquid_cp_j_kg_k']*(self.temperature-p['ambient_k'])
   return dict(solid_loaded_kg=self.loaded_m,solid_present_kg=pm,solid_collected_kg=cm,solid_returned_kg=self.returned_m,solid_waste_kg=self.waste_m,solid_error_kg=self.loaded_m-pm-cm-self.returned_m-self.waste_m,particles_loaded=self.loaded_n,particles_present=len(self.population),particles_collected=len(self.collected),particles_returned=self.returned_n,particles_waste=self.waste_n,particles_error=self.loaded_n-len(self.population)-len(self.collected)-self.returned_n-self.waste_n,liquid_loaded_kg=self.liquid_loaded,liquid_present_kg=lm,liquid_waste_kg=self.liquid_waste,liquid_error_kg=self.liquid_loaded-lm-self.liquid_waste,air_added_mol=self.air_added,air_present_mol=self.air,air_consumed_mol=self.air_used,air_error_mol=self.air_added-self.air-self.air_used,heat_input_j=self.heat_in,heat_out_j=self.heat_out,heat_stored_j=heat,heat_error_j=self.heat_in-self.heat_out-heat)
@@ -244,11 +256,36 @@ class AntonpaarLitesizerdiaRuntime:
   d=[x['descriptors']['equivalent_diameter_m'] for x in self.images];q=np.quantile(d,[.1,.5,.9]);self.summary=dict(count=len(d),d10_m=float(q[0]),d50_m=float(q[1]),d90_m=float(q[2]),median_aspect_ratio=float(np.median([x['descriptors']['aspect_ratio'] for x in self.images])),median_circularity=float(np.median([x['descriptors']['circularity'] for x in self.images])),diameter_definition='number-weighted equivalent projected-area diameter; wet recirculation can resample same particle')
  def _finish(self,phase,error):
   self.phase=phase;self.error=error;self._summarize();self.records[self.operation_id]=copy.deepcopy(self._result())
+ # ---------------------------------------------------------------- material world (2026-10-28, asset 1.0.1): material-world samples
+ def _ref(self,sid):
+  w=getattr(self,'world_refs',None) or {}
+  return w[sid] if sid in w else LIB['substances'][sid]
+ def load_world_sample(self,*,particle_count,density_kg_m3,diameter_quantiles_m,aspect_ratio_quantiles,sphericity_quantiles,label='',source=''):
+  """Trusted host entry (2026-10-28, asset 1.0.1): particles of a powder made in the material world into the opened liquid
+  tank (or dry / free-fall feed), in place of sample.load (which takes library records only): their TRUE number-based size
+  quantiles [d10, d50, d90] (projected-area equivalent diameter), aspect-ratio and circularity quantiles; the outlines are built as
+  for the library's quantile records (independent marginals), imaged and measured as usual.  Same access and range rules as
+  sample.load (lid open, empty, tank filled in liquid mode, size range of the module).  Refused calls change nothing."""
+  validate(INT(1,2000),particle_count);validate(number('kg/m^3',100,25000),density_kg_m3);validate(TEXT,label);validate(TEXT,source)
+  for qq,lo,hi in [(diameter_quantiles_m,1e-9,1.),(aspect_ratio_quantiles,.03,1.),(sphericity_quantiles,.03,1.)]:
+   if not isinstance(qq,(list,tuple)) or len(qq)!=3 or any(isinstance(x,bool) or not isinstance(x,(int,float)) or not lo<=x<=hi for x in qq) or not qq[0]<=qq[1]<=qq[2]:raise ActionRejected('INVALID_ARGUMENT')
+  if not self.plant or self.lid<1. or self.population or self.collected:raise ActionRejected('SAMPLE_ACCESS')
+  if self.mode=='liquid' and self.liquid<.00015:raise ActionRejected('LIQUID_LEVEL')
+  if self.phase=='running':raise ActionRejected('BUSY')
+  rid='world:%d'%(len(getattr(self,'world_refs',None) or {})+1)
+  rec=dict(kind='quantile_reference',runtime_eligible=True,value=dict(diameter_quantiles_m=[float(x) for x in diameter_quantiles_m],aspect_ratio_quantiles=[float(x) for x in aspect_ratio_quantiles],qicpic_sphericity_quantiles=[float(x) for x in sphericity_quantiles]),source=source or 'material world sample',name=label)
+  population=[]
+  for i in range(particle_count):
+   d=world_particle(rec,i)[4]
+   if not .5e-6<=d<={'liquid':.0025,'dry':.005,'freefall':.008}[self.mode]:raise ActionRejected('SIZE_RANGE')
+   population.append(dict(index=i,mass=math.pi/6*d**3*density_kg_m3))
+  if not hasattr(self,'world_refs') or self.world_refs is None:self.world_refs={}
+  self.world_refs[rid]=rec;self.sid=rid;self.population=population;mass=sum(x['mass'] for x in population);self.loaded_m+=mass;self.loaded_n+=len(population);self.revision+=1;return dict(particles=len(population),mass_kg=mass,reference_id=rid)
  def step(self,dt_s):
   validate(number('s',0,3600),dt_s);total=self._remainder+dt_s;n=int((total+1e-10)/DT);self._remainder=total-n*DT
   for _ in range(n):self._ticks+=1;self.time_s=self._ticks*DT;self._tick(DT);self.revision+=1
  def _capture(self,rec):
-  raw,source_pitch,source,evidence,d=particle(self.sid,rec['index']);p=self.plant;m=self.method;true_pitch=p['true_pixel_at_1x_m']/m['magnification'];factor=source_pitch/true_pitch;h=max(1,round(raw.shape[0]*factor));w=max(1,round(raw.shape[1]*factor))
+  raw,source_pitch,source,evidence,d=world_particle(self.world_refs[self.sid],rec['index']) if self.sid in (getattr(self,'world_refs',None) or {}) else particle(self.sid,rec['index']);p=self.plant;m=self.method;true_pitch=p['true_pixel_at_1x_m']/m['magnification'];factor=source_pitch/true_pitch;h=max(1,round(raw.shape[0]*factor));w=max(1,round(raw.shape[1]*factor))
   if h>2048-8 or w>2448-8:self.rejected+=1;return
   mask=cv2.resize(raw.astype(float),(w,h),interpolation=cv2.INTER_AREA if factor<1 else cv2.INTER_LINEAR);mask=np.pad(mask,4)
   speed=p['liquid_velocity_m_s'] if self.mode=='liquid' else p['dry_velocity_m_s'] if self.mode=='dry' else math.sqrt(2*9.80665*p['freefall_height_m']);blur=math.sqrt(p['optical_blur_pixel']**2+(speed*m['exposure_s']/true_pitch)**2/12)
@@ -303,7 +340,7 @@ class AntonpaarLitesizerdiaSession:
   if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
   if instance_id is not None:self._target(instance_id)
   if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-  m=export_antonpaar_litesizerdia_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+  m=export_antonpaar_litesizerdia_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
  def read(self,*,instance_id,state_ids=None):
   self._target(instance_id);h=self._host;v=h.read(self._role);ids=list(v) if state_ids is None else state_ids
   if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')

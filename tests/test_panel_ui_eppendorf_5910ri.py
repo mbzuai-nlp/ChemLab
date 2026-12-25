@@ -754,7 +754,7 @@ class SyncAudit(unittest.TestCase):
         self.assertEqual(r.A.poll(operation_id=op)['status'], 'cancelled')
 
     def test_mains_switch_is_physical(self):
-        """Lead clarification 2026-10-19: the mains switch is a hard switch - B may switch it off under A's run; the rotor coasts down as at a
+        """clarification 2026-10-19: the mains switch is a hard switch - B may switch it off under A's run; the rotor coasts down as at a
         power loss and the run is not completed."""
         r, b = self.two()
         self.assertTrue(r.tap('tb_start'))
@@ -1018,6 +1018,24 @@ class ContractEntries(unittest.TestCase):
         for comp in ('mains_switch', 'display'):
             self.assertIn(comp, c['components'])
         self.assertTrue(c['asset_version'].startswith('1.2.'))
+
+
+
+class FixRoundI(unittest.TestCase):
+    """Fix (2026-10-27, pilotH): a program saved in rcf mode lists the same rcf as centrifuge.set_points (was null)."""
+
+    def test_program_list_carries_the_rcf(self):
+        r = Rig()
+        r.call(r.A, 'centrifuge.set_point', settings={'duration_s': 900.0, 'temperature_k': 283.15, 'speed_mode': 'rcf'}, rcf=2500)
+        r.call(r.A, 'program.manage', action='save', number=3, name='pellet')
+        sp, prog = r.sp(), r.val('programs.list')[0]['set_points']
+        self.assertAlmostEqual(sp['rcf'], 2500.0, places=6)
+        self.assertEqual(prog['speed_mode'], 'rcf')
+        self.assertAlmostEqual(prog['rcf'], sp['rcf'], places=9)
+        r.call(r.A, 'centrifuge.set_point', settings={'speed_mode': 'rpm', 'speed_rad_s': 1000 * RPM})
+        self.assertAlmostEqual(r.val('programs.list')[0]['set_points']['rcf'], 2500.0, places=6)    # the stored program keeps its own
+        r.call(r.A, 'program.manage', action='load', number=3)
+        self.assertAlmostEqual(r.sp()['rcf'], 2500.0, places=6)
 
 
 if __name__ == '__main__':

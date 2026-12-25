@@ -8,7 +8,7 @@ import copy,importlib.util,json,math
 from pathlib import Path
 from asset_runtime.mt_hx204 import ActionRejected,number,obj,BOOL,TEXT
 from asset_runtime.pccell_ed64002 import validate
-ROOT=Path(__file__).resolve().parents[2];ASSET_VERSION='1.2.0';SLUG='sonics_vcx750';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-044';PROTOCOL_VERSION='1.0.0';TEMPLATE_REL='assets/reactions/sonics_vcx750_sonication_library/templates.json'
+ROOT=Path(__file__).resolve().parents[2];ASSET_VERSION='1.2.3';SLUG='sonics_vcx750';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-044';PROTOCOL_VERSION='1.0.0';TEMPLATE_REL='assets/reactions/sonics_vcx750_sonication_library/templates.json'
 VESSEL_R=.025;AREA=math.pi*VESSEL_R**2;BASE_VOLUME=.0001;VESSEL_BOTTOM=.012;PROBE_LENGTH=.139;CONVERTER_Z=VESSEL_BOTTOM+BASE_VOLUME/AREA/2+PROBE_LENGTH;LIFT_LIMITS=[-.012732395447351627,.08]
 PHASE=dict(type='string',enum=['idle','running','succeeded','cancelled','failed'])
 def nullable(s):return dict(anyOf=[s,dict(type='null')])
@@ -83,6 +83,7 @@ class SonicsVcx750Runtime:
   self.instance_id=instance_id;self.plant=self.method=self.sample=None;self.templates={r['substance_id']:r for r in json.loads((ROOT/TEMPLATE_REL).read_text())['templates']};self.powered=self.mounted=self.temp_probe=self.paused=self.thermal_hold=False;self.phase=self.mode='idle';self.time_s=self.elapsed_s=self.on_time=self.pulse_time=self.cycle_energy=self.total_energy=self.heat=self.loss=self.storage=self.collected_heat=self.lift=self.lift_target=0.;self.immersion_fraction=.5;self.limit=None;self.power_restore_at=0.;self.mass=[0.,0.];self.initial=self.mass.copy();self.collected=self.mass.copy();self.temperature=298.15;self.size=0.;self.capacity=0.;self.bounds=None;self.revision=0;self.operation_id='';self._operation_count=0;self._principals={'__public_agent__':'agent'};self._requests={};self._owners={}
   self.params=dict(amplitude_percent=None,duration_s=0,pulse_on_s=None,pulse_off_s=None,energy_J=0);self.programs={};self.power_epoch=0;self.panel_capture_dir=None;self.panel=_panel_ui.PanelUI(PANEL_SPEC,self) if PANEL_SPEC else None
   self.fault=None;self.overload=False   # evaluator-injected fault cause (OVERLOAD, manual p.28) and the latched OVERLOAD indication
+  self.area=AREA   # 1.2.3: inside cross-section of the vessel under the probe (host_load_sample gives the real vessel's; default the 50 mm teaching vessel)
   self._panel_session=None   # the session whose panel gesture is running: its caller's access rules apply and it owns what the key starts
  def register_principal(self,principal_id,visibility):
   if visibility not in ['agent','debug','evaluator'] or not isinstance(principal_id,str) or not principal_id:raise ActionRejected('INVALID_ARGUMENT')
@@ -93,7 +94,7 @@ class SonicsVcx750Runtime:
   return SonicsVcx750Session(self,principal_id)
  def describe(self):return self.session().describe(instance_id=self.instance_id)
  def volume(self):return self.mass[0]/self.sample['carrier_density_kg_m3']+self.mass[1]/self.sample['solid_density_kg_m3'] if self.sample else 0.
- def immersion(self):return VESSEL_BOTTOM+self.volume()/AREA-(CONVERTER_Z+self.lift-PROBE_LENGTH) if self.sample else 0.
+ def immersion(self):return VESSEL_BOTTOM+self.volume()/self.area-(CONVERTER_Z+self.lift-PROBE_LENGTH) if self.sample else 0.
  def amplitude(self):return self.method['amplitude_fraction'] if self.method else .2
  def emitting(self):return bool(self.phase=='running' and not self.paused and not self.thermal_hold and (not self.method['pulse_enabled'] or self.pulse_time<self.method['pulse_on_s']-1e-10))
  def load(self):return min(750.,self.plant['full_amplitude_probe_power_W']*self.amplitude()**self.plant['amplitude_power_exponent']) if self.plant else 0.
@@ -103,7 +104,7 @@ class SonicsVcx750Runtime:
   return {**{n+'.configured':bool(getattr(self,n)) for n in ['plant','method','sample']},'power.enabled':self.powered,'mount.ready':self.mounted,'cycle.phase':self.phase,'cycle.mode':self.mode,'cycle.paused':self.paused,'cycle.on_time_s':self.on_time,'cycle.elapsed_s':self.elapsed_s,'cycle.remaining_s':self._remaining_time(),'cycle.probe_energy_j':self.cycle_energy,'cycle.pulse_time_s':self.pulse_time,'cycle.overload':self.overload,'truth.fault_cause':self.fault,'method.parameters':dict(self.params),'program.slots':copy.deepcopy(self.programs),'sonication.amplitude_fraction':self.amplitude(),'sonication.emitting':self.emitting(),'sonication.power_w':self.load() if self.emitting() else 0.,'thermal.limit_k':self.limit,'thermal.indicated_temperature_k':self.indicated_temperature(),'mount.lift_m':self.lift,'mount.immersion_m':max(0.,self.immersion()),'panel.amplitude_percent':round(self.amplitude()*100),'panel.energy_j':round(self.cycle_energy),'panel.power_w':round(self.load()) if self.emitting() else 0.,'panel.on_time_s':math.floor(self.on_time+1e-9),'truth.mass_kg':self.mass,'truth.initial_mass_kg':self.initial,'truth.collected_mass_kg':self.collected,'truth.temperature_k':self.temperature,'truth.size_m':self.size,'truth.total_probe_energy_j':self.total_energy,'truth.absorbed_energy_j':self.heat,'truth.heat_to_ambient_j':self.loss,'truth.thermal_storage_j':self.storage,'truth.collected_heat_j':self.collected_heat,'truth.volume_m3':self.volume()}
  def read(self,visibility='agent'):return copy.deepcopy({k:v for k,v in self._values().items() if SLOTS[k][3]=='agent' or visibility in ['debug','evaluator']})
  def debug_snapshot(self):return copy.deepcopy({k:v for k,v in self.__dict__.items() if k not in ('templates','panel','_panel_session')})   # the panel UI state is not instrument state
- def _can_start(self):return all([self.plant,self.method,self.sample,self.powered,self.mounted]) and self.phase!='running' and (self.phase!='failed' or self.mode=='overload') and not self.overload and abs(self.lift-self.lift_target)<1e-10 and .4-1e-9<=self.immersion()/(self.volume()/AREA)<=.6+1e-9 and CONVERTER_Z+self.lift-PROBE_LENGTH-VESSEL_BOTTOM>=.01-1e-10 and self.volume()>=.00005-1e-12
+ def _can_start(self):return all([self.plant,self.method,self.sample,self.powered,self.mounted]) and self.phase!='running' and (self.phase!='failed' or self.mode=='overload') and not self.overload and abs(self.lift-self.lift_target)<1e-10 and .4-1e-9<=self.immersion()/(self.volume()/self.area)<=.6+1e-9 and CONVERTER_Z+self.lift-PROBE_LENGTH-VESSEL_BOTTOM>=.01-1e-10 and self.volume()>=.00005-1e-12
  def _start(self):
   if not self._can_start():raise ActionRejected('PRECONDITION_FAILED')
   self._operation_count+=1;self.operation_id=self.instance_id+':'+str(self._operation_count);self.phase='running';self.mode='emitting';self.paused=False;self.thermal_hold=bool(self.limit is not None and self.temperature>=self.limit);self.elapsed_s=self.on_time=self.pulse_time=self.cycle_energy=0.
@@ -117,6 +118,7 @@ class SonicsVcx750Runtime:
   if capability in PANEL_CAPS:
    if _panel_ui.check_arguments(CAPS[capability][0],a):raise ActionRejected('INVALID_ARGUMENT')
   else:validate(CAPS[capability][0],a)
+  if capability in ('thermal.set_temperature',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (contract precondition power.enabled)
   if self.phase=='running' and capability in ['plant.configure','method.configure','sample.configure','mount.configure','mount.set_immersion','product.collect']:raise ActionRejected('BUSY')
   if capability=='plant.configure':
    if self.plant or not a['reviewed_aqueous_compatible_nonexplosive']:raise ActionRejected('PRECONDITION_FAILED')
@@ -131,7 +133,7 @@ class SonicsVcx750Runtime:
    if not bounds[0]<=a['temperature_K']<=bounds[1] or not bounds[0]<=self.plant['ambient_K']<=bounds[1]:raise ActionRejected('REFERENCE_RANGE')
    if not .00005-1e-12<=volume<=.00025+1e-12:raise ActionRejected('CAPACITY_LIMIT')
    if a['initial_size_m']<self.plant['minimum_size_m']:raise ActionRejected('INVALID_ARGUMENT')
-   self.sample=copy.deepcopy(a);self.mass=[a['carrier_mass_kg'],a['solid_mass_kg']];self.initial=self.mass.copy();self.temperature=a['temperature_K'];self.size=a['initial_size_m'];self.bounds=bounds.copy();self.capacity=self.mass[0]*r['value']+self.mass[1]*a['solid_cp_J_kg_K']+self.plant['vessel_heat_capacity_J_K'];self.lift_target=(volume-BASE_VOLUME)/AREA/2;out=dict(configured=True,attachment_event='host_finite_loading_not_robot')
+   self.sample=copy.deepcopy(a);self.mass=[a['carrier_mass_kg'],a['solid_mass_kg']];self.initial=self.mass.copy();self.temperature=a['temperature_K'];self.size=a['initial_size_m'];self.bounds=bounds.copy();self.capacity=self.mass[0]*r['value']+self.mass[1]*a['solid_cp_J_kg_K']+self.plant['vessel_heat_capacity_J_K'];self.lift_target=(volume/self.area-BASE_VOLUME/AREA)/2;out=dict(configured=True,attachment_event='host_finite_loading_not_robot')
   elif capability=='mount.configure':
    self.mounted=a['converter_clamped_upper'] and a['probe_tight'] and a['vessel_fixed'];self.temp_probe=a['temperature_probe_present'];self.limit=self.limit if self.temp_probe else None;out=dict(ready=self.mounted)
   elif capability=='power.set':
@@ -150,8 +152,8 @@ class SonicsVcx750Runtime:
    self.limit=a['temperature_K'];out=a
   elif capability=='mount.set_immersion':
    if not self.sample:raise ActionRejected('PRECONDITION_FAILED')
-   target=VESSEL_BOTTOM+(1-a['fraction'])*self.volume()/AREA+PROBE_LENGTH-CONVERTER_Z
-   if not LIFT_LIMITS[0]-1e-12<=target<=LIFT_LIMITS[1] or (1-a['fraction'])*self.volume()/AREA<.01:raise ActionRejected('PRECONDITION_FAILED')
+   target=VESSEL_BOTTOM+(1-a['fraction'])*self.volume()/self.area+PROBE_LENGTH-CONVERTER_Z
+   if not LIFT_LIMITS[0]-1e-12<=target<=LIFT_LIMITS[1] or (1-a['fraction'])*self.volume()/self.area<.01:raise ActionRejected('PRECONDITION_FAILED')
    self.immersion_fraction=a['fraction'];self.lift_target=target;out=a
   elif capability=='acquisition.start':self._start();out=dict(phase=self.phase,operation_id=self.operation_id)
   elif capability=='acquisition.stop':
@@ -239,6 +241,36 @@ class SonicsVcx750Runtime:
   if not self.sample or not self.capacity:return self.temperature
   ua=self.plant['cooling_W_K'];amb=self.plant['ambient_K'];q=p*self.plant['absorbed_fraction']
   return amb+(self.temperature-amb-q/ua)*math.exp(-ua*h/self.capacity)+q/ua if ua else self.temperature+q*h/self.capacity
+ # ---- trusted host (1.2.3, chemlab world bridge): the vessel the robot sets under the probe
+ _HOST_KEYS=('sample','mass','initial','collected','collected_heat','bounds','temperature','size','capacity','lift_target','immersion_fraction','area','plant','phase','mode','revision')
+ def host_load_sample(self,*,sample,vessel_radius_m=None,ambient_K=None,vessel_heat_capacity_J_K=None,evidence=''):
+  """The vessel standing under the probe holds this sample now: it replaces the set-up or an earlier sample (a vessel set in or refilled by the
+  host's robot).  Not during a run (BUSY).  vessel_radius_m: the vessel's inside radius - liquid height, the half-depth immersion (manual p.16)
+  and the probe's clearance follow it (default the 50 mm teaching vessel); ambient_K and vessel_heat_capacity_J_K: the room the vessel cools
+  to and its own heat capacity (host knowledge, as in plant.configure).  Checked as by sample.configure; a refusal keeps the old sample.  The
+  probe then moves to half depth over the next steps (lift)."""
+  if self.phase=='running':raise ActionRejected('BUSY')
+  if not self.plant:raise ActionRejected('PRECONDITION_FAILED')
+  num=lambda v,lo,hi:v is None or (not isinstance(v,bool) and isinstance(v,(int,float)) and math.isfinite(v) and lo<=v<=hi)
+  if not isinstance(sample,dict) or not num(vessel_radius_m,.005,.1) or not num(ambient_K,278.15,313.15) or not num(vessel_heat_capacity_J_K,0.,5000.):raise ActionRejected('INVALID_ARGUMENT')
+  saved={k:copy.deepcopy(getattr(self,k)) for k in self._HOST_KEYS}
+  try:
+   self.sample=None;self.area=math.pi*vessel_radius_m**2 if vessel_radius_m else AREA;self.immersion_fraction=.5;self.plant=copy.deepcopy(self.plant)
+   if ambient_K is not None:self.plant['ambient_K']=float(ambient_K)
+   if vessel_heat_capacity_J_K is not None:self.plant['vessel_heat_capacity_J_K']=float(vessel_heat_capacity_J_K)
+   self.invoke('sample.configure',**sample)
+  except Exception:
+   for k,v in saved.items():setattr(self,k,v)
+   raise
+  self.collected=[0.,0.];self.collected_heat=0.
+  if self.phase=='failed' and self.mode=='reference_limit':self.phase='idle';self.mode='idle'   # a model-boundary stop belonged to the old sample
+  return dict(configured=True,liquid_height_m=self.volume()/self.area,evidence=evidence)
+ def host_unload_sample(self):
+  """The host's robot took the vessel away: no sample under the probe (not during a run)."""
+  if self.phase=='running':raise ActionRejected('BUSY')
+  self.sample=None;self.mass=[0.,0.];self.initial=[0.,0.];self.collected=[0.,0.];self.collected_heat=0.;self.bounds=None;self.capacity=0.;self.size=0.;self.area=AREA;self.lift_target=0.;self.immersion_fraction=.5
+  if self.phase=='failed' and self.mode=='reference_limit':self.phase='idle';self.mode='idle'
+  self.revision+=1;return dict(unloaded=True)
  def step(self,dt_s):
   if isinstance(dt_s,bool) or not isinstance(dt_s,(int,float)) or not math.isfinite(dt_s) or not 0<=dt_s<=3600:raise ActionRejected('INVALID_ARGUMENT')
   left=float(dt_s)

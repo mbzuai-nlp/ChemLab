@@ -30,6 +30,9 @@ import zlib
 from pathlib import Path
 
 PROTOCOL_VERSION = "1.0.0"
+ASSET_VERSION = '1.0.2'   # 1.0.1 (2026-10-28, gas): trusted host_set_supply (supply gas / pressures from the host's gas network)
+#                          1.0.2 (2026-10-28, fixR5): host_connect_liquid - a liquid the host connects (a feed bottle) is not known to the
+#                          instrument: agent views show only the composition the operator declares (supply.connect_liquid = FLUIDAT entry)
 ASSET_TYPE_ID = "instrument.bronkhorst_cemw"
 CATALOG_ID = "CHEM-183"
 ROOT = Path(__file__).resolve().parents[2]
@@ -364,7 +367,8 @@ cap('plant.configure', PLANT, obj(dict(configured=BOOL)), PLANT_EXAMPLE, _BODY,
     '宿主声明环境温度、过程（出口）绝压、下游管路温度（伴热）与噪声种子', 'evaluator', 'configuration')
 cap('supply.connect_liquid', obj(dict(composition=COMPOSITION, pressure_pa=number('Pa', 0.0, 2.0e7))), obj(dict(connected=BOOL, liquids=array(TEXT, 1, 8))),
     dict(composition={'water': 1.0}, pressure_pa=3.0e5), ['liquid_inlet', 'mixing_block'],
-    '接上游液体：液体组成（质量分数，蒸气库中的液体）与供液绝压；新接的液体管路含气泡，需排气', 'agent', 'robot_skill')
+    '接上游液体：液体组成（质量分数，蒸气库中的液体）与供液绝压；新接的液体管路含气泡，需排气。宿主已接入供液瓶时（1.0.2）只记录操作者输入的组成'
+    '（FLUIDAT输入，供mixture.calculate缺省、能力图与沸点提示使用），不改变真实进料与供液压力', 'agent', 'robot_skill')
 cap('supply.connect_gas', obj(dict(gas=enum(sorted(gases())), pressure_pa=number('Pa', 0.0, 2.0e7))), obj(dict(connected=BOOL, gas=TEXT)),
     dict(gas='nitrogen', pressure_pa=4.0e5), ['gas_inlet', 'mixing_block'], '接上游载气：气体种类（载气库）与供气绝压', 'agent', 'robot_skill')
 cap('controllers.configure', obj(dict(gas_full_scale_m3_s=number('m3/s', 1.0e-6, GAS_FS_MAX), liquid_full_scale_kg_s=number('kg/s', 1.0e-7, LIQ_FS_MAX))),
@@ -425,7 +429,7 @@ slot('measured.temperature_k', nullable(number('K')), 'K', 'sensor', 'heat_excha
 slot('heater.output_fraction', number('1', 0.0, 1.0), '1', 'derived', 'heat_exchanger', '加热器输出占100 W的比例（温控器输出）')
 slot('bleed.open', BOOL, '1', 'setpoint', 'bleed_fitting', '排气口是否打开')
 slot('bleed.screw_angle_rad', number('rad'), 'rad', 'derived', 'bleed_fitting', '排气口（空气释放接头）旋开角度（关0，开约3π；约2 s转完）')
-slot('supply.liquid', nullable(FREE_OBJ), '1', 'setpoint', 'liquid_inlet', '接入的液体：组成（质量分数）与供液绝压')
+slot('supply.liquid', nullable(FREE_OBJ), '1', 'setpoint', 'liquid_inlet', '接入的液体：组成（质量分数）与供液绝压；宿主接入的供液瓶（1.0.2）对agent只显示操作者输入的组成（未输入为null，declared标明来源），真实组成只对评测者可见')
 slot('supply.gas', nullable(FREE_OBJ), '1', 'setpoint', 'gas_inlet', '接入的载气：种类与供气绝压')
 slot('controllers.full_scale', FREE_OBJ, '1', 'setpoint', 'mixing_valve', '上游载气MFC与液体流量计的满量程（m3/s标准状态、kg/s）')
 slot('alarms.active', array(TEXT, 0, 32), '1', 'derived', 'heat_exchanger', '当前报警与提示（只含E-8000与流量计能测到的或由操作者自己的设定与接法推出的：传感器断路、超温、温度未到、流量偏低、无载气加液、液压高于气压、建议排气、能力窗口外、设定接近安全开关或远高于沸点）')
@@ -447,6 +451,8 @@ class BronkhorstCemwRuntime:
         self.seed = 0
         self.powered = False
         self.liq_supply = None                       # dict(w={sp: mass fraction}, p=Pa)
+        self.liq_host = False                        # 1.0.2: the liquid was connected by the trusted host (a feed bottle): not known to the device
+        self.liq_declared = None                     # 1.0.2: the composition the operator declared for a host-connected liquid (FLUIDAT entry)
         self.gas_supply = None                       # dict(gas=id, p=Pa)
         self.fs = dict(gas=GAS_FS_MAX, liquid=120e-3 / 3600)
         self.sp = dict(gas=0.0, liquid=0.0, T=273.15)
@@ -810,11 +816,12 @@ class BronkhorstCemwRuntime:
             W['LIQUID_PRESSURE_ABOVE_GAS'] = '供液压力高于供气压力（液体可能进入气路）'
         if self.liq_supply and not self.bled_since_connect:
             W['BLEED_RECOMMENDED'] = '换液后尚未排气（厂家建议首次使用与换液后排气）'
-        if pw and self.sp['liquid'] > 0 and self.liq_supply:
-            for x in self._window(self.liq_supply['w'], self.sp['liquid'], self.sp['gas']):
+        known = self._known_liquid()                     # 1.0.2: advisories from what the operator knows (declared for a feed bottle)
+        if pw and self.sp['liquid'] > 0 and known:
+            for x in self._window(known, self.sp['liquid'], self.sp['gas']):
                 W['WINDOW_' + x] = '设定在厂家能力图（1 atm）范围之外：' + x
-        if self.liq_supply and pw and self.sp['T'] > 273.15:
-            tb = max((liquids()[s]['boiling_point_K'] or 373.15) for s in self.liq_supply['w'])
+        if known and pw and self.sp['T'] > 273.15:
+            tb = max((liquids()[s]['boiling_point_K'] or 373.15) for s in known)
             if self.sp['T'] > tb + ENG['burn_in_margin_k']:
                 W['SETPOINT_FAR_ABOVE_BOILING'] = '设定温度远高于液体沸点：有过热烧结风险（厂家故障表）'
         self.warnings = W
@@ -842,8 +849,28 @@ class BronkhorstCemwRuntime:
             self._event('system', 'PLANT_CONFIGURED', '环境条件已声明')
         return dict(configured=True)
 
+    def _known_liquid(self):
+        """1.0.2: the liquid composition the operator knows - the one connected through supply.connect_liquid, or for a host-connected feed
+        bottle only the declared one (None when nothing was declared): the CEM and its meters do not measure what they are fed."""
+        if self.liq_supply is None:
+            return None
+        return self.liq_declared if self.liq_host else self.liq_supply['w']
+
     def _cmd_supply_connect_liquid(self, composition, pressure_pa):
         self._need_plant()
+        if self.liq_host:                            # 1.0.2: a host-connected feed bottle - the operator's entry is a declaration only
+            if any(s not in liquids() for s in composition):
+                raise ActionRejected('UNKNOWN_LIQUID')
+            tot = sum(composition.values())
+            if abs(tot - 1.0) > 1e-6:
+                raise ActionRejected('INVALID_COMPOSITION')
+            if pressure_pa > P_MAX:
+                raise ActionRejected('PRESSURE_ABOVE_RATING')
+            if self.sp['liquid'] > 0:
+                raise ActionRejected('LIQUID_FLOWING')
+            self.liq_declared = {s: v / tot for s, v in composition.items() if v > 0}
+            self._event('supply', 'LIQUID_DECLARED', '操作者输入液体组成：' + '、'.join(f'{s} {v:.3g}' for s, v in self.liq_declared.items()))
+            return dict(connected=True, liquids=sorted(self.liq_declared))
         if any(s not in liquids() for s in composition):
             raise ActionRejected('UNKNOWN_LIQUID')
         tot = sum(composition.values())
@@ -872,6 +899,64 @@ class BronkhorstCemwRuntime:
         self.gas_supply = dict(gas=gas, p=float(pressure_pa))
         self._event('supply', 'GAS_CONNECTED', f'接入载气：{gas}')
         return dict(connected=True, gas=gas)
+
+    def host_connect_liquid(self, *, composition, pressure_pa):
+        """Trusted host (1.0.2): the liquid really connected to the liquid inlet (e.g. the material world's feed bottle in its holder:
+        composition = its liquid's mass fractions, pressure = the holder's).  The device does not know it: agent views (supply.liquid,
+        events, provenance.read, the defaults of mixture.calculate, the window / boiling advisories) use only a composition the operator
+        declares with supply.connect_liquid (reset by a new liquid); the evaluator sees the truth.  Refusals as supply.connect_liquid."""
+        self._need_plant()
+        if not isinstance(composition, dict) or not composition or any(s not in liquids() for s in composition):
+            raise ActionRejected('UNKNOWN_LIQUID')
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0 for v in composition.values()):
+            raise ActionRejected('INVALID_ARGUMENT')
+        tot = sum(composition.values())
+        if abs(tot - 1.0) > 1e-6:
+            raise ActionRejected('INVALID_COMPOSITION')
+        if isinstance(pressure_pa, bool) or not isinstance(pressure_pa, (int, float)) or not math.isfinite(pressure_pa) or pressure_pa < 0:
+            raise ActionRejected('INVALID_ARGUMENT')
+        if pressure_pa > P_MAX:
+            raise ActionRejected('PRESSURE_ABOVE_RATING')
+        if self.sp['liquid'] > 0:
+            raise ActionRejected('LIQUID_FLOWING')
+        w = {s: v / tot for s, v in composition.items() if v > 0}
+        changed = self.liq_supply is None or self.liq_supply['w'] != w or not self.liq_host
+        self.liq_supply = dict(w=w, p=float(pressure_pa))
+        self.liq_host = True
+        if changed:
+            self.liq_declared = None
+            self.bubbles = True
+            self.bleed_flow_s = 0.0
+            self.bled_since_connect = False
+        self._event('supply', 'LIQUID_CONNECTED', '接入液体（供液瓶；仪器不测其组成，请在supply.connect_liquid中输入）')
+        self._event('truth', 'LIQUID_TRUTH', '真实液体：' + '、'.join(f'{s} {v:.3g}' for s, v in w.items()))
+        self.revision += 1
+        self._update_warnings()
+        return dict(connected=True, liquids=sorted(w))
+
+    def host_set_supply(self, *, gas=None, gas_pressure_pa=None, liquid_pressure_pa=None):
+        """Trusted host (1.0.1, material world): the gas and the pressures really at the supply inlets, also while the CEM
+        is flowing (the agent's supply.connect_* capabilities refuse a change then: a bench operator re-plumbs only a stopped
+        system, but a cylinder that runs empty or a closed valve changes the supply pressure under a running flow).  gas: a gas of
+        the carrier library; pressures absolute (Pa), 0 = no supply pressure.  Only connected supplies change; no time advance."""
+        self._need_plant()
+        if gas is not None and gas not in gases():
+            raise ActionRejected('INVALID_ARGUMENT')
+        for v in (gas_pressure_pa, liquid_pressure_pa):
+            if v is not None and (not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) or v < 0 or v > 2.0e7):
+                raise ActionRejected('INVALID_ARGUMENT')
+        if self.gas_supply is not None:
+            if gas is not None and gas != self.gas_supply['gas']:
+                self._event('supply', 'GAS_CHANGED', f'供气改变：{self.gas_supply["gas"]} -> {gas}')
+                self.gas_supply['gas'] = gas
+            if gas_pressure_pa is not None:
+                self.gas_supply['p'] = float(gas_pressure_pa)
+        elif gas is not None and gas_pressure_pa is not None:
+            self.gas_supply = dict(gas=gas, p=float(gas_pressure_pa))
+        if self.liq_supply is not None and liquid_pressure_pa is not None:
+            self.liq_supply['p'] = float(liquid_pressure_pa)
+        return dict(gas=None if self.gas_supply is None else dict(self.gas_supply),
+                    liquid_pressure_pa=None if self.liq_supply is None else self.liq_supply['p'])
 
     def _cmd_controllers_configure(self, gas_full_scale_m3_s, liquid_full_scale_kg_s):
         self._need_plant()
@@ -935,7 +1020,9 @@ class BronkhorstCemwRuntime:
         if composition is None:
             if self.liq_supply is None:
                 raise ActionRejected('NO_LIQUID_SUPPLY')
-            composition = self.liq_supply['w']
+            composition = self._known_liquid()          # 1.0.2: a host-connected liquid only as the operator declared it
+            if composition is None:
+                raise ActionRejected('LIQUID_NOT_DECLARED')
         if any(s not in liquids() for s in composition):
             raise ActionRejected('UNKNOWN_LIQUID')
         tot = sum(composition.values())
@@ -982,7 +1069,7 @@ class BronkhorstCemwRuntime:
         return dict(events=[dict(e) for e in self.events if e['time_s'] >= since_s], dropped=self.events_dropped)
 
     def _cmd_provenance_read(self):
-        sp = sorted(self.liq_supply['w']) if self.liq_supply else []
+        sp = sorted(self._known_liquid() or {})          # 1.0.2: the declared liquid of a host-connected feed bottle
         L = {s: dict(name_en=liquids()[s]['name_en'], cas=liquids()[s]['cas'], pages=liquids()[s]['pages'], antoine=liquids()[s]['antoine'],
                      vapour_pressure_quality=liquids()[s]['antoine_fit']['quality'], vapour_pressure_note_zh=liquids()[s]['antoine_fit'].get('quality_note_zh'),
                      cp_liquid=dict(value_J_mol_K=liquids()[s]['cp_liquid']['value_J_mol_K'], reference=liquids()[s]['cp_liquid']['reference'])) for s in sp}
@@ -1026,6 +1113,12 @@ class BronkhorstCemwRuntime:
         out['bleed.open'] = self.bleed_open
         out['bleed.screw_angle_rad'] = self.bleed_angle
         out['supply.liquid'] = None if self.liq_supply is None else dict(composition=dict(self.liq_supply['w']), pressure_pa=self.liq_supply['p'])
+        if self.liq_supply is not None and self.liq_host:  # 1.0.2: a host-connected feed bottle
+            if visibility == 'agent':
+                out['supply.liquid'] = dict(composition=None if self.liq_declared is None else dict(self.liq_declared), pressure_pa=self.liq_supply['p'],
+                                            declared=self.liq_declared is not None)
+            else:
+                out['supply.liquid']['declared'] = None if self.liq_declared is None else dict(self.liq_declared)
         out['supply.gas'] = None if self.gas_supply is None else dict(gas=self.gas_supply['gas'], pressure_pa=self.gas_supply['p'])
         out['controllers.full_scale'] = dict(gas_m3_s=self.fs['gas'], liquid_kg_s=self.fs['liquid'])
         out['alarms.active'] = sorted(self.warnings)
@@ -1093,7 +1186,7 @@ class BronkhorstCemwSession:
                 c['execution']['completion_state_ids'] = [x for x in c['execution']['completion_state_ids'] if x in slots]
             for m in meta['mechanisms'].values():
                 m['state_ids'] = [x for x in m['state_ids'] if x in slots]
-        return dict(protocol_version=PROTOCOL_VERSION, asset_type_id=ASSET_TYPE_ID, asset_version='1.0.0', capabilities=caps, state_slots=slots)
+        return dict(protocol_version=PROTOCOL_VERSION, asset_type_id=ASSET_TYPE_ID, asset_version=ASSET_VERSION, capabilities=caps, state_slots=slots)
 
     def read(self, *, instance_id, state_ids=None):
         self._target(instance_id)
@@ -1174,6 +1267,7 @@ ERROR_ZH = {
     'LIQUID_FLOWING': '液体设定不为0（先把液体设定置0再换液体）', 'GAS_FLOWING': '载气设定不为0（先把载气设定置0再换气体）', 'FLOW_ACTIVE': '有流量设定（先全部置0）',
     'SETPOINT_ABOVE_FULL_SCALE': '设定超过流量计/控制器满量程', 'NO_GAS_SUPPLY': '没有接入载气', 'NO_LIQUID_SUPPLY': '没有接入液体',
     'BLEED_OPEN': '排气口打开时不能加液体（先关闭排气口）', 'LIQUID_SETPOINT_NOT_ZERO': '排气前须把液体设定置0（关闭混合阀）',
+    'LIQUID_NOT_DECLARED': '接入的供液瓶液体组成未输入（仪器不测组成：用supply.connect_liquid输入，或在composition中给出）',
 }
 _P = ['PLANT_REQUIRED']
 _PW = _P + ['POWER_OFF']
@@ -1182,7 +1276,7 @@ CAP_ERRORS = {
     'supply.connect_gas': _P + ['PRESSURE_ABOVE_RATING', 'GAS_FLOWING'], 'controllers.configure': _P + ['FLOW_ACTIVE'], 'power.set': _P,
     'gas.set_flow': _PW + ['SETPOINT_ABOVE_FULL_SCALE', 'NO_GAS_SUPPLY'], 'liquid.set_flow': _PW + ['SETPOINT_ABOVE_FULL_SCALE', 'NO_LIQUID_SUPPLY', 'BLEED_OPEN'],
     'heater.set_temperature': _PW, 'bleed.set': _P + ['LIQUID_SETPOINT_NOT_ZERO'],
-    'mixture.calculate': ['NO_LIQUID_SUPPLY', 'NO_GAS_SUPPLY', 'UNKNOWN_LIQUID', 'INVALID_COMPOSITION'], 'events.read': [], 'provenance.read': [],
+    'mixture.calculate': ['NO_LIQUID_SUPPLY', 'NO_GAS_SUPPLY', 'UNKNOWN_LIQUID', 'INVALID_COMPOSITION', 'LIQUID_NOT_DECLARED'], 'events.read': [], 'provenance.read': [],
     'truth.inspect': [], 'ledger.read': [], 'fault.inject': _P, 'sim.step': [],
 }
 _COMMON_ERRORS = ['INVALID_ARGUMENT', 'REQUEST_CONFLICT', 'UNKNOWN_INSTANCE']

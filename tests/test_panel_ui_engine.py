@@ -344,6 +344,50 @@ TOUCH = {
 }
 
 
+class HoldKeepsTheDeviceActive(unittest.TestCase):
+    """round H (2026-10-27): a key held >= HOLD_ACTIVE_S keeps the device active until its release (chemlab moves the lab clock by the
+    hold), so a screen's inactivity time-out counts from the release; a short press counts from the press as before."""
+    def test_timeout_counts_from_the_release(self):
+        h = Host(power=False, temp=21.37, sp=25.5, err=None, run=False, timer=0)
+        p = pu.PanelUI(CYCLE, h)
+        p.switch('power', 'on')
+        p.press('up')                                                                       # set-point screen (time-out 5 s)
+        self.assertTrue(p.press('up', duration_s=6.0))                                      # held 6 s
+        h.t += 6.0                                                                          # the hold's own time (chemlab advances it)
+        self.assertEqual(p.frame()['screen'], 'setpoint')                                   # still editing: released just now
+        h.t += 4.9
+        self.assertEqual(p.frame()['screen'], 'setpoint')
+        h.t += 0.2                                                                          # 5 s after the release
+        self.assertEqual(p.frame()['screen'], 'home')
+        p.press('up')
+        p.press('up', duration_s=0.1)                                                       # a short press: counted from the press
+        h.t += 5.0
+        self.assertEqual(p.frame()['screen'], 'home')
+        self.assertEqual(pu.HOLD_ACTIVE_S, 0.5)
+
+
+class ClassicListTouchHitsDrawnRows(unittest.TestCase):
+    """round H (2026-10-27): a classic list (rows, no items) draws its visible rows spread over the widget height (hh // rows); a tap hits
+    the row drawn under the finger, not rows of row_h."""
+    def test_short_list(self):
+        import copy
+        spec = copy.deepcopy(TOUCH)
+        page = spec['screens']['gui']['nav']['pages']['settings']
+        lw = [w for w in page['widgets'] if w['id'] == 'methods'][0]
+        lw['rect'] = [250, 120, 220, 120]
+        lw['rows'] = lw['rows'][:2]                                         # 2 rows drawn 60 px high each (row_h 40)
+        h = Host(w=1.0, door_closed=False, auto=False, unit='g', target=10.0, user='', bright=60, method=None, running=False)
+        p = pu.PanelUI(spec, h)
+        self.assertTrue(p.touch('tft', 420, 240))                           # Settings
+        self.assertTrue(p.touch('tft', 300, 120 + 100))                     # lower part of the second drawn row (was row 3: nothing)
+        self.assertEqual(h.state['method'], 1)
+        self.assertTrue(p.touch('tft', 300, 120 + 50))                      # lower part of the first drawn row (was row 2)
+        self.assertEqual(h.state['method'], 0)
+        img = p.render('tft')
+        self.assertEqual(len(p.frame()['displays']['tft']['widgets'][[w['id'] for w in p.frame()['displays']['tft']['widgets']].index('methods')]['rows']), 2)
+        self.assertIsNotNone(img)
+
+
 class TouchGui(unittest.TestCase):
     def setUp(self):
         self.h = Host(w=1.23456, door_closed=False, auto=False, unit='g', target=10.0, user='', bright=60, method=None, running=False)
@@ -941,8 +985,8 @@ class TouchToolkitSources(unittest.TestCase):
         self.assertEqual(self.p.frame()['screen'], 'busy')                     # the first matching rule wins
         self.h.state['blocked'] = True
         self.h.state['busy'] = False
-        self.assertEqual(self.p.frame()['screen'], 'gui')                      # busy screen leaves to gui ...
-        self.assertEqual(self.p.frame()['screen'], 'blocked')                  # ... whose first rule now holds
+        self.assertEqual(self.p.frame()['screen'], 'blocked')                  # busy leaves to gui, whose first rule now holds: one look
+        #                                                                        (fix: transitions resolve until stable)
         self.h.state['blocked'] = False
         self.assertEqual(self.p.frame()['screen'], 'gui')
         bad = copy.deepcopy(SRC)
@@ -2222,6 +2266,68 @@ class BuchiMinisprayDarkPalette(unittest.TestCase):
         img = p.render('tab')
         self.assertEqual(tuple(img[55, 110]), (24, 26, 30))                   # dark background
         self.assertEqual(tuple(img[25, 15]), (52, 57, 66))                    # the button drawn in the dark panel colour
+
+
+# ---------------------------------------------------------------- fix (2026-10-26): transitions do not depend on being observed
+TIMED = {
+    'spec_version': '0.1', 'ui_class': 'text_menu',
+    'inputs': {'up': {'kind': 'key'}},
+    'displays': {'lcd': {'kind': 'char_lcd', 'rows': 2, 'cols': 16}},
+    'power': {'powered': {'state': 'power'}, 'off_screen': 'off', 'on_screen': [{'screen': 'boot'}]},
+    'screens': {
+        'off': {'style': 'static', 'layout': {'lcd': {'lines': ['']}}},
+        'boot': {'style': 'static', 'layout': {'lcd': {'lines': ['BOOT']}}, 'timeout_s': 3.0, 'timeout_screen': 'code'},
+        'code': {'style': 'static', 'layout': {'lcd': {'lines': ['CODE']}}, 'timeout_s': 2.0, 'timeout_screen': 'pass',
+                 'on_timeout': [{'do': 'set_var', 'var': 'stamp', 'value': {'now': True}}]},
+        'pass': {'style': 'static', 'layout': {'lcd': {'lines': ['PASS']}}, 'timeout_s': 2.0, 'timeout_screen': 'home'},
+        'home': {'style': 'static', 'layout': {'lcd': {'lines': ['HOME']}}, 'bindings': [{'on': {'press': 'up'}, 'do': [{'do': 'set_var', 'var': 'n', 'value': {'const': 1}}]}],
+                 'leave': [{'when': {'state': 'busy'}, 'to': 'busy'}]},
+        'busy': {'style': 'static', 'layout': {'lcd': {'lines': ['BUSY']}}, 'leave': [{'when': {'state': 'busy', 'eq': False}, 'to': 'home'}]}},
+    'vars': {'stamp': {'initial': None}, 'n': {'initial': 0}},
+}
+
+
+class TransitionsIndependentOfObservation(unittest.TestCase):
+    def rig(self):
+        h = Host(busy=False)
+        p = pu.PanelUI(copy.deepcopy(TIMED), h)
+        p.frame()
+        return h, p
+
+    def test_chained_time_outs_run_on_the_device_clock(self):
+        a, pa = self.rig()
+        b, pb = self.rig()
+        for k in range(1, 15):                                          # a is looked at every 0.5 s, b only at the end
+            a.t = b.t = 0.5 * k
+            pa.frame()
+        fa, fb = pa.frame(), pb.frame()
+        self.assertEqual((fa['screen'], fb['screen']), ('home', 'home'))
+        self.assertEqual(pa.ui['entered_t'], pb.ui['entered_t'])
+        self.assertAlmostEqual(pb.ui['entered_t'], 7.0)                  # boot 3 s + code 2 s + pass 2 s, not the moment of the look
+        self.assertEqual(pb.ui['vars']['stamp'], 5.0)                    # on_timeout actions see their due time
+        c, pc = self.rig()
+        c.t = 6.0
+        self.assertFalse(pc.press('up'))                                 # a key 6 s after power-on: the gesture meets PASS (shown 5-7 s) ...
+        self.assertEqual(pc.ui['vars']['n'], 0)
+        c.t = 8.2                                                        # (the key restarted PASS's 2 s time-out: home at 8 s)
+        self.assertTrue(pc.press('up'))                                  # ... and at 8.2 s HOME, whose key binding takes it
+        self.assertEqual(pc.ui['vars']['n'], 1)
+
+    def test_forced_exits_chain_in_one_look_and_stop_at_a_cycle(self):
+        h, p = self.rig()
+        h.t = 10.0
+        self.assertEqual(p.frame()['screen'], 'home')
+        h.state['busy'] = True
+        self.assertEqual(p.frame()['screen'], 'busy')
+        h.state['busy'] = False
+        self.assertEqual(p.frame()['screen'], 'home')
+        bad = copy.deepcopy(TIMED)                                       # two screens that leave to each other: bounded, no hang
+        bad['screens']['busy']['leave'] = [{'when': {'state': 'busy'}, 'to': 'home'}]
+        hq = Host(busy=True)
+        q = pu.PanelUI(bad, hq)
+        q.frame()
+        hq.t = 10.0
+        self.assertIn(q.frame()['screen'], ('home', 'busy'))
 
 
 if __name__ == '__main__':

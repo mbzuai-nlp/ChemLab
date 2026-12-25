@@ -104,6 +104,7 @@ PLANT_EXAMPLE = dict(ambient_k=296.15, sensor_gain=1., sensor_offset_k=0., senso
 PLANT = obj({'ambient_k': number('K', 288.15, 303.15), 'sensor_gain': number('1', .1, 10), 'sensor_offset_k': number('K', -10, 10), 'sensor_resolution_k': number('K', 1e-10, .1), 'maximum_rise_k': number('K', .001, 100), 'sensor_maximum_k': number('K', 283.15, 1000), 'clamp_speed_m_s': number('m/s', .001, .1), 'accept_engineering': BOOL})
 PROBE_EXAMPLE = dict(radius_m=.0064, connected=True, accept_gaussian_plane_approximation=True)
 PROBE = obj({'radius_m': number('m', .0005, .03), 'connected': BOOL, 'accept_gaussian_plane_approximation': BOOL})
+ASSET_VERSION = '1.0.1'   # 1.0.1 (2026-10-27): measurement-time limit = Hot Disk probing depth 2*sqrt(alpha*t) <= min(half thickness, R - a)
 SAMPLE_EXAMPLE = dict(reference_id='stainless_steel_316l_hotdisk', half_thickness_m=.02, diameter_m=.06, density_kg_m3=8000., diffusivity_override_m2_s=None, accept_property_completion=False, accept_isotropic_approximation=True)
 SAMPLE = obj({'reference_id': TEXT, 'half_thickness_m': number('m', .0005, 1), 'diameter_m': number('m', .002, 2), 'density_kg_m3': number('kg/m^3', 1, 50000), 'diffusivity_override_m2_s': nullable(number('m^2/s', 1e-8, 4e-4)), 'accept_property_completion': BOOL, 'accept_isotropic_approximation': BOOL})
 METHOD_EXAMPLE = dict(power_w=.5, duration_s=1.5, sample_interval_s=.025, temperature_k=296.15, geometry_model='isotropic_bulk', accept_gaussian_plane_approximation=True)
@@ -176,8 +177,10 @@ class HotTps2500Runtime:
     def _mass(self): return self.sample['density_kg_m3'] * math.pi * (self.sample['diameter_m'] / 2) ** 2 * 2 * self.sample['half_thickness_m'] if self.sample else 0.
     def _domain_time(self):
         if not self.sample or not self.probe: return 0.
-        clearance = min(self.sample['half_thickness_m'], self.sample['diameter_m'] / 2 - 3 * self.probe['radius_m'])
-        return max(clearance, 0.) ** 2 / (16 * self.sample['alpha'])
+        # 1.0.1 (round H): Hot Disk probing depth dp = 2*sqrt(alpha*t) must stay inside the sample (TPS 2500 S brochure 2026 p.8 demonstration:
+        # 316L, sensor 5501 a = 6.4 mm, 10 s, alpha 3.705 mm2/s -> probing depth 12.2 mm); was 4*sqrt(alpha*t) <= min(half thickness, R - 3a)
+        clearance = min(self.sample['half_thickness_m'], self.sample['diameter_m'] / 2 - self.probe['radius_m'])
+        return max(clearance, 0.) ** 2 / (4 * self.sample['alpha'])
     def _rise(self, now_ns):
         if not self.sample or not self.probe: return None
         total = 0.
@@ -324,7 +327,7 @@ class HotTps2500Session:
         if instance_id is not None: self._target(instance_id)
         if asset_type_id is not None and asset_type_id != ASSET_TYPE_ID: raise ActionRejected('UNKNOWN_INSTANCE')
         meta = export_hot_tps2500_contract_metadata()
-        return dict(protocol_version=PROTOCOL_VERSION, asset_type_id=ASSET_TYPE_ID, asset_version='1.0.0', capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'}, state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+        return dict(protocol_version=PROTOCOL_VERSION, asset_type_id=ASSET_TYPE_ID, asset_version=ASSET_VERSION, capabilities={k:v for k,v in meta['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'}, state_slots={k:v for k,v in meta['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
     def read(self, *, instance_id, state_ids=None):
         self._target(instance_id); h=self._host; values=h.read(self._role); ids=list(values) if state_ids is None else state_ids
         if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids): raise ActionRejected('INVALID_ARGUMENT')
@@ -405,7 +408,7 @@ def export_hot_tps2500_contract_metadata():
       '仅厂家电子主机15至30摄氏度室温范围、两个同材质同尺寸各向同性体样；0.5mm厚和2mm宽是厂家最小规格，但本模型另外要求3r加扩散距离的尺寸边界，不能据最小尺寸保证任意探头可用。',
       '样品参考温度与室温边界必须相差不超过0.05K；不外推公开材料物性，不模拟外置炉、低温附件、相变、对流、粉末接触网络、液体或真实夹持力。',
       'k从真实材料模板，alpha缺失时只能由宿主显式提供并标假设；Cv采用k/alpha闭合，原文独立Cp/rho/alpha可能有圆整冲突；不输出未经独立密度证据支持的质量比热。',
-      '加热场仅在4sqrt(alpha*t)<=min(半样厚度,半径-3探头半径)的近场窗口有效；窗口外中心温度读数为null；有限样品热量账本仍保存全部注入能量。',
+      '加热场仅在探测深度2sqrt(alpha*t)<=min(半样厚度,半径-探头半径)内有效（Hot Disk探测深度，TPS 2500 S样本2026 p.8：316L 10 s为12.2 mm）；窗口外中心温度读数为null；有限样品热量账本仍保存全部注入能量。',
       '每次装样只运行一个脉冲；取消/完成后可解析冷却但不能把有残热样品重新当作均匀基温；须移出样品并由宿主重新初始化，带出的质量/热量被记账。',
       '显示经显式增益、零点、量化、校准与饱和判定；没有真实噪声分布或电桥时间响应标定；拟合仅用公开观测，不读取隐藏k/alpha。',
       '公开acquisition.result/poll在所有身份下都隐藏选中记录来源，防止bridge以evaluator代调用时泄漏；仅evaluator provenance.read返回完整来源。',
@@ -421,7 +424,7 @@ def export_hot_tps2500_contract_metadata():
     mechanism=dict(component_ids=['controller','sensor_disc','sample_lower','sample_upper','clamp_head'],state_ids=list(slots),meaning_zh='能量归一化高斯平面热源、定时观测和k/alpha独立拟合',implementation='lumped',equations=[
       'q(r,z)=P/(pi*a^2)*exp(-r^2/a^2)*delta(z); integrated source=P; each identical half-space receives P/2.',
       'DeltaT_center(t)=P/(2*pi^(3/2)*k*a)*atan(2*sqrt(alpha*t)/a), from convolution of infinite 3D heat kernel. Finite heating pulse uses difference of two step responses.',
-      'Thermal penetration guard:4sqrt(alpha*t)<=min(half_thickness, sample_radius-3a). Gaussian radial tail beyond3a is exp(-9); this is an engineering near-field limit, not exact finite-boundary solution.',
+      'Thermal penetration guard (Hot Disk probing depth, TPS 2500 S brochure 2026 p.8: 10 s on 316L gives 12.2 mm): 2sqrt(alpha*t)<=min(half_thickness, sample_radius-a); the infinite-medium solution is used inside it, not an exact finite-boundary solution.',
       'Injected energy=sum(P*active_dt); sample_stored+sample_removed_heat=injected. Two-sample mass=rho*pi*R^2*(2*half_thickness). Removal exports current mass and accumulated sensible energy.',
       'Observed DeltaT=quantize((sensor_gain*true_DeltaT+sensor_offset-calibration_offset)*calibration_gain); saturation yields null. No random empirical noise is claimed.',
       'For external observed y(t), log(alpha) minimizes residual after linear least squares y=A*g(t,alpha,k=1)+offset; k=1/A and Cv=k/alpha. No hidden sample parameters accessed by inverse analysis.',

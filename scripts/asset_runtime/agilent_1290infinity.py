@@ -3,7 +3,7 @@ Trusted Python host only. Sessions filter identity/truth; process/file isolation
 """
 from pathlib import Path
 import copy,math,json,importlib.util
-PROTOCOL_VERSION='1.0.0';SLUG='agilent_1290infinity';CATALOG_ID='CHEM-099';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.0.2';SLUG='agilent_1290infinity';CATALOG_ID='CHEM-099';ASSET_TYPE_ID='instrument.'+SLUG
 ROOT=Path(__file__).resolve().parents[2];TEMPLATE_REL='assets/expansion_batch04/t3_analytical/'+SLUG+'/sec_library.json'
 class ActionRejected(ValueError):pass
 def number(unit='1',lo=None,hi=None):
@@ -98,13 +98,26 @@ slot('acquisition.phase',PHASE,'1','异步采集阶段');slot('acquisition.elaps
 
 class Agilent1290infinityRuntime:
  def __init__(self,instance_id='sec_01'):
-  self.instance_id=instance_id;self.time_s=0.;self.revision=0;self.powered=False;self.pump=False;self.motion={s:0. for _,s,_,_,_ in MOTION};self.plant=None;self.method=None;self.sample=None;self.temperature=[None,None];self.reservoir=0.;self.waste=0.;self.sample_loaded=0.;self.sample_returned=0.;self.flow=0.;self.pressure=0.;self.bands=[];self.phase='idle';self.elapsed=0.;self.volume=0.;self.points=[];self.signal=None;self.saturated=False;self.calibration=None;self.operation_id=None;self.serial=0;self.records={};self.templates=json.loads((ROOT/TEMPLATE_REL).read_text())['records'];self._principals={};self._requests={};self._owners={}
+  self.instance_id=instance_id;self.time_s=0.;self.revision=0;self.powered=False;self.pump=False;self.motion={s:0. for _,s,_,_,_ in MOTION};self.plant=None;self.method=None;self.sample=None;self.temperature=[None,None];self.reservoir=0.;self.waste=0.;self.sample_loaded=0.;self.sample_returned=0.;self.flow=0.;self.pressure=0.;self.bands=[];self.phase='idle';self.elapsed=0.;self.volume=0.;self.points=[];self.signal=None;self.saturated=False;self.calibration=None;self.operation_id=None;self.serial=0;self.records={};self.templates=json.loads((ROOT/TEMPLATE_REL).read_text())['records'];self.world_solutes={};self._principals={};self._requests={};self._owners={}
  def register_principal(self,principal_id,visibility='agent'):
   if visibility not in ['agent','evaluator','debug'] or principal_id in self._principals:raise ActionRejected('REQUEST_CONFLICT')
   self._principals[principal_id]=visibility
  def session(self,principal_id):
   if principal_id not in self._principals:raise ActionRejected('ACCESS_DENIED')
   return Agilent1290infinitySession(self,principal_id)
+
+ # ---------------------------------------------------------------- 1.0.1 (2026-10-28): trusted host, never an agent capability
+ def register_world_solute(self,substance_id,*,polymer_family,mp_kg_mol,dispersity,evidence):
+  """The material world's polymer as a solute record (the same logM mass-distribution model as the library standards: mu=ln Mp,
+  sigma^2=ln D, so Mw=Mp*sqrt(D) and Mn=Mp/sqrt(D)).  A library standard id is refused (REQUEST_CONFLICT); registering the same id
+  again replaces its record (a world grade has one distribution).  template.read never shows these records."""
+  if not isinstance(substance_id,str) or not substance_id or substance_id in self.templates:raise ActionRejected('REQUEST_CONFLICT')
+  validate(obj({'polymer_family':enum(['ps','pmma','peg_peo']),'mp_kg_mol':number('kg/mol',1e-6,1e7),'dispersity':number('1',1,50),'evidence':TEXT}),dict(polymer_family=polymer_family,mp_kg_mol=mp_kg_mol,dispersity=dispersity,evidence=evidence))
+  if not evidence:raise ActionRejected('INVALID_ARGUMENT')
+  self.world_solutes[substance_id]=dict(substance_id=substance_id,polymer_family=polymer_family,mp_kg_mol=float(mp_kg_mol),dispersity=float(dispersity),evidence='host_registered',source=dict(url='trusted host',locator=evidence))
+  return copy.deepcopy(self.world_solutes[substance_id])
+ def _solute(self,sid):
+  return self.templates.get(sid) or self.world_solutes.get(sid)
  def describe(self):return export_agilent_1290infinity_contract_metadata()
  def read(self,visibility='agent'):
   m=self.method or {};d={'plant.configured':self.plant is not None,'power.enabled':self.powered,'pump.enabled':self.pump,'pump.target_m3_s':m.get('flow_m3_s'),'pump.flow_m3_s':self.flow,'pump.pressure_pa':self.pressure,'pump.indicated_pa':self.pressure,'method.configured':self.method is not None,'column.selected':m.get('column_index'),'sample.loaded':self.sample is not None,'sample.identity':self.sample['sample_id'] if self.sample else '','acquisition.phase':self.phase,'acquisition.elapsed_s':self.elapsed,'detector.delta_n':self.signal,'detector.saturated':self.saturated,'calibration.ready':self.calibration is not None,**self.motion}
@@ -127,7 +140,7 @@ class Agilent1290infinityRuntime:
   if k=='process.measure':return self._result()
   if k=='ledger.read':return self._ledger()
   if k=='template.read':
-   if a['substance_id'] not in self.templates:raise ActionRejected('UNKNOWN_REFERENCE')
+   if a['substance_id'] not in self.templates:raise ActionRejected('UNKNOWN_REFERENCE')   # 1.0.1: host-registered world solutes stay private
    t=self.templates[a['substance_id']];return dict(substance_id=a['substance_id'],mp_kg_mol=t['mp_kg_mol'],dispersity=t['dispersity'],template_source=t['source']['url']+' # '+t['source']['locator'],evidence=t['evidence'])
   if k=='molecular_weight.analyze':return self._analyze()
   if k=='calibration.fit':
@@ -169,8 +182,9 @@ class Agilent1290infinityRuntime:
    col=self.plant['columns'][self.method['column_index']]
    if a['solvent']!=col['solvent'] or len({v['substance_id'] for v in a['solutes']})!=len(a['solutes']):raise ActionRejected('SAMPLE_COMPATIBILITY')
    for s in a['solutes']:
-    if s['substance_id'] not in self.templates:raise ActionRejected('UNKNOWN_REFERENCE')
-    if self.templates[s['substance_id']]['polymer_family']!=col['polymer_family']:raise ActionRejected('SAMPLE_COMPATIBILITY')
+    t=self._solute(s['substance_id'])
+    if t is None:raise ActionRejected('UNKNOWN_REFERENCE')
+    if t['polymer_family']!=col['polymer_family']:raise ActionRejected('SAMPLE_COMPATIBILITY')
    self.sample=copy.deepcopy(a);self.sample['remaining']=a['volume_m3'];self.sample_loaded+=a['volume_m3'];return {'loaded':True}
   if k=='sample.unload':
    if not self.sample or self.motion['drawer.position_m']<.15:raise ActionRejected('PREPARATION_REQUIRED')
@@ -182,7 +196,7 @@ class Agilent1290infinityRuntime:
    if self.waste+vol>self.plant['waste_capacity_m3'] or self.reservoir<=0:raise ActionRejected('WASTE_OR_ELUENT')
    c=self.plant['columns'][self.method['column_index']];nodes,weights=np.polynomial.hermite.hermgauss(41);weights/=math.sqrt(math.pi)
    for s in self.sample['solutes']:
-    t=self.templates[s['substance_id']];logs=math.log(t['mp_kg_mol'])+math.sqrt(2*math.log(t['dispersity']))*nodes
+    t=self._solute(s['substance_id']);logs=math.log(t['mp_kg_mol'])+math.sqrt(2*math.log(t['dispersity']))*nodes
     for logm,w in zip(logs,weights):
      center=max(c['void_m3'],min(c['total_m3'],(float(logm)/math.log(10)-c['log10_intercept_kg_mol'])/c['log10_slope_per_m3']));self.bands.append(dict(mass=float(w)*s['concentration_kg_m3']*vol,eluted=0.,volume=0.,mean=center,sigma=c['band_sigma_m3']))
    self.sample['remaining']-=vol;self.waste+=vol;self.serial+=1;self.operation_id=f'{self.instance_id}:op:{self.serial}';self.phase='running';self.elapsed=0.;self.volume=0.;self.points=[];self.signal=None;self.saturated=False;return dict(phase='running',operation_id=self.operation_id)
@@ -233,7 +247,7 @@ class Agilent1290infinitySession:
   if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
   if instance_id is not None:self._target(instance_id)
   if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-  m=export_agilent_1290infinity_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.0',capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+  m=export_agilent_1290infinity_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
  def read(self,*,instance_id,state_ids=None):
   self._target(instance_id);h=self._host;v=h.read(self._role);ids=list(v) if state_ids is None else state_ids
   if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')

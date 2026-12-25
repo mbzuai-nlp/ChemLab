@@ -1,0 +1,13 @@
+{
+ "about": "Fixed cameras of a lab station for the picture program (rua/host2/vision/zoom.py, RUA_CLOSE_VIEW=1): two of one product per station, hung overhead or behind the bench, placed once per station and room and kept in fixed_<room>.json beside the room's geometry file.",
+ "sources": {
+  "product": "Logitech BRIO 4K, logitech.com product page: up to 4096 x 2160 at 30 fps, field of view (diagonal) selectable 90 / 78 / 65 deg, 1/4 in. tripod thread; the 78 deg setting is used: focal length 2859 pixels, 71.2 x 41.4 deg",
+  "where": "OUR CHOICE: tried places in the station's own frame (x forward from the standing robot, y left, z up from the floor), over the robot's reach or behind the bench; the pair that sees most of the things standing at the station past an arm coming from either shoulder (zoom.py fixed_pair)"
+ },
+ "product": "BRIO 4K",
+ "w": 4096, "h": 2160, "hfov_deg": 71.2,
+ "aim": [0.5, 0.0, 1.0],
+ "aims_door": [[0.2, 0.0, 1.0], [0.0, 0.0, 1.0], [0.2, 0.4, 1.0], [0.0, 0.4, 1.0], [-0.2, 0.4, 1.0]],
+ "x": [-0.3, 0.0, 0.3, 0.6, 0.9, 1.2], "y": [-1.0, -0.7, -0.4, -0.15, 0.15, 0.4, 0.7, 1.0], "z": [1.45, 1.6, 1.8, 2.0, 2.2, 2.4],
+ "clear_of_robot": "z >= 1.8 (over the robot itself, x < 0.1: 2.0), or x >= 0.9: behind the bench"
+}

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta property="og:title" content="ChemLab-Assets">
-<meta property="og:description" content="203 simulation-ready chemistry laboratory instruments with geometry, joints, working front-panel menus, executable behaviour models, machine-readable contracts and a command line for LLM agents.">
+<meta property="og:title" content="ChemLab">
+<meta property="og:description" content="A simulated chemistry laboratory where AI agents and robots learn to do experiments. 203 instruments modelled on real products, a training ground for language agents, five whole laboratories for robots, training code and results.">
 <meta property="og:image" content="media/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 2.5h6M10 2.5v6.2L4.4 18.6A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.8-2.9L14 8.7V2.5' fill='none' stroke='%2315202a' stroke-width='1.8'/%3E%3Cpath d='M7.3 15h9.4' stroke='%230a6bc2' stroke-width='1.8'/%3E%3C/svg%3E">
-<title>ChemLab-Assets</title>
-<meta name="description" content="203 simulation-ready chemistry laboratory instruments with geometry, joints, working front-panel menus, executable behaviour models, machine-readable contracts and a command line for LLM agents.">
+<title>ChemLab</title>
+<meta name="description" content="A simulated chemistry laboratory where AI agents and robots learn to do experiments. 203 instruments modelled on real products, a training ground for language agents, five whole laboratories for robots, training code and results.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..650;1,8..60,400&display=swap">
@@ -291,16 +291,31 @@ dialog.sheet::backdrop { background: rgba(9, 14, 18, .55); backdrop-filter: blur
 .chemlab-shot img, .workflow-shot img { aspect-ratio: auto; }
 .chemlab-shot, .workflow-shot { max-width: 820px; }
 .video-slot video { display: block; width: 100%; height: auto; background: #000; }
+
+/* the new top: the laboratory, its parts, the results */
+.lab-hero { margin: 0; } .lab-hero img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1.5px solid var(--ink); margin-block: 28px 56px; }
+.facts div { padding: 18px 20px 16px 0; } .facts div + div { padding-left: 20px; border-left: 1px solid var(--rule); }
+.facts b { display: block; font-family: var(--font-display); font-weight: 750; font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.facts span { font-size: .93rem; color: var(--ink-2); }
+.parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 36px; }
+.part { min-width: 0; display: grid; gap: 12px; align-content: start; } .part h3 { font-size: 1.2rem; font-weight: 700; }
+.part img, .result img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--rule); background: #fff; }
+.part .shot-crop { aspect-ratio: 2 / 1; object-fit: cover; object-position: top; }
+.part .cap, .result .cap { font-family: var(--font-display); font-size: .8rem; color: var(--ink-2); }
+.results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 36px; }
+.result { display: grid; gap: 12px; align-content: start; } .result h3 { font-size: 1.1rem; font-weight: 700; }
+@media (max-width: 860px) { .parts, .results { grid-template-columns: minmax(0, 1fr); } .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .facts div:nth-child(3) { padding-left: 0; border-left: 0; } .facts div:nth-child(n+3) { border-top: 1px solid var(--rule); } }
 </style>
 
 <header class="topbar">
   <div class="wrap wide">
-    <a class="wordmark" href="#top" aria-label="ChemLab-Assets, back to top">
+    <a class="wordmark" href="#top" aria-label="ChemLab, back to top">
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2.5h6M10 2.5v6.2L4.4 18.6A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.8-2.9L14 8.7V2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.3 15h9.4" stroke="var(--accent)" stroke-width="1.8"/></svg>
-      ChemLab-Assets
+      ChemLab
     </a>
     <nav class="topnav" aria-label="Sections">
-      <a href="#instruments">Instruments</a><a href="#overview">Overview</a><a href="#modes">Two ways</a><a href="#anatomy">Anatomy</a><a href="#numbers">Numbers</a><a href="#quickstart">Quick start</a><a href="#panels">Front panels</a><a href="#cite">Cite</a>
+      <a href="#parts">What is in it</a><a href="#results">Results</a><a href="#infrastructure">Infrastructure</a><a href="#vr">VR</a><a href="#instruments">Instruments</a><a href="#quickstart">Quick start</a><a href="#cite">Cite</a>
     </nav>
     <span class="spacer"></span>
     <a class="btn small" data-link="dataset" href="#">Dataset</a>
@@ -311,9 +326,9 @@ dialog.sheet::backdrop { background: rgba(9, 14, 18, .55); backdrop-filter: blur
 <main id="top">
   <section class="wrap wide title-block">
     <div>
-      <div class="eyebrow">Open dataset · Release 1.5.0 · October 2026</div>
-      <h1>ChemLab<span class="hy">-</span>Assets</h1>
-      <p class="deck">203 simulation-ready chemistry laboratory instruments. Each one comes with part-level geometry, working joints, an executable behaviour model and a contract that records what every value means and where it came from.</p>
+      <div class="eyebrow">Open code, labs and data · Release 2.0.0 · December 2026</div>
+      <h1>ChemLab 2.0</h1>
+      <p class="deck">A simulated chemistry laboratory where AI agents and robots learn to do experiments. Agents work in it from a command line, robots with their hands, and people can walk in with a VR headset.</p>
       <div class="authors">
         <div class="names"><span>Zirui Song</span><span>Jiadong Zhang</span><span>Jiahao Zhang</span><span>Xiaosong Ma</span><span>Xiaojun Chang</span><span>Xiuying Chen</span></div>
         <div class="aff">Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)</div>
@@ -326,10 +341,12 @@ dialog.sheet::backdrop { background: rgba(9, 14, 18, .55); backdrop-filter: blur
       </div>
     </div>
     <aside class="plate" aria-label="Release summary">
-      <div class="plate-head"><b>CHEMLAB-ASSETS</b><span>REL 1.5.0 · 2026-10</span></div>
+      <div class="plate-head"><b>CHEMLAB</b><span>REL 2.0.0 · 2026-12</span></div>
       <dl>
-        <dt>Instruments</dt><dd>203 in 16 domains</dd>
-        <dt>Manufacturers</dt><dd>119 brands</dd>
+        <dt>Instruments</dt><dd>203, from 119 makers</dd>
+        <dt>Whole labs</dt><dd>5, with 10 experiments</dd>
+        <dt>Agent tasks</dt><dd>2,267, levels L1 to L6</dd>
+        <dt>Robots</dt><dd>Unitree G1-D, H2 Plus</dd>
         <dt>Front panels</dt><dd>106 with working menus</dd>
         <dt>Formats</dt><dd>GLB · URDF · OBJ · .blend · JSON</dd>
         <dt>Units</dt><dd>SI: m, kg, s, K, Pa</dd>
@@ -341,13 +358,84 @@ dialog.sheet::backdrop { background: rgba(9, 14, 18, .55); backdrop-filter: blur
     </aside>
   </section>
 
-  <section class="wrap wide sec video-slot" id="video" aria-label="Release video">
+  <section class="wrap wide" aria-label="The laboratory">
+    <figure class="lab-hero"><img src="media/labs/lab_synthesis.webp" alt="The synthesis lab, one of the five labs of ChemLab" loading="lazy"></figure>
+    <div class="facts">
+      <div><b>203</b><span>instruments, each modelled on a real product</span></div>
+      <div><b>2,267</b><span>tasks, from one command to one instrument to a whole experiment in a whole laboratory</span></div>
+      <div><b>37% → 67%</b><span>of multi-instrument experiments finished from the halfway point by a language model, before and after training</span></div>
+      <div><b>+14 in 100</b><span>robot actions done after training, compared with before</span></div>
+    </div>
+  </section>
+
+  <section class="wrap wide sec video-slot" id="video" aria-label="Film">
     <figure class="shot">
-      <video controls preload="none" poster="media/video/chemlab_assets_1_5_0_poster.jpg" width="1280" height="720">
-        <source src="media/video/chemlab_assets_1_5_0_720p.mp4" type="video/mp4">
+      <video controls preload="none" poster="media/video/chemlab_2_0_poster.jpg" width="1280" height="720">
+        <source src="media/video/chemlab_2_0_720p.mp4" type="video/mp4">
       </video>
-      <figcaption>ChemLab-Assets 1.5.0: a robot at the bench and an agent in a shell. <a href="https://huggingface.co/datasets/MBZUAI/ChemLab-Assets/resolve/main/media/video/chemlab_assets_1_5_0.mp4">Full HD (1080p)</a></figcaption>
+      <figcaption>ChemLab 2.0 in one minute. Everything shown was run in the simulation. <a href="https://huggingface.co/datasets/Ziruibest/ChemLab/resolve/main/media/video/chemlab_2_0.mp4">Full HD (1080p)</a> · <a href="media/video/chemlab_2_0_zh_720p.mp4">中文版</a> · <a href="https://github.com/mbzuai-nlp/ChemLab/blob/main/docs/media/video/CREDITS_FILM.md">Credits</a></figcaption>
     </figure>
+  </section>
+
+  <section class="wrap wide sec" id="parts">
+    <div class="sec-head"><div class="eyebrow">What is in it</div><h2>One laboratory for agents, robots and people</h2></div>
+    <div class="parts">
+      <div class="part"><h3>203 instruments, with labware and reagents</h3><img src="media/banner.jpg" alt="24 of the 203 instruments" loading="lazy" class="shot-crop">
+        <p>Each is modelled on one commercial product. Doors open, keys can be pressed, 106 instruments have working screen menus, and every reading is computed live by the instrument's own behaviour model.</p><p><a href="#instruments">See all 203 below</a></p></div>
+      <div class="part"><h3>A material world that keeps its books</h3><img src="media/figs/material_world_aspirin.svg" alt="The same aspirin synthesis done with care and in a rush: temperature, amounts, and what balance and melting point read" loading="lazy" class="shot-crop">
+        <p>The lab always knows what is in a flask: how much of each substance, in which phase, how warm, how much has reacted and how much has evaporated. Instruments measure what is in that ledger, and the checkers judge by it.</p><p><a href="https://github.com/mbzuai-nlp/ChemLab#what-is-in-it">More on the front page</a></p></div>
+      <div class="part"><h3>A training ground for language agents</h3><img src="media/figs/chemlab_tour.webp" alt="A chemlab session: set a hotplate, heat, wait, read; a wrong set point is refused with the fix" loading="lazy" class="shot-crop">
+        <p>One command runs all 203 instruments. Tasks climb from one setting on one instrument to a complete experiment in a whole laboratory, and a checker reads what was really done. Questions, checkers and worked solutions of levels 2 to 6 are open.</p><p><a href="https://github.com/mbzuai-nlp/ChemLab#put-your-llm-in-the-lab">Put your LLM in the lab</a></p></div>
+      <div class="part"><h3>Five whole laboratories for robots</h3><img src="media/labs/robot_at_bench.webp" alt="The Unitree G1-D, a robot with two three-fingered hands, unscrews the cap of a sample tube at a lab bench" loading="lazy" class="shot-crop">
+        <p>A robot with two dexterous hands carries out ten experiments, 2,158 actions in all, of which 2,147 have been done in simulation: pick, uncap, pour, pipette, open a door, turn a valve. A language model that can see drives it by writing a few lines of Python at a time.</p><p><a href="https://github.com/mbzuai-nlp/ChemLab/tree/main/training_ground">About this training ground</a></p></div>
+      <div class="part"><h3>Training code</h3><pre class="code">from chemlab.rl import ChemLabEnv
+from chemlab.rl.registry import Sampler
+
+env = ChemLabEnv(sampler=Sampler('train'))
+obs = env.reset(seed=1)
+obs, reward, done, info = env.step('chemlab list')</pre>
+        <p>Reinforcement learning for both: sixty simulated rooms at once for the robot, a pool of laboratories behind a small HTTP server for the language agent. Have a trainer of your own? Use the lab as an environment.</p><p><a href="https://github.com/mbzuai-nlp/ChemLab#5-training-code">More on the front page</a></p></div>
+      <div class="part"><h3>A robot arm at the benches</h3><img src="media/labs/arm_helium.webp" alt="A Franka arm opens the valve of a helium cylinder" loading="lazy" class="shot-crop">
+        <p>Coming next: 391 of the harder L4 and L5 tasks as physics scenes, worked by a Franka arm and judged by the same checkers. A scripted arm has completed 300, with a few loading steps left to a person. Code and scenes to follow.</p></div>
+      <div class="part" style="grid-column: 1 / -1"><h3>Real equipment</h3><p>The <code>chemlab</code> shell is bridged to PerfectLight equipment, and tests on the real machines are under way. The bridge code is coming soon.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap wide sec" id="results">
+    <div class="sec-head"><div class="eyebrow">Results</div><h2>The simulated laboratory is the teacher</h2></div>
+    <div class="sec-body"><div class="aside"><a href="https://github.com/mbzuai-nlp/ChemLab/blob/main/docs/results.md">Method and full numbers</a></div>
+    <div class="main"><div class="prose"><p>Two models started from released open weights and were trained by reinforcement learning alone. The model tries an experiment, a program scores what was really done, and the scores update the model.</p></div></div></div>
+    <div class="results" style="margin-top:28px">
+      <div class="result"><h3>Language agent: 45% to 88% of L1 to L3 test tasks</h3><img src="media/figs/text_rl_l1_l3.svg" alt="Pass rate on 21 test tasks rises from 45 to 88 percent in 100 training steps" loading="lazy">
+        <p class="cap">Qwen3.5-9B over 100 training steps, on the shell it was trained with. Blue: 21 test tasks that were not in its training, 2 to 4 tries each, 95% intervals. Grey: tries on the training tasks.</p></div>
+      <div class="result"><h3>Language agent: whole experiments (L4)</h3><img src="media/figs/text_rl_l4.svg" alt="L4 pass rate from the beginning 8 to 21 percent, from halfway 37 to 67 percent" loading="lazy">
+        <p class="cap">21 test tasks, 4 tries each, 95% intervals. Halfway: a reference solution has reached half of the milestones.</p></div>
+      <div class="result"><h3>Robot model: 14 more actions in every 100</h3><img src="media/figs/robot_exam.svg" alt="One exam before, during and after training: 72 to 86 percent on trained experiments, 62 to 73 percent on experiments never trained on" loading="lazy">
+        <p class="cap">Qwen3.8-27B, one exam of 314 actions in three states of training: 616, 314 and 920 tries, 95% intervals.</p></div>
+      <div class="result"><h3>Robot model: twelve hours of training</h3><img src="media/figs/robot_training.svg" alt="The model in training rises from 68 to 74 percent; the untouched copy ends at 59 percent" loading="lazy">
+        <p class="cap">About one action in ten goes to an untouched copy. 14,927 and 1,665 tries.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap wide sec" id="infrastructure">
+    <div class="sec-head"><div class="eyebrow">Infrastructure</div><h2>A second of robot work in 3.8 seconds instead of 23</h2></div>
+    <div class="sec-body"><div class="aside"><a href="https://github.com/mbzuai-nlp/ChemLab/blob/main/docs/results.md#infrastructure">How each number was measured</a></div>
+    <div class="main"><div class="prose"><p>The results stay the same. In training, where instruments at rest sleep, a second takes 1.5 seconds. Sixty rooms, each a whole lab with its own robot, run side by side on four GPUs. Together they produce 21 seconds of lab work every second. The rooms keep working while the robot model learns, and new weights are typically in use within about a minute of an update.</p></div></div></div>
+    <div class="results" style="margin-top:28px">
+      <div class="result"><img src="media/figs/infra_architecture.svg" alt="Architecture: language agent and robot model act on one lab state; checkers score it, learners update both models" loading="lazy">
+        <p class="cap">One lab state behind the text and the robot.</p></div>
+      <div class="result"><img src="media/figs/infra_speed.svg" alt="How many times faster seven parts of the system run" loading="lazy">
+        <p class="cap">Before and after for seven parts of the system, on Intel Xeon 8558 and NVIDIA H200.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap wide sec" id="vr">
+    <div class="sec-head"><div class="eyebrow">Pictures and VR</div><h2>Walk into the lab</h2></div>
+    <div class="parts">
+      <div class="part"><img src="media/figs/headset_open_bottle.webp" alt="View through the headset: two hands unscrew the cap of a bottle" loading="lazy"><p class="cap">Seen through the headset.</p></div>
+      <div class="part"><p>Put on a Meta Quest 3 and stand in a ChemLab laboratory. The whole room has physics: open a cabinet, take out a bottle, unscrew its cap with two hands. On an RTX 5090 laptop it runs at 36 pictures a second with physics in the whole lab, about 70 for looking around.</p><p><a href="https://github.com/mbzuai-nlp/ChemLab/tree/main/vr">About VR</a></p>
+        <p>A render server on Unreal Engine 5 takes poses from the simulator and returns colour and depth for every robot camera, 48 pictures of each a second at 424 × 240.</p><p><a href="https://github.com/mbzuai-nlp/ChemLab/tree/main/render_ue5">About rendering with Unreal</a></p></div>
+    </div>
   </section>
 
   <figure class="wrap wide wall-fig" id="instruments">
@@ -366,7 +454,7 @@ dialog.sheet::backdrop { background: rgba(9, 14, 18, .55); backdrop-filter: blur
       <div class="aside">Survey basis: 200 instruments and modules used in university chemistry teaching and research.</div>
       <div class="main ov-grid">
       <div class="prose">
-        <p>Agents that work in a chemistry lab need more than meshes. They need to know that a fume-hood sash travels 673&nbsp;mm and stops at 457&nbsp;mm, that moving a balance's draft-shield door restarts its stability check, and which quantities a policy may observe and which are hidden ground truth kept for evaluation. ChemLab-Assets ships that knowledge together with the geometry.</p>
+        <p>Agents that work in a chemistry lab need more than meshes. They need to know that a fume-hood sash travels 673&nbsp;mm and stops at 457&nbsp;mm, that moving a balance's draft-shield door restarts its stability check, and which quantities a policy may observe and which are hidden ground truth kept for evaluation. ChemLab ships that knowledge together with the geometry.</p>
         <p>Every asset is one specific commercial model, built from published brochures, manuals and papers. The models reproduce documented behaviour; they are not manufacturer CAD and have not been calibrated against physical units. Each asset folder contains:</p>
         <ul>
           <li><strong>Geometry.</strong> A GLB for viewing, a URDF with primitive collision proxies for simulators, one OBJ mesh per functional part, and the Blender source file.</li>
@@ -414,7 +502,7 @@ dialog.sheet::backdrop { background: rgba(9, 14, 18, .55); backdrop-filter: blur
   <section class="wrap wide sec" id="modes">
     <div class="sec-head"><div class="eyebrow">02 · Two ways to use ChemLab</div><h2>A robot at the bench or an agent in a shell</h2></div>
     <div class="sec-body">
-      <div class="aside">New in release 1.5.0: chemlab, the lab's supplies and 276 tasks with checkers.</div>
+      <div class="aside">New in release 2.0.0: five whole labs in which a robot works through ten chemistry experiments, with code to train your own model. <a href="https://github.com/mbzuai-nlp/ChemLab/tree/main/training_ground">Training ground</a></div>
       <div class="main panel-stack">
       <div class="prose">
         <p>Each instrument runs on one behaviour model. A robot can work it by hand, or an LLM agent can work it from a shell, and the instrument behaves the same either way.</p>
@@ -435,12 +523,12 @@ dialog.sheet::backdrop { background: rgba(9, 14, 18, .55); backdrop-filter: blur
       <h3 class="mode-head">Embodied mode: robots operate the instruments</h3>
       <div class="prose">
         <p>Every instrument is a 3D model with working joints (doors, lids, sashes, keys, knobs), grasp and place points, and colliders. On the 106 instruments with a front panel, the screen is drawn by the instrument's own menu engine, so a robot sees the result of what it pressed. All 203 instruments were converted to USD and run in NVIDIA Isaac Sim through the Matterix framework, where a robot arm pressed a key or tapped the screen on 97 front panels.</p>
-        <p>New in 1.5.0, the lab has its supplies: 62 models of specific products, from DURAN screw-cap bottles, vials, tubes, well plates and Opentrons tip racks to a reagent shelf, safety cabinets, a refrigerator and a desiccator. Caps are separate parts, and every container records its grasp points and inside volume. A table of 239 substances gives their hazard codes and storage classes.</p>
+        <p>The lab has its supplies: 176 labware models, from DURAN screw-cap bottles, vials, tubes, well plates and Opentrons tip racks to a reagent shelf, safety cabinets, a refrigerator and a desiccator. Caps are separate parts, and every container records its grasp points and inside volume. A table of 305 substances gives their hazard codes and storage classes.</p>
         <p>The instruments' behaviour models run inside the scene, so the balance reading, the hotplate temperature, the reaction and the powder dose all come from them. Two robot workflows in our Isaac Sim lab:</p>
       </div>
       <figure class="shot workflow-shot"><img src="media/figs/isaac_workflow_esterification.webp" width="1612" height="912" loading="lazy" alt="Four key frames of a robot esterification in Isaac Sim: acetic acid (amber) pouring onto ethanol (blue) in the reaction beaker, the balance reading 191.8 g, the beaker on the IKA hotplate, and the hotplate after heating at 300 rpm"><figcaption><strong>Esterification.</strong> (1) The robot pours 50 mL of ethanol and then 40 mL of acetic acid into the reaction beaker; 89.3 mL arrive. The liquids are simulated as particles and tinted so they show up (ethanol blue, acetic acid amber; both are really colourless). (2) The OHAUS balance reads 191.8 g. (3) The robot sets the beaker on the IKA hotplate. (4) The hotplate heats with a 70 °C set point and stirs at 300 rpm; after 200 s the liquid is at 77 °C and 1.91 g of ethyl acetate has formed.</figcaption></figure>
       <figure class="shot workflow-shot"><img src="media/figs/isaac_workflow_quantos.webp" width="1612" height="912" loading="lazy" alt="Four key frames of robot powder dosing with the Quantos in Isaac Sim: the dosing head going into its holder, a vial on the weighing pan, the finished dose, and the vial back in the rack"><figcaption><strong>Powder dosing with the Quantos.</strong> (1) The robot slides a potassium bromide dosing head into the Quantos. (2) It sets an empty vial on the weighing pan. (3) The Quantos closes its doors and doses 50.000 mg, exactly the target. (4) The robot puts the vial back in the rack.</figcaption></figure>
-      <div class="prose"><p>The robot scenes were built with Matterix, which is not part of this release. ChemLab-Assets ships the instruments, labware and behaviour models they load.</p></div>
+      <div class="prose"><p>The robot scenes shown here were built with Matterix and are not part of this release. ChemLab ships the instruments, labware and behaviour models they load.</p></div>
 
       <h3 class="mode-head">Agentic mode: chemlab, a command line for LLM agents</h3>
       <div class="prose">
@@ -451,7 +539,7 @@ dialog.sheet::backdrop { background: rgba(9, 14, 18, .55); backdrop-filter: blur
         <ul>
           <li><strong>Plain commands for each kind of instrument.</strong> <code>chemlab run</code> gives each of 30 instrument classes (balances, temperature control, pipetting, chromatography and more) one set of verbs, with units, range checks and named positions. <code>chemlab call</code> reaches every capability in an instrument's contract.</li>
           <li><strong>Errors that say what to do.</strong> Each error says what is wrong, how to fix it and whether the instrument changed.</li>
-          <li><strong>A stocked lab.</strong> The default lab starts with all 203 instruments ready, 97 containers on shelves and in cabinets (solvents, buffers, certified standards, plates, gas cylinders) and 189 items already loaded in the instruments. <code>chemlab list --inventory</code> shows what is where.</li>
+          <li><strong>A stocked lab.</strong> The default lab starts with all 203 instruments ready, 103 containers on shelves and in cabinets (solvents, buffers, certified standards, plates, gas cylinders) and the instruments loaded, 190 records in all. <code>chemlab list --inventory</code> shows what is where.</li>
           <li><strong>Ready for evaluation.</strong> An agent sees only what the instrument shows; true values are kept for evaluators. Its shell runs in a sandbox that reaches nothing but <code>chemlab</code>. The basic commands (list, describe, call, read, wait, screen and more) also work as MCP tools.</li>
         </ul>
         <p><strong>A complete task.</strong> 276 tasks come with automatic checkers. Each gives the agent an instruction in plain words; the checker then reads the instrument's own state, so writing the right answer is not enough. Below, an agent verifies a water-activity meter against a certified standard. The meter is still warming up, nothing has been measured, and the chamber lever is open. The agent fixes each problem from the error message alone.</p>
@@ -462,7 +550,7 @@ dialog.sheet::backdrop { background: rgba(9, 14, 18, .55); backdrop-filter: blur
       </div>
       <figure class="shot chemlab-shot"><img src="media/figs/chemlab_panel.webp" width="1653" height="1516" loading="lazy" alt="A chemlab session that sets an IKA hotplate by turning its knobs, then saves its LCD as plate.png showing 80.2 °C and 240 rpm"></figure>
       <div class="prose"><p><strong>Try it.</strong></p></div>
-<pre class="code" style="margin:0">cd ChemLab-Assets/chemlab
+<pre class="code" style="margin:0">cd ChemLab/chemlab
 python -m chemlab.gserve --only ika_plate_rctdigital mt_xpr204e --shell    <span class="c"># a sandboxed shell with two instruments</span>
 python -m chemlab.tasks list                                               <span class="c"># the 276 tasks</span>
 python -m chemlab.tasks shell pm04_recover_aw_verify                       <span class="c"># do a task yourself; the checker runs when you exit</span>
@@ -508,7 +596,7 @@ python -m chemlab.tasks run pm04_recover_aw_verify --solution my_agent.sh  <span
       </div>
       <div class="chart-card" id="sources-card">
         <h3>Where the numbers come from</h3>
-        <p class="sub">3,617 sources cited across the 203 contracts, by kind</p>
+        <p class="sub">3,633 sources cited across the 203 contracts, by kind</p>
         <div class="bars" id="bars" role="img" aria-label="Bar chart of cited sources by kind"></div>
         <p class="chart-note">Raw third-party documents are not redistributed; contracts keep the citation and the derived values.</p>
         <details class="tbl"><summary>Show as table</summary><table id="bars-table"></table></details>
@@ -527,14 +615,15 @@ python -m chemlab.tasks run pm04_recover_aw_verify --solution my_agent.sh  <span
           <button class="tab" role="tab" id="tab-files" aria-controls="pane-files" aria-selected="false" tabindex="-1">3 · Asset folder</button>
         </div>
         <div class="panel-code" role="tabpanel" id="pane-get" aria-labelledby="tab-get">
-<pre class="code"><span class="c"># everything: models, contracts, runtimes and tests (about 1.9 GB)</span>
+<pre class="code"><span class="c"># all instruments: models, contracts, runtimes and tests (about 1.9 GB)</span>
 pip install -U huggingface_hub
-hf download MBZUAI/ChemLab-Assets --repo-type dataset --local-dir ChemLab-Assets
-pip install -r ChemLab-Assets/requirements.txt
+hf download Ziruibest/ChemLab --repo-type dataset --local-dir ChemLab --exclude "training_ground/*"
+pip install -r ChemLab/requirements.txt
 
 <span class="c"># or one instrument plus the code</span>
-hf download MBZUAI/ChemLab-Assets --repo-type dataset --local-dir ChemLab-Assets \
-    --include "assets/expansion_batch05/t2_vacuum/esco_efa5uduvw/*" "scripts/*" "examples/*"</pre>
+hf download Ziruibest/ChemLab --repo-type dataset --local-dir ChemLab \
+    --include "assets/expansion_batch05/t2_vacuum/esco_efa5uduvw/*" --include "scripts/*" \
+    --include "examples/*" --include "requirements.txt"</pre>
           <p class="code-note">Each row of <code>catalog/catalog.csv</code> gives an instrument's folder, so any subset can be fetched the same way.</p>
         </div>
         <div class="panel-code" role="tabpanel" id="pane-run" aria-labelledby="tab-run" hidden>
@@ -632,14 +721,14 @@ python examples/preview_menu.py mt_xpr204e tap:Methods tap:Tests tap:Close</pre>
     <div class="sec-body">
       <div class="aside">If you use the assets, please cite the release.</div>
       <div class="main cite-box">
-<pre id="bibtex">@misc{song2026chemlabassets,
-  title        = {ChemLab-Assets: Simulation-Ready Chemistry Laboratory
+<pre id="bibtex">@misc{song2026chemlab,
+  title        = {ChemLab: Simulation-Ready Chemistry Laboratory
                   Instruments with Executable Behaviour Contracts},
   author       = {Song, Zirui and Zhang, Jiadong and Zhang, Jiahao and
                   Ma, Xiaosong and Chang, Xiaojun and Chen, Xiuying},
   year         = {2026},
-  howpublished = {\url{https://huggingface.co/datasets/MBZUAI/ChemLab-Assets}},
-  note         = {Dataset, release 1.5.0}
+  howpublished = {\url{https://huggingface.co/datasets/Ziruibest/ChemLab}},
+  note         = {Dataset, release 2.0.0}
 }</pre>
         <button class="btn small" id="copy-bib" type="button">Copy</button>
       </div>
@@ -649,8 +738,8 @@ python examples/preview_menu.py mt_xpr204e tap:Methods tap:Tests tap:Close</pre>
 
 <footer>
   <div class="wrap wide">
-    <p>Code (runtimes, tools, examples) is released under the MIT License. 3D models, contracts and data are released under CC BY-NC 4.0. Third-party data keep their own terms; see NOTICE.md.</p>
-    <p>Product names and trademarks belong to their owners and are used only to identify the instrument being modelled. This project is not affiliated with or endorsed by any manufacturer.</p>
+    <p>Code (runtimes, tools, examples) is released under the MIT License. 3D models, contracts and data are released under CC BY-NC 4.0. Parts and data made by others keep their own terms; see NOTICE.md.</p>
+    <p>Product names and trademarks belong to their owners and are used only to identify the instrument being modelled. Apart from the tests with PerfectLight, the makers took no part in this project, and none has endorsed it.</p>
   </div>
 </footer>
 
@@ -675,10 +764,10 @@ python examples/preview_menu.py mt_xpr204e tap:Methods tap:Tests tap:Close</pre>
 <script>
 (() => {
   const LINKS = {
-    github: "https://github.com/mbzuai-nlp/ChemLab-Assets",
-    dataset: "https://huggingface.co/datasets/MBZUAI/ChemLab-Assets",
-    chemlab: "https://github.com/mbzuai-nlp/ChemLab-Assets/blob/main/chemlab/README.md",
-    explorer: "https://huggingface.co/spaces/MBZUAI/ChemLab-Assets-Explorer",
+    github: "https://github.com/mbzuai-nlp/ChemLab",
+    dataset: "https://huggingface.co/datasets/Ziruibest/ChemLab",
+    chemlab: "https://github.com/mbzuai-nlp/ChemLab/blob/main/chemlab/README.md",
+    explorer: "https://huggingface.co/spaces/Ziruibest/ChemLab-Explorer",
   };
   const LOCAL_MODELS = window.CHEMLAB_LOCAL_MODELS || [];   // GLBs shipped next to the page (preview builds)
   const $ = (s, r = document) => r.querySelector(s);
@@ -693,11 +782,11 @@ python examples/preview_menu.py mt_xpr204e tap:Methods tap:Tests tap:Close</pre>
 
   /* ---------- sources chart (single series, one hue, values labelled) ---------- */
   const SOURCES = [
-    ["Publications, standards and open databases", 1992],
-    ["Manufacturer brochures and manuals", 873],
+    ["Publications, standards and open databases", 1997],
+    ["Manufacturer brochures and manuals", 883],
     ["Project code and geometry records", 543],
     ["Stated modelling assumptions", 179],
-    ["Product photos (reference only)", 30],
+    ["Product photos (reference only)", 31],
   ];
   const max = Math.max(...SOURCES.map((s) => s[1]));
   $("#bars").innerHTML = SOURCES.map(([k, v]) => {

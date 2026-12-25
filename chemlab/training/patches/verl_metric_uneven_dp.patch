@@ -1,0 +1,29 @@
+diff --git a/verl/utils/metric/utils.py b/verl/utils/metric/utils.py
+index 2efd44d..7c332d6 100644
+--- a/verl/utils/metric/utils.py
++++ b/verl/utils/metric/utils.py
+@@ -140,13 +140,19 @@ class Metric:
+         if not metric_lists:
+             raise ValueError("Cannot aggregate an empty list of metrics.")
+         value_lists = [ml.values for ml in metric_lists]
++        aggregation = metric_lists[0].aggregation
+         if not all(len(ls) == len(value_lists[0]) for ls in value_lists):
+-            raise ValueError(
+-                f"All Metric instances must have the same number of values "
+-                f"for dp aggregation: {[len(ls) for ls in value_lists]}"
+-            )
++            # ChemLab: dynamic batching can give DP ranks different micro-batch counts (e.g. 47 vs 48);
++            # aggregate per rank, then across ranks (mean of rank means / sums; min/max over all values) instead of failing.
++            per_rank = [cls._aggregate(values=ls, aggregation=aggregation) for ls in value_lists if len(ls)]
++            match aggregation:
++                case AggregationType.SUM | AggregationType.MEAN:
++                    return float(np.mean(per_rank))
++                case AggregationType.MIN:
++                    return float(np.min(per_rank))
++                case AggregationType.MAX:
++                    return float(np.max(per_rank))
+         value_arrays = np.array(value_lists)  # [num_dp, num_grad_accumulation]
+-        aggregation = metric_lists[0].aggregation
+         match aggregation:
+             case AggregationType.SUM | AggregationType.MEAN:
+                 return cls._aggregate(

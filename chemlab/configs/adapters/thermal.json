@@ -90,7 +90,8 @@
     }
    },
    "unsupported": {
-    "stir": "no stirrer: the bath is mixed by the circulation pump (`heat on`)"
+    "stir": "no stirrer: the bath is mixed by the circulation pump (`heat on`)",
+    "door": "a bath circulator: its bath lid is a lid, not a door (`chemlab call INST scene.set_bath_lid`)"
    },
    "params": {
     "tolerance_k": 0.5,
@@ -141,7 +142,8 @@
     "stir_speed": "stirring.set_rad_s"
    },
    "unsupported": {
-    "remote": "no remote/local mode: it takes commands whenever its interface is connected"
+    "remote": "no remote/local mode: it takes commands whenever its interface is connected",
+    "door": "a hot plate: no door"
    },
    "params": {
     "tolerance_k": 1.0,
@@ -170,6 +172,28 @@
     "safety-limit": {
      "cap": "safety.set_limit",
      "arg": "limit_k"
+    },
+    "door": {
+     "parts": {
+      "door": {
+       "cap": "door.set",
+       "arg": "angle_rad",
+       "open": 1.806415775814131,
+       "close": 0.0,
+       "slot": "door.angle_rad"
+      }
+     },
+     "open": {
+      "door": [
+       "door"
+      ]
+     },
+     "close": {
+      "door": [
+       "door"
+      ]
+     },
+     "default": "door"
     }
    },
    "slots": {
@@ -188,6 +212,11 @@
    },
    "params": {
     "tolerance_k": 1.0
+   },
+   "notes": {
+    "door": [
+     "heating and the fan stop while the door is open (they restart when it closes)"
+    ]
    }
   },
   "binder_vd56": {
@@ -211,6 +240,28 @@
      "args": {
       "mode": "limit"
      }
+    },
+    "door": {
+     "parts": {
+      "door": {
+       "cap": "scene.set_door",
+       "arg": "angle_rad",
+       "open": 1.5,
+       "close": 0.0,
+       "slot": "door.angle_rad"
+      }
+     },
+     "open": {
+      "door": [
+       "door"
+      ]
+     },
+     "close": {
+      "door": [
+       "door"
+      ]
+     },
+     "default": "door"
     }
    },
    "slots": {
@@ -230,7 +281,30 @@
    "notes": {
     "safety-limit": [
      "sets the safety controller to an absolute limit (mode limit); its other mode is an offset above the set point"
+    ],
+    "door": [
+     "the door opens only at atmospheric pressure with the vacuum valve closed: vent first (pressure control off, or the pressure set-point at atmospheric; manual p.53, p.64)",
+     "a vacuum oven heats its shelves only with the door closed and the chamber evacuated for drying"
     ]
+   },
+   "requires": {
+    "door:open": [
+     {
+      "slot": "vacuum.valve_open",
+      "falsy": true,
+      "code": "UNDER_VACUUM",
+      "label": "vacuum valve closed",
+      "message": "the vacuum valve of {inst} is open (the controller is evacuating the chamber), so the door is held shut (manual 6.4.3, p.53: never open it by force while there is a vacuum).",
+      "fix": "vent it first: switch pressure control off (`chemlab call {inst} pressure.set_control --enabled false`: the chamber is ventilated, BINDER VD manual 8.6, p.64) or set the pressure set-point to atmospheric (`chemlab call {inst} pressure.set_setpoint --pressure_Pa 101325`: the ventilation valve opens, manual 6.4.2, p.53); then wait until `chemlab read {inst} pressure.indicated_pressure_pa` is within 1 mbar (100 Pa) of the room pressure (about 1013 mbar): from 20 mbar that takes about 2 minutes (`chemlab wait 2min`; the chamber backfills exponentially, 1004 or 1012 mbar is not yet enough); then `chemlab run {inst} door open`."
+     }
+    ]
+   },
+   "codes": {
+    "scene.set_door:PRECONDITION_FAILED": {
+     "code": "UNDER_VACUUM",
+     "message": "{inst} keeps its door shut: the chamber is not at atmospheric pressure (or the vacuum valve is open) - the door opens only after venting (manual 6.4.2-6.4.3, p.53).",
+     "fix": "vent it first: switch pressure control off (`chemlab call {inst} pressure.set_control --enabled false`: the chamber is ventilated, BINDER VD manual 8.6, p.64) or set the pressure set-point to atmospheric (`chemlab call {inst} pressure.set_setpoint --pressure_Pa 101325`: the ventilation valve opens, manual 6.4.2, p.53); then wait until `chemlab read {inst} pressure.indicated_pressure_pa` is within 1 mbar (100 Pa) of the room pressure (about 1013 mbar): from 20 mbar that takes about 2 minutes (`chemlab wait 2min`; the chamber backfills exponentially, 1004 or 1012 mbar is not yet enough); then `chemlab run {inst} door open`."
+    }
    }
   },
   "nabertherm_l9": {
@@ -243,6 +317,26 @@
     "set-temp": {
      "cap": "thermal.set_temperature",
      "arg": "temperature_K"
+    },
+    "door": {
+     "parts": {
+      "door": {
+       "open_cap": "door.open",
+       "close_cap": "door.close",
+       "slot": "door.angle_rad"
+      }
+     },
+     "open": {
+      "door": [
+       "door"
+      ]
+     },
+     "close": {
+      "door": [
+       "door"
+      ]
+     },
+     "default": "door"
     }
    },
    "slots": {
@@ -270,6 +364,11 @@
    },
    "params": {
     "tolerance_k": 3.0
+   },
+   "notes": {
+    "door": [
+     "the door folds down; opening it cuts the heating (a running programme keeps its time), closing it resumes heating"
+    ]
    }
   },
   "carbolite_tf1_12_60_300": {
@@ -293,7 +392,8 @@
     "heat": "the controller holds its set point while on; programmes (program.*) are not class verbs yet",
     "stir": "no stirrer",
     "safety-limit": "not exposed (loop.configure only)",
-    "remote": "no remote mode"
+    "remote": "no remote mode",
+    "door": "a tube furnace: no door (the work tube is open at its ends)"
    },
    "params": {
     "tolerance_k": 3.0
@@ -309,6 +409,53 @@
     "set-temp": {
      "cap": "temperature.set",
      "arg": "setpoint_k"
+    },
+    "door": {
+     "parts": {
+      "outer": {
+       "cap": "door.outer",
+       "arg": "open",
+       "open": true,
+       "close": false,
+       "slot": "door.outer_state"
+      },
+      "latch": {
+       "cap": "door.latch",
+       "arg": "open",
+       "open": true,
+       "close": false,
+       "slot": "door.latched"
+      },
+      "inner": {
+       "cap": "door.inner",
+       "arg": "open",
+       "open": true,
+       "close": false,
+       "slot": "door.inner_state"
+      }
+     },
+     "open": {
+      "door": [
+       "outer"
+      ],
+      "inner": [
+       "outer",
+       "latch",
+       "inner"
+      ]
+     },
+     "close": {
+      "door": [
+       "inner",
+       "latch",
+       "outer"
+      ],
+      "inner": [
+       "inner",
+       "latch"
+      ]
+     },
+     "default": "door"
     }
    },
    "slots": {
@@ -337,6 +484,11 @@
    "params": {
     "tolerance_k": 0.3,
     "step_c": 0.1
+   },
+   "notes": {
+    "door": [
+     "--which inner opens the outer door, the latch and the inner glass door; closing the outer door closes the inner door and its latch first"
+    ]
    }
   },
   "binder_kbf115": {
@@ -356,6 +508,43 @@
      "args": {
       "mode": "limit"
      }
+    },
+    "door": {
+     "parts": {
+      "outer": {
+       "cap": "door.move",
+       "arg": "angle_rad",
+       "open": 1.75,
+       "close": 0.0,
+       "slot": "door.outer_angle_rad"
+      },
+      "glass": {
+       "cap": "glass_door.move",
+       "arg": "angle_rad",
+       "open": 1.65,
+       "close": 0.0,
+       "slot": "door.glass_angle_rad"
+      }
+     },
+     "open": {
+      "door": [
+       "outer"
+      ],
+      "glass": [
+       "outer",
+       "glass"
+      ]
+     },
+     "close": {
+      "door": [
+       "glass",
+       "outer"
+      ],
+      "glass": [
+       "glass"
+      ]
+     },
+     "default": "door"
     }
    },
    "slots": {
@@ -374,6 +563,9 @@
    "notes": {
     "set-temp": [
      "only the temperature changes; humidity and fan keep their set points"
+    ],
+    "door": [
+     "--which glass opens the outer door and the glass inner door; closing the outer door closes the glass door first"
     ]
    }
   },
@@ -387,6 +579,28 @@
     "set-temp": {
      "cap": "settings.configure",
      "arg": "set_point_k"
+    },
+    "door": {
+     "parts": {
+      "outer": {
+       "cap": "door.move",
+       "arg": "angle_rad",
+       "open": 1.75,
+       "close": 0.0,
+       "slot": "door.outer_angle_rad"
+      }
+     },
+     "open": {
+      "door": [
+       "outer"
+      ]
+     },
+     "close": {
+      "door": [
+       "outer"
+      ]
+     },
+     "default": "door"
     }
    },
    "slots": {
@@ -403,6 +617,24 @@
    "params": {
     "tolerance_k": 2.0,
     "heat_word": "cooling"
+   },
+   "notes": {
+    "door": [
+     "the outer door only; the inner compartment doors are `chemlab call INST inner_door.move --compartment N --angle_rad A`; opening needs the handle unlocked and the pressure equalised"
+    ]
+   },
+   "codes": {
+    "settings.configure:LIMITS_CONFLICT": {
+     "code": "ALARM_LIMITS_CONFLICT",
+     "message": "{inst} keeps its alarm limits in a window around the set point (high alarm from the set point +5 °C up to -10 °C, low alarm from -91 °C up to the set point -5 °C; CryoCube manual p.45), and at the new set point the present limits would fall outside it; nothing was changed.",
+     "fix": "give the alarm limits with the set point in one call, e.g. for -70 °C: `chemlab call {inst} settings.configure --set_point_k 203.15 --high_alarm_k 213.15 --low_alarm_k 193.15` (high at least set +5 °C, low at most set -5 °C; the present limits: `chemlab read {inst} settings.current`)."
+    },
+    "settings.configure:OUT_OF_LIMITS": {
+     "kind": "usage",
+     "code": "ALARM_LIMITS_OUT_OF_RANGE",
+     "message": "{inst} keeps its alarm limits in a window around the set point (high alarm from the set point +5 °C up to -10 °C, low alarm from -91 °C up to the set point -5 °C; CryoCube manual p.45); the limits given are outside it.",
+     "fix": "give a high alarm between the set point +5 °C and -10 °C and a low alarm between -91 °C and the set point -5 °C (`chemlab call {inst} settings.configure --high_alarm_k H --low_alarm_k L`)."
+    }
    }
   },
   "ika_ks4000": {
@@ -450,7 +682,8 @@
     }
    },
    "unsupported": {
-    "remote": "no remote mode"
+    "remote": "no remote mode",
+    "door": "an incubator shaker: it has a hood (`chemlab run INST open hood`)"
    },
    "params": {
     "tolerance_k": 1.0,
@@ -511,11 +744,13 @@
    "unsupported": {
     "stir": "no stirrer (ultrasound is the agitation class's verb)",
     "safety-limit": "no user safety limit",
-    "remote": "no remote mode"
+    "remote": "no remote mode",
+    "door": "an ultrasonic bath: no door"
    },
    "params": {
     "tolerance_k": 1.0,
-    "heat_word": "bath heating"
+    "heat_word": "bath heating",
+    "step_c": 5
    }
   }
  }

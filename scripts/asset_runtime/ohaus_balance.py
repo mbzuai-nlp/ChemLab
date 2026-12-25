@@ -32,7 +32,9 @@ if str(ROOT / 'scripts') not in sys.path:
 import balance_runtime as legacy  # noqa: E402
 
 PROTOCOL_VERSION = '1.0.0'
-ASSET_VERSIONS = {'PX224E': '1.2.0', 'SPX2201': '1.1.1'}                # sync audit 2026-10-19: PX fault.inject (minor), SPX session describe() (fix)
+ASSET_VERSIONS = {'PX224E': '1.2.3', 'SPX2201': '1.1.4'}                # 1.1.4 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); 1.2.2 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); 1.2.1 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); 1.1.3 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); sync audit 2026-10-19: PX fault.inject (minor), SPX session describe() (fix)
+#                                                                         PX 1.2.3: the top door slides by itself (scene.set_door, door.top.opening_m)
+#                                                                         SPX 1.1.2 (2026-10-27, fix): only the highlighted digit flashes; key help
 G0 = 9.80665
 EPOCH = datetime.datetime(2026, 1, 5, 8, 0, 0)                           # assumption: balance clock at simulation time 0
 GRAMS = {'g': 1.0, 'kg': 1000.0, 'mg': 0.001, 'ct': 0.2, 'N': 1000.0 / G0, 'lb': 453.59237, 'oz': 28.349523125, 'ozt': 31.1034768, 'GN': 0.06479891,
@@ -61,6 +63,7 @@ OUT_MAX = 200                                                            # inter
 FEET = ['foot_front_left', 'foot_front_right', 'foot_rear_left', 'foot_rear_right']
 FOOT_SPAN_M = (0.17, 0.25)                                               # assumption: foot spacing left-right, front-rear
 LEVEL_OK_RAD = math.radians(0.2)                                         # legacy runtime: tilt within 0.2 deg (bubble centred)
+TOP_DOOR_TRAVEL_M = 0.109                                                # URDF door_top_joint upper limit (PX224E)
 FAULT_CODES = ['2.0', '9.5', '5.3', 'IDNR', 'Service']                   # PX p.46: system errors
 RESTART_CLEARS = ('2.0', '9.5', '5.3')                                   # p.46 remedy: disconnect the power and restart (if it persists: service)
 
@@ -258,8 +261,12 @@ def build_caps(model):
         cap('transport_lock.set', obj(dict(angle_rad=number('rad', 0.0, math.pi / 2))), ST, dict(angle_rad=math.pi / 2), ['transport_lock'],
             '转动秤盘下的运输锁（逆时针90°为解锁；须先取下秤盘）', 'agent', 'robot_skill')
     else:
-        cap('doors.set', obj(dict(open_fraction=number('1', 0.0, 1.0))), ST, dict(open_fraction=0.0), ['door_left', 'door_right', 'door_top'],
-            '开关防风罩门（任一门开时读数不稳定）', 'agent', 'robot_skill')
+        cap('doors.set', obj(dict(open_fraction=number('1', 0.0, 1.0))), ST, dict(open_fraction=0.0), ['door_left', 'door_right'],
+            '开关防风罩侧门（任一门开时读数不稳定；顶门见scene.set_door）', 'agent', 'robot_skill')
+        # the PX draft shield's top door slides on its own (asset URDF door_top_joint, travel 0.109 m; PX manual 3.3
+        # draft-shield models figure); the hand moves it, so no key and no power needed
+        cap('scene.set_door', obj(dict(side=enum(['top']), opening_m=number('m', 0.0, TOP_DOOR_TRAVEL_M))), ST, dict(side='top', opening_m=TOP_DOOR_TRAVEL_M),
+            ['door_top'], '用手推开或关上防风罩顶门（顶部推拉门，行程0.109 m；开时读数不稳定）', 'agent', 'robot_skill')
     cap('security.set_switch', obj(dict(locked=BOOL)), ST, dict(locked=False), ['security_switch'], '后部安全开关（锁定：' +
         ('锁定菜单只读，批准模式需要' if px else '隐藏校准、锁定单位') + '）', 'agent', 'robot_skill')
     cap('environment.set', obj(dict(tilt_rad=number('rad', -0.1, 0.1), vibration=BOOL), optional=('tilt_rad', 'vibration')), ST, dict(tilt_rad=0.0),
@@ -405,6 +412,7 @@ class OhausBalanceRuntime:
         self.g_local = G0
         self.load_kg = 0.0
         self.doors = 0.0
+        self.door_top = 0.0                                                # PX top door opening (m)
         self.tilt, self.vibration = 0.0, False
         self.feet = {f: 0.0 for f in FEET}                                 # foot screw angles (rad)
         self.adapter = False
@@ -574,7 +582,7 @@ class OhausBalanceRuntime:
     def invoke(self, capability_id, **args):
         if capability_id not in ('events.read', 'truth.inspect', 'panel.capture', 'panel.frame', 'sim.step') and not capability_id.startswith('panel.'):
             self.message = None
-            if capability_id not in ('power.connect_adapter', 'pan.set_load', 'environment.set', 'doors.set', 'plant.configure', 'sensor.configure_error'):
+            if capability_id not in ('power.connect_adapter', 'pan.set_load', 'environment.set', 'doors.set', 'scene.set_door', 'plant.configure', 'sensor.configure_error'):
                 self.last_key_t = self.t
         out = getattr(self, '_cmd_' + capability_id.replace('.', '_'))(**args)
         if capability_id not in ('events.read', 'truth.inspect', 'panel.capture', 'panel.frame'):
@@ -654,6 +662,13 @@ class OhausBalanceRuntime:
 
     def _cmd_doors_set(self, open_fraction):
         self.doors = open_fraction
+
+    def _cmd_scene_set_door(self, side, opening_m):
+        self.door_top = float(opening_m)                                   # the PX top door (side 'top' only)
+
+    def _door_fraction(self):
+        """The most open shield door as a fraction of its travel (the stability gate: any open door makes the reading unstable)."""
+        return max(self.doors, getattr(self, 'door_top', 0.0) / TOP_DOOR_TRAVEL_M)
 
     def _cmd_security_set_switch(self, locked):
         self.b.security_locked = locked
@@ -1243,7 +1258,7 @@ class OhausBalanceRuntime:
         e = self.err
         cap = self.b.capacity_kg
         raw = raw * (1 + e['gain']) + e['offset_kg'] * self.g_local + 4 * e['nonlinearity'] * cap * self.g_local * (self.load_kg / cap) * (1 - self.load_kg / cap)
-        self.b.update(raw, dt, door_fraction=self.doors if self.p['analytical'] else 0.0, tilt_rad=self._tilt_total(), vibration=self.vibration)
+        self.b.update(raw, dt, door_fraction=self._door_fraction() if self.p['analytical'] else 0.0, tilt_rad=self._tilt_total(), vibration=self.vibration)
 
     def _cmd_fault_inject(self, code, persistent=False):
         self.fault = dict(code=code, persistent=bool(persistent) or code not in RESTART_CLEARS)
@@ -1498,7 +1513,8 @@ class OhausBalanceRuntime:
             out.update({'app.batch': dict(items_kg=list(a['batch']['items']), active=bool(self.s['batch_printing'])),
                         'app.dynamic': dict(time_s=a['dynamic']['time_s'], phase=a['dynamic']['phase'], result_kg=a['dynamic']['result_kg'],
                                             remaining_s=max(0.0, a['dynamic']['time_s'] - (self.t - a['dynamic']['start'])) if a['dynamic']['phase'] == 'averaging' else None),
-                        'app.density': {k: a['density'][k] for k in a['density']}, 'app.formulation': copy.deepcopy(a['formulation']), 'doors.open_fraction': self.doors})
+                        'app.density': {k: a['density'][k] for k in a['density']}, 'app.formulation': copy.deepcopy(a['formulation']), 'doors.open_fraction': self.doors,
+                        'door.top.opening_m': getattr(self, 'door_top', 0.0)})
         else:
             out.update({'app.check': dict(low_kg=a['check']['low_kg'], high_kg=a['check']['high_kg'], state=self._check_state() if on and observable else None,
                                           view=a['check'].get('view', 'weight')),
@@ -1691,7 +1707,8 @@ def _slots(model):
         slot('app.dynamic', FREE, '1', 'derived', 'button_function', '动态称量：平均时间、阶段（ready/averaging/held）、结果(kg)、剩余时间')
         slot('app.density', FREE, '1', 'derived', 'button_function', '密度：参数、空气中与液体中重量(kg)、结果(g/cm3)')
         slot('app.formulation', FREE, '1', 'derived', 'button_function', '配方：成分重量(kg)、阶段、填料、显示序号')
-        slot('doors.open_fraction', number('1', 0.0, 1.0), '1', 'scene', 'door_left', '防风罩门开度')
+        slot('doors.open_fraction', number('1', 0.0, 1.0), '1', 'scene', 'door_left', '防风罩侧门开度')
+        slot('door.top.opening_m', number('m', 0.0, TOP_DOOR_TRAVEL_M), 'm', 'scene', 'door_top', '防风罩顶门开度（m）')
     else:
         slot('app.check', FREE, '1', 'derived', 'button_function', '检重：上下限(kg)、under/accept/over、显示内容')
         slot('app.total', FREE, '1', 'derived', 'button_function', '累计：总量(kg)、次数、∑闪烁')
@@ -1713,7 +1730,7 @@ def cap_errors(model):
     px = model == 'PX224E'
     menu = ['MENU_LOCKED'] if px else []
     e = {'plant.configure': [], 'power.connect_adapter': [], 'power.set': ['NO_POWER'], 'pan.set_load': [], 'pan.remove': ['PAN_LOCKED'], 'pan.install': [],
-         'transport_lock.set': ['PAN_INSTALLED'], 'weighing.next_unit': _ON + ['SECURITY_LOCKED'], 'app.next': _ON, 'power.set_batteries': [], 'doors.set': [], 'security.set_switch': [], 'environment.set': [], 'level.turn_foot': ['FOOT_LIMIT'],
+         'transport_lock.set': ['PAN_INSTALLED'], 'weighing.next_unit': _ON + ['SECURITY_LOCKED'], 'app.next': _ON, 'power.set_batteries': [], 'doors.set': [], 'scene.set_door': [], 'security.set_switch': [], 'environment.set': [], 'level.turn_foot': ['FOOT_LIMIT'],
          'weighing.zero': _W + ['ZERO_RANGE'], 'weighing.tare': _W + ['TARE_RANGE'], 'weighing.set_unit': _ON + ['UNIT_DISABLED'] + ([] if px else ['SECURITY_LOCKED']),
          'print.send': _W + ([] if px else ['AUTO_PRINT']), 'interface.connect': [] if px else ['NO_INTERFACE'],
          'settings.configure': _ON + menu + (['MENU_HIDDEN', 'SECURITY_LOCKED', 'SECURITY_SWITCH', 'APPROVED_MODE'] if px else ['SECURITY_LOCKED', 'NO_INTERFACE', 'NO_MODE']),
@@ -1736,7 +1753,7 @@ EFFECTS = {
     'plant.configure': ['interface.rs232_kit', 'truth.process'], 'power.connect_adapter': ['power.adapter', 'power.on', 'status'] + _DISP,
     'power.set': ['power.on', 'status', 'weighing.net_kg', 'weighing.tare_kg', 'password.entered', 'fault.code'] + _DISP, 'pan.set_load': ['truth.process'],
     'pan.remove': ['pan.installed', 'status'], 'pan.install': ['pan.installed', 'status'], 'transport_lock.set': ['transport.unlocked', 'status'],
-    'doors.set': ['doors.open_fraction', 'weighing.stable'], 'security.set_switch': ['security.locked', 'menu.locks'], 'environment.set': ['weighing.stable', 'truth.process'],
+    'doors.set': ['doors.open_fraction', 'weighing.stable'], 'scene.set_door': ['door.top.opening_m', 'weighing.stable'], 'security.set_switch': ['security.locked', 'menu.locks'], 'environment.set': ['weighing.stable', 'truth.process'],
     'level.turn_foot': ['level.bubble_centered', 'weighing.stable'], 'weighing.next_unit': ['weighing.unit'] + _DISP, 'app.next': ['app.active'] + _DISP,
     'power.set_batteries': ['power.on', 'power.battery'], 'weighing.zero': ['weighing.net_kg', 'weighing.gross_kg', 'weighing.tare_kg', 'weighing.at_zero'] + _DISP,
     'weighing.tare': ['weighing.net_kg', 'weighing.tare_kg'] + _DISP, 'weighing.set_unit': ['weighing.unit'] + _DISP, 'print.send': ['interface.lines'],
@@ -1756,7 +1773,7 @@ EFFECTS = {
 _EVOLVE = ['weighing.stable', 'weighing.net_kg', 'weighing.gross_kg', 'weighing.at_zero', 'weighing.capacity_fraction', 'weighing.tare_kg', 'status', 'calibration.state',
            'app.counting', 'app.dynamic', 'app.hold', 'interface.lines', 'power.on', 'display.backlight', 'truth.process'] + _DISP
 SCENE_SLOTS = {'power.on', 'display.main', 'display.unit', 'display.message', 'pan.installed', 'transport.unlocked', 'security.locked', 'level.bubble_centered',
-               'doors.open_fraction'}
+               'doors.open_fraction', 'door.top.opening_m'}
 PRECONDITIONS = {
     'power.set': '须接电源适配器', 'pan.remove': '须关机且空载（SPX先顺时针转20°）', 'transport_lock.set': '须先取下秤盘',
     'weighing.zero': '开机、称量状态、读数稳定、在置零范围（±2 %）内', 'weighing.tare': '开机、称量状态、读数稳定、皮重不为负',

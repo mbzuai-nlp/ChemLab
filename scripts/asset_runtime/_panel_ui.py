@@ -11,10 +11,10 @@ Every value the panel shows or sets goes through them.
 
 Gestures (each returns True when the instrument reacted as its manual describes, False when it ignored or refused the gesture: power off,
 locked, refused by the runtime - a refusal shows as the instrument's own indication from the spec 'errors' table, never as Python text):
-    press(input_id, duration_s=0.1, held=())      keys; long press by the input's hold threshold; held = other keys held at the same time
+    press(input_id, duration_s=0.1, held=)      keys; long press by the input's hold threshold; held = other keys held at the same time
     push(input_id, duration_s=0.1)                push-knobs (an encoder's push key) and keys
     turn(input_id, detents)                       encoders, knobs, screwdriver trimmers (signed detents)
-    switch(input_id, position, held=())           switches (held: keys held while switching, e.g. power-on combinations)
+    switch(input_id, position, held=)           switches (held: keys held while switching, e.g. power-on combinations)
     touch(display_id, x, y, duration_s=0.1, to=None)   touch screens (pixel coordinates of that display; to=(x, y) drags)
 Navigation styles, selected per screen: static (bindings only), encoder_menu, arrow_menu, softkey_menu, parameter_cycle, touch_gui.
 
@@ -35,11 +35,13 @@ SPEC_VERSION = '0.1'
 STYLES = ('static', 'encoder_menu', 'arrow_menu', 'softkey_menu', 'parameter_cycle', 'touch_gui')
 PRESS_KINDS = ('key', 'arrow_key', 'softkey')
 TURN_KINDS = ('encoder', 'knob', 'trimmer')
+HOLD_ACTIVE_S = 0.5          # a gesture held this long or longer keeps the device active until its release (round H, 2026-10-27)
 INPUT_KINDS = PRESS_KINDS + TURN_KINDS + ('switch',)
 DISPLAY_KINDS = ('segment_lcd', 'seven_segment', 'char_lcd', 'graphic_lcd', 'tft', 'touch_tft', 'led')
 PAGE_KINDS = ('graphic_lcd', 'tft', 'touch_tft')
 ITEM_TYPES = ('submenu', 'enum', 'number', 'bool', 'action', 'info', 'text')
 MENU_STYLES = ('encoder_menu', 'arrow_menu', 'softkey_menu')
+SYNC_MAX = 64          # screen transitions resolved in one sync at most (time-out chains, forced exits; fix 2026-10-26)
 
 
 class PanelRejected(Exception):
@@ -533,7 +535,8 @@ class PanelUI:
 
     # ---- host access
     def _now(self):
-        return float(self.host.panel_time())
+        at = getattr(self, '_t_at', None)                                    # a transition being made at its due time (see _sync)
+        return float(self.host.panel_time()) if at is None else at
 
     def _state(self):
         if self._cache is None:
@@ -621,7 +624,10 @@ class PanelUI:
         if not handled and ev.get('long'):                                 # a long press without a long-press binding acts as a short press
             handled = self._dispatch(dict(ev, long=False))
         ok = bool(handled) and self._accepted
-        self.ui['last_input_t'] = self._now()
+        hold = ev.get('duration_s') or 0.0
+        # round H (2026-10-27): a key / the screen held for HOLD_ACTIVE_S or longer keeps the device active until it is released (chemlab
+        # moves the lab clock by the hold), so screen inactivity time-outs count from the release; short presses are unchanged
+        self.ui['last_input_t'] = self._now() + (float(hold) if hold >= HOLD_ACTIVE_S else 0.0)
         last = self.ui['last']
         last['accepted'] = ok
         self._cache = None
@@ -718,28 +724,45 @@ class PanelUI:
         ui['blinks'] = {k: v for k, v in ui['blinks'].items() if now < v['start'] + v['times'] * v['period'] - 1e-9}
         if ui['message'] is not None and now >= ui['message']['until'] - 1e-9:
             ui['message'] = None
+        # Screen transitions until the screen is stable (fix, 2026-10-26): a time-out fires at its due time (the screen it opens is
+        # entered then, so a chain of time-outs - CODE -> PASS -> home - runs on the device clock, not on the moment somebody looks), and a
+        # screen reached by a time-out or a forced exit is left at once by its own time-out or 'leave' rules (booting -> system test -> GUI).
+        # The displayed screen is then the same whether or not the panel was observed in between.  A forced exit is stamped with the
+        # observation time (the host state does not say since when its condition holds).  Spec 'leave_chain' is no longer needed.
+        for k in range(SYNC_MAX):
+            if not self._transition(now, first=k == 0):
+                break
+
+    def _transition(self, now, first):
+        """One screen transition if one is due: the screen's time-out (made at its due time), else its forced exit (leave_if / leave).  A
+        forced exit to the screen itself re-enters it only on the first pass (as before the loop)."""
+        ui = self.ui
         name, scr = ui['screen'], self._screen()
         t_ref = max(x for x in (ui['last_input_t'], ui['entered_t'], -math.inf) if x is not None)
         timeout = self._src(scr['timeout_s'], {}) if isinstance(scr.get('timeout_s'), dict) else scr.get('timeout_s')   # a source: a setting (screen saver)
         if timeout is not None and now - t_ref >= timeout - 1e-9:          # menu / entry time-out (only where the manual has one)
-            self._run(scr.get('on_timeout', []), {})
-            if self.ui['screen'] == name:
-                self._goto(scr.get('timeout_screen') or (scr.get('nav') or {}).get('exit_screen') or self.spec.get('start_screen')
-                           or next(iter(self.spec['screens'])))
-        scr = self._screen()
+            due = t_ref + timeout if math.isfinite(t_ref) else now
+            self._t_at = min(now, max(due, t_ref if math.isfinite(t_ref) else due))
+            try:
+                self._run(scr.get('on_timeout', []), {})
+                if self.ui['screen'] == name:
+                    self._goto(scr.get('timeout_screen') or (scr.get('nav') or {}).get('exit_screen') or self.spec.get('start_screen')
+                               or next(iter(self.spec['screens'])))
+            finally:
+                self._t_at = None
+            return True
         if scr.get('leave_if') and self._cond(scr['leave_if'], {}):
+            if scr['leave_to'] == name and not first:
+                return False
             self._goto(scr['leave_to'])
-        else:
-            for rule in scr.get('leave', []):                                # several forced exits, the first that holds wins
-                if self._cond(rule['when'], {}):
-                    self._goto(rule['to'])
-                    break
-        for _ in range(4 if self.spec.get('leave_chain') else 0):            # spec leave_chain: a screen reached by a forced exit may be left at
-            name = self.ui['screen']                                         # once by its own 'leave' rules (e.g. start image -> main -> message)
-            rule = next((r for r in self._screen().get('leave', []) if self._cond(r['when'], {})), None)
-            if rule is None or rule['to'] == name:
-                break
-            self._goto(rule['to'])
+            return True
+        for rule in scr.get('leave', []):                                    # several forced exits, the first that holds wins
+            if self._cond(rule['when'], {}):
+                if rule['to'] == name and not first:
+                    return False
+                self._goto(rule['to'])
+                return True
+        return False
 
     def _pick(self, choices, ctx):
         for c in choices:
@@ -1782,9 +1805,15 @@ class PanelUI:
                 off = self.ui['scroll'].get(w['id'], 0) - int(round((ev['to'][1] - ev['y']) / w.get('row_h', 40)))
                 self.ui['scroll'][w['id']] = min(max(off, 0), max(0, len(rows) - visible))
                 return True
-            k = self.ui['scroll'].get(w['id'], 0) + (ev['y'] - w['rect'][1]) // w.get('row_h', 40)
+            # round H (2026-10-27): a tap hits the row as it is drawn - the visible rows (scroll .. scroll + height // row_h) are drawn
+            # spread over the widget height (hh // len(rows), the classic list drawing), not at row_h, so on a short list the touched row
+            # is the pictured one
             rows = [r for r in w.get('rows', []) if self._cond(r.get('visible_if'), ctx)]
-            return 0 <= k < len(rows) and self._run(rows[k].get('do', []), ctx)
+            off = self.ui['scroll'].get(w['id'], 0)
+            window = rows[off:off + max(1, w['rect'][3] // w.get('row_h', 40))]
+            drawn_h = max(1, w['rect'][3] // max(1, len(window)))
+            j = (ev['y'] - w['rect'][1]) // drawn_h
+            return 0 <= j < len(window) and self._run(window[j].get('do', []), ctx)
         if t in ('number', 'text'):
             cur = self._src(w['read'], ctx) if w.get('read') else None
             self.ui['overlay'] = dict(kind='keypad', widget=w['id'], buffer='' if cur is None or w.get('clear_on_open', True) else _key(cur), error=None)
@@ -2013,8 +2042,24 @@ class PanelUI:
             only = b.get('blink_only')                                           # 'int' / 'frac': the part before / after the point; else characters
             point = next((i for i, (c, _) in enumerate(chars) if c == '.'), len(chars))
             pick = {'int': lambda i, c: i < point, 'frac': lambda i, c: i > point}.get(only, lambda i, c: only is None or c in only)
+            if only == 'cursor':                                                 # only the digit under the digit cursor (fix, 2026-10-27)
+                at = self._cursor_char(b, ctx, ''.join(c for c, _ in chars))
+                pick = (lambda i, c: True) if at is None or not 0 <= at < len(chars) else (lambda i, c: i == at)
             chars = [(c, True if pick(i, c) else bl) for i, (c, bl) in enumerate(chars)]
         return chars
+
+    def _cursor_char(self, b, ctx, text):
+        """Text position of the digit cursor in a {'src': {'field_text': FIELD}} binding while FIELD is edited digit-wise (entry 'digits' or a
+        character entry), else None (then the whole binding flashes).  'blink_only': 'cursor' -> a 7-segment entry flashes only the digit being
+        changed ('the first digit highlighted', OHAUS Scout SPX manual rev F p.9, p.15)."""
+        fid = (b.get('src') or {}).get('field_text') if isinstance(b.get('src'), dict) else None
+        ed = self.ui['editor']
+        if fid is None or not self._edits(ed, ctx) or ed.get('typed') is not None or self._current_field(ed)['id'] != fid:
+            return None
+        f = self._current_field(ed)
+        if f.get('entry') == 'digits':
+            return _digit_at(text, f, ed['digit'])
+        return ed['digit'] if f['type'] == 'text' and f.get('charset') else None
 
     def _lines(self, d, lay, ctx, clock_on, did=None):
         """Text lines of a character / graphic display: the layout's lines, or (menu screens without explicit lines) the menu drawn by the
@@ -3617,6 +3662,13 @@ def _icon(dr, ic, st, color, bg):
         dr.ellipse([x, y + h - 6, x + 6, y + h], fill=color)
     elif k == 'dot':
         dr.rectangle([x, y, x + w - 1, y + h - 1], fill=color)
+    elif k == 'bracket':                                                      # corner marks of a selection frame (fix, 2026-10-27)
+        t, leg = ic.get('t', 2), ic.get('leg', max(4, h // 5))                # side 'l': top-left and bottom-left corners; 'r': right ones
+        xv = x if ic.get('side', 'l') == 'l' else x + w - t
+        for y0, y1 in ((y, y + leg - 1), (y + h - leg, y + h - 1)):
+            dr.rectangle([xv, y0, xv + t - 1, y1], fill=color)
+        dr.rectangle([x, y, x + w - 1, y + t - 1], fill=color)
+        dr.rectangle([x, y + h - t, x + w - 1, y + h - 1], fill=color)
     elif k == 'rect':
         dr.rectangle([x, y, x + w - 1, y + h - 1], outline=color, width=2)
     elif k == 'disc':

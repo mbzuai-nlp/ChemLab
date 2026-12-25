@@ -162,4 +162,23 @@ class McrTests(unittest.TestCase):
         self.assertGreaterEqual(second['rotor.orientation_rad'],-math.pi);self.assertLessEqual(second['rotor.orientation_rad'],math.pi)
         self.assertEqual(second['rotor.speed_rad_s'],0.);self.budget(h)
 
+class Round5WorldSample(unittest.TestCase):
+    """1.3.1: host_load_world_sample / host_trim_world_sample - a world liquid with (T, eta) points, trimmed to the gap."""
+    def test_world_sample_viscosity_follows_its_points_and_trim(self):
+        h=r.AntonpaarMcr503Runtime();h.invoke('plant.configure',**r.PLANT_EXAMPLE);h.invoke('geometry.configure',**r.GEOMETRY_EXAMPLE)
+        pts=[(288.15,1.1375e-3),(298.15,0.8900e-3),(308.15,0.7190e-3)]
+        h.host_load_world_sample(6e-7,997.,4180.,pts,label='water',evidence='test')
+        with self.assertRaises(r.ActionRejected):h.invoke('geometry.set_gap',gap_m=.001)      # more than the gap holds: trim first
+        V=math.pi*.0125**2*.001;h.host_trim_world_sample(V);self.assertAlmostEqual(h.sample['volume_m3'],V,15)
+        h.invoke('power.set',enabled=True);h.invoke('geometry.set_gap',gap_m=.001);h.step(4.);h.invoke('thermal.set_temperature',temperature_k=303.15)
+        h.step(600.);h.invoke('method.configure',**r.METHOD_EXAMPLE);o=finish(h)
+        want=r.AntonpaarMcr503Runtime.world_eta(pts,h.temperature)
+        self.assertEqual(o['phase'],'succeeded');self.assertLess(abs(o['mean_apparent_viscosity_pa_s']/want-1),.002)
+        self.assertTrue(.719e-3<want<.89e-3)
+        led=h.invoke('ledger.read');self.assertLess(abs(led['mass_error_kg']),1e-12);self.assertLess(abs(led['volume_error_m3']),1e-15)
+        h.invoke('thermal.set_temperature',temperature_k=330.);h.step(900.)
+        with self.assertRaises(r.ActionRejected):h.invoke('acquisition.start')                   # outside the data (+-1 K): no viscosity known
+        self.assertIsNone(r.AntonpaarMcr503Runtime.world_eta([(298.15,1e-3)],300.))
+        self.assertEqual(r.AntonpaarMcr503Runtime.world_eta([(298.15,1e-3)],298.6),1e-3)
+
 if __name__=='__main__':unittest.main()

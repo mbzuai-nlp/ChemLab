@@ -8,6 +8,7 @@ from scipy.special import ndtr
 from functools import lru_cache
 ROOT=Path(__file__).resolve().parents[2];SLUG='edinburgh_fls1000tcspc';ASSET_TYPE_ID='instrument.'+SLUG;CATALOG_ID='CHEM-075';PROTOCOL_VERSION='1.0.0'
 TEMPLATE_REL='assets/reactions/edinburgh_fls1000tcspc_lifetime_library/templates.json'
+ASSET_VERSION='1.0.2'   # 1.0.2 (2026-10-28): sample exchange with the power on (user guide p.24); host add_world_lifetimes
 BOOL={'type':'boolean'};TEXT={'type':'string'}
 class ActionRejected(ValueError):pass
 def number(unit,low=None,high=None):
@@ -49,7 +50,11 @@ def validate(s,v):
 PHASE=dict(type='string',enum=['idle','running','succeeded','cancelled','failed'])
 def nullable(s):return {'anyOf':[s,{'type':'null'}]}
 def enum(values):return dict(type='string',enum=values)
-SOURCES={'EPL-405':(405e-9,75e-12),'EPL-475':(475e-9,90e-12),'EPL-635':(635e-9,90e-12),'EPLED-250':(250e-9,950e-12)}
+SOURCES={'EPL-405':(405e-9,75e-12),'EPL-475':(475e-9,90e-12),'EPL-635':(635e-9,90e-12),'EPLED-250':(250e-9,950e-12),
+ # 1.0.2: EPL-375 - the EPL series spans 375-980 nm and its typical pulse width is 75 ps, wavelength dependent (FLS1000 Techniques &
+ # Configurations brochure p.3: 'EPL Series Picosecond Diode Lasers (375 nm - 980 nm)', 'Source Pulse Widths EPL 75 ps (typical value, the pulse
+ # width depends on the wavelength model of the source)'); the world's scintillator dyes (anthracene, DPA, POPOP) absorb there, not at 405 nm
+ 'EPL-375':(375e-9,75e-12)}
 FREQUENCIES=[20e6,10e6,5e6,2e6,1e6,500e3,200e3,100e3,50e3,20e3]
 PLANT=obj({'source_model':enum(list(SOURCES)),'dark_rate_s_inv':number('1/s',0,1e4),'electronics_fwhm_s':number('s',0,1e-9),'mono_dispersion_fwhm_s':number('s',0,1e-9),'irf_center_s':number('s',1e-9,1e-6),'wavelength_speed_m_s':number('m/s',1e-9,1e-3),'slit_speed_m_s':number('m/s',1e-5,.1),'bandwidth_per_slit':number('1',1e-8,1e-4),'seed':integer(0,2147483647),'accept_surrogate_model':BOOL})
 COMPONENT=obj({'template_id':TEXT,'photon_weight':number('1',1e-6,1)})
@@ -167,6 +172,26 @@ class EdinburghFls1000tcspcRuntime:
  def describe(self):return self.session().describe(instance_id=self.instance_id)
  def debug_snapshot(self):
   return copy.deepcopy({k:v for k,v in self.__dict__.items() if k not in ['templates','_rng']})|{'_rng_state':copy.deepcopy(self._rng.bit_generator.state)}
+ # ------------------------------------------------------------------ material world (2026-10-28): lifetime standards of the lab
+ # The chemlab material world adds cited lifetimes of the lab's fluorophores (shared spectral_library/fluorescence.json: Boens et al.,
+ # Anal. Chem. 2007, 79, 2137, Table 1, deoxygenated solutions at 20 C, one record per solvent) with the emission peak of their
+ # PhotochemCAD spectrum, so that a world cell is loaded with sample.load like a library dye.
+ WORLD_TEMPLATE_KEYS=('substance_id','name','lifetime_s','emission_peak_m','source','conditions','evidence')
+ def add_world_lifetimes(self,records):
+  """Trusted host: add lifetime templates (the library's schema); an id already present must carry the same lifetime and peak."""
+  added=[]
+  for r in records:
+   if not all(k in r for k in self.WORLD_TEMPLATE_KEYS) or not isinstance(r['conditions'],dict):raise ActionRejected('INVALID_ARGUMENT')
+   if not 1e-12<=r['lifetime_s']<=1e-6 or not 185e-9<=r['emission_peak_m']<=900e-9:raise ActionRejected('INVALID_ARGUMENT')
+   old=self.templates.get(r['substance_id'])
+   if old is not None:
+    if old['lifetime_s']!=r['lifetime_s'] or old['emission_peak_m']!=r['emission_peak_m']:raise ActionRejected('REQUEST_CONFLICT')
+    continue
+   if self.templates is _templates():self.templates=dict(self.templates)    # the library dict is shared (lru_cache): this runtime's own copy
+   self.templates[r['substance_id']]=dict({k:copy.deepcopy(r[k]) for k in self.WORLD_TEMPLATE_KEYS},measured_histogram=None,measured_irf=None,
+    measured_emission_spectrum=None,lifetime_model=None,world_reference=True,limitations=list(r.get('limitations') or []))
+   added.append(r['substance_id'])
+  return {'added':added}
  @property
  def irf_fwhm(self):
   return math.sqrt(SOURCES[self.plant['source_model']][1]**2+(600e-12)**2+self.plant['electronics_fwhm_s']**2+self.plant['mono_dispersion_fwhm_s']**2) if self.plant else None
@@ -213,7 +238,9 @@ class EdinburghFls1000tcspcRuntime:
   if k=='sample.load':
    self._idle()
    if not self.plant:raise ActionRejected('PLANT_REQUIRED')
-   if self.powered or self.armed or not self.opened:raise ActionRejected('EXTERNAL_LOAD_REQUIRED')
+   # 1.0.2: the sample is exchanged with the spectrometer switched on - the lids are interlocked (user guide 2.3 p.24: 'as soon
+   # as one of the two lids is lifted the shutter in the emission monochromator will close to protect the detector(s)'); was: power off
+   if self.armed or not self.opened:raise ActionRejected('EXTERNAL_LOAD_REQUIRED')
    if not a['sample_id'] or not a['accept_assumed_response']:raise ActionRejected('EVIDENCE_ACK_REQUIRED')
    if a['kind']=='fluorescent':
     if not a['components'] or a['volume_m3']<=0 or not math.isclose(sum(x['photon_weight'] for x in a['components']),1.,abs_tol=1e-12):raise ActionRejected('SAMPLE_COMPOSITION')
@@ -364,7 +391,7 @@ class EdinburghFls1000tcspcSession:
         if (instance_id is None)==(asset_type_id is None):raise ActionRejected('INVALID_ARGUMENT')
         if instance_id is not None:self._target(instance_id)
         if asset_type_id is not None and asset_type_id!=ASSET_TYPE_ID:raise ActionRejected('UNKNOWN_INSTANCE')
-        m=export_edinburgh_fls1000tcspc_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version='1.0.1',capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
+        m=export_edinburgh_fls1000tcspc_contract_metadata();return dict(protocol_version=PROTOCOL_VERSION,asset_type_id=ASSET_TYPE_ID,asset_version=ASSET_VERSION,capabilities={k:v for k,v in m['capabilities'].items() if v['visibility']=='agent' or self._role!='agent'},state_slots={k:v for k,v in m['state_slots'].items() if v['visibility']=='agent' or self._role!='agent'})
     def read(self,*,instance_id,state_ids=None):
         self._target(instance_id);h=self._host;v=h.read(self._role);ids=list(v) if state_ids is None else state_ids
         if not isinstance(ids,list) or any(not isinstance(k,str) for k in ids):raise ActionRejected('INVALID_ARGUMENT')
@@ -420,7 +447,7 @@ class EdinburghFls1000tcspcSession:
 LIMITATIONS=[
 'FLS1000 selected data-sheet: lifetime5ps–50us conditional on source/detector, NOT5ps IRF or raw bin. Current web10us is retained as a conflict, not substituted.',
 'Manufacturer whole-body dimensions/mass remain null. Functional task-layout, lid150mm lift, grating angle/speed and slit drive motion are engineering proxies; not photo-scaled CAD.',
-'Installed PMT900 has documented600ps response,185–900nm; source variants EPL405/475/635 and EPLED250 require one explicit host installation. The full250–980nm family is not continuously tunable or fully implemented.',
+'Installed PMT900 has documented600ps response,185–900nm; source variants EPL375/405/475/635 and EPLED250 require one explicit host installation. The full250–980nm family is not continuously tunable or fully implemented.',
 'EPL2020 pulse widths use per-source maxima at10MHz; applying the same Gaussian to other repetition rates is an uncalibrated assumption. EPLED250950ps uses current source table, not60ps.',
 'Gaussian quadrature combines source, PMT, host electronics and monochromator widths. No measured IRF, factory resolution or universal lifetime sensitivity is claimed.',
 'Only one first detected photon per pulse is simulated. Exact first-event pileup hazard included, modeled detection fraction capped5%; real TAC dead time, reverse mode, MCS and afterpulsing unsupported.',

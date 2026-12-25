@@ -1,0 +1,69 @@
+{
+  "about": "Ledger sidecar of inventory_lab2.json (read by Chemistry-Sim/chemlab/chemlab/lab_inventory.py when CHEMLAB_INVENTORY points at inventory_lab2.json; 2026-11-23). Adds the lab's waste containers as records, so liquid poured to waste is kept in a record. These records are NOT yet bodies in the 3D room (layout_lab2v4.py does not read this file): open item. Container types are existing catalog products; positions are free positions of the working-stock places (P6).",
+  "stations": {},
+  "containers": [
+    {
+      "id": "waste_aq_icpe",
+      "type": "labware.nalgene_nm_hdpe_1000ml",
+      "contents": [],
+      "storage_class": "general",
+      "for": [
+        "shimadzu_icpe9800",
+        "shimadzu_icpms2030"
+      ],
+      "waste": {
+        "stream": "aqueous acidic waste with heavy metals (dilute HNO3, Cu, Zn, Hg traces)",
+        "max_fill_ml": 900
+      },
+      "source": "typical: an HDPE narrow-mouth bottle as the collecting bottle for dilute acidic metal-bearing aqueous waste at an ICP (HDPE resists dilute HNO3); Nalgene NM HDPE 1000 mL is a catalog product; fill limit 90 % of the bottle (common waste-container rule)",
+      "location": {
+        "place": "ws_icpe",
+        "position": "P6"
+      },
+      "label": "WASTE - aqueous, acidic, heavy metals"
+    },
+    {
+      "id": "waste_aq_weigh",
+      "type": "labware.nalgene_nm_hdpe_1000ml",
+      "contents": [],
+      "storage_class": "general",
+      "for": [
+        "mt_xpr204e"
+      ],
+      "waste": {
+        "stream": "aqueous waste of dilutions by mass (dilute acids, standards)",
+        "max_fill_ml": 900
+      },
+      "source": "typical: collecting bottle for leftover aqueous dilutions at the balance bench; same product as waste_aq_icpe",
+      "location": {
+        "place": "ws_weigh",
+        "position": "P6"
+      },
+      "label": "WASTE - aqueous, dilute acids"
+    },
+    {
+      "id": "waste_org_hplc",
+      "type": "labware.duran_gl45_1000ml_amber",
+      "contents": [],
+      "storage_class": "general",
+      "for": [
+        "agilent_hplc1260",
+        "agilent_1290infinity"
+      ],
+      "waste": {
+        "stream": "non-halogenated organic solvent waste (acetonitrile / methanol / water)",
+        "max_fill_ml": 900
+      },
+      "source": "typical: 1 L glass collecting bottle for non-halogenated solvent waste at the LC; <= 1 L flammable at a bench place; DURAN GL 45 1000 mL amber is a catalog product",
+      "location": {
+        "place": "ws_hplc",
+        "position": "P6"
+      },
+      "label": "WASTE - organic solvents, non-halogenated, flammable",
+      "provenance": {
+        "source": "typical: 1 L glass collecting bottle for non-halogenated solvent waste at the LC; <= 1 L flammable at a bench place (segregation rule S1 of check_inventory.py); DURAN GL 45 1000 mL amber is a catalog product",
+        "note": "where the record comes from; not shown by chemlab"
+      }
+    }
+  ]
+}

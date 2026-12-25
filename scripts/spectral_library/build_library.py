@@ -8,7 +8,8 @@ Outputs (``assets/reactions/spectral_library/``):
                      wavenumber; reflectance -> log10(1/R); real-index-only files listed in ``excluded_spectra``)
   ms_ei.json         NIST electron-ionisation mass spectra (m/z, relative intensity)
   uv_vis.json        NIST UV/Vis spectra + lambda-max records (NIST JCAMP, PubChem text)
-  nmr.json           1H / 13C peak lists (HMDB via PubChem) with multiplet clustering
+  nmr.json           1H / 13C peak lists (HMDB via PubChem) with multiplet clustering; since 2026-10-26 also open literature /
+                     application-note / nmrshiftdb2 records for compounds HMDB lacks (literature_nmr.py, source_kind field)
   hplc_uv.json       reversed-phase HPLC template: XLogP-derived retention estimate + detection wavelengths
   index.json         per-compound coverage summary
 
@@ -32,6 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from compounds_list import COMPOUNDS  # noqa: E402
 from ecn import effective_carbon_number  # noqa: E402
 import jcamp  # noqa: E402
+import literature_nmr  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "references" / "spectral_raw"
@@ -281,6 +283,14 @@ def alkane_dvap_series() -> dict | None:
             "value": lambda n: float(coef[0] + coef[1] * n)}
 
 
+def retention_enthalpy_J_mol(I: float, series: dict) -> float:
+    """Sorption enthalpy (J/mol, positive) of a solute with retention index I on the model column: the C8-C20 n-alkane
+    homologous-series value at n = I/100 (gc_model.alkane_delta_vap_series, linear in n, extrapolated outside C8-C20).
+    This is what a temperature-independent Kovats index means (ln k of the solute stays the same fraction of the way between
+    the bracketing n-alkanes at every oven temperature), so the model keeps the measured RI order at all temperatures."""
+    return round(series["value"](I / 100.0), 2) * 1000.0      # rounded like the C8-C20 alkane rule (kJ/mol to 0.01): n-alkanes keep their values
+
+
 def choose_delta_vap(th: dict) -> tuple[float | None, str]:
     vap = th.get("enthalpy_of_vaporization") or []
     with_T = [v for v in vap if v["T_K"] and 300 <= v["T_K"] <= 480]
@@ -509,6 +519,10 @@ def nmr_records(sid: str) -> dict:
                             "source": f"{g.get('source')} via PubChem", "evidence": "measured"})
         if spectra or links:
             out[nuc] = {"spectra": spectra, "nmrshiftdb_links": sorted(set(links))}
+    # 2026-10-26 : open literature / application-note / nmrshiftdb2 records where HMDB has none (literature_nmr.py);
+    # appended after the HMDB spectra, so compounds without such raw files are unchanged
+    for nuc, extra in literature_nmr.extra_spectra(sid).items():
+        out.setdefault(nuc, {"spectra": [], "nmrshiftdb_links": []})["spectra"].extend(extra)
     return out
 
 
@@ -531,6 +545,23 @@ def main():
                         "2026-10-23 D-2: applied to all C8-C20 (C8 37.8 -> 37.76, C9 42.7 -> 42.16, C10 45.5 -> 46.55, C11 49.1 -> 50.95, "
                         "C12 57.4 -> 55.34, C13 62.3 -> 59.74, C14 64.1 -> 64.14, C15 68.8 -> 68.53 kJ/mol)"],
             **{k: v for k, v in series.items() if k != "value"}}
+    GC_MODEL["retention_enthalpy"] = {
+        "rule": "delta_h_J_mol of every fingerprint = -(n-alkane series enthalpy at n = I/100), I = the retention index used for k_ref "
+                "(gc_model.alkane_delta_vap_series: a + b n kJ/mol at 373 K, fitted to the NIST enthalpies of vaporization of the C8-C20 "
+                "n-alkanes; extrapolated linearly below C8 and above C20)",
+        "why": "A Kovats index that does not change with temperature means ln k(T) of the solute lies at the same fraction (I/100 - n) "
+               "between ln k of the n-alkanes C_n and C_n+1 at every oven temperature, i.e. its sorption enthalpy is the alkane value "
+               "interpolated at I/100.  The pure liquid's enthalpy of vaporization (used up to 2026-10-26) is not the sorption "
+               "enthalpy at infinite dilution in the stationary phase: for self-associating solutes (carboxylic acids, amides, "
+               "phenols) it is far larger (benzoic acid 67.8 kJ/mol at 368 K vs methyl benzoate 50.7 kJ/mol at 379 K, NIST), which made "
+               "benzoic acid (I 1168.5) elute before methyl benzoate (I 1094) at 180 C - real non-polar columns keep the RI order.",
+        "assumption": "retention indices independent of temperature (real ones drift by tenths of an index unit per K, more for polar "
+                      "solutes); one alkane series for both model columns",
+        "consequence": "k at 80 C (k_ref) is unchanged; elution order equals RI order for every oven temperature below ~720 K "
+                       "(ln k stays increasing in I while 0.332 ln10 + (b/R)(1/T - 1/353.15) > 0)",
+        "changes": ["2026-10-26 material world: rule introduced (was -(compound's own NIST dvapH closest to 373 K, Trouton or a 60 kJ/mol assumption))"],
+        "evidence": "derived (measured RI + measured alkane dvapH series) with the RI-temperature-independence assumption",
+    }
     for sid, name_en, name_zh, cas, cls in COMPOUNDS:
         d = RAW / sid
         if not d.exists():
@@ -575,24 +606,31 @@ def main():
                           f"fit at 373 K (gc_model.alkane_delta_vap_series); {own}")
         if dh is None and ri:
             dh, dh_src = 60000.0, "assumption: 60 kJ/mol for a high-boiling solid without a NIST boiling point"
+        # 2026-10-26 : the model's temperature dependence comes from the retention index, not from the pure liquid's dvapH
+        # (see GC_MODEL["retention_enthalpy"]); dh / dh_src stay as the compound's own data in delta_vap_H_*
         fp = {}
         fid_resp = None
         if ecn and mw:
             fid_resp = GC_MODEL["fid_sensitivity_C_per_kg_carbon"] * 12.011 * ecn["ecn"] / mw
         for col, classes in (("nonpolar", ("semi_standard_nonpolar", "standard_nonpolar")), ("polar", ("standard_polar",))):
             chosen = next((c for c in classes if c in ri), None)
-            if not chosen or dh is None:
+            if not chosen:
                 continue
             I = ri[chosen]["median"]
             c = cal[col]
             k = c["k_hexane_at_reference"] * 10 ** (c["log10_k_per_methylene"] * (I / 100.0 - 6.0))
+            h_ret = retention_enthalpy_J_mol(I, series)
             fp[col] = {
-                "k_ref": round(k, 5), "delta_h_J_mol": round(-dh, 1), "response_C_kg": round(fid_resp or 0.0, 4),
+                "k_ref": round(k, 5), "delta_h_J_mol": round(-h_ret, 1), "response_C_kg": round(fid_resp or 0.0, 4),
                 "reference_temperature_K": GC_MODEL["reference_temperature_K"],
                 "retention_index_used": I, "retention_index_class": chosen,
                 "predicted_isothermal_retention_s_at_80C": round(t0 * (1 + k), 1),
                 "evidence": "derived", "derivation": {"k_ref": "NIST retention index -> alkane calibration of the model column (see gc_model.calibration)",
-                                                       "delta_h_J_mol": f"-(enthalpy of vaporization): {dh_src}",
+                                                       "delta_h_J_mol": (f"-(C{ALKANE_SERIES_RANGE[0]}-C{ALKANE_SERIES_RANGE[1]} n-alkane series enthalpy at n = I/100 = "
+                                                                         f"{I / 100.0:.3f}): retention-index-consistent sorption enthalpy (gc_model.retention_enthalpy); "
+                                                                         f"the compound's own dvapH is delta_vap_H_J_mol ({dh_src})" if dh is not None else
+                                                                         f"-(C{ALKANE_SERIES_RANGE[0]}-C{ALKANE_SERIES_RANGE[1]} n-alkane series enthalpy at n = I/100 = "
+                                                                         f"{I / 100.0:.3f}): retention-index-consistent sorption enthalpy (gc_model.retention_enthalpy)"),
                                                        "response_C_kg": "ECN (Scanlon & Willis 1985) x FID carbon sensitivity (see gc_model.fid_note)"},
             }
         gc[sid] = {"retention_index": ri, "fid": {"ecn": ecn, "response_C_kg": round(fid_resp, 4) if fid_resp else None, "evidence": "computed_ecn_scanlon_willis_1985"} if ecn else None,
@@ -632,7 +670,10 @@ def main():
                              "excluded_spectra": {k: IR_EXCLUDED[k] for k in sorted(IR_EXCLUDED)}, "compounds": ir})
     dump("ms_ei.json", {**meta, "compounds": ms})
     dump("uv_vis.json", {**meta, "compounds": uv})
-    dump("nmr.json", {**meta, "compounds": nmr})
+    dump("nmr.json", {**meta, "sources_note": "HMDB experimental peak lists via PubChem; since 2026-10-26 also open-access literature (CC BY), "
+                                         "instrument application notes (numbers cited) and nmrshiftdb2 records for compounds HMDB lacks "
+                                         "(source_kind; scripts/spectral_library/literature_nmr.py)",
+                      "excluded_spectra": {k: literature_nmr.EXCLUDED[k] for k in sorted(literature_nmr.EXCLUDED)}, "compounds": nmr})
     dump("hplc_uv.json", {**meta, "compounds": hplc})
     dump("index.json", {**meta, "compounds": index})
     # summary

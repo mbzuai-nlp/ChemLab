@@ -11,7 +11,10 @@ import json as _xpr_json
 import math as _xpr_math
 import random as _xpr_random
 import threading as _xpr_threading
+from bisect import bisect_left as _xpr_bisect_left, insort as _xpr_insort
 from collections import deque as _xpr_deque
+from itertools import repeat as _xpr_repeat
+from operator import mul as _xpr_mul, sub as _xpr_sub
 from decimal import Decimal as _xpr_Decimal, ROUND_HALF_UP as _xpr_ROUND_HALF_UP
 from datetime import datetime as _xpr_datetime, timezone as _xpr_timezone
 from pathlib import Path as _xpr_Path
@@ -85,8 +88,10 @@ class FilteredAnalyticalBalance(_XPRLegacyBalance):
         self.sample_time_s = 0.0
         self.filter_age_s = 0.0
         self._stability_samples = _xpr_deque()
+        self._stability_values = _xpr_deque()                               # the displayed values of _stability_samples (window range)
         self._window_range_kg = None
-        self._raw_samples = _xpr_deque()                                     # (time, dt, raw force) of the stability window (settle check)
+        self._raw_t, self._raw_d, self._raw_f = _xpr_deque(), _xpr_deque(), _xpr_deque()   # time, dt, raw force of the stability window
+        self._raw_steps = []                                                # sorted |successive raw force differences| of that window
         self._settled_since = None                                          # time of the first sample of the current settled run
 
     @classmethod
@@ -102,8 +107,12 @@ class FilteredAnalyticalBalance(_XPRLegacyBalance):
         self.elapsed_s = 0.0
         self.last_environment_valid = False
         self._stability_samples.clear()
+        self._stability_values.clear()
         self._window_range_kg = None
-        self._raw_samples.clear()
+        self._raw_t.clear()
+        self._raw_d.clear()
+        self._raw_f.clear()
+        self._raw_steps.clear()
         self._settled_since = None
         if clear_filter:
             self.filtered_force_N = None
@@ -118,20 +127,30 @@ class FilteredAnalyticalBalance(_XPRLegacyBalance):
         number of input samples in the window.  The update holds the check for the stability window before the flag rises.  0.5 d follows the
         MT-SICS stability criteria (a tolerance in digits held for an observation time; USTB / I100 examples 0.5-1 d), so a stable reading is
         within one display step of the settled one; the noise terms keep the specified white-noise experiment able to reach STABLE
-        (assumption)."""
-        raw = self._raw_samples
-        raw.append((self.sample_time_s, dt_s, self.raw_force_N))
-        while raw and raw[0][0] <= cutoff + 1e-10:
-            raw.popleft()
-        w = [min(d, t - cutoff) for t, d, _ in raw]
+        (assumption).
+
+        2026-10-26 (cost, same arithmetic): the window is kept as three parallel deques and the sorted successive differences are updated
+        as samples enter and leave (the same multiset as sorting them each time), the sums run over map() in the same order - the same
+        floating-point values as the original list comprehensions at about a third of the cost (100 sub-steps per host second)."""
+        ts, ds, fs, steps = self._raw_t, self._raw_d, self._raw_f, self._raw_steps
+        if fs:
+            _xpr_insort(steps, abs(self.raw_force_N - fs[-1]))
+        ts.append(self.sample_time_s)
+        ds.append(dt_s)
+        fs.append(self.raw_force_N)
+        while ts and ts[0] <= cutoff + 1e-10:
+            ts.popleft()
+            ds.popleft()
+            f0 = fs.popleft()
+            if fs:
+                del steps[_xpr_bisect_left(steps, abs(fs[0] - f0))]
+        w = list(map(min, ds, map(_xpr_sub, ts, _xpr_repeat(cutoff))))
         total = sum(w)
         if total <= 0:
             return False
-        forces = [f for _, _, f in raw]
-        steps = sorted(abs(b - a) for a, b in zip(forces, forces[1:]))
         noise = 1.4826 / _xpr_math.sqrt(2) * steps[len(steps) // 2] if steps else 0.0
-        mean = sum(wi * f for wi, f in zip(w, forces)) / total
-        n_eff = total * total / sum(wi * wi for wi in w)
+        mean = sum(map(_xpr_mul, w, fs)) / total
+        n_eff = total * total / sum(map(_xpr_mul, w, w))
         floor = 0.5 * self.readability_kg * self.g_cal
         return (abs(self.raw_force_N - self.filtered_force_N) <= max(floor, 4 * noise) + 1e-15
                 and abs(mean - self.filtered_force_N) <= max(floor, 4 * noise / _xpr_math.sqrt(n_eff)) + 1e-15)
@@ -196,13 +215,15 @@ class FilteredAnalyticalBalance(_XPRLegacyBalance):
             self.reset_stability()
             return self.read()
         displayed = _xpr_quantize(self.gross_kg)
-        samples = self._stability_samples
+        samples, values = self._stability_samples, self._stability_values
         samples.append((self.sample_time_s, displayed))
+        values.append(displayed)
         cutoff = self.sample_time_s - self.settling_s
         # Retain a bracketing sample so the verified window is never too short.
         while len(samples) > 1 and samples[1][0] <= cutoff + 1e-10:
             samples.popleft()
-        self._window_range_kg = max(v for _, v in samples) - min(v for _, v in samples)
+            values.popleft()
+        self._window_range_kg = max(values) - min(values)
         band = self.stability_band_kg
         inside = self._window_range_kg <= band + 1e-15
         self.elapsed_s = min(self.settling_s, self.sample_time_s - samples[0][0]) if inside else 0.0
@@ -834,7 +855,7 @@ def export_gamry_reference620_contract_metadata():
     sample_schema = _gamry_object({"time_s": _gamry_num("s", 0), "elapsed_s": _gamry_num("s", 0),
         "commanded_potential_v": _gamry_num("V", -11, 11, True),
         "commanded_current_a": _gamry_num("A", -0.6, 0.6, True),
-        "measured_potential_v": {"type": "null"}, "measured_current_a": {"type": "null"},
+        "measured_potential_v": _gamry_num("V", -11, 11, True), "measured_current_a": _gamry_num("A", nullable=True),   # 1.1.2 (G3): template cell
         "synthetic": synthetic})
     series_schema = {"type": "array", "items": sample_schema, "maxItems": GAMRY_REFERENCE620_MAX_SAMPLES}
     slots = {}
@@ -860,15 +881,16 @@ def export_gamry_reference620_contract_metadata():
     slot("waveform.elapsed_s", "s", "derived", _gamry_num("s", 0), "本次播放已推进的有效时间，完成后停在最后命令点。")
     slot("output.commanded_potential_v", "V", "derived", _gamry_num("V", -11, 11, True), "当前合成电位命令；停止或使用电流模式时为null。")
     slot("output.commanded_current_a", "A", "derived", _gamry_num("A", -0.6, 0.6, True), "当前合成电流命令；停止或使用电位模式时为null。")
-    slot("acquisition.series", "1", "derived", series_schema, "按时间排列的命令回放序列；两种实测通道均为null。", sampling="series")
+    slot("acquisition.series", "1", "derived", series_schema, "按时间排列的命令回放序列；宿主装入模板电解池且为电位程序时，每点记录测得电位（=施加电位）与电解池电流（1.1.2起），否则两种实测通道为null。", sampling="series")
     slot("acquisition.synthetic", "1", "derived", synthetic, "本适配器产生的序列始终标记synthetic。")
-    for sid, unit, desc in (("measurement.potential_v", "V", "未接入真实电位传感器；无响应模型。"),
-                           ("measurement.current_a", "A", "未接入真实电流传感器；无响应模型。"),
+    for sid, unit, desc in (("measurement.potential_v", "V", "播放中最近一点的测得电位（模板电解池、电位程序，1.1.2起）；否则null。"),
+                           ("measurement.current_a", "A", "播放中最近一点的电解池电流（模板电解池、电位程序，1.1.2起；IUPAC阳极为正）；否则null。"),
                            ("method.scan_rate_v_s", "V/s", "未配置连续扫描速率；本批仅显式离散程序。"),
                            ("method.frequency_hz", "Hz", "未配置EIS频率；EIS执行不支持。"),
                            ("method.amplitude_v", "V", "未配置EIS振幅；无虚构默认值。"),
                            ("method.ir_compensation_ohm", "ohm", "未提供iR补偿参数，保持未知。")):
-        slot(sid, unit, "sensor" if sid.startswith("measurement.") else "setpoint", {"type": "null"}, desc)
+        slot(sid, unit, "sensor" if sid.startswith("measurement.") else "setpoint",
+             _gamry_num(unit, nullable=True) if sid.startswith("measurement.") else {"type": "null"}, desc)
     slot("scheduler.started_at_s", "s", "process_truth", _gamry_num("s", 0, nullable=True),
          "宿主内部调度起点；仅debug/evaluator可见。", visibility="debug")
     playback_effects = ["waveform.status", "waveform.running", "waveform.sample_count", "waveform.elapsed_s",
@@ -876,7 +898,7 @@ def export_gamry_reference620_contract_metadata():
     stop_effects = ["waveform.status", "waveform.running", "output.commanded_potential_v", "output.commanded_current_a"]
     connection_inputs = {"port_id": {"type": "string", "enum": list(GAMRY_REFERENCE620_PORTS)}, "connection_id": nullable_id}
     series_result = {"samples": series_schema, "synthetic": synthetic,
-                    "response_model": {"type": "null"}, "status": status_schema}
+                    "response_model": {"anyOf": [{"type": "object"}, {"type": "null"}]}, "status": status_schema}   # 1.1.2 (G3)
     definitions = {
         "power.set": ({"enabled": boolean}, {"enabled": boolean}, {"enabled": True},
             "设置逻辑电源；关电保留已播放序列并停止输出。", ["power.enabled"] + stop_effects, ["power.enabled"], "device_command", ["body"], "参数为布尔值。"),
@@ -890,13 +912,13 @@ def export_gamry_reference620_contract_metadata():
             ["waveform.program"] + playback_effects, ["waveform.program"], "configuration", ["body"],
             "不得处于播放状态；全部数值有限，电位±11V、电流±0.6A，间隔≥3.333e-6s。"),
         "electrochem.start": ({}, {"status": status_schema, "synthetic": synthetic}, {},
-            "开始等待宿主时钟播放离散程序；此调用不产生样点也不推进时间。", playback_effects,
+            "开始等待宿主时钟播放离散程序；此调用不产生样点也不推进时间；宿主装入了模板电解池且为电位程序时，播放的每点记录电解池对该电位程序的电流（可逆模型，1.1.2起）。", playback_effects,
             ["waveform.status", "waveform.running"], "device_command", ["body"] + [p + "_slot" for p in GAMRY_REFERENCE620_PORTS],
             "电源开启、四槽均已连接、程序已配置且当前未播放；整份计划的输出时间戳必须有限且逐点严格递增。"),
         "electrochem.stop": ({}, {"status": status_schema, "synthetic": synthetic}, {},
             "停止尚未播放的命令，保留已播放序列；输出设为null。", stop_effects,
             ["waveform.status", "waveform.running"], "device_command", ["body"], "实例可用；允许幂等停止。"),
-        "electrochem.read_series": ({}, series_result, {}, "只读合成命令序列；真实测量通道为null，不推进时间。",
+        "electrochem.read_series": ({}, series_result, {}, "只读播放序列（命令值与测得值；无模板电解池或电流程序时测得值为null）与响应模型说明；不推进时间。",
             [], ["acquisition.series", "acquisition.synthetic", "waveform.status"], "query", ["body"], "实例可用。"),
         "electrochem.eis": ({}, {}, {}, "表中EIS范围保留为型号规格；本批不生成阻抗谱或虚构成功。",
             [], [], "device_command", ["body"], "当前适配器不支持执行EIS。"),
@@ -924,13 +946,13 @@ def export_gamry_reference620_contract_metadata():
         "electrode_area_m2": {"value": None, "unit": "m^2", "evidence": "unknown", "note_zh": "未提供电极几何或有效面积。"},
         "calibration_error_v": {"value": None, "unit": "V", "evidence": "unknown", "note_zh": "未提供校准或误差数据。"},
     }
-    return {"asset_types": {GAMRY_REFERENCE620_TYPE: {"catalog_id": "CHEM-103", "model": "Gamry Reference 620", "asset_version": "1.1.1",   # 1.1.1: template.read example (2026-10-22)
+    return {"asset_types": {GAMRY_REFERENCE620_TYPE: {"catalog_id": "CHEM-103", "model": "Gamry Reference 620", "asset_version": "1.1.4",   # 1.1.3: host blank cell + host_unload_template_cell (2026-10-28, echem); 1.1.2: playback records the template-cell current (2026-10-27, G3); 1.1.1: template.read example (2026-10-22)
         "state_slots": slots, "capabilities": caps, "parameters": parameters}},
         "host_capabilities": {"sim.step": {"kind": "simulation", "visibility": "trusted_host_only",
             "binding": "GamryReference620Runtime.step(dt_s)", "effects": playback_effects,
             "semantics_zh": "显式推进所有实例共享时钟；输入数值的十进制表示转精确有理数进行累加和计划比较；正步进播放覆盖的计划点（包括起点），零步进不产生效果。输出仍为SI浮点数，完整计划须严格可分辨。"}},
-        "limitations": ["All sequence data are synthetic command playback, not electrochemical measurements.",
-            "Measured potential/current and unprovided cell/method parameters remain null.",
+        "limitations": ["Sequence data are simulated: command playback, and (1.1.2) with a host-loaded template cell and a potential program the cell current of the reversible template model at each point; no measurement noise.",
+            "Without a template cell, or for a current program (galvanostatic: no potential response model), measured potential/current stay null; unprovided cell/method parameters remain null.",
             "No EIS, Nernst, Coulomb, sample response, iR compensation, noise, calibration or hardware driver is implemented.",
             "Sample playback and minimum-time-base interpretation are engineering assumptions, not vendor firmware emulation.",
             "Clock inputs use their shortest decimal string as an exact rational; this numerical convention makes decimal step partitions consistent. Exposed timestamps remain floats; non-monotonic or indistinguishable complete schedules are rejected before start.",
@@ -1007,6 +1029,18 @@ class GamryReference620Runtime:
             inst["template_cell"] = _gamry_template_module().build_cell(cell)
             return {"loaded": True, "template_backed": True, "synthetic": False}
 
+    def host_unload_template_cell(self, instance_id):
+        """Trusted host only (1.1.3, echem): take the template cell out (the material world's cell left the stand or its
+        electrodes / leads no longer form a cell).  Without a cell, electrochem.template_cv is refused (PRECONDITION_FAILED) and
+        playback records null measured channels, as before any cell was loaded.  Refused while a program plays."""
+        with self._lock:
+            inst = self._instances.get(instance_id) if type(instance_id) is str else None
+            if inst is None or inst["running"]:
+                raise ValueError("A known instance without active playback is required")
+            had = inst.get("template_cell") is not None
+            inst["template_cell"] = None
+            return {"unloaded": had}
+
     @staticmethod
     def _values(inst):
         values = {"power.enabled": inst["enabled"], "waveform.program": inst["program"],
@@ -1014,7 +1048,8 @@ class GamryReference620Runtime:
             "waveform.sample_count": inst["index"], "waveform.elapsed_s": inst["elapsed_s"],
             "output.commanded_potential_v": inst["potential_v"], "output.commanded_current_a": inst["current_a"],
             "acquisition.series": inst["samples"], "acquisition.synthetic": True,
-            "measurement.potential_v": None, "measurement.current_a": None,
+            "measurement.potential_v": inst["samples"][-1]["measured_potential_v"] if inst["running"] and inst["samples"] else None,
+            "measurement.current_a": inst["samples"][-1]["measured_current_a"] if inst["running"] and inst["samples"] else None,
             "method.scan_rate_v_s": None, "method.frequency_hz": None,
             "method.amplitude_v": None, "method.ir_compensation_ohm": None,
             "scheduler.started_at_s": inst["started_at_s"]}
@@ -1065,9 +1100,12 @@ class GamryReference620Runtime:
                     value = program["values"][inst["index"]]
                     potential = value if program["mode"] == "potential" else None
                     current = value if program["mode"] == "current" else None
+                    response = inst.get("response")                  # 1.1.2 (G3): the template cell's current to the program
+                    measured_i = response[inst["index"]] if response else None
                     inst["samples"].append({"time_s": timestamp, "elapsed_s": offset,
                         "commanded_potential_v": potential, "commanded_current_a": current,
-                        "measured_potential_v": None, "measured_current_a": None, "synthetic": True})
+                        "measured_potential_v": potential if measured_i is not None else None, "measured_current_a": measured_i,
+                        "synthetic": True})
                     inst["potential_v"], inst["current_a"] = potential, current
                     inst["index"] += 1
                 if inst["index"] == len(program["values"]):
@@ -1240,7 +1278,7 @@ class GamryReference620Session:
                 previous_timestamp = timestamp
         if cap == "electrochem.read_series":
             return self._envelope(instance_id, request_id, result={"samples": inst["samples"], "synthetic": True,
-                "response_model": None, "status": inst["status"]})
+                "response_model": _gamry_copy.deepcopy(inst.get("response_model")), "status": inst["status"]})
         candidate = _gamry_copy.deepcopy(inst)
         if cap == "power.set":
             candidate["enabled"] = args["enabled"]
@@ -1257,12 +1295,16 @@ class GamryReference620Session:
             candidate["program"] = _gamry_copy.deepcopy(args["program"])
             candidate.update(status="idle", running=False, index=0, elapsed_s=0.0,
                              potential_v=None, current_a=None, samples=[], started_at_s=None,
-                             started_at_fraction=None, schedule=[])
+                             started_at_fraction=None, schedule=[], response=None, response_model=None)
             result = {"program": candidate["program"]}
         elif cap == "electrochem.start":
             candidate.update(status="running", running=True, index=0, elapsed_s=0.0,
                              potential_v=None, current_a=None, samples=[], started_at_s=host.time_s,
-                             started_at_fraction=host._time_fraction, schedule=schedule)
+                             started_at_fraction=host._time_fraction, schedule=schedule, response=None, response_model=None)
+            if inst.get("template_cell") is not None and program["mode"] == "potential":   # 1.1.2 (G3): the cell answers the program
+                answer = _gamry_template_module().waveform_response(inst["template_cell"], program["values"], program["sample_interval_s"])
+                if any(x is not None for x in answer["currents"]):
+                    candidate.update(response=tuple(answer["currents"]), response_model=answer["model"])
             result = {"status": "running", "synthetic": True}
         else:  # electrochem.stop
             if candidate["running"]:
@@ -2653,7 +2695,7 @@ def export_metrohm_omnis_contract_metadata():
         "Session filtering is an API boundary only; the trusted host, Python runtime and filesystem require separate deployment isolation. Debug truth never enters agent read/invoke/describe/logs or scene snapshots.",
         "Request deduplication is in-memory only. Scene callback failure leaves process uncommitted but a partially changed external scene may need reconciliation.",
         "Unknown manufacturer flow/stability/calibration parameters remain null; explicitly configured simulation inputs are not manufacturer specifications."]
-    return {"asset_types": {METROHM_OMNIS_TYPE: {"catalog_id": "CHEM-101", "model": "Metrohm | OMNIS Professional Titrator 2.1001.0320", "asset_version": "1.1.0", "state_slots": slots, "capabilities": caps, "parameters": params}},
+    return {"asset_types": {METROHM_OMNIS_TYPE: {"catalog_id": "CHEM-101", "model": "Metrohm | OMNIS Professional Titrator 2.1001.0320", "asset_version": "1.1.2", "state_slots": slots, "capabilities": caps, "parameters": params}},   # 1.1.1 (2026-10-28): host_set_titrant - the true titrant concentration of the cylinder unit
         "host_capabilities": {"sim.host_step": {"kind": "simulation", "visibility": "trusted_host_only", "binding": "MetrohmOmnisRuntime.host_step(time_s)", "effects": reset_effects + ["stirring.angle_rad"]},
             "sim.load_sample": {"kind": "simulation", "visibility": "trusted_host_only", "binding": "MetrohmOmnisRuntime.host_load_sample(instance_id, sample)", "semantics_zh": "宿主设置新实验的合成真值、清空旧实验与活塞累计；不代表实际自动换样或缸补液。"}},
         "scene_snapshot_keys": scene_keys, "limitations": limitations,
@@ -2789,13 +2831,37 @@ class MetrohmOmnisRuntime:
         """Trusted host only: analyte/titrant from the public acid-base library (weak/polyprotic charge balance)."""
         return _omnis_template_module().load_template_sample(self, instance_id, analyte)
 
+    def host_set_titrant(self, instance_id, concentration_mol_m3=None, evidence=""):
+        """Trusted host only (1.1.1, world bridge): the true concentration of the titrant the cylinder unit doses (mol/m3,
+        e.g. an aged 0.1 mol/L NaOH whose titer fell by CO2 uptake), apart from the value the operator declares with
+        titration.configure_titrant.  The chemistry of the curve (pH, potential, end point) follows the true titrant; the content
+        calculation (titration.calculate_content) keeps using the declared value, as the real titrator does - a wrong declaration
+        gives a wrong content.  None restores the old behaviour (the declared value is the truth).  Kept through new samples (it
+        belongs to the cylinder unit); not allowed while a titration runs."""
+        with self._lock:
+            inst = self._instances.get(instance_id)
+            if inst is None or inst["running"]:
+                raise ValueError("Available stopped instance required")
+            if concentration_mol_m3 is not None and (not _omnis_finite(concentration_mol_m3) or concentration_mol_m3 <= 0):
+                raise ValueError("Positive finite titrant concentration or None required")
+            inst["titrant_truth"] = None if concentration_mol_m3 is None else {"concentration_mol_m3": float(concentration_mol_m3),
+                                                                                "evidence": str(evidence)}
+            inst["revision"] += 1
+            return {"titrant_concentration_mol_m3": concentration_mol_m3}
+
+    @staticmethod
+    def titrant_in_cylinder(inst):
+        """mol/m3 of the titrant the cylinder really doses: the host's truth (host_set_titrant) when set, else the declared value."""
+        truth = inst.get("titrant_truth")
+        return truth["concentration_mol_m3"] if truth else inst["concentration"]
+
     @staticmethod
     def _potential(inst):
         if inst.get("template") is not None:  # template-backed analyte: library pKa(T) charge balance
             return _omnis_template_module().potential(inst)
         truth = inst["truth"]
         volume = MetrohmOmnisRuntime._volume(inst)
-        d = (truth["acid_moles"] - inst["concentration"] * volume) / (1000 * (truth["volume_m3"] + volume))
+        d = (truth["acid_moles"] - MetrohmOmnisRuntime.titrant_in_cylinder(inst) * volume) / (1000 * (truth["volume_m3"] + volume))
         root = _omnis_math.hypot(d, 2e-7)
         h = (d + root) / 2 if d >= 0 else 2e-14 / (root - d)
         ph = -_omnis_math.log10(h)
@@ -3200,6 +3266,36 @@ import threading as _sp80_threading
 from datetime import datetime as _sp80_datetime, timezone as _sp80_timezone
 from pathlib import Path as _sp80_Path
 
+# 1.1.3 (2026-10-27, fix, G2): the chemical-shift (ppm) axis the spectrometer software shows.  delta = reference + offset / nu0[MHz]:
+# 1H nu0 = 80 MHz (Spinsolve 80 datasheet July 2021 p.4, "1H 80 MHz"); 13C nu0 = 80 MHz x Xi(13C) = 20.116 MHz (IUPAC 2001 frequency ratio,
+# Harris et al., Pure Appl. Chem. 73, 1795).  Carrier (0 Hz offset) at 6 ppm (1H, the middle of 0-12 ppm: assumption, the 1D PROTON protocol
+# has no centre option, ProtocolOptions.xml '1D PROTON') and 110 ppm (13C, one of the '1D CARBON' CenterFrequency values 60 / 110 / 160 ppm,
+# ProtocolOptions.xml); the same values as the template library (basic40_templates/magritek_spinsolve80.py REFERENCE_SHIFT_PPM).
+SP80_OBSERVE_FREQUENCY_HZ = {"1H": 80e6, "13C": 80e6 * 0.25145020}
+SP80_REFERENCE_SHIFT_PPM = {"1H": 6.0, "13C": 110.0}
+SP80_ZERO_FILL = 8      # nmr.integrate processing: zero filling factor of the stored FID (fix round E8, 2026-10-26; assumption)
+
+
+def _sp80_absorption(inst):
+    """The processed spectrum nmr.integrate integrates, as the spectrometer software does (Spinsolve Expert: Fourier transform, phase
+    correction, baseline correction; brochure 'Post processing'): first-point correction of the stored FID (the t = 0 point halved, which
+    removes the constant baseline offset of the discrete transform), zero filling to SP80_ZERO_FILL x the points, Fourier transform with the
+    same 1/n scale as measurement.spectrum, the real (absorption) part - the synthetic FID starts in phase, so the zero- and first-order
+    phase corrections are 0 - and a constant baseline correction (the median of the real part where |S| lies in its lower half).
+    Before 2026-10-26 nmr.integrate summed the magnitude |S|, whose dispersion tails put the wings of a large solvent line under every
+    small peak (a 3 % solute read 5-8 x too large).  Returns (frequencies Hz, absorption) on the zero-filled grid."""
+    import numpy as np
+    fid = inst["fid"]
+    n, duration = len(fid), inst["method"]["acquisition_time_s"]
+    y = np.array([p["real"] + 1j * p["imaginary"] for p in fid], dtype=complex)
+    y[0] *= 0.5
+    big = SP80_ZERO_FILL * n
+    spectrum = np.fft.fftshift(np.fft.fft(y, big)) / n
+    freq = (np.arange(big) - big // 2) * (n / (big * duration))
+    real = spectrum.real
+    low = np.abs(spectrum) <= np.median(np.abs(spectrum))
+    return freq, real - float(np.median(real[low]))
+
 MAGRIΤEK_SPINSOLVE80_RESERVED = None  # Names below use ASCII identifiers.
 SPINSOLVE80_TYPE = "instrument.magritek_spinsolve80"
 SPINSOLVE80_SCENE_KEYS = ("power.enabled", "slot.sample_tube.connection_id", "sample.insertion_fraction", "acquisition.running", "acquisition.progress", "display.text")
@@ -3268,7 +3364,7 @@ def export_magritek_spinsolve80_contract_metadata():
         "acquisition_time_s": _sp80_num("s", 0.001, 60), "points": _sp80_num("1", 32, 512, integer=True),
         "decoupling": boolean, "gradient_enabled": boolean}
     fid = {"type": "array", "maxItems": 512, "items": _sp80_obj({"time_s": _sp80_num("s", 0), "real": _sp80_num("1"), "imaginary": _sp80_num("1"), "synthetic": synthetic})}
-    spectrum = {"type": "array", "maxItems": 512, "items": _sp80_obj({"frequency_offset_hz": _sp80_num("Hz"), "real": _sp80_num("1"), "imaginary": _sp80_num("1"), "amplitude": _sp80_num("1", 0), "synthetic": synthetic})}
+    spectrum = {"type": "array", "maxItems": 512, "items": _sp80_obj({"frequency_offset_hz": _sp80_num("Hz"), "chemical_shift_ppm": _sp80_num("ppm"), "real": _sp80_num("1"), "imaginary": _sp80_num("1"), "amplitude": _sp80_num("1", 0), "synthetic": synthetic})}   # chemical_shift_ppm: 1.1.3 (G2)
     resonance = _sp80_obj({"frequency_offset_hz": _sp80_num("Hz", -1e6, 1e6), "amplitude": _sp80_num("1", 0, 1e6), "t2_s": _sp80_num("s", 1e-6, 1e6)})
     peaks = {"type": "array", "maxItems": 32, "items": resonance}
     fixture = _sp80_obj({"1H": peaks, "13C": peaks})
@@ -3284,12 +3380,12 @@ def export_magritek_spinsolve80_contract_metadata():
     slot("sample.insertion_fraction", _sp80_num("1", 0, 1), "1", "scene", "放样为1、移除为0；几何插入深度另以假设声明，不是厂家行程。", ["sample_tube"])
     for key, schema in method.items():
         slot("method." + key, _sp80_nullable(schema), schema.get("x-unit", "1"), "setpoint", "用户显式合成采集设置；资源范围为engineering_assumption，不是厂家规格。", ["magnet_module"])
-    slot("method.carrier_frequency_hz", _sp80_num("Hz", nullable=True), "Hz", "derived", "1H载频为清单80 MHz；13C载频未知为null，合成横轴始终用Hz偏移。", ["magnet_module"])
+    slot("method.carrier_frequency_hz", _sp80_num("Hz", nullable=True), "Hz", "derived", "观测频率：1H为清单80 MHz；13C为80 MHz×Xi(13C)=20.116 MHz（IUPAC频率比推得，1.1.3起；原为null）；谱图点同时给Hz偏移与化学位移ppm。", ["magnet_module"])
     for sid, schema, unit, text in (("acquisition.status", status, "1", "采集状态；完成不代表真实仪器采集。"), ("acquisition.running", boolean, "1", "宿主时间推进的合成采集是否运行。"), ("acquisition.progress", _sp80_num("1", 0, 1), "1", "本次采集计划的时间完成比例。"), ("acquisition.completed_scans", _sp80_num("1", 0, 4096, integer=True), "1", "已完整结束的扫描数量；未完成扫描不输出伪完整数据。"), ("acquisition.elapsed_s", _sp80_num("s", 0), "s", "宿主推进后的本次采集耗时。"), ("measurement.sample_time_s", _sp80_num("s", 0, nullable=True), "s", "最近完整扫描的结束时刻。"), ("measurement.synthetic", synthetic, "1", "FID、1D频谱与积分全部为synthetic。")):
         slot(sid, schema, unit, "derived", text, ["magnet_module"])
     slot("measurement.fid", fid, "1", "derived", "阻尼复正弦叠加的合成FID；信号幅值无量纲。", ["magnet_module"], sampling="series")
-    slot("measurement.spectrum", spectrum, "1", "derived", "对合成FID执行归一化DFT的1D频谱；频率偏移单位Hz，幅值无量纲。", ["magnet_module"], sampling="series")
-    slot("measurement.integral_hz", _sp80_num("Hz", 0, nullable=True), "Hz", "derived", "按指定频带对幅度做分段线性积分；不是核数、浓度或定量核磁结果。", ["control_panel"])
+    slot("measurement.spectrum", spectrum, "1", "derived", "对合成FID执行归一化DFT的1D频谱；每点给频率偏移（Hz）与化学位移（ppm，1.1.3起），幅值无量纲；谱宽外的谱线折叠进谱内（1.1.3起）；样品管取出后保留。", ["magnet_module"], sampling="series")
+    slot("measurement.integral_hz", _sp80_num("Hz", nullable=True), "Hz", "derived", "上次nmr.integrate的结果：处理后吸收谱（首点校正、补零、实部、基线校正）在指定频带内的积分（1.1.2起；原为幅度积分）；相对量，不是核数、浓度或定量核磁结果。", ["control_panel"])
     slot("display.text", {"type": "string"}, "1", "derived", "状态标签，始终带SYNTHETIC；未新增厂商自带屏幕主张。", ["control_panel"])
     slot("truth.registered_samples", registered, "1", "process_truth", "宿主专有合成样品表；代理describe/read/invoke/logs/scene均不含这些真值。", ["sample_port"], visibility="debug", sampling="static")
     reset = ["acquisition.status", "acquisition.running", "acquisition.progress", "acquisition.completed_scans", "acquisition.elapsed_s", "measurement.sample_time_s", "measurement.fid", "measurement.spectrum", "measurement.integral_hz", "display.text"]
@@ -3297,13 +3393,13 @@ def export_magritek_spinsolve80_contract_metadata():
     defs = {
         "power.set": ("device_command", {"enabled": boolean}, {"enabled": boolean}, {"enabled": True}, ["housing", "control_panel"], ["power.enabled", "acquisition.running", "acquisition.status", "display.text"], "设置逻辑电源，关闭保留已完成扫描。", "实例存在。"),
         "sample.insert": ("configuration", {"sample_id": identifier}, {"sample_id": identifier, "insertion_fraction": _sp80_num("1", 0, 1)}, {"sample_id": "sample_01"}, ["sample_port", "sample_tube"], ["slot.sample_tube.connection_id", "sample.insertion_fraction"] + reset, "将已由宿主注册的样品放入唯一逻辑管槽，示意场景同步由宿主适配器执行。", "槽为空、未采集、样品在本实例宿主注册表内；不执行真实机械插入。"),
-        "sample.remove": ("configuration", {}, {"sample_id": _sp80_nullable(identifier), "insertion_fraction": _sp80_num("1", 0, 1)}, {}, ["sample_port", "sample_tube"], ["slot.sample_tube.connection_id", "sample.insertion_fraction"] + reset, "清空逻辑槽及当前运行结果；不从世界删除样品。", "未采集。"),
+        "sample.remove": ("configuration", {}, {"sample_id": _sp80_nullable(identifier), "insertion_fraction": _sp80_num("1", 0, 1)}, {}, ["sample_port", "sample_tube"], ["slot.sample_tube.connection_id", "sample.insertion_fraction"], "清空逻辑槽；上次采集的FID、谱图与积分保留可读（1.1.3起，谱仪软件保存数据；原来一并清除）；不从世界删除样品。", "未采集。"),
         "acquisition.configure": ("configuration", method, method, example, ["magnet_module", "control_panel"], ["method." + k for k in method] + ["method.carrier_frequency_hz"] + reset, "显式配置1H/13C单脉冲合成采集；解耦或梯度启用明确拒绝。", "未采集；所有数值有限且满足计算资源范围；decoupling和gradient_enabled须为false。"),
-        "acquisition.start": ("device_command", {}, {"status": status, "synthetic": synthetic}, {}, ["magnet_module", "control_panel"], reset, "启动采集计划；调用不推进时间，也不立即生成FID。", "逻辑供电、已插样、完整方法齐备、未运行；选定核的宿主信号存在且位于Nyquist范围内。"),
+        "acquisition.start": ("device_command", {}, {"status": status, "synthetic": synthetic}, {}, ["magnet_module", "control_panel"], reset, "启动采集计划；调用不推进时间，也不立即生成FID；谱宽（±点数/采集时间/2）外的谱线照常采集并折叠进谱内（1.1.3起；原来拒绝启动）。", "逻辑供电、已插样、完整方法齐备、未运行；选定核的宿主信号存在。"),
         "acquisition.stop": ("device_command", {}, {"status": status, "completed_scans": _sp80_num("1", 0, 4096, integer=True), "synthetic": synthetic}, {}, ["magnet_module", "control_panel"], ["acquisition.running", "acquisition.status", "display.text"], "停止采集，保留已完整扫描及耗时；未完成扫描丢弃，不伪称完成。", "实例存在；未运行时为无操作。"),
         "nmr.read_fid": ("query", {}, {"samples": fid, "completed_scans": _sp80_num("1", 0, 4096, integer=True), "status": status, "synthetic": synthetic}, {}, ["magnet_module"], [], "读取已有合成FID，不推进时间、不读取隐藏样品参数。", "实例存在；尚无完整扫描时数组为空。"),
-        "nmr.read_spectrum": ("query", {}, {"samples": spectrum, "nucleus": _sp80_nullable(nucleus), "carrier_frequency_hz": _sp80_num("Hz", nullable=True), "status": status, "synthetic": synthetic}, {}, ["magnet_module"], [], "读取已有1D合成DFT谱；不提供2D谱或结构约束。", "实例存在；尚无完整扫描时数组为空。"),
-        "nmr.integrate": ("analysis", {"frequency_min_hz": _sp80_num("Hz"), "frequency_max_hz": _sp80_num("Hz")}, {"integral_hz": _sp80_num("Hz", 0), "synthetic": synthetic}, {"frequency_min_hz": -10, "frequency_max_hz": 10}, ["control_panel"], ["measurement.integral_hz"], "对已观察到的合成频谱幅度执行梯形积分，不使用样品真值。", "已有完整扫描，积分下限小于上限，且整个区间在已采谱范围内。")}
+        "nmr.read_spectrum": ("query", {}, {"samples": spectrum, "nucleus": _sp80_nullable(nucleus), "carrier_frequency_hz": _sp80_num("Hz", nullable=True), "observe_frequency_hz": _sp80_num("Hz", nullable=True), "reference_shift_ppm": _sp80_num("ppm", nullable=True), "sample_id": _sp80_nullable(identifier), "status": status, "synthetic": synthetic}, {}, ["magnet_module"], [], "读取已有1D合成DFT谱：每点给Hz偏移与化学位移ppm（化学位移=参考位移+偏移/观测频率MHz；1.1.3起，谱仪软件以ppm显示）、观测频率、载频处参考位移与所测样品管；样品管取出后数据仍可读（1.1.3起）；不提供2D谱或结构约束。", "实例存在；尚无完整扫描时数组为空。"),
+        "nmr.integrate": ("analysis", {"frequency_min_hz": _sp80_num("Hz"), "frequency_max_hz": _sp80_num("Hz")}, {"integral_hz": _sp80_num("Hz"), "synthetic": synthetic}, {"frequency_min_hz": -10, "frequency_max_hz": 10}, ["control_panel"], ["measurement.integral_hz"], "按谱仪软件处理已采集的合成FID（首点减半校正、8倍补零、傅里叶变换、取实部吸收谱（合成FID零相位，无需相位校正）、常数基线校正）后，在给定频率区间内梯形积分（1.1.2起；原为对幅度|S|积分）；不使用样品真值；吸收谱积分可为负。", "已有完整扫描，积分下限小于上限，且整个区间在已采谱范围内。")}
     caps = {}
     error_texts = {"UNKNOWN_INSTANCE": "实例不可用。", "UNKNOWN_CAPABILITY": "能力不可用。", "INVALID_ARGUMENT": "参数结构、类型或有限数值范围无效。", "ACCESS_DENIED": "访问策略拒绝。", "PRECONDITION_FAILED": "样品、方法或运行状态前提未满足。", "BUSY": "采集正在运行。", "UNSUPPORTED": "当前模型未实现所选解耦或梯度功能。", "REQUEST_CONFLICT": "同一请求标识被用于不同参数。", "DEVICE_ERROR": "场景适配器失败；过程未提交，外部场景可能已有部分变化。"}
     for name, (kind, inp, out, ex, components, effects, description, pre) in defs.items():
@@ -3326,10 +3422,10 @@ def export_magritek_spinsolve80_contract_metadata():
         "max_points": prop(512, "1", "assumption", "engineering_assumption：本Python DFT计算资源上限，不是厂商规格。")}
     for name, unit in (("manufacturer_pulse_duration_s", "s"), ("manufacturer_t1_s", "s"), ("manufacturer_t2_s", "s"), ("noise_amplitude", "1"), ("calibration_accuracy_hz", "Hz"), ("fault_probability", "1")):
         parameters[name] = prop(None, unit, "unknown", "清单未提供真实响应证据；保持null。")
-    limitations = ["所有FID、1D频谱与数值积分均为synthetic；工程假设教学模型不能声称复现Spinsolve响应、Classic线宽、灵敏度或真实测量。", "只实现1H/13C单脉冲1D、宿主显式扫描计时与无噪声平均；2D、耦合多重峰自动求解、解耦、梯度、结构约束、定量核磁、真实校准与故障概率未实现。", "每扫描耗时=用户弛豫延迟+用户采集时间；不模拟T1饱和恢复、脉冲时宽、接收器死区、磁场漂移或厂商固件。", "幅度任意且无量纲，积分单位Hz；积分不是浓度或核数。13C载频未知，不输出ppm横轴。", "样品槽仅逻辑关联；插入占比为示意映射，不执行机器人插入、接触或真实磁场作用。", "注册样品、共同绝对时钟由可信宿主管理；公开session过滤是API边界，不是同进程Python或文件系统沙箱。请求幂等缓存仅在内存中。", "可选scene_adapter失败时过程不提交；外部场景可能已部分修改，需宿主协调恢复。"]
-    mechanisms = {"synthetic_nmr_signal": {"component_ids": ["magnet_module", "sample_port"], "state_ids": ["truth.registered_samples", "method.nucleus", "method.acquisition_time_s", "method.points", "measurement.fid", "measurement.spectrum", "measurement.integral_hz"], "meaning_zh": "engineering_assumption：阻尼复正弦合成FID、归一化DFT和观测频带积分；全部输出synthetic。", "implementation": "numerical", "equations": ["FID[n]=sum(A_j*exp(-t_n/T2_j)*exp(i*2*pi*f_j*t_n)); t_n=n*T_acq/N", "S[k]=sum(FID[n]*exp(-i*2*pi*k*n/N))/N; f_k=(k-floor(N/2))/T_acq", "integral=piecewise-linear trapezoid integral of abs(S) over explicit observed frequency interval"], "parameters": parameters, "source_ids": ["runtime_code", "workbook_parameters"], "limitations": limitations[:4]},
+    limitations = ["所有FID、1D频谱与数值积分均为synthetic；工程假设教学模型不能声称复现Spinsolve响应、Classic线宽、灵敏度或真实测量。", "只实现1H/13C单脉冲1D、宿主显式扫描计时与无噪声平均；2D、耦合多重峰自动求解、解耦、梯度、结构约束、定量核磁、真实校准与故障概率未实现。", "每扫描耗时=用户弛豫延迟+用户采集时间；不模拟T1饱和恢复、脉冲时宽、接收器死区、磁场漂移或厂商固件。", "幅度任意且无量纲，积分单位Hz；积分不是浓度或核数。ppm横轴（1.1.3起）：载频处参考位移1H 6 ppm（假设，0–12 ppm中点）、13C 110 ppm（1D CARBON中心频率选项之一），没有锁场/TMS定标误差；13C观测频率由IUPAC频率比推得。", "样品槽仅逻辑关联；插入占比为示意映射，不执行机器人插入、接触或真实磁场作用。", "注册样品、共同绝对时钟由可信宿主管理；公开session过滤是API边界，不是同进程Python或文件系统沙箱。请求幂等缓存仅在内存中。", "可选scene_adapter失败时过程不提交；外部场景可能已部分修改，需宿主协调恢复。"]
+    mechanisms = {"synthetic_nmr_signal": {"component_ids": ["magnet_module", "sample_port"], "state_ids": ["truth.registered_samples", "method.nucleus", "method.acquisition_time_s", "method.points", "measurement.fid", "measurement.spectrum", "measurement.integral_hz"], "meaning_zh": "engineering_assumption：阻尼复正弦合成FID、归一化DFT和观测频带积分；全部输出synthetic。", "implementation": "numerical", "equations": ["FID[n]=sum(A_j*exp(-t_n/T2_j)*exp(i*2*pi*f_j*t_n)); t_n=n*T_acq/N", "S[k]=sum(FID[n]*exp(-i*2*pi*k*n/N))/N; f_k=(k-floor(N/2))/T_acq", "integral (1.1.2)=trapezoid integral over [f_min, f_max] of Re(FFT_zf(FID with FID[0]/2))/N - median baseline, zero filling x8 (before 1.1.2: of abs(S))"], "parameters": parameters, "source_ids": ["runtime_code", "workbook_parameters"], "limitations": limitations[:4]},
         "host_timed_scanning": {"component_ids": ["magnet_module", "control_panel"], "state_ids": ["method.scans", "method.relaxation_delay_s", "method.acquisition_time_s", "acquisition.elapsed_s", "acquisition.completed_scans", "acquisition.progress", "acquisition.status"], "meaning_zh": "engineering_assumption：由共享宿主绝对时钟推进离散完整扫描。", "implementation": "numerical", "equations": ["cycle=T_relax+T_acq; completed_scans=min(scans,floor((host_time-start_time)/cycle)); progress=min(1,elapsed/(scans*cycle))"], "parameters": {}, "source_ids": ["runtime_code"], "limitations": ["无自动世界推进；read/describe/query不推进时钟。", "未完成扫描不产生伪完整谱；取消保留已完成扫描。"]}}
-    return {"asset_types": {SPINSOLVE80_TYPE: {"catalog_id": "CHEM-068", "model": "Magritek | Spinsolve 80 Carbon", "asset_version": "1.1.1", "state_slots": slots, "capabilities": caps, "parameters": parameters}}, "mechanisms": mechanisms, "scene_snapshot_keys": list(SPINSOLVE80_SCENE_KEYS), "limitations": limitations,
+    return {"asset_types": {SPINSOLVE80_TYPE: {"catalog_id": "CHEM-068", "model": "Magritek | Spinsolve 80 Carbon", "asset_version": "1.1.4", "state_slots": slots, "capabilities": caps, "parameters": parameters}}, "mechanisms": mechanisms, "scene_snapshot_keys": list(SPINSOLVE80_SCENE_KEYS), "limitations": limitations,  # 1.1.4 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only)
         "host_capabilities": {"sim.host_step": {"kind": "simulation", "visibility": "trusted_host_only", "binding": "MagritekSpinsolve80Runtime.host_step(time_s)", "state_effects": reset}, "sim.register_sample": {"kind": "simulation", "visibility": "trusted_host_only", "binding": "MagritekSpinsolve80Runtime.register_sample(instance_id, sample_id, signals)", "state_effects": ["truth.registered_samples"]}}, "host_sample_schema": fixture}
 
 
@@ -3355,7 +3451,7 @@ class MagritekSpinsolve80Runtime:
 
     @staticmethod
     def _reset(inst):
-        inst.update({"running": False, "status": "idle", "progress": 0.0, "completed_scans": 0, "elapsed": 0.0, "started_at": None, "sample_time": None, "fid": [], "spectrum": [], "integral": None})
+        inst.update({"running": False, "status": "idle", "progress": 0.0, "completed_scans": 0, "elapsed": 0.0, "started_at": None, "sample_time": None, "fid": [], "spectrum": [], "integral": None, "measured_sample": None})
 
     def register_principal(self, principal_id, *, visibility, instance_ids=None):
         with self._lock:
@@ -3424,7 +3520,7 @@ class MagritekSpinsolve80Runtime:
         config = inst["method"] or {}
         for key in ("nucleus", "pulse_sequence", "scans", "relaxation_delay_s", "acquisition_time_s", "points", "decoupling", "gradient_enabled"):
             values["method." + key] = config.get(key)
-        values.update({"method.carrier_frequency_hz": 80e6 if config.get("nucleus") == "1H" else None, "acquisition.status": inst["status"], "acquisition.completed_scans": inst["completed_scans"], "acquisition.elapsed_s": inst["elapsed"], "measurement.sample_time_s": inst["sample_time"], "measurement.synthetic": True, "measurement.fid": inst["fid"], "measurement.spectrum": inst["spectrum"], "measurement.integral_hz": inst["integral"], "truth.registered_samples": [{"sample_id": k, "signals": v} for k, v in sorted(inst["samples"].items()) if k not in inst.get("template_samples", {})]})
+        values.update({"method.carrier_frequency_hz": SP80_OBSERVE_FREQUENCY_HZ.get(config.get("nucleus")), "acquisition.status": inst["status"], "acquisition.completed_scans": inst["completed_scans"], "acquisition.elapsed_s": inst["elapsed"], "measurement.sample_time_s": inst["sample_time"], "measurement.synthetic": True, "measurement.fid": inst["fid"], "measurement.spectrum": inst["spectrum"], "measurement.integral_hz": inst["integral"], "truth.registered_samples": [{"sample_id": k, "signals": v} for k, v in sorted(inst["samples"].items()) if k not in inst.get("template_samples", {})]})
         return _sp80_copy.deepcopy(values)
 
     @staticmethod
@@ -3439,9 +3535,11 @@ class MagritekSpinsolve80Runtime:
             samples.append(y)
             fid.append({"time_s": t, "real": y.real, "imaginary": y.imag, "synthetic": True})
         spectrum = []
+        nu0, ref = SP80_OBSERVE_FREQUENCY_HZ[method["nucleus"]] / 1e6, SP80_REFERENCE_SHIFT_PPM[method["nucleus"]]
         for k in range(-(n // 2), n - n // 2):
             value = sum(samples[j] * _sp80_cmath.exp(-2j * _sp80_math.pi * k * j / n) for j in range(n)) / n
-            spectrum.append({"frequency_offset_hz": k / duration, "real": value.real, "imaginary": value.imag, "amplitude": abs(value), "synthetic": True})
+            spectrum.append({"frequency_offset_hz": k / duration, "chemical_shift_ppm": ref + (k / duration) / nu0, "real": value.real,
+                             "imaginary": value.imag, "amplitude": abs(value), "synthetic": True})
         return fid, spectrum
 
     def host_step(self, time_s):
@@ -3581,11 +3679,11 @@ class MagritekSpinsolve80Session:
             if cfg is None:
                 return why("No acquisition is configured (acquisition.configure).")
             signals = inst["samples"][inst["sample_id"]][cfg["nucleus"]]
-            nyquist = cfg["points"] / cfg["acquisition_time_s"] / 2
             if not signals:
                 return why("The sample has no %s signal to acquire." % cfg["nucleus"])
-            if any(abs(p["frequency_offset_hz"]) >= nyquist for p in signals):
-                return why("A signal lies outside the spectral window (+-%.0f Hz): more points or a shorter acquisition time." % nyquist)
+            # 1.1.3 (fix, G2): a line outside the spectral window (+- points / acquisition time / 2) no longer refuses the start - the
+            # spectrometer acquires and the line folds back (aliases to f - k x points / acquisition time) through the sampled FID, as in
+            # quadrature detection without an anti-alias filter (assumption: the manuals do not describe the receiver filter).
             if host.time_s + cfg["scans"] * (cfg["relaxation_delay_s"] + cfg["acquisition_time_s"]) <= host.time_s:
                 return why("The scan is too short to advance the clock.")
         if cap == "nmr.integrate":
@@ -3603,7 +3701,8 @@ class MagritekSpinsolve80Session:
         elif cap in ("sample.insert", "sample.remove"):
             old_id = new["sample_id"]
             new["sample_id"] = args["sample_id"] if cap == "sample.insert" else None
-            host._reset(new)
+            if cap == "sample.insert":           # 1.1.3 (G2): taking the tube out keeps the last data (the software keeps the experiment)
+                host._reset(new)
             result = {"sample_id": new["sample_id"] if cap == "sample.insert" else old_id, "insertion_fraction": 1.0 if new["sample_id"] is not None else 0.0}
         elif cap == "acquisition.configure":
             new["method"] = _sp80_copy.deepcopy(args)
@@ -3611,7 +3710,7 @@ class MagritekSpinsolve80Session:
             result = _sp80_copy.deepcopy(args)
         elif cap == "acquisition.start":
             host._reset(new)
-            new.update({"running": True, "status": "running", "started_at": host.time_s})
+            new.update({"running": True, "status": "running", "started_at": host.time_s, "measured_sample": new["sample_id"]})
             result = {"status": "running", "synthetic": True}
         elif cap == "acquisition.stop":
             if new["running"]:
@@ -3620,15 +3719,18 @@ class MagritekSpinsolve80Session:
         elif cap == "nmr.read_fid":
             result = {"samples": new["fid"], "completed_scans": new["completed_scans"], "status": new["status"], "synthetic": True}
         elif cap == "nmr.read_spectrum":
-            result = {"samples": new["spectrum"], "nucleus": (new["method"] or {}).get("nucleus"), "carrier_frequency_hz": host._values(new)["method.carrier_frequency_hz"], "status": new["status"], "synthetic": True}
+            nucleus = (new["method"] or {}).get("nucleus") if new["spectrum"] else None
+            result = {"samples": new["spectrum"], "nucleus": (new["method"] or {}).get("nucleus"), "carrier_frequency_hz": host._values(new)["method.carrier_frequency_hz"],
+                      "observe_frequency_hz": SP80_OBSERVE_FREQUENCY_HZ.get(nucleus), "reference_shift_ppm": SP80_REFERENCE_SHIFT_PPM.get(nucleus),
+                      "sample_id": new.get("measured_sample") if new["spectrum"] else None, "status": new["status"], "synthetic": True}
         elif cap == "nmr.integrate":
             integral = 0.0
-            for p, q in zip(spectrum, spectrum[1:]):
-                x0, x1 = p["frequency_offset_hz"], q["frequency_offset_hz"]
+            freq, absorption = _sp80_absorption(new)                     # 1.1.2: the phased absorption spectrum, not |S|
+            for x0, x1, y0, y1 in zip(freq[:-1], freq[1:], absorption[:-1], absorption[1:]):
+                x0, x1, y0, y1 = float(x0), float(x1), float(y0), float(y1)
                 lo, hi = max(x0, a), min(x1, b)
                 if hi <= lo:
                     continue
-                y0, y1 = p["amplitude"], q["amplitude"]
                 yl, yh = y0 + (y1 - y0) * (lo - x0) / (x1 - x0), y0 + (y1 - y0) * (hi - x0) / (x1 - x0)
                 integral += (yl + yh) * (hi - lo) / 2
             new["integral"] = integral
@@ -3936,7 +4038,7 @@ def export_rigaku_miniflex600_contract_metadata():
         "theta_two_theta": {"name_zh": "理想θ–2θ展示", "meaning_zh": "engineering_assumption：样品台随2θ按一半角度显示，不模拟驱动器或惯性。", "component_ids": ["sample_holder", "goniometer"],
             "state_ids": ["goniometer.two_theta_rad", "goniometer.sample_theta_rad"], "implementation": "numerical", "equations": ["sample_theta_rad=0.5*two_theta_rad"],
             "parameters": {"sample_theta_ratio": params["sample_theta_ratio"], "motor_speed_rad_s": params["motor_speed_rad_s"]}, "source_ids": ["runtime_code"], "limitations": ["不宣称厂家实际传动、角度精度或动力学。"]}}
-    return {"asset_types": {RIGAKU_MINIFLEX600_TYPE: {"catalog_id": "CHEM-160", "model": "Rigaku | MiniFlex600，外置循环水配置", "asset_version": "1.1.0", "state_slots": slots, "capabilities": caps, "parameters": params}},
+    return {"asset_types": {RIGAKU_MINIFLEX600_TYPE: {"catalog_id": "CHEM-160", "model": "Rigaku | MiniFlex600，外置循环水配置", "asset_version": "1.1.3", "state_slots": slots, "capabilities": caps, "parameters": params}},   # 1.1.2 (2026-11-02, E2 hinge round): the door hinge's own damping (model.urdf / Matterix only)
         "scene_snapshot_keys": scene_keys, "host_capabilities": {
             "sim.host_step": {"kind": "simulation", "visibility": "trusted_host_only", "binding": "RigakuMiniFlex600Runtime.host_step(time_s)", "effects": reset_effects + ["goniometer.two_theta_rad", "goniometer.sample_theta_rad"]},
             "sim.set_cooling": {"kind": "simulation", "visibility": "trusted_host_only", "binding": "RigakuMiniFlex600Runtime.host_set_cooling(instance_id, connection_id=..., ready=...)", "semantics_zh": "外置循环水逻辑依赖；失去ready时立即停止扫描，保留完整点。"},
@@ -4090,6 +4192,9 @@ class RigakuMiniFlex600Runtime:
             if not _mf_number(time_s) or time_s < self.time_s:
                 raise ValueError("Finite monotonic absolute host time required")
             if time_s == self.time_s:
+                return
+            if not any(inst["running"] for inst in self._instances.values()):
+                self.time_s = float(time_s)                   # 1.1.1 perf: nothing runs, only the clock moves (no copy of every pattern)
                 return
             candidates = _mf_copy.deepcopy(self._instances)
             for inst in candidates.values():
@@ -4543,7 +4648,11 @@ import tempfile as _xt_tempfile
 from collections import deque as _xt_deque
 from pathlib import Path as _xt_Path
 
-XPR204E_ASSET_VERSION = "1.3.1"   # 1.3.0 (2026-10-20): XPR terminal + draft shield geometry (contract only; runtime behaviour unchanged); 1.3.1 (2026-10-22): stability settle check
+XPR_STANDBY_REFUSED = ("balance.tare", "balance.zero", "balance.set_display_unit", "balance.set_filter")   # 1.3.4: refused in standby like the terminal
+XPR_STANDBY_MESSAGE = ("The balance is in standby (display dark; manual p.28): wake it first with the standby key (standby.set active=false) - "
+                       "tare, zero, unit and filter changes are refused in standby, as on the terminal.")
+XPR204E_ASSET_VERSION = "1.3.4"   # 1.3.4 (2026-10-27, round H): tare / zero / unit / filter refused in standby like the terminal; 1.3.3 (2026-10-27, geometry): URDF housing mass -> total 8.6 kg (geometry only); 1.3.0 (2026-10-20): XPR terminal + draft shield geometry (contract only; runtime behaviour unchanged); 1.3.1 (2026-10-22): stability settle check
+#                                    1.3.2 (2026-10-26): fault message stays while the fault lasts, refusals name the fault, scene payload without the terminal copies
 XPR204E_ASSET_DIR =_xt_Path(__file__).resolve().parents[1] / "assets/basic40_batch02/t4_measure/mt_xpr204e"
 _XT_G0 = 9.80665
 _XT_EPOCH = _xt_dt.datetime(2026, 1, 1, 0, 0, 0)        # device clock at simulation time 0 until clock.set (assumption)
@@ -5194,12 +5303,14 @@ class XPRWeighingCell(FilteredAnalyticalBalance):
             self.reset_stability()
             return self.read()
         displayed = _xpr_quantize(self.gross_kg)
-        samples = self._stability_samples
+        samples, values = self._stability_samples, self._stability_values
         samples.append((self.sample_time_s, displayed))
+        values.append(displayed)
         cutoff = self.sample_time_s - self.settling_s
         while len(samples) > 1 and samples[1][0] <= cutoff + 1e-10:
             samples.popleft()
-        self._window_range_kg = max(v for _, v in samples) - min(v for _, v in samples)
+            values.popleft()
+        self._window_range_kg = max(values) - min(values)
         inside = self._window_range_kg <= self.stability_band_kg + 1e-15
         self.elapsed_s = min(self.settling_s, self.sample_time_s - samples[0][0]) if inside else 0.0
         warmed = self.filter_age_s + 1e-10 >= 5 * tau
@@ -5314,6 +5425,15 @@ XPR_FAULTS = {
 def _xd_fault_blocks_weight(dev):
     f = dev.get("fault")
     return f is not None and XPR_FAULTS[f][1]
+
+
+def _xd_fault_refusal(dev):
+    """The refusal message while an error of manual 8.1 (p.134) blocks the weight: the message and the manual's remedy."""
+    f = dev["fault"]
+    text, _, power_clears = XPR_FAULTS[f]
+    fix = ("disconnect the power and reconnect after a few seconds (power.set enabled false, then true)" if power_clears else
+           "replace the terminal cable (bad connection between the terminal and the platform); switching off does not clear it")
+    return f"{text} (error message, manual 8.1 p.134): no weight value; {fix}."
 
 
 def _xd_cell(inst):
@@ -7036,9 +7156,9 @@ def _c_message_ack(rt, inst, a, now, t):
     dev = inst["device"]
     msg = next((m for m in dev["messages"] if m["id"] == a["message_id"]), None)
     _need(msg is not None, "NOT_FOUND")
-    if msg["key"] == "level":
-        msg["acknowledged"] = True                                            # persistent until the balance is level again
-    else:
+    if msg["key"] in ("level", "fault"):
+        msg["acknowledged"] = True                                            # persistent until the balance is level again / the error is cleared
+    else:                                                                     # (manual p.18: persistent messages can be deferred, not dismissed)
         dev["messages"].remove(msg)
     return dict(message_id=a["message_id"])
 
@@ -7533,6 +7653,13 @@ class XPR204ERuntime(_XT_BaseRuntime):
     def panel(self, instance_id):
         return self._panels[instance_id]
 
+    def _scene(self, inst):
+        """The scene payload (XPR204E_SCENE_KEYS): all of them weighing-cell values of the CHEM-001 layer, so the terminal values (deep copies
+        of settings, methods, histories) are not built - the same payload as {sid: self._values(inst)[sid]}, at a fraction of the cost (it is
+        built up to three times per host step)."""
+        values = _XT_BaseRuntime._values(inst)
+        return {sid: values[sid] for sid in XPR204E_SCENE_KEYS}
+
     def _values(self, inst):
         values = _XT_BaseRuntime._values(inst)
         if "device" not in inst:
@@ -7724,7 +7851,7 @@ class XPR204ESession(_XT_BaseSession):
 
     def _xt_foreign(self, inst, cap, args):
         """Another caller's running procedure (adjustment, test, density) or weighing task would be stopped or changed by cap, or the standby key
-        would darken the terminal under it (lead rule 2026-10-19: ACCESS_DENIED on the terminal and the direct path); the evaluator / debug
+        would darken the terminal under it (rule 2026-10-19: ACCESS_DENIED on the terminal and the direct path); the evaluator / debug
         identities and the terminal's own timers are unrestricted.  Disconnecting the power (power.set models the AC adapter plug) is physical:
         never refused, the procedure is lost as at a power loss."""
         me, dev = self._XPR204ESession__principal, inst["device"]
@@ -7754,7 +7881,13 @@ class XPR204ESession(_XT_BaseSession):
             return fail("ACCESS_DENIED")
         if cap not in term:
             if cap in ("balance.tare", "balance.zero", "balance.reading") and "device" in inst and _xd_fault_blocks_weight(inst["device"]):
-                return fail("PRECONDITION_FAILED")                               # an injected error of p.134: no weight value (CHEM-001 code)
+                response = fail("PRECONDITION_FAILED")                           # an injected error of p.134: no weight value (CHEM-001 code)
+                response["error"]["message"] = _xd_fault_refusal(inst["device"])
+                return response
+            if cap in XPR_STANDBY_REFUSED and "device" in inst and inst["device"]["standby"] and _xd_cell(inst).powered:
+                response = fail("PRECONDITION_FAILED")                           # 1.3.4: standby = display dark, terminal off (manual p.28)
+                response["error"]["message"] = XPR_STANDBY_MESSAGE
+                return response
             response = super()._checked(instance_id, inst, cap, args, request_id)
             if response["status"] == "succeeded" and "device" in host._instances[instance_id]:
                 host._after_base(instance_id, cap, args)
@@ -7770,7 +7903,10 @@ class XPR204ESession(_XT_BaseSession):
         try:
             result = _XT_COMMANDS[cap](host, candidate, args, _xt_now_text(candidate["device"], host.time_s), host.time_s)
         except _XTReject as exc:
-            return fail(exc.code)
+            response = fail(exc.code)
+            if exc.code == "NO_WEIGHT" and "device" in inst and _xd_fault_blocks_weight(inst["device"]):
+                response["error"]["message"] = _xd_fault_refusal(inst["device"])
+            return response
         candidate["device"]["last_activity_s"] = host.time_s
         me, cdev = self._XPR204ESession__principal, candidate["device"]
         if cap in ("adjustment.start", "test.start", "density.start") and cdev["procedure"] is not None:
@@ -7834,7 +7970,7 @@ import re as _kd_re
 import tempfile as _kd_tempfile
 from pathlib import Path as _kd_Path
 
-METROHM899_ASSET_VERSION = "1.2.2"
+METROHM899_ASSET_VERSION = "1.2.4"   # 1.2.4 (2026-11-02): the scene collides through the URDF primitives (scene only); 1.2.3 (2026-10-27, fix, J4): trusted-host inject_sample adds the injected water to the cell
 METROHM899_ASSET_DIR = _kd_Path(__file__).resolve().parents[1] / "assets/basic40_batch02/t4_measure/metrohm_899"
 KD_UG_MIN_PER_KG_S = 6e10                                 # 1 kg/s = 1e9 ug x 60 s/min
 KD_UG_PER_KG = 1e9
@@ -8671,6 +8807,55 @@ class Metrohm899DeviceHost(Metrohm899Host):
                     self._kd_begin_run(instance_id, inst, skip_add=True)
             return result
 
+    def inject_sample(self, *, instance_id, water_mass_kg, request_id):
+        """Trusted host (fix, J4): a sample injected through the septum ADDS its water to the anolyte (load_sample replaces the cell's
+        water: a fixture).  The KF reagent takes several samples in the same electrolyte solution (manual PDF p.41, 4.3.1); the sample goes
+        in after [START], during the 8 s 'add sample' request (PDF p.40 step 12, PDF p.60): water injected into a cell that already holds an
+        untitrated sample, or during a determination (add / pause / titration), joins that determination - its water is titrated with the
+        rest; injected into an idle conditioned cell it is a new sample (with Automatic start the jump starts the determination, p.84).
+        Water a finished determination left behind is the conditioning's (it restarts after each determination and titrates the cell back
+        to the endpoint, PDF p.61), so a new sample starts from its own water.  The background drift and the reagent state stay as they are.
+        Returns {'status', 'joined': 'determination' | 'sample' | 'new', 'cell_water_kg', 'sample_water_kg'}."""
+        with self._kf899_lock:
+            if not isinstance(instance_id, str) or instance_id not in self._kf899_instances:
+                raise ValueError("Unknown instance")
+            if not isinstance(request_id, str) or not request_id or not _kf899_number(water_mass_kg) or water_mass_kg < 0:
+                raise ValueError("Finite nonnegative water_mass_kg and request_id required")
+            key = (instance_id, "inject-host:" + request_id)
+            if key in self._kf899_host_requests:
+                old = self._kf899_host_requests[key]
+                if old[0] != float(water_mass_kg):
+                    raise ValueError("REQUEST_CONFLICT")
+                return _kf899_copy.deepcopy(old[1])
+            inst = self._kf899_instances[instance_id]
+            s, dev = inst["state"], inst.get("device")
+            w = float(water_mass_kg)
+            fresh_sample = s["sample.present"] and not inst["curve"] and s["measurement.sample_time_s"] is None
+            if s["coulometry.running"] or fresh_sample:
+                joined = "determination" if s["coulometry.running"] else "sample"
+                s["truth.water_remaining_kg"] = (s["truth.water_remaining_kg"] or 0.0) + w
+                s["truth.sample_water_kg"] = (s["truth.sample_water_kg"] or 0.0) + w
+                if s["coulometry.running"]:
+                    s["endpoint.hold_elapsed_s"] = 0.0                     # new water: the endpoint has to be reached and held again
+                    if s["coulometry.status"] == "HOLDING":
+                        s["coulometry.status"] = "TITRATING"
+                inst["revision"] += 1
+                self._kf899_sync(instance_id, s)
+                if not s["coulometry.running"] and dev is not None and dev["run"] is None:   # Automatic start on the jump of this sample (p.84)
+                    _kd_cond_update(s, dev, self.time_s)
+                    p = dev["method"]["params"]
+                    jump = (_kd_curve_mv(p, w * KD_UG_PER_KG + _kd_endpoint_offset_ug(p)) - p["endpoint"]) if p["endpoint"] is not None else 0.0
+                    if dev["cond"]["phase"] == "ok" and p["automatic_start"] and jump > p["threshold"]:
+                        self._kd_begin_run(instance_id, inst, skip_add=True)
+            else:
+                joined = "new"
+                self.load_sample(instance_id=instance_id, water_mass_kg=w, background_drift_kg_s=s["truth.background_drift_kg_s"],
+                                 reagent_ready=s["reagent.ready"], request_id="inject:" + request_id)
+            s = self._kf899_instances[instance_id]["state"]
+            out = {"status": "succeeded", "joined": joined, "cell_water_kg": s["truth.water_remaining_kg"], "sample_water_kg": s["truth.sample_water_kg"]}
+            self._kf899_host_requests[key] = (w, _kf899_copy.deepcopy(out))
+            return out
+
     # ---- clock
     def step(self, dt_s):
         """Advance the common clock: the CHEM-102 integration between the device's event times, the device logic at each of them."""
@@ -9007,7 +9192,7 @@ _KD_RUN_CHANGES = ("run.stop", "coulometry.stop", "sample.set_data", "stirrer.se
 class Metrohm899DeviceSession(Metrohm899Session):
     """CHEM-102 session plus the dialog firmware commands, the device slots and panel.*; same envelopes, idempotency and errors as CHEM-102.
     Conditioning and determinations belong to the caller that started them (run.start / coulometry.start): another caller's stop, power-off,
-    Continue, sample data or stirrer command is refused with ACCESS_DENIED (lead rule 2026-10-19); the evaluator / debug identities are unrestricted."""
+    Continue, sample data or stirrer command is refused with ACCESS_DENIED (rule 2026-10-19); the evaluator / debug identities are unrestricted."""
 
     def _kd_active(self, inst):
         dev = inst["device"]
@@ -9409,7 +9594,7 @@ class Metrohm899DeviceSession(Metrohm899Session):
 # the sensor's slope / pH(0), its conductivity from the conductance and the cell constant, its DO from the optical phase angle (dphi) of the
 # O2 Lumitrode (Stern-Volmer) and the stored 0 % / 100 % phase angles.  Sensor errors (pH asymmetry is the host's reference potential; the
 # cell constant follows the host's conductance; the phase-angle errors here) are trusted-host parameters, 0 (ideal) by default.
-KS_ASSET_VERSION = "1.2.4"   # 1.2.4 (2026-10-22): calibrate standard tolerance (buffer recognition) and refusal messages
+KS_ASSET_VERSION = "1.2.8"   # 1.2.8 (2026-11-03): foil-key collision boxes (geometry / scene only); 1.2.7 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); 1.2.6 (2026-11-02): the scene collides through the URDF primitives (geometry / scene only); 1.2.4 (2026-10-22): calibrate standard tolerance (buffer recognition) and refusal messages; 1.2.5 (2026-10-28): template conductance of dilute 1:1 salt solutions and pure water (basic40_templates/metrohm_914.py)
 KS_ASSET_DIR = _kd_Path(__file__).resolve().parents[1] / "assets/basic40_batch02/t4_measure/metrohm_914"
 KS_BOOT_S = 3.0                                            # start image (p.33 'takes some time'; assumption)
 KS_K = _m914_math.log(10) * 8.31446261815324 / 96485.33212331001       # ln10 R / F (V/K)
@@ -10250,7 +10435,7 @@ class Metrohm914DeviceSession(Metrohm914Session):
 
     def _ks_foreign(self, inst, cap, args):
         """Another caller's acquisition (acquisition.start), measured-value recording (REC) or calibration (CAL) runs and cap would stop, power off
-        or change it (lead rule 2026-10-19: ACCESS_DENIED on the panel and the direct path); the evaluator / debug identities are unrestricted."""
+        or change it (rule 2026-10-19: ACCESS_DENIED on the panel and the direct path); the evaluator / debug identities are unrestricted."""
         me, dev = self._Metrohm914Session__principal, inst["device"]
         if me in ("__panel__", "__firmware__") or self._ks_host._principals[me][0] in ("debug", "evaluator"):
             return False                                                      # the meter's own timers (no gesturing caller) are not foreign

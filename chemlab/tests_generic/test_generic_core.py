@@ -1,6 +1,6 @@
 """The generic commands on a small lab: parsing, exit codes, visibility, replay, operations, time, panel, adapter hook.
 
-Run with the matterix python (the runtimes need numpy):  cd chemlab && <matterix python> -m unittest discover -s tests_generic
+Run with the matterix python (the runtimes need numpy):  cd chemlab && python -m unittest discover -s tests_generic
 """
 import json
 import os

@@ -1,0 +1,10 @@
+# The second step for the training's Python (the first and the command: requirements_train.txt).  --no-deps: sglang 0.5.20 asks for older versions of the first three
+# than everything here was run with (transformers 5.12.1, tokenizers 0.22.2, numpy below 2.4), and pip would refuse the two together.  `pip check` names them afterwards: known.
+transformers==5.18.0
+tokenizers==0.23.3
+numpy==2.4.6
+# three kernels of the trainer (rua/rl_lab/tree_lm.py), built against the torch of the first step (--no-build-isolation); they need a compiler and CUDA's tools (nvcc)
+flash-attn==2.8.3
+fla-core==0.5.2
+flash-linear-attention==0.5.2
+causal-conv1d==1.7.0

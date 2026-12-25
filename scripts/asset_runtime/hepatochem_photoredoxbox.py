@@ -57,7 +57,8 @@ for k,u in [('chamber_temperature_k','K'),('thermal_input_j','J'),('ambient_loss
 for ax,u in [('kg','kg'),('m3','m^3')]:
  for k in ['input','retained','removed']:slot(f'sample.{k}_{ax}',number(u,0),u,'process_truth','evaluator','sample_rack')
 # ---------------------------------------------------------------- front panel (approximate: no user manual is saved, see panel_ui.json)
-ASSET_VERSION='1.2.0';ASSET_DIR=ROOT/'assets/expansion_batch03/t5_automation/hepatochem_photoredoxbox'
+ASSET_VERSION='1.2.2';  # 1.2.2 (2026-11-02): lid open pose = lifted off and set aside (scene geometry / joint only; lid.lift_m unchanged)
+ASSET_DIR=ROOT/'assets/expansion_batch03/t5_automation/hepatochem_photoredoxbox'
 PANEL_DEVICE_CAPS={
  'led.set_intensity':(obj({'intensity':FRAC}),obj({'intensity':FRAC}),['knob_encoder','led_0','led_1','led_2','led_3'],'面板调光：四个LED模块同一强度0–1（宣传页Light intensity control with digital display；四路共用一个调光值为假设）；照射中可调','device_command','agent',{'intensity':.5},['optics.intensities'])}
 PANEL_SPEC=_panel_ui.load_spec(ASSET_DIR/'panel_ui.json',capabilities=set(CAPS)|set(PANEL_DEVICE_CAPS))
@@ -104,6 +105,7 @@ class HepatochemPhotoredoxboxRuntime:
    self.revision+=1;return {'intensity':float(a['intensity'])}
   if capability not in CAPS:raise ActionRejected('UNKNOWN_CAPABILITY')
   validate(CAPS[capability][0],a)
+  if capability in ('stir.set_speed',) and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (switched off its controller takes no input)
   if 'slot' in a and (type(a['slot']) is not int or not 0<=a['slot']<=7):raise ActionRejected('INVALID_ARGUMENT')
   if self.phase=='running' and capability not in ('power.set','acquisition.stop','irradiation.measure','history.read','product.read','temperature.set','stir.set_speed'):raise ActionRejected('BUSY')
   if capability=='power.set':
@@ -293,6 +295,7 @@ class HepatochemPhotoredoxboxSession:
         response=self.invoke(instance_id=self._host.instance_id,capability_id='acquisition.stop',arguments={},request_id=request_id)
         return dict(operation_id=operation_id,status=self._host.phase,result=response['result'])
 
+F6_POWER={'stir.set_speed': '供电：搅拌由仪器用户界面设定，断电时不接受（HepatoChem PhotoRedox Box产品册p.1：搅拌模块与用户界面设定实验，110–240 V供电）'}   # fix (2026-10-26): set points that need the instrument switched on (manual locators)
 def export_hepatochem_photoredoxbox_contract_metadata():
     caps={}; slots={}
     for key,(schema,unit,origin,visibility,components,write) in SLOTS.items():
@@ -314,6 +317,7 @@ def export_hepatochem_photoredoxbox_contract_metadata():
         if key in conditions:
             description,states,check=conditions[key]
             pre=[dict(description_zh=description,state_ids=states,enforced_by='runtime',check=check)]
+        if key in F6_POWER:pre=pre+[dict(description_zh=F6_POWER[key],state_ids=['power.enabled'],enforced_by='runtime',check='powered')]   # fix
         caps[key]=dict(function_zh=meaning,kind=kind,visibility=vis,component_ids=components,availability='implemented',
           input_schema=copy.deepcopy(inp),output_schema=copy.deepcopy(out),
           implementation=dict(process='implemented',scene='absent',robot='absent',hardware='absent',host='implemented'),

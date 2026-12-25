@@ -12,6 +12,8 @@ SharedAdapter.check_mapping against the contract and the agent view; a verb that
   opens with one setting: an open/close pair, a boolean (open = true, unless the argument says closed/locked), a number with a
   range (open = maximum, close = minimum) or an enum with open/closed values; and any other capability whose one argument is a
   boolean open / opened / closed (valves, shutters, chambers, holders).  scene.* capabilities are left to the classes.
+* lower / raise PART: a '<part>.lower' / '<part>.raise' capability pair without required arguments (a part lowered and
+  raised by hand, e.g. the NRS-5500's manual Z stage).
 * ack: an alarm / message / fault / error / warning acknowledge (no arguments); reset / clear only for alarms, faults, errors.
 * estop: emergency.stop / trigger / engage, safety.emergency_stop / emo / trip, generator.emergency_stop (no arguments).
 * method: method.configure / method.set / acquisition.configure / measurement.configure / chromatography.set_method.
@@ -180,6 +182,20 @@ def parts(caps):
     return found
 
 
+def lifts(caps):
+    """parts lowered and raised by hand: a '<prefix>.lower' / '<prefix>.raise' pair, neither with required arguments."""
+    found = {}
+    for cid in sorted(caps):
+        prefix, _, action = cid.rpartition('.')
+        other = '%s.raise' % prefix
+        if action != 'lower' or not prefix or cid.startswith(NOT_PARTS) or other not in caps:
+            continue
+        if _required(caps[cid]) or _required(caps[other]):
+            continue
+        found[prefix.replace('.', '_')] = {'lower_cap': cid, 'raise_cap': other}
+    return found
+
+
 def ack(caps):
     best = None
     for cid in sorted(caps):
@@ -253,6 +269,9 @@ def member(contract, view):
     ps = parts(caps)
     if ps:
         verbs['open'] = {'parts': ps}
+    ls = lifts(caps)
+    if ls:
+        verbs['lower'] = {'parts': ls}
     a = ack(caps)
     if a:
         verbs['ack'] = a

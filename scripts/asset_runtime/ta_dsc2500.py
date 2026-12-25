@@ -6,7 +6,7 @@ of the capabilities below (no second copy of the logic)."""
 from pathlib import Path
 import copy,json,math,importlib.util,hashlib,os,tempfile,weakref
 import numpy as np
-PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.1.2';SLUG='ta_dsc2500';CATALOG_ID='CHEM-131';ASSET_TYPE_ID='instrument.'+SLUG
+PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.1.5';SLUG='ta_dsc2500';CATALOG_ID='CHEM-131';ASSET_TYPE_ID='instrument.'+SLUG
 ROOT=Path(__file__).resolve().parents[2];ASSET=ROOT/'assets/expansion_batch03/t1_thermal'/SLUG
 DT=.1;R_GAS=8.31446261815324
 SAMPLER_REGISTERED_XY=[(0.,0.),(.012,0.)]+[(round(.165+.020*c,12),round(y+.075,12)) for y in [-.075,-.055,-.035,-.005,.015,.035] for c in range(9)]
@@ -183,6 +183,23 @@ class TaDsc2500Runtime:
   if principal_id not in self._principals:raise ActionRejected('ACCESS_DENIED')
   return TaDsc2500Session(self,principal_id)
  def describe(self):return export_ta_dsc2500_contract_metadata()
+ def set_sample_melt(self,*,melting_temperature_k,fusion_enthalpy_j_kg,evidence,transition_width_k=None):
+  """1.1.3 trusted host method (not a capability): give the sample in the cell its own melt - the centre of the linear melting range
+  (K), the latent heat per kg of the sample (J/kg; a diluted or impure sample has less than the pure reference) and optionally its
+  melting range width (K) - instead of the pure library reference's.  Only while the sample is solid (no liquid now and below the new
+  range), so its stored enthalpy is unchanged; not during a run.  The run's template_source records the host melt with its evidence."""
+  if self.sample is None:raise ActionRejected('NOT_LOADED')
+  if self.phase=='running':raise ActionRejected('BUSY')
+  if not isinstance(evidence,str) or not evidence.strip():raise ActionRejected('INVALID_ARGUMENT')
+  validate(number('K',93.15,998.15),melting_temperature_k);validate(number('J/kg',1e-9,1e7),fusion_enthalpy_j_kg)
+  width=self.sample['transition_width_k'] if transition_width_k is None else transition_width_k;validate(number('K',.001,20),width)
+  if self._fraction()>0 or self.sample_temperature>=melting_temperature_k-width/2:raise ActionRejected('SAMPLE_NOT_SOLID')
+  ref=copy.deepcopy(self.reference);lib=dict(ref.get('values') or {})
+  ref['values']=dict(lib,melting_temperature_k=float(melting_temperature_k),fusion_enthalpy_j_kg=float(fusion_enthalpy_j_kg))
+  ref['source']=dict(ref.get('source') or {},host_melt=dict(evidence=evidence,melting_temperature_k=float(melting_temperature_k),fusion_enthalpy_j_kg=float(fusion_enthalpy_j_kg),transition_width_k=float(width),library_melting_temperature_k=lib.get('melting_temperature_k'),library_fusion_enthalpy_j_kg=lib.get('fusion_enthalpy_j_kg')))
+  self.reference=ref;self.sample=dict(self.sample,transition_width_k=float(width))
+  self.sample_temperature=enthalpy_temperature(self.sample_energy,self.plant['ambient_k'],self._cp(),self._latent(),self._tm(),self._width());self.revision+=1
+  return {'melting_temperature_k':float(melting_temperature_k),'fusion_enthalpy_j_kg':float(fusion_enthalpy_j_kg),'transition_width_k':float(width)}
  def _limits(self):
   lo,hi=COOLERS[self.plant['cooler']];return (self.plant['ambient_k'] if lo is None else lo),hi
  def _temperature_domain(self,t):

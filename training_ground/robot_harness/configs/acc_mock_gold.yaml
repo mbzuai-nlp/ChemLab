@@ -1,0 +1,8 @@
+# failure-code plumbing without Isaac: chemlab's MockExecutor (random physical failures with real effects) under the gold script
+name: mock-failures__gold__shell
+tasks: robot_harness/acceptance/tasks_l4.txt
+executor: mock
+executor_cfg: {rate: 0.1, seed: 7}
+agent: gold
+profile: shell
+workers: 5

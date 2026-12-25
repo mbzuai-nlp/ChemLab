@@ -1,0 +1,49 @@
+--- a/verl/trainer/ppo/v1/trainer_base.py
++++ b/verl/trainer/ppo/v1/trainer_base.py
+@@ -1636,6 +1636,18 @@
+ 
+     def _submit_batch_to_rollout(self, batch: TensorDict) -> int:
+         """Register prompts in TransferQueue and dispatch them for generation."""
++        # local change (ChemLab): groups whose row tag is CHEMLAB_NO_STALE_DROP_TAG are never dropped as stale
++        _tag = os.environ.get("CHEMLAB_NO_STALE_DROP_TAG", "")
++        if _tag:
++            try:
++                _infos = batch.get("extra_info")
++                _infos = _infos.tolist() if hasattr(_infos, "tolist") else list(_infos)
++            except Exception:  # noqa: BLE001
++                _infos = []
++            _keep = self.replay_buffer.__dict__.setdefault("no_drop_uids", set())
++            for _uid, _info in zip(list(batch["uid"]), _infos):
++                if isinstance(_info, dict) and _info.get("tag") == _tag:
++                    _keep.add(str(_uid))
+         tags = [{"is_prompt": True, "status": "pending", "global_steps": self.global_steps} for _ in range(len(batch))]
+         if self.trainer_mode != "sync":
+             tq.kv_batch_put(
+--- a/verl/trainer/ppo/v1/replay_buffer.py
++++ b/verl/trainer/ppo/v1/replay_buffer.py
+@@ -525,10 +525,12 @@
+             return set()
+         prompt_global_steps = self.prompt_global_steps[partition_id]
+         terminal_keys = self.finished_keys[partition_id]
++        keep = getattr(self, "no_drop_uids", set())     # local change (ChemLab): exempt groups (trainer_base)
+         return {
+             uid
+             for uid in terminal_keys
+             if global_steps - prompt_global_steps.get(uid, global_steps) + 1 > self.max_off_policy_threshold
++            and str(uid) not in keep
+         }
+ 
+     def _terminal_eviction_reasons(
+@@ -619,8 +621,11 @@
+             and self.max_off_policy_threshold is not None
+             and self.max_off_policy_strategy == "drop"
+         ):
++            _keep = getattr(self, "no_drop_uids", set())   # local change (ChemLab): exempt groups may be stale
+             selected_spans = [
+-                global_steps - prompt_global_steps_snapshot.get(uid, global_steps) + 1 for uid in selected_prompt_uids
++                global_steps - prompt_global_steps_snapshot.get(uid, global_steps) + 1
++                for uid in selected_prompt_uids
++                if str(uid) not in _keep
+             ]
+             assert all(span <= self.max_off_policy_threshold for span in selected_spans), (
+                 f"drop strategy selected stale prompts: spans={selected_spans}, "

@@ -11,7 +11,7 @@ def energy_error(h):
     s=h.read('evaluator');return s['energy.heater_input_j']+s['energy.ultrasound_input_j']+s['energy.loading_input_j']-sum(s['energy.'+k+'_j'] for k in ['stored','ambient_loss','acoustic_loss','unloading_output'])
 class TestS60H(unittest.TestCase):
     def test_pure_read_and_setpoint(self):
-        h=ElmaElmasonics60hRuntime();h.invoke('thermal.set_temperature',temperature_k=333.15);self.assertEqual(h.temperature,298.15);old=copy.deepcopy(h.__dict__);h.read();h.describe();h.invoke('status.measure');h.session().read(instance_id=h.instance_id);self.assertEqual(old,h.__dict__)
+        h=ElmaElmasonics60hRuntime();h.invoke('power.set',enabled=True);h.invoke('thermal.set_temperature',temperature_k=333.15)   # fix: switched on first;self.assertEqual(h.temperature,298.15);old=copy.deepcopy(h.__dict__);h.read();h.describe();h.invoke('status.measure');h.session().read(instance_id=h.instance_id);self.assertEqual(old,h.__dict__)
     def test_rejection_atomic(self):
         h=ElmaElmasonics60hRuntime()
         for cap,a in [('ultrasound.start',{'temperature_controlled':False}),('thermal.set_enabled',{'enabled':True}),('bath.configure',CAPS['bath.configure'][6]),('thermal.set_temperature',{'temperature_k':314.15}),('timer.configure',{'continuous':False,'duration_s':360.}),('power.set',{'enabled':1}),('drain.set_angle',{'angle_rad':float('nan')})]:
@@ -55,8 +55,64 @@ class TestS60H(unittest.TestCase):
         h=ElmaElmasonics60hRuntime();seen=set()
         def call(cap,**a):
             r=h.invoke(cap,**a);seen.add(cap);self.assertEqual(asset_tool.validate_value(r,CAPS[cap][1]),[],cap)
-        for cap in ['cover.set_lift','bath.configure','load.configure','thermal.set_temperature','thermal.select_stage','timer.configure','ultrasound.set_mode','power.set','thermal.set_enabled','ultrasound.start']:call(cap,**CAPS[cap][6])
+        for cap in ['cover.set_lift','bath.configure','load.configure','power.set','thermal.set_temperature','thermal.select_stage','timer.configure','ultrasound.set_mode','thermal.set_enabled','ultrasound.start']:call(cap,**CAPS[cap][6])   # fix: power before the set point
         h.step(60);call('degas.start');h.step(3);call('ultrasound.stop');call('power.set',enabled=False);call('load.unload');call('drain.set_angle',angle_rad=math.pi/2);h.step(3);call('status.measure');self.assertEqual(seen,set(CAPS))
         for k,v in h.read('evaluator').items():self.assertEqual(asset_tool.validate_value(v,SLOTS[k][0]),[],k)
         for c in export_elma_elmasonics60h_contract_metadata()['capabilities'].values():self.assertEqual(asset_tool.lint_schema(c['input_schema']),[]);self.assertEqual(asset_tool.lint_schema(c['output_schema']),[])
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled, added
+    with the manual locator); switched off they are refused with PRECONDITION_FAILED and the set point is unchanged."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.elma_elmasonics60h import ElmaElmasonics60hRuntime as _Rt, ActionRejected as _Rej, export_elma_elmasonics60h_contract_metadata as _export
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.elma_elmasonics60h import ElmaElmasonics60hRuntime as _Rt, ActionRejected as _Rej, export_elma_elmasonics60h_contract_metadata as _export
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch03/t4_measure/elma_elmasonics60h/asset.contract.json').read_text())
+        _m = _export()                                                    # the runtime export (the contract copies its preconditions)
+        h = _Rt()
+        if h.powered:
+            h.invoke('power.set', enabled=False)
+        for cap in ['thermal.set_temperature']:
+            self.assertIn('power.enabled', [s for p in _m['capabilities'][cap]['preconditions'] for s in p['state_ids']], cap)
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            before = h.read('evaluator') if callable(getattr(h, 'read', None)) else None
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+            if before is not None:
+                self.assertEqual(before, h.read('evaluator'), cap)
+
+
+class FixRoundH(unittest.TestCase):
+    def test_detent_refusals_name_the_rule(self):
+        # round H (2026-10-27): a set point between the knob detents (5 C steps 30-80 C; timer 1-5, 10-30 min) is refused with the rule and the
+        # allowed values (Elmasonic S manual p.12); the contract schema carries the positions as enums
+        h=ElmaElmasonics60hRuntime();ready(h);s=h.session('__public_agent__') if hasattr(h,'session') else None
+        for cap,args,word in (('thermal.set_temperature',{'temperature_k':310.15},'5 C steps'),('timer.configure',{'continuous':False,'duration_s':420.},'positions')):
+            with self.assertRaises(ActionRejected) as e:h.invoke(cap,**args)
+            self.assertEqual(str(e.exception),'INVALID_ARGUMENT');self.assertIn(word,e.exception.detail);self.assertIn('p.12',e.exception.detail)
+        h.invoke('thermal.set_temperature',temperature_k=273.15+35);self.assertEqual(h.target,308.15)
+        m=export_elma_elmasonics60h_contract_metadata()
+        self.assertEqual(len(m['capabilities']['thermal.set_temperature']['input_schema']['properties']['temperature_k']['enum']),11)
+        self.assertEqual(m['capabilities']['timer.configure']['input_schema']['properties']['duration_s']['enum'],TIMES)
+
+
+class MassScopeR4(unittest.TestCase):
+    """geometry (2026-10-27): the URDF sum = 5.1 kg unit (manual p.27) + basket / cover / handle accessories, stated in the contract."""
+    def test_urdf_total_is_unit_plus_accessories(self):
+        import json, xml.etree.ElementTree as ET
+        A = Path(__file__).resolve().parents[1] / 'assets/expansion_batch03/t4_measure/elma_elmasonics60h'
+        m = {l.get('name'): float(l.find('inertial/mass').get('value')) for l in ET.parse(A / 'model.urdf').getroot().findall('link')
+             if l.find('inertial/mass') is not None}
+        acc = m['basket'] + m['cover'] + m['cover_handle']
+        self.assertAlmostEqual(sum(m.values()) - acc, 5.1, places=6)
+        c = json.loads((A / 'asset.contract.json').read_text())
+        self.assertAlmostEqual(c['components']['root']['properties']['total_mass']['value'], 5.1)
+        self.assertAlmostEqual(c['components']['root']['properties']['simulation_total_mass']['value'], sum(m.values()), places=5)
+
+
 if __name__=='__main__':unittest.main()

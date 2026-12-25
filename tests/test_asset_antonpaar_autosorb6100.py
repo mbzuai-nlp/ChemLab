@@ -127,4 +127,26 @@ class FixRoundB(unittest.TestCase):
   h.step(600.);self.assertAlmostEqual(h.pressure(0),101325.,delta=30.)   # what was left adsorbed stays inside the access window
   call(h,'guard.set',angle_rad=1.5);call(h,'sample0.set',drop_m=.18);call(h,'sample.unload',station=0)   # the tube is released
   balances(h)
+class FixRound5WorldSample(unittest.TestCase):
+ """Material world (2026-10-28, asset 1.0.2): trusted host load_world_sample - a material-world solid with its true N2 77 K
+ equilibrium; BET from the measured points, the entered mass stays the operator's."""
+ def bet_isotherm(self,area,C=100.):
+  nm=area/(r.NA*r.N2['cross_section_m2']);xs=[1e-5*1.25**k for k in range(52) if 1e-5*1.25**k<.5]+[.55,.6,.7,.8,.9,.95,.99]
+  return [0.]+[x*r.P0 for x in xs],[0.]+[nm*C*x/((1-x)*(1-x+C*x)) for x in xs]
+ def world(self,h,station=1,mass=.0005,area=20e3):
+  p,n=self.bet_isotherm(area);call(h,'guard.set',angle_rad=1.5);call(h,'sample%d.set'%station,drop_m=.18)
+  out=h.load_world_sample(station=station,sample_id='w%d'%station,true_dry_mass_kg=mass,pressure_pa=p,loading_mol_kg=n,label='jar',source='world')
+  call(h,'sample%d.set'%station,drop_m=0.);return out
+ def test_world_sample_bet_and_entered_mass(self):
+  for entered,factor in [(.0005,1.),(.001,.5)]:
+   h=configured(ids=());call(h,'pressure.calibrate',**dict(r.PCAL_EXAMPLE,station=1));call(h,'volume.calibrate',**dict(r.VCAL_EXAMPLE,station=1))
+   call(h,'dewar.set',lift_m=0.);self.world(h);call(h,'method.configure',**dict(r.METHOD_EXAMPLE,station=1,entered_mass_kg=entered))
+   call(h,'guard.set',angle_rad=0.);call(h,'dewar.set',lift_m=.29);h.step(60.);call(h,'acquisition.start',stations=[1]);out=finish(h);self.assertEqual(out['phase'],'succeeded')
+   bet=h.stations[1]['bet'];self.assertLess(abs(bet['area_m2_kg']/(20e3*factor)-1),.03,bet);self.assertIn('material world',call(h,'template.reference',substance_id='world:w1')['evidence'])
+ def test_world_sample_refusals_atomic(self):
+  import pickle
+  h=configured(ids=());p,n=self.bet_isotherm(5e3);before=pickle.dumps(h.__dict__)
+  with self.assertRaisesRegex(r.ActionRejected,'LOAD_PRECONDITION'):h.load_world_sample(station=1,sample_id='x',true_dry_mass_kg=1e-3,pressure_pa=p,loading_mol_kg=n)
+  with self.assertRaisesRegex(r.ActionRejected,'INVALID_ARGUMENT'):h.load_world_sample(station=1,sample_id='x',true_dry_mass_kg=1e-3,pressure_pa=p[::-1],loading_mol_kg=n)
+  self.assertEqual(before,pickle.dumps(h.__dict__))
 if __name__=='__main__':unittest.main()

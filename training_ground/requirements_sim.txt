@@ -1,0 +1,21 @@
+# The Python of the simulators, the drivers and the pictures (RL_SIM_PY).  Python 3.12, Linux x86-64, an NVIDIA driver that Isaac Sim 6.0 accepts.
+#   python3.12 -m venv sim && sim/bin/pip install -r requirements_sim.txt --extra-index-url https://pypi.nvidia.com
+# These are the versions everything here was run with.  A fresh installation from this file was made on 2026-12-25: 204 packages, 12 GB to download, 26 GB on disk.
+# Isaac Sim is NVIDIA's and comes under NVIDIA's licence (the start scripts ask for your consent once).
+isaacsim[all,extscache]==6.0.1.0
+isaaclab==3.0.0b2.post1
+torch==2.11.0
+warp-lang==1.13.0
+numpy==2.3.1
+scipy==1.17.0
+trimesh==4.11.1
+rtree==1.4.1
+networkx==3.6.1
+pillow==12.2.0
+gymnasium==1.2.0
+pyyaml==6.0.3
+h5py==3.16.0
+requests==2.32.3
+# only for the tests (rua/rl_lab/suite.sh)
+pytest==9.1.1
+# not from pip: Matterix and chemlab come with the labs (lab/); numactl, gcc and bash from the system

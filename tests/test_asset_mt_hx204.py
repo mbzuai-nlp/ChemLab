@@ -29,6 +29,7 @@ class MtHx204Tests(unittest.TestCase):
 
     def test_targets_do_not_advance_process(self):
         before=self.h.temperature_k
+        self.h.invoke('power.set',enabled=True)   # fix: set points need the instrument switched on
         self.h.invoke('thermal.set_temperature',temperature_k=400.15)
         self.assertEqual(self.h.time_s,0); self.assertEqual(self.h.temperature_k,before)
         self.assertEqual(self.h.target_k,400.15)
@@ -155,6 +156,33 @@ class MtHx204Tests(unittest.TestCase):
             self.h.invoke('acquisition.start'); self.h.step(10); temps.append(self.h.temperature_k)
             self.assertEqual(self.h.invoke('moisture.measure')['evidence'],'synthetic')
         self.assertEqual(len(set(temps)),4)
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled, added
+    with the manual locator); switched off they are refused with PRECONDITION_FAILED and the set point is unchanged."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.mt_hx204 import MtHx204Runtime as _Rt, ActionRejected as _Rej, export_mt_hx204_contract_metadata as _export
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.mt_hx204 import MtHx204Runtime as _Rt, ActionRejected as _Rej, export_mt_hx204_contract_metadata as _export
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch04/t4_measure/mt_hx204/asset.contract.json').read_text())
+        _m = _export()                                                    # the runtime export (the contract copies its preconditions)
+        h = _Rt()
+        if h.powered:
+            h.invoke('power.set', enabled=False)
+        for cap in ['thermal.set_temperature']:
+            self.assertIn('power.enabled', [s for p in _m['capabilities'][cap]['preconditions'] for s in p['state_ids']], cap)
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            before = h.read('evaluator') if callable(getattr(h, 'read', None)) else None
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+            if before is not None:
+                self.assertEqual(before, h.read('evaluator'), cap)
+
 
 if __name__=='__main__': unittest.main()
 

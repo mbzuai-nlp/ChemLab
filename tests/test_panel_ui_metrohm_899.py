@@ -455,7 +455,7 @@ class KeyProcedures(unittest.TestCase):
 
 
 class Callers(unittest.TestCase):
-    """Lead rule 2026-10-19: conditioning and determinations belong to the caller that started them; another caller can neither stop, power off,
+    """rule 2026-10-19: conditioning and determinations belong to the caller that started them; another caller can neither stop, power off,
     continue nor change them, on the panel or the direct path; the refusal shows on the display; the evaluator is unrestricted."""
     def test_run_belongs_to_the_caller_that_started_it(self):
         g = Rig(water_ug=5000.0)
@@ -1118,6 +1118,52 @@ class ZCoverage(unittest.TestCase):
     def test_all_survey_procedures_done(self):
         if len(DONE_TASKS) > 2:                                                       # (skipped when a single test is run alone)
             self.assertEqual(set(SURVEY_TASKS), DONE_TASKS)
+
+
+class FixRoundJInjection(unittest.TestCase):
+    """chemlab fix (2026-10-27, J4): the trusted host's inject_sample ADDS the injected water to the cell (load_sample is a fixture
+    that replaces it): two injections before START are one sample; a sample injected after START during 'Add sample' joins the
+    determination (manual PDF p.40 step 12, p.60); after a finished determination a new injection is a new sample (the conditioning took the rest)."""
+    def inject(self, g, ug):
+        g.n += 1
+        return g.h.inject_sample(instance_id=INST, water_mass_kg=ug * UG, request_id=f'inj{g.n}')
+
+    def test_two_injections_add_up(self):
+        g = Rig(water_ug=0.0, drift_ug_min=0.0)
+        g.press('start')
+        g.step(1.0)
+        self.assertEqual(self.inject(g, 300.0)['joined'], 'sample')
+        out = self.inject(g, 200.0)
+        self.assertAlmostEqual(out['cell_water_kg'], 500.0 * UG, places=15)
+        g.determination(size='0.5')
+        self.assertAlmostEqual(g.dev('result')['ep1_ug'], 500.0, places=3)
+
+    def test_injection_after_start_joins_the_determination_and_next_is_new(self):
+        g = Rig(water_ug=0.0, drift_ug_min=0.0)
+        g.press('start')
+        g.step(1.0)
+        g.determination(size='0.1')                                            # an empty first run: the previous sample is used up
+        g.press('back')
+        g.press('start')                                                       # START: 'Add sample' for 8 s
+        g.step(2.0)
+        self.assertEqual(self.inject(g, 400.0)['joined'], 'new')               # the old determination is over: a new sample
+        g.step(6.0)
+        g.select('Sample size')
+        g.press('ok')
+        g.enter('0.5')
+        g.press('start')
+        g.step(3.0)
+        self.assertEqual(self.inject(g, 100.0)['joined'], 'determination')     # more water during the titration joins it
+        g.run_to_end()
+        self.assertAlmostEqual(g.dev('result')['ep1_ug'], 500.0, places=3)
+
+    def test_same_request_id_is_not_counted_twice(self):
+        g = Rig(water_ug=0.0, drift_ug_min=0.0)
+        a = g.h.inject_sample(instance_id=INST, water_mass_kg=1e-7, request_id='x')
+        b = g.h.inject_sample(instance_id=INST, water_mass_kg=1e-7, request_id='x')
+        self.assertEqual(a, b)
+        with self.assertRaises(ValueError):
+            g.h.inject_sample(instance_id=INST, water_mass_kg=2e-7, request_id='x')
 
 
 if __name__ == '__main__':

@@ -131,7 +131,7 @@ class TestTurbiscanLab(unittest.TestCase):
   with mock.patch.object(rt.MicrotracTurbiscanlabRuntime,'invoke',audited):
    h=setup();call(h,'sensor.calibrate',**dict(rt.CAPS['sensor.calibrate']['example_arguments'],temperature_zero_k=.1));call(h,'thermal.set_temperature',temperature_k=298.2);call(h,'scan.move',position_m=.001);call(h,'acquisition.start');call(h,'sim.step',dt_s=.2);call(h,'acquisition.stop');unload(h);call(h,'service.set',distance_m=.06)
  def test_31b_preset_heating_cannot_bypass_reference_temperature(self):
-  h=rt.MicrotracTurbiscanlabRuntime();h.invoke('plant.configure',**rt.PLANT_EXAMPLE);h.invoke('thermal.set_temperature',temperature_k=300.15);h.invoke('sample.set_position',distance_m=.105);h.invoke('lid.set',opened=True);lib=copy.deepcopy(rt.library());lib['substances'][rt.SAMPLE_EXAMPLE['reference_id']]['conditions']['temperature_k']=298.15
+  h=rt.MicrotracTurbiscanlabRuntime();h.invoke('plant.configure',**rt.PLANT_EXAMPLE);h.invoke('power.set',enabled=True);h.invoke('thermal.set_temperature',temperature_k=300.15);h.invoke('sample.set_position',distance_m=.105);h.invoke('lid.set',opened=True);lib=copy.deepcopy(rt.library());lib['substances'][rt.SAMPLE_EXAMPLE['reference_id']]['conditions']['temperature_k']=298.15   # fix: the set point needs power
   with mock.patch.object(rt,'library',return_value=lib):h.invoke('sample.load',**rt.SAMPLE_EXAMPLE)
   h.invoke('lid.set',opened=False);h.invoke('sample.set_position',distance_m=0.);h.invoke('power.set',enabled=True);h.step(10.);self.rejected(h,'acquisition.start','REFERENCE_TEMPERATURE')
  def test_31c_source_cell_path_matches_library_schema(self):
@@ -242,4 +242,41 @@ class TestTurbiscanLab(unittest.TestCase):
    cases=[v for v in OBSERVED if v[0]==k];self.assertTrue(cases,k)
    for _,a,r in cases:self.assertEqual(tool.validate_value(a,meta['capabilities'][k]['input_schema']),[],k);self.assertEqual(tool.validate_value(r,meta['capabilities'][k]['output_schema']),[],k)
   for k,v in h.read().items():self.assertEqual(tool.validate_value(v,meta['state_slots'][k]['value_schema']),[],k)
+class FixRoundE(unittest.TestCase):
+ """chemlab fix (2026-10-26): set points are refused while the instrument is switched off (NOT_READY with a message, state
+ unchanged); the same set points are taken once it is on."""
+ def test_set_points_need_power(self):
+  h=rt.MicrotracTurbiscanlabRuntime();h.invoke('plant.configure',**dict(rt.PLANT_EXAMPLE))
+  s=h.session('agent');n=[0]
+  def inv(cap,args):
+   n[0]+=1;return s.invoke(instance_id=h.instance_id,capability_id=cap,arguments=args,request_id='e3_%d'%n[0])
+  meta=rt.export_microtrac_turbiscanlab_contract_metadata()['capabilities']
+  caps=['thermal.set_temperature']
+  for cap in caps:
+   ex=meta[cap]['example_arguments'];args=copy.deepcopy(ex[0] if isinstance(ex,list) else ex)
+   before=copy.deepcopy(h.__dict__);r=inv(cap,args)
+   self.assertEqual((r['status'],r['error']['code']),('rejected','NOT_READY'),cap);self.assertIn('switched off',r['error']['message'])
+   self.assertEqual({k:v for k,v in before.items() if k not in ('_requests','_owners')},{k:v for k,v in h.__dict__.items() if k not in ('_requests','_owners')})
+  h.invoke('power.set',enabled=True)
+  for cap in caps:
+   ex=meta[cap]['example_arguments'];args=copy.deepcopy(ex[0] if isinstance(ex,list) else ex)
+   self.assertEqual(inv(cap,args)['status'],'succeeded',cap)
+class FixRound5WorldSample(unittest.TestCase):
+ """Material world (2026-10-28, asset 1.2.2): trusted host load_world_sample - a material-world suspension (true size, volume
+ fraction, densities, viscosity) drives the Stokes / Richardson-Zaki transport like a library 'stokes_inputs' record."""
+ def opened(self):
+  h=rt.MicrotracTurbiscanlabRuntime('t5');call(h,'plant.configure',**rt.PLANT_EXAMPLE);call(h,'sample.set_position',distance_m=.105);call(h,'lid.set',opened=True);return h
+ W=dict(volume_m3=20e-6,particle_diameter_m=10e-6,volume_fraction=.02,particle_density_kg_m3=2710.,liquid_density_kg_m3=998.,dynamic_viscosity_pa_s=.001,scattering_m_inv=3000.,label='jar',source='world')
+ def test_world_suspension_settles_at_hindered_stokes(self):
+  h=self.opened();out=h.load_world_sample(**self.W);self.assertTrue(out['loaded']);self.assertTrue(out['reference_id'].startswith('world:'))
+  self.assertEqual(h.sample['particle_diameter_m'],10e-6);v0=(998.-2710.)*rt.G*(10e-6)**2/(18*.001);initial=float(np.dot(h.phi,h.centers))/sum(h.phi);h.step(60.)
+  moved=float(np.dot(h.phi,h.centers))/sum(h.phi)-initial;self.assertLess(moved,0.);self.assertLess(abs(moved),abs(v0)*60*1.05)
+  r=call(h,'ledger.read');self.assertLess(abs(r['particle_error_kg']),1e-12)
+ def test_world_refusals_atomic(self):
+  h=rt.MicrotracTurbiscanlabRuntime('t6');call(h,'plant.configure',**rt.PLANT_EXAMPLE);before=copy.deepcopy(h.__dict__)
+  with self.assertRaisesRegex(rt.ActionRejected,'SAMPLE_ACCESS'):h.load_world_sample(**self.W)
+  self.assertEqual(before,h.__dict__)
+  g=self.opened();before=copy.deepcopy(g.__dict__)
+  with self.assertRaisesRegex(rt.ActionRejected,'STOKES_REGIME'):g.load_world_sample(**dict(self.W,particle_diameter_m=900e-6))
+  self.assertEqual(before,g.__dict__)
 if __name__=='__main__':unittest.main()

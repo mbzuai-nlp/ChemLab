@@ -229,7 +229,7 @@ for k,sch,o,c,w in [('tiles.setpoints',FREE,'setpoint','display_panel',None),('t
                     ('notifications.logs',{'type':'array','items':FREE},'derived','display_panel',None),('instrument.counters',FREE,'derived','display_panel',None)]:slot(k,sch,'1',o,c=c,w=w)
 slot('calibration.cylinder_m3',number('m^3',0),'m^3','scene',c='feed_pump')
 # ---------------------------------------------------------------- front panel (panel_ui.json beside the contract, generic engine _panel_ui.py)
-ASSET_VERSION='1.2.0';ASSET_DIR=ROOT/'assets/expansion_batch03/t2_vacuum/buchi_minispray'
+ASSET_VERSION='1.2.1';ASSET_DIR=ROOT/'assets/expansion_batch03/t2_vacuum/buchi_minispray'
 
 
 def _panel_engine():
@@ -314,7 +314,7 @@ class _S300Panel:
 class BuchiMinisprayRuntime(_S300Device,_S300Panel):
  def __init__(self,instance_id='minispray_01'):
   self.instance_id=instance_id;self.time_s=0.;self.revision=0;self.powered=False;self.lift=0.;self.lower=0.;self.plant=None;self.sample=None;self.method=None;self.phase='idle';self.fault='';self.elapsed_s=0.;self.operation_id=None;self._operation_count=0;self.airflow=False;self.heating=False;self.inlet=298.15;self.outlet=298.15;self.stock={'s':0.,'w':0.,'a':0.};self.bins=[];self.pools={k:dict(s=0.,w=0.,a=0.) for k in ['product','wall','filter','exhaust','wet_reject','removed']};self.input_mass=0.;self.initial_solid=0.;self.vapor=0.;self.evap_rate=0.;self.dp=0.;self.diameter_sum=0.;self.unloaded=False;self.history=[];self.history_truncated=False;self.next_sample=0.;self.templates={t['substance_id']:t for t in json.loads((ROOT/TEMPLATE_REL).read_text())['templates']};self._principals={'__public_agent__':'agent'};self._requests={};self._owners={}
-  self._device_init();self.key_clicks=0;self._fed_m3=0.;self.panel_capture_dir=None;self.panel=_panel_ui.PanelUI(PANEL_SPEC,self) if PANEL_SPEC else None
+  self._device_init();self.product_classes={};self.key_clicks=0;self._fed_m3=0.;self.panel_capture_dir=None;self.panel=_panel_ui.PanelUI(PANEL_SPEC,self) if PANEL_SPEC else None
  def register_principal(self,principal_id,visibility='agent'):
   if visibility not in ('agent','evaluator','debug'):raise ActionRejected('INVALID_ARGUMENT')
   if principal_id in self._principals:raise ActionRejected('REQUEST_CONFLICT')
@@ -404,17 +404,48 @@ class BuchiMinisprayRuntime(_S300Device,_S300Panel):
  def _caller_guard(self,k,a):
   """An agent may not stop or shut down (touch-screen shutdown) another agent's feed run, end (save, stop the aspirator) or delete another agent's run
   record: direct calls and the same commands from the touch screen (the session sets _caller); unowned runs and evaluators are not restricted.
-  1.2.0 (lead rule 10-19): the On/Off master switch (and power.set, which models it) is a hard switch - a physical action that is never refused;
+  1.2.0 (rule 10-19): the On/Off master switch (and power.set, which models it) is a hard switch - a physical action that is never refused;
   switching off acts as a power loss."""
   off=False;change=k in RUN_SETPOINTS                                               # set values of the running drying (tiles) also belong to its owner
   if self.phase=='running' and (off or change or k in ('acquisition.stop','drying.shutdown')) and self._foreign(self._owners.get(self.operation_id)):raise ActionRejected('ACCESS_DENIED')
   if self.run_open is not None and (off or change or k in ('runs.save','airflow.stop','drying.shutdown')) \
      and self._foreign(self._run_owners.get(self.runs[self.run_open]['run_id'])):raise ActionRejected('ACCESS_DENIED')
   if k=='runs.delete' and self._foreign(self._run_owners.get(a['run_id'])):raise ActionRejected('ACCESS_DENIED')
+ def world_load_feed(self,sample_id,substance_id,volume_m3,solid_mass_fraction,solid_density_kg_m3,sticky_temperature_k,damage_rate_ref_s_inv=0.,
+                     damage_reference_k=350.,damage_activation_j_mol=0.,note=''):
+  """Trusted host entry (1.2.1, chemlab material world; not a capability): the feed the pump draws from is a new batch.  sample.configure
+  takes one batch per instance and only a library substance; in the lab the feed bottle is changed between runs (manual 11594255 p.55-57: dip the
+  feed tube into the sample, start the pump; p.69 'Hose not dipped into sample vessel', 'Change of sample concentration').  The host gives the
+  aqueous feed's true solid mass fraction, solid density and the thermal data of its solid (sticky temperature, optional first-order damage
+  kinetics; zero damage = a heat-stable solid); a substance outside the 50-substance reference library is accepted (the library only carries
+  reference data, reference.lookup).  The remaining stock of the previous feed goes back to the host (taken out of input); pools, history and
+  run records stay.  volume_m3 = 0: the feed tube is out of the liquid (no stock; acquisition.start is refused).  Refused while the pump runs or droplets are in flight (BUSY), without the plant (PRECONDITION_FAILED) or with values out of
+  the sample.configure ranges (INVALID_ARGUMENT); a refusal changes nothing."""
+  if not self.plant:raise ActionRejected('PRECONDITION_FAILED')
+  if self.phase=='running' or self.bins:raise ActionRejected('BUSY')
+  a=dict(sample_id=sample_id,substance_id=substance_id,solvent='water',volume_m3=volume_m3,solid_mass_fraction=solid_mass_fraction,
+         solid_density_kg_m3=solid_density_kg_m3,damage_rate_ref_s_inv=damage_rate_ref_s_inv,damage_reference_k=damage_reference_k,
+         damage_activation_j_mol=damage_activation_j_mol,sticky_temperature_k=sticky_temperature_k,homogeneous_feed_reviewed=True)
+  empty=isinstance(volume_m3,(int,float)) and not isinstance(volume_m3,bool) and volume_m3==0     # the feed tube taken out of the liquid
+  validate(SAMPLE,dict(a,volume_m3=1e-9) if empty else a)
+  if not sample_id or not substance_id:raise ActionRejected('INVALID_ARGUMENT')
+  old=self.mass(self.stock);old_s=self.stock['s']
+  f=solid_mass_fraction;rho=1/(f/solid_density_kg_m3+(1-f)/self.plant['water_density_kg_m3']);m=rho*volume_m3
+  self.stock=dict(s=m*f,w=m*(1-f),a=m*f);self.input_mass+=m-old;self.initial_solid+=m*f-old_s
+  self.sample=dict(a,world=True,note=str(note)[:200]);self.unloaded=False;self.product_classes={}
+  if self.phase=='failed':self.phase='idle';self.fault=''
+  self.revision+=1
+  return dict(loaded=True,sample_id=sample_id,stock_kg=m,solid_kg=m*f)
+ def world_product_classes(self):
+  """Trusted host read (1.2.1): [[particle diameter m (3 significant digits), solid kg, water kg], ...] that reached the collection vessel since
+  the last world_load_feed (the runtime's droplet cohorts at the cyclone; product.read gives only the mass-weighted mean diameter)."""
+  return [[d,v[0],v[1]] for d,v in sorted(self.product_classes.items())]
  def _diameter(self,b):return (6*(b['w']/self.plant['water_density_kg_m3']+b['s']/self.sample['solid_density_kg_m3'])/(math.pi*b['n']))**(1/3) if b['n'] else 0.
  def _transfer(self,b,key,f):
   p=self.pools[key];f=min(1.,max(0.,f));d=self._diameter(b)
-  if key=='product':self.diameter_sum+=b['s']*f*d
+  if key=='product':
+   self.diameter_sum+=b['s']*f*d
+   cls=self.product_classes.setdefault(float('%.3g'%d),[0.,0.]);cls[0]+=b['s']*f;cls[1]+=b['w']*f       # 1.2.1: what reached the vessel, by size
   for k in ['s','w','a']:x=b[k]*f;p[k]+=x;b[k]-=x
   b['n']*=1-f
  def _tick(self,h):

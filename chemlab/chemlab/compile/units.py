@@ -295,8 +295,12 @@ def parse(text, kind, *, what=None):
         return float(si)
     f = k.units.get(unit)
     if f is None:
+        names = ', '.join(n for n in k.unit_names() if n)
+        if not names:                                   # a unitless kind (number): no unit list to offer 
+            raise invalid('UNIT_NOT_ALLOWED', '%r after the number is not allowed: the %s is a plain number.' % (unit, what),
+                          'give the %s as a plain number, for example %s.' % (what, example(kind)))
         raise invalid('UNIT_NOT_ALLOWED', '%r is not a %s unit.' % (unit, kind.replace('_', ' ')),
-                      'give the %s in %s, for example %s.' % (what, ', '.join(n for n in k.unit_names() if n), example(kind)))
+                      'give the %s in %s, for example %s.' % (what, names, example(kind)))
     if value < 0 and not k.allow_negative:
         raise invalid('NEGATIVE_VALUE', '%s %s must not be negative.' % (what, text), 'give a value >= 0.')
     out = float(value * f)

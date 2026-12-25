@@ -116,23 +116,34 @@ class Job:
         return {'text': line + ('\n  ' + text if text else '') + '\n', 'json': out}
 
     def wait_reply(self, core, req, max_s=None):
+        """Wait (the lab clock moves) until the job ends, at most max_s.  12-03 (waitwatch.py): the wait also ends at the first new
+        safety or spill event; the job goes on.  When the request is a wait command itself (`chemlab wait job-N`, `chemlab run
+        INST wait`) the reply says so.  A verb that blocks on its own job (start --wait) cannot go on with its later steps: it
+        ends with refused/WAIT_ENDED_EARLY, the same facts, and the steps it did (base.py adds them)."""
         ctx = self.ctx(core, req)
         mx = min(float(max_s if max_s is not None else self.max_wait_s()), getattr(core, 'max_wait_s', 86400.0))
         st, _, _ = self.poll(ctx)
         waited = 0.0
+        cut = []                    # 12-03 (waitwatch.py): the wait ended at a new safety or spill event; the job goes on
         if st in RUNNING:
             state = {'st': st}
 
             def until(view):
                 state['st'] = self.poll(ctx)[0]
                 return state['st'] not in RUNNING
-            waited = ctx.advance(mx, until=until, step='wait for %s' % self.handle, poll_s=self.poll_s())
+            waited = ctx.advance(mx, until=until, step='wait for %s' % self.handle, poll_s=self.poll_s(), cut=cut)
         st, text, js = self.poll(ctx)
         done = st not in RUNNING
         out = {('%s_%s' % (self.kind, k) if k in ('status', 'job') else k): v for k, v in js.items()}
         out.update({'job': self.handle, 'status': st, 'done': done, 'waited_s': waited, 'time_s': core.backend.now()})
-        line = '%s %s after %s of waiting (t = %.1f s)%s' % (self.handle, st, fmt_s(waited), core.backend.now(),
-                                                            '' if done else '; still running (gave up after --max %s)' % fmt_s(mx))
+        if cut and not done:
+            out.update(cut[0].json())
+            tail = '; still running, %s' % cut[0].text()
+        else:
+            tail = '' if done else '; still running (gave up after --max %s)' % fmt_s(mx)
+        line = '%s %s after %s of waiting (t = %.1f s)%s' % (self.handle, st, fmt_s(waited), core.backend.now(), tail)
+        if cut and not done and not (req.command == 'wait' or (req.command == 'run' and list(req.args or [])[1:2] == ['wait'])):
+            raise refused(cut[0].CODE, line, detail={k: out.get(k) for k in ('job', 'status', 'done', 'waited_s', 'time_s', 'ended_early', 'events')})
         return {'text': line + ('\n  ' + text if text else '') + '\n', 'json': out}
 
     def cancel_reply(self, core, req):
@@ -208,7 +219,14 @@ class OperationJob(Job):
         return self.state, text + ((' error %s' % err) if err else ''), {'operation_id': self.operation_id, 'result': r.get('result'), 'error': err}
 
     def cancel(self, ctx):
+        on = getattr(ctx.core, '_physical_on', None)                 #: the executor's instrument hook
+        hook = ctx.core._physical_instrument if on is not None and on() else None
+        phys = {'op': 'cancel', 'capability': self.cap, 'arguments': {}, 'operation_id': self.operation_id,
+                'request_id': '%s.cancel' % ctx.req.request_id}
+        hooked = hook is not None and hook(ctx.req, self.instrument, 'before', phys) is not None
         r = ctx.core.backend.cancel(ctx.caller, self.instrument, self.operation_id, '%s.cancel' % ctx.req.request_id)
+        if hooked:
+            hook(ctx.req, self.instrument, 'after', dict(phys, response=ctx.core._physical_response(r)))
         ctx.core._record(ctx.req.calls, self.instrument, 'cancel', operation_id=self.operation_id, status=(r or {}).get('status'))
         if r is None:
             raise refused('NO_CANCEL', '%s cannot cancel its operations.' % self.instrument, 'use the class stop verb if it has one.')

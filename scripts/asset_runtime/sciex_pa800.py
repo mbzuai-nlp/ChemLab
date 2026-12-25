@@ -30,7 +30,7 @@ from asset_runtime import _annotations as _ann
 
 PROTOCOL_VERSION = '1.0.0'
 ASSET_TYPE_ID = 'instrument.sciex_pa800'
-ASSET_VERSION = '1.0.0'
+ASSET_VERSION='1.0.1'
 CATALOG_ID = 'CHEM-093'
 ROOT = Path(__file__).resolve().parents[2]
 LIBRARY_REL = 'assets/reactions/sciex_pa800_mobility_library/templates.json'
@@ -649,6 +649,7 @@ class SciexPa800Runtime:
         if capability not in CAPS:
             raise ActionRejected('UNKNOWN_CAPABILITY')
         validate(CAPS[capability][0], a)
+        if capability in ('capillary.set_temperature', 'sample_storage.set_temperature') and not self.powered:raise ActionRejected('PRECONDITION_FAILED')   # fix: set points need the instrument switched on (switched off its controller takes no input)
         if capability in UNSUPPORTED:
             raise ActionRejected('UNSUPPORTED')
         running = self.phase == 'running'
@@ -1352,6 +1353,7 @@ ERRORS = ['UNKNOWN_INSTANCE', 'UNKNOWN_CAPABILITY', 'ACCESS_DENIED', 'INVALID_AR
           'UNKNOWN_SPECIES', 'UNSUPPORTED']
 
 
+F6_POWER={'capillary.set_temperature': '供电：温度由控制软件经仪器设定，主电源关时不接受（PA 800 Plus系统概览指南p.20电源开关；p.24毛细管温控）', 'sample_storage.set_temperature': '供电：温度由控制软件经仪器设定，主电源关时不接受（PA 800 Plus系统概览指南p.20电源开关；p.24温控硬件）'}   # fix (2026-10-26): set points that need the instrument switched on (manual locators)
 def export_sciex_pa800_contract_metadata():
     caps, slots = {}, {}
     for key, (schema, unit, origin, visibility, components, write, meaning) in SLOTS.items():
@@ -1368,6 +1370,7 @@ def export_sciex_pa800_contract_metadata():
         if key in PRECONDITIONS:
             d, st, chk = PRECONDITIONS[key]
             pre = [dict(description_zh=d, state_ids=st, enforced_by='runtime', check=chk)]
+        if key in F6_POWER:pre=pre+[dict(description_zh=F6_POWER[key],state_ids=['power.enabled'],enforced_by='runtime',check='powered')]   # fix
         caps[key] = dict(
             function_zh=meaning, kind=kind, visibility=vis, component_ids=list(components), availability='unsupported' if unsupported else 'implemented',
             input_schema=copy.deepcopy(inp), output_schema=copy.deepcopy(out),

@@ -13,7 +13,7 @@ from pathlib import Path
 from asset_runtime.mt_hx204 import ActionRejected,number,obj,BOOL,TEXT
 from asset_runtime.antonpaar_abbematadvanced import validate
 # 1.2.0 (2026-10-21): the panel screen is 480 x 272 px (the manual's screen captures), pages laid out after them; was 320 x 240
-ROOT=Path(__file__).resolve().parents[2];ASSET_TYPE_ID='instrument.gilson_cpc250';CATALOG_ID='CHEM-029';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.2.0';TEMPLATE_REL='assets/reactions/gilson_cpc250_partition_library/templates.json';CV=250e-6;N=24;WMAX=3000*math.pi/30;WREF=1600*math.pi/30;BPR=20*6894.757293168
+ROOT=Path(__file__).resolve().parents[2];ASSET_TYPE_ID='instrument.gilson_cpc250';CATALOG_ID='CHEM-029';PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.2.2';TEMPLATE_REL='assets/reactions/gilson_cpc250_partition_library/templates.json';CV=250e-6;N=24;WMAX=3000*math.pi/30;WREF=1600*math.pi/30;BPR=20*6894.757293168
 ASSET_DIR=ROOT/'assets/expansion_batch03/t2_vacuum/gilson_cpc250';RPM=math.pi/30;G0=9.80665;KRCF=195*G0/WREF**2;BOOT_S=30.
 PHASE={'type':'string','enum':['idle','running','succeeded','cancelled','failed']}
 def arr(x):return {'type':'array','items':x}
@@ -64,6 +64,11 @@ for k in ['initial','loop','column','collected','waste']:slot('truth.'+k+'_solut
 for k in ['initial','reservoir','loop','column','collected','waste']:slot('truth.'+k+'_liquid_m3',number('m^3',0),'m^3','process_truth','evaluator','rotor')
 slot('control.source',SOURCE,'1',c='cpc_remote_screen');slot('rotor.setpoint_rad_s',nullable(number('rad/s',0,WMAX)),'rad/s','setpoint',c='cpc_remote_screen',w=('rotor.set_speed','speed_rad_s'));slot('rotor.setpoint_mode',nullable({'type':'string','enum':['speed','acceleration']}),'1','setpoint',c='cpc_remote_screen')
 slot('rotor.local_run',BOOL,'1','setpoint',c='cpc_run_control');slot('rotor.state',{'type':'string','enum':['stopped','ramping','at_setpoint','stopping']},'1',c='run_ring');slot('driver.error_code',nullable(ERRCODE),'1',c='stop_ring')
+# 1.2.1 (fix, 2026-10-27): the speed presets of the Loading Speed / Elution Speed keys, readable as text (user guide LT309176-02 PDF p.27:
+# 'Loading Speed ... 500 rpm (or 19 g) for CPC 250', 'Elution Speed ... 1600 rpm (or 195 g) for CPC 250'; p.17 table)
+SPEED_PRESETS={'loading':dict(speed_rad_s=500*RPM,acceleration_m_s2=19*G0),'elution':dict(speed_rad_s=1600*RPM,acceleration_m_s2=195*G0)}
+_PRESET=obj({'speed_rad_s':number('rad/s',0,WMAX),'acceleration_m_s2':number('m/s^2',0)})
+slot('rotor.speed_presets',obj({'loading':_PRESET,'elution':_PRESET}),'1',c='cpc_function_0')
 slot('counters.power_on_s',number('s',0),'s',c='cpc_remote_screen');slot('counters.rotor_s',number('s',0),'s',c='cpc_remote_screen');slot('display.language',LANG,'1','setpoint',c='cpc_remote_screen',w=('display.set_language','language'))
 def _panel_spec():
  return _panel_ui.load_spec(ASSET_DIR/'panel_ui.json',capabilities=set(CAPS))
@@ -91,7 +96,7 @@ class GilsonCpc250Runtime:
   for k,x in dict(initial=initial,loop=sum(self.loop),column=sum(map(sum,self.mobile))+sum(map(sum,self.stationary)),collected=collected,waste=sum(self.waste)).items():v['truth.'+k+'_solute_kg']=x
   for k,x in dict(initial=(self.plant['reservoir_m3'] if self.plant else 0.)+(CV if self.sample else 0.)+(self.sample['volume_m3'] if self.sample else 0.),reservoir=self.reservoir,loop=self.loop_volume,column=CV if self.sample else 0.,collected=self.col_volume,waste=self.waste_volume).items():v['truth.'+k+'_liquid_m3']=x
   target=self._target();state='stopped' if target<=0 and self.speed<=0 else 'stopping' if target<=0 else 'at_setpoint' if abs(self.speed-target)<1e-9 else 'ramping'
-  v.update({'control.source':self.source,'rotor.setpoint_rad_s':self.setpoint,'rotor.setpoint_mode':self.setpoint_mode,'rotor.local_run':self.local_run,'rotor.state':state,'driver.error_code':self.driver_error,'counters.power_on_s':self.power_on_s,'counters.rotor_s':self.rotor_s,'display.language':self.language})
+  v.update({'control.source':self.source,'rotor.setpoint_rad_s':self.setpoint,'rotor.setpoint_mode':self.setpoint_mode,'rotor.local_run':self.local_run,'rotor.state':state,'driver.error_code':self.driver_error,'rotor.speed_presets':copy.deepcopy(SPEED_PRESETS),'counters.power_on_s':self.power_on_s,'counters.rotor_s':self.rotor_s,'display.language':self.language})
   return v
  def _target(self):
   """Rotor speed target: the GGC method speed during a run, else the local setpoint after RUN (no target with a driver error or power off)."""
@@ -170,6 +175,17 @@ class GilsonCpc250Runtime:
   if CAPS[capability][4]!='query':self.revision+=1
   return out
  def _fail(self,msg):self.phase='failed';self.stage='coasting';self.fault=msg
+ def host_reset_run(self):
+  """1.2.2 (2026-10-28): trusted host - after a run (any end state, never while it runs) the lab takes the fraction tubes
+  away, empties the waste and re-equilibrates the column (stationary phase pumped out and refilled, as before each run - the host's
+  plant assumption 'pre_equilibrated_confirmed'): returns the run's inventory (fractions, waste, solute left in the column and the loop)
+  and clears the sample, the fractions and the cycle (idle / standby) so a new method and sample can follow; the reservoir is not refilled."""
+  if self.phase=='running':raise ActionRejected('BUSY')
+  out=dict(substance_ids=[x['substance_id'] for x in self.sample['solutes']] if self.sample else [],fractions=copy.deepcopy(self.fractions),waste_solute_masses_kg=list(self.waste),
+           column_solute_masses_kg=[sum(m)+sum(s) for m,s in zip(self.mobile,self.stationary)],loop_solute_masses_kg=list(self.loop),collected_m3=self.col_volume,waste_m3=self.waste_volume)
+  self.sample=None;self.fractions=[];self.waste=[];self.mobile=[];self.stationary=[];self.loop=[];self.k=[];self.loop_volume=0.;self.col_volume=0.;self.waste_volume=0.;self.tube=0;self.signal=0.
+  self.phase='idle';self.stage='standby';self.fault='';self.elapsed_s=0.;self.revision+=1
+  return out
  def _flow(self,dt):
   q=self.method['flow_m3_s'];v=q*dt;loop_out=min(v,self.loop_volume);stock_out=v-loop_out
   if stock_out>self.reservoir+1e-15:self._fail('RESERVOIR_EMPTY');return

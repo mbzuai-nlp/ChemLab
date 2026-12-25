@@ -82,6 +82,31 @@ class Tests(unittest.TestCase):
   r=prepared();self.assertEqual(len(r.templates),50)
  def test_zero_oh(self):
   r=prepared(plant=dict(oh_concentration_mol_m3=0));r.invoke('acquisition.start');r.step(120);self.assertEqual(r.parent[5],1e-7)
+class FixRoundH(unittest.TestCase):
+ def test_start_without_method_runs_the_displayed_set_points(self):
+  # round H (2026-10-27): a direct start with no method runs the displayed temperature / time (as the panel Start); refusals name the cause
+  r=Metrohm909uvRuntime();ag=r.session() if hasattr(r,'session') else None
+  r.invoke('plant.configure',**copy.deepcopy(PLANT_EXAMPLE));r.invoke('sample.configure',**example_sample());r.invoke('power.set',enabled=True)
+  with self.assertRaises(ActionRejected) as e:r.invoke('acquisition.start')
+  self.assertIn('shield is open',e.exception.detail);self.assertIsNone(r.method)          # refused: no method left behind
+  r.invoke('shield.set_open',open=False);r.step(1.1);r.invoke('acquisition.start')
+  self.assertEqual(r.phase,'running');self.assertEqual(r.method,dict(temperature_K=r.target,duration_s=r.duration))
+  self.assertGreaterEqual(tuple(int(x) for x in ASSET_VERSION.split('.')),(1,2,4))
+
+ def test_start_refusal_while_the_shield_is_closing(self):
+  # round H (2026-10-27): right after the close command the shield is still turning; the refusal says so (and how long), then the start runs
+  r=Metrohm909uvRuntime()
+  r.invoke('plant.configure',**copy.deepcopy(PLANT_EXAMPLE));r.invoke('sample.configure',**example_sample());r.invoke('power.set',enabled=True)
+  r.invoke('shield.set_open',open=False)
+  with self.assertRaises(ActionRejected) as e:r.invoke('acquisition.start')
+  self.assertIn('still closing',e.exception.detail);self.assertNotIn('close it',e.exception.detail);self.assertEqual(r.phase,'idle')
+  r.step(0.5)
+  with self.assertRaises(ActionRejected) as e:r.invoke('acquisition.start')
+  self.assertIn('still closing',e.exception.detail)
+  r.step(0.6);r.invoke('acquisition.start');self.assertEqual(r.phase,'running')
+  self.assertGreaterEqual(tuple(int(x) for x in ASSET_VERSION.split('.')),(1,2,5))
+
+
 class FixRoundB(unittest.TestCase):
  """chemlab finding (2026-10-22): the whole-degree / whole-minute grids the runtime enforces are in the schemas now."""
  def test_grids_in_schemas_match_the_runtime(self):
@@ -94,4 +119,48 @@ class FixRoundB(unittest.TestCase):
   for bad in (dict(METHOD_EXAMPLE,duration_s=90.),dict(METHOD_EXAMPLE,temperature_K=363.65)):
    with self.assertRaises(ActionRejected):r.invoke('method.configure',**bad)
   r.invoke('method.configure',**dict(METHOD_EXAMPLE,duration_s=120.,temperature_K=364.15))
+
+class FixRoundFPower(unittest.TestCase):
+    """chemlab fix (2026-10-26): the set points need the instrument switched on (contract precondition power.enabled);
+    switched off they are refused with PRECONDITION_FAILED and nothing changes."""
+    def test_set_points_refused_while_switched_off(self):
+        import json as _json
+        from pathlib import Path as _Path
+        try:
+            from asset_runtime.metrohm_909uv import Metrohm909uvRuntime as _Rt, ActionRejected as _Rej
+        except ImportError:                                               # (tests run with the project root on the path)
+            from scripts.asset_runtime.metrohm_909uv import Metrohm909uvRuntime as _Rt, ActionRejected as _Rej
+        _c = _json.loads((_Path(__file__).resolve().parents[1] / 'assets/expansion_batch03/t1_thermal/metrohm_909uv/asset.contract.json').read_text())
+        h = _Rt()
+        for cap in ['thermal.set_temperature']:
+            ex = _c['capabilities'][cap]['example_arguments']
+            ex = ex[0] if isinstance(ex, list) else ex
+            with self.assertRaises(_Rej) as e:
+                h.invoke(cap, **ex)
+            self.assertEqual(str(e.exception), 'PRECONDITION_FAILED', cap)
+
+
+
+class Round5HostLoad(unittest.TestCase):
+    """material world (2026-10-28): host_load_world_tubes - the material world's 12 vessel volumes replace the loaded sample;
+    a start needs all 12 filled (manual p.27); refused while running or cooling; the exposure integral continues per position."""
+    def test_world_tubes_load_start_and_exposure(self):
+        r = Metrohm909uvRuntime()
+        r.invoke('plant.configure', **copy.deepcopy(PLANT_EXAMPLE)); r.invoke('sample.configure', **example_sample())
+        r.invoke('power.set', enabled=True)
+        out = r.host_load_world_tubes([10e-6] * 11 + [0.0])
+        self.assertEqual(out['loaded'], list(range(1, 12))); self.assertEqual(r.parent, [0.0] * 12)
+        r.invoke('method.configure', temperature_K=363.15, duration_s=120.); r.invoke('shield.set_open', open=False); r.step(1.1)
+        with self.assertRaises(ActionRejected) as e: r.invoke('acquisition.start')
+        self.assertIn('empty', e.exception.detail)
+        r.host_load_world_tubes([10e-6] * 12)
+        r.invoke('acquisition.start'); self.assertEqual(r.phase, 'running')
+        with self.assertRaises(ActionRejected) as e: r.host_load_world_tubes([10e-6] * 12)
+        self.assertEqual(str(e.exception), 'BUSY')
+        r.step(30.0); self.assertTrue(all(x > 0 for x in r.exposure))
+        for bad in ([10e-6] * 11, [13e-6] + [10e-6] * 11, [-1e-6] + [10e-6] * 11):
+            with self.assertRaises(ActionRejected): Metrohm909uvRuntime().host_load_world_tubes(bad)
+        self.assertEqual(ASSET_VERSION, '1.2.7')
+
+
 if __name__=='__main__':unittest.main()

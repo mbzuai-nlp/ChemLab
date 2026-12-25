@@ -236,4 +236,32 @@ class FixRoundB(unittest.TestCase):
    step(h,(T-298.15)/.5+600.)
    self.assertLess(abs(h.furnace-T),1e-6,(T,h.furnace))
    self.assertLess(abs(h.read()['furnace.indicated_k']-T),1e-3)
+class Round4WbD(unittest.TestCase):
+ """material world (2026-10-27): the trusted host sets the loaded sample's own melt (set_sample_melt) instead of patching host.reference."""
+ def test_host_sets_the_loaded_samples_melt(self):
+  h=setup(warm=False,method=quick())
+  lib_tm=h.reference['values']['melting_temperature_k'];lib_h=h.reference['values']['fusion_enthalpy_j_kg']
+  r=h.set_sample_melt(melting_temperature_k=lib_tm-10.,fusion_enthalpy_j_kg=lib_h*.5,transition_width_k=1.,evidence='test: impure sample')
+  self.assertEqual(r['transition_width_k'],1.)
+  self.assertAlmostEqual(h._tm(),lib_tm-10.);self.assertAlmostEqual(h._latent(),h.sample['mass_kg']*lib_h*.5)
+  self.assertEqual(rt.library()['substances'][h.sample['reference_id']]['values']['melting_temperature_k'],lib_tm)   # library untouched
+  call(h,'thermal.set_temperature',temperature_k=lib_tm-5.,rate_k_s=1.)
+  step(h,(lib_tm-5.-298.15)+400.)
+  self.assertAlmostEqual(h.read()['truth.liquid_fraction'],1.,places=6)    # melted at the host melt, below the library's
+  with self.assertRaises(rt.ActionRejected) as e:h.set_sample_melt(melting_temperature_k=lib_tm,fusion_enthalpy_j_kg=lib_h,evidence='x')
+  self.assertEqual(str(e.exception),'SAMPLE_NOT_SOLID')
+ def test_refusals(self):
+  h=rt.TaDsc2500Runtime('dsc_x');call(h,'plant.configure',**rt.PLANT_EXAMPLE)
+  with self.assertRaises(rt.ActionRejected) as e:h.set_sample_melt(melting_temperature_k=400.,fusion_enthalpy_j_kg=1e5,evidence='x')
+  self.assertEqual(str(e.exception),'NOT_LOADED')
+  h=setup(method=dict(rt.METHOD_EXAMPLE));call(h,'acquisition.start')
+  with self.assertRaises(rt.ActionRejected) as e:h.set_sample_melt(melting_temperature_k=400.,fusion_enthalpy_j_kg=1e5,evidence='x')
+  self.assertEqual(str(e.exception),'BUSY')
+  r=run_after_start(h);self.assertEqual(r['phase'],'succeeded')
+  self.assertNotIn('host_melt',r['template_source'])
+def run_after_start(h):
+ for _ in range(30000):
+  step(h,.1)
+  if h.phase!='running':break
+ return call(h,'acquisition.result')
 if __name__=='__main__':unittest.main()

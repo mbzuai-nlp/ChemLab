@@ -876,6 +876,20 @@ class BinderVD56RuntimeTests(_vd56_test_unittest.TestCase):
         self.assertEqual(obs["quality"], "estimated")
         self.assertEqual(obs["unit"], "Pa")
 
+    def test_fix_round_e_refusals_name_the_cause(self):
+        """chemlab fix (2026-10-26): door and valve refusals say why and how to vent (manual p.52-53, p.64)."""
+        self.evacuate()
+        r = self.invoke("scene.set_door", angle_rad=.5)
+        self.assertEqual(r["error"]["code"], "PRECONDITION_FAILED");self.assertIn("Vent first", r["error"]["message"])
+        r = self.invoke("vent.set_valve", opened=True)
+        self.assertEqual(r["error"]["code"], "PRECONDITION_FAILED");self.assertIn("Close the vacuum valve", r["error"]["message"])
+        self.ok("vacuum.set_valve", opened=False);self.ok("pressure.set_control", enabled=True)
+        r = self.invoke("vent.set_valve", opened=True)
+        self.assertEqual(r["error"]["code"], "PRECONDITION_FAILED");self.assertIn("Pressure control is on", r["error"]["message"])
+        self.ok("pressure.set_control", enabled=False);self.host.step(300);self.ok("scene.set_door", angle_rad=.5)
+        r = self.invoke("vacuum.set_valve", opened=True)
+        self.assertIn("door closed", r["error"]["message"])
+
     def test_vd56_door_requires_backfill_and_scene_sync(self):
         self.evacuate()
         self.ok("vacuum.set_valve", opened=False)
@@ -1057,7 +1071,7 @@ class JulaboCorioCD200FRuntimeTests(unittest.TestCase):
         self.host.register_principal('julabo_learner', visibility='agent', instance_ids=['julabo_a'])
         self.host.register_principal('julabo_evaluator', visibility='evaluator')
         self.agent, self.judge = self.host.session('julabo_learner'), self.host.session('julabo_evaluator')
-        # Sweep 2026-10-19 (lead rule 5; manual p.63, p.83-84): the agent's direct device commands stand for the USB interface and need remote
+        # Sweep 2026-10-19 (rule 5; manual p.63, p.83-84): the agent's direct device commands stand for the USB interface and need remote
         # mode rOn; the operator switches it on once before the checks (the setting survives switching off).  Setup only: the unit is off again.
         for iid in ('julabo_a', 'julabo_b'):
             for n, (cap, args) in enumerate((('power.set', {'enabled': True}), ('interface.set_remote', {'enabled': True}), ('power.set', {'enabled': False}))):
@@ -2352,7 +2366,7 @@ class RadleysMya4RuntimeTests(unittest.TestCase):
         for z in _MYA4_ZONES:
             cl=_MYA4_A['liquid_density_kg_m3']*_MYA4_A['liquid_specific_heat_J_kg_K']*s[z+'.vessel.fill_volume_m3']
             stored=_MYA4_A['effective_block_capacity_J_K']*(s[z+'.thermal.temperature_k']-298.15)+cl*(s[z+'.thermal.liquid_temperature_k']-298.15)
-            ledger=s[z+'.thermal.control_energy_j']-s[z+'.thermal.environment_energy_j']+s[z+'.thermal.adjacent_energy_j']
+            ledger=s[z+'.thermal.control_energy_j']-s[z+'.thermal.environment_energy_j']+s[z+'.thermal.adjacent_energy_j']-s[z+'.thermal.boiling_energy_j']+s[z+'.thermal.vessel_energy_j']
             self.assertAlmostEqual(stored,ledger,delta=2e-6)
             sum_cross+=s[z+'.thermal.adjacent_energy_j']
         self.assertAlmostEqual(sum_cross,0,delta=1e-8)
@@ -2532,3 +2546,87 @@ class RadleysMya4RuntimeTests(unittest.TestCase):
         for name in ('factory_zone_heater_power_W','factory_zone_cooling_power_W','factory_block_capacity_J_K','factory_block_ambient_conductance_W_K','factory_heatup_time_s','factory_cooldown_time_s'):self.assertIsNone(spec['parameters'][name]['value'])
         self.assertFalse(_mya4_metadata()['is_measured_calibration']);self.assertEqual(spec['parameters']['whole_instrument_maximum_consumption_W']['value'],2000)
 # END CHEM-021 Radleys Mya 4 tests.
+
+
+class Mya4BoilingFixRoundE(unittest.TestCase):
+    """chemlab fix (2026-10-26): the host gives the zone liquid its boiling point; the liquid plateaus there (heat above it booked
+    as boiling energy, energy ledger closed), the display follows, a liquid-probe (Tr) control cannot pass it, and None removes the cap."""
+    def setUp(self):
+        self.host=_Mya4Runtime();self.host.create_instance('mya_a')
+        self.host.register_principal('mya_judge',visibility='evaluator');self.judge=self.host.session('mya_judge');self.n=0
+        self.host.configure_cooling_source(available=True,temperature_K=288.15,flow_m3_s=0.003/60)
+        self.ok('power.set',enabled=True)
+    def ok(self,cap,**args):
+        self.n+=1;r=self.judge.invoke(instance_id='mya_a',capability_id=cap,arguments=args,request_id='e2_%d'%self.n);self.assertEqual(r['status'],'succeeded',r);return r
+    def s(self):return self.host.debug_snapshot()['instances']['mya_a']['state']
+    def ledger(self,z='zone_1'):
+        s=self.s();cl=_MYA4_A['liquid_density_kg_m3']*_MYA4_A['liquid_specific_heat_J_kg_K']*s[z+'.vessel.fill_volume_m3']
+        stored=_MYA4_A['effective_block_capacity_J_K']*(s[z+'.thermal.temperature_k']-298.15)+cl*(s[z+'.thermal.liquid_temperature_k']-298.15)
+        return stored+s[z+'.thermal.boiling_energy_j']-(s[z+'.thermal.control_energy_j']-s[z+'.thermal.environment_energy_j']+s[z+'.thermal.adjacent_energy_j']+s[z+'.thermal.vessel_energy_j'])
+    def test_liquid_plateaus_at_the_boiling_point_block_mode(self):
+        self.host.host_set_liquid_boiling_point('mya_a',zone_index=0,boiling_point_K=373.55)
+        self.ok('thermal.set_temperature',zone_index=0,temperature_K=383.15);self.ok('thermal.set_enabled',zone_index=0,enabled=True)
+        self.host.step(1800);s=self.s()
+        self.assertEqual(s['zone_1.thermal.liquid_temperature_k'],373.55);self.assertAlmostEqual(s['zone_1.thermal.indicated_liquid_temperature_k']-273.15,100.4,places=9)
+        self.assertGreater(s['zone_1.thermal.temperature_k'],381.0);self.assertGreater(s['zone_1.thermal.boiling_energy_j'],1e4)
+        self.assertAlmostEqual(self.ledger(),0.0,delta=1e-6)
+        before=s['zone_1.thermal.boiling_energy_j'];self.host.step(600)
+        self.assertAlmostEqual((self.s()['zone_1.thermal.boiling_energy_j']-before)/600,_MYA4_A['block_liquid_conductance_W_K']*(self.s()['zone_1.thermal.temperature_k']-373.55),delta=0.5)
+        self.assertEqual(self.s()['zone_2.thermal.boiling_energy_j'],0.0)             # other zones untouched
+    def test_liquid_probe_control_cannot_pass_the_boiling_point_and_none_removes_the_cap(self):
+        self.host.host_set_liquid_boiling_point('mya_a',zone_index=0,boiling_point_K=351.4)
+        self.ok('thermal.set_probe_mode',zone_index=0,mode='liquid');self.ok('thermal.set_temperature',zone_index=0,temperature_K=363.15)
+        self.ok('thermal.set_enabled',zone_index=0,enabled=True);self.host.step(3600)
+        self.assertEqual(self.s()['zone_1.thermal.liquid_temperature_k'],351.4);self.assertAlmostEqual(self.ledger(),0.0,delta=1e-6)
+        self.host.host_set_liquid_boiling_point('mya_a',zone_index=0,boiling_point_K=None);self.host.step(1800)
+        self.assertGreater(self.s()['zone_1.thermal.liquid_temperature_k'],360.0);self.assertAlmostEqual(self.ledger(),0.0,delta=1e-6)
+    def test_a_lower_boiling_point_flashes_the_liquid_down_and_bad_input_is_refused(self):
+        self.ok('thermal.set_temperature',zone_index=1,temperature_K=343.15);self.ok('thermal.set_enabled',zone_index=1,enabled=True);self.host.step(1800)
+        self.assertGreater(self.s()['zone_2.thermal.liquid_temperature_k'],335.0)
+        t0=self.host.time_s;self.host.host_set_liquid_boiling_point('mya_a',zone_index=1,boiling_point_K=329.2)
+        self.assertEqual(self.host.time_s,t0);self.assertEqual(self.s()['zone_2.thermal.liquid_temperature_k'],329.2)
+        self.assertAlmostEqual(self.ledger('zone_2'),0.0,delta=1e-6)
+        before=self.host.debug_snapshot()
+        for bad in (dict(zone_index=4,boiling_point_K=350.0),dict(zone_index=True,boiling_point_K=350.0),dict(zone_index=0,boiling_point_K=150.0),
+                    dict(zone_index=0,boiling_point_K=float('nan'))):
+            with self.assertRaises(ValueError):self.host.host_set_liquid_boiling_point('mya_a',**bad)
+        with self.assertRaises(ValueError):self.host.host_set_liquid_boiling_point('nope',zone_index=0,boiling_point_K=350.0)
+        self.assertEqual(before,self.host.debug_snapshot())
+    def test_default_without_a_boiling_point_is_unchanged(self):
+        self.ok('thermal.set_temperature',zone_index=0,temperature_K=383.15);self.ok('thermal.set_enabled',zone_index=0,enabled=True);self.host.step(3600)
+        s=self.s();self.assertIsNone(s['zone_1.thermal.boiling_point_k']);self.assertEqual(s['zone_1.thermal.boiling_energy_j'],0.0)
+        self.assertGreater(s['zone_1.thermal.liquid_temperature_k'],382.0)
+
+
+class Mya4VesselChangeFixRoundF(Mya4BoilingFixRoundE):
+    """chemlab fix (2026-10-26): a vessel may be changed with the zone stopped at any block / liquid temperature (the manual has only
+    a burn warning, p.8); the new liquid comes in at its own temperature (liquid_temperature_K, default ambient), the block keeps its own; the
+    energy ledger stays closed with zone_N.thermal.vessel_energy_j."""
+    def test_heat_cool_remove_place_a_new_vessel_and_heat_again(self):
+        self.ok('vessel.configure',zone_index=2,capacity_m3=5e-5,fill_volume_m3=3e-5)
+        self.ok('thermal.set_temperature',zone_index=2,temperature_K=353.15);self.ok('thermal.set_enabled',zone_index=2,enabled=True)
+        self.host.step(1800);self.assertGreater(self.s()['zone_3.thermal.liquid_temperature_k'],350.0)
+        self.assertAlmostEqual(self.ledger('zone_3'),0.0,delta=1e-6)
+        r=self.judge.invoke(instance_id='mya_a',capability_id='vessel.configure',arguments=dict(zone_index=2,capacity_m3=5e-5,fill_volume_m3=2e-5),request_id='f12_busy')
+        self.assertEqual(r['error']['code'],'PRECONDITION_FAILED');self.assertIn('switch its temperature control',r['error']['message'])
+        self.ok('thermal.set_enabled',zone_index=2,enabled=False);self.host.step(900)          # cooled a while, still warm (never back to ambient)
+        block=self.s()['zone_3.thermal.temperature_k'];self.assertGreater(block,300.0)
+        self.ok('vessel.configure',zone_index=2,capacity_m3=1e-4,fill_volume_m3=6e-5,liquid_temperature_K=293.15)   # a new flask from the bench
+        s=self.s();self.assertEqual((s['zone_3.thermal.liquid_temperature_k'],s['zone_3.thermal.temperature_k']),(293.15,block))
+        self.assertAlmostEqual(s['zone_3.thermal.indicated_liquid_temperature_k']-273.15,20.0,places=9)
+        self.assertAlmostEqual(self.ledger('zone_3'),0.0,delta=1e-6)
+        self.ok('thermal.set_enabled',zone_index=2,enabled=True);self.host.step(1800)          # heat again
+        self.assertGreater(self.s()['zone_3.thermal.liquid_temperature_k'],350.0);self.assertAlmostEqual(self.ledger('zone_3'),0.0,delta=1e-6)
+        self.ok('thermal.set_enabled',zone_index=2,enabled=False)
+        self.ok('vessel.configure',zone_index=2,capacity_m3=1e-4,fill_volume_m3=6e-5)          # no temperature given: ambient
+        self.assertEqual(self.s()['zone_3.thermal.liquid_temperature_k'],298.15);self.assertAlmostEqual(self.ledger('zone_3'),0.0,delta=1e-6)
+        for k,bad in enumerate((dict(liquid_temperature_K=200.0),dict(liquid_temperature_K=True),dict(colour='red'))):
+            r=self.judge.invoke(instance_id='mya_a',capability_id='vessel.configure',arguments=dict(dict(zone_index=2,capacity_m3=1e-4,fill_volume_m3=6e-5),**bad),request_id='f12_bad_%d'%k)
+            self.assertEqual(r['error']['code'],'INVALID_ARGUMENT',bad)
+    def test_a_hot_new_liquid_above_the_boiling_point_boils_off_its_excess(self):
+        self.host.host_set_liquid_boiling_point('mya_a',zone_index=0,boiling_point_K=351.4)
+        self.ok('vessel.configure',zone_index=0,capacity_m3=1e-4,fill_volume_m3=5e-5,liquid_temperature_K=360.0)
+        self.host.step(1.0);s=self.s()                                                  # the first sub-step flashes it to the boiling point,
+        self.assertLessEqual(s['zone_1.thermal.liquid_temperature_k'],351.4)              # then the colder block cools it
+        cl=_MYA4_A['liquid_density_kg_m3']*_MYA4_A['liquid_specific_heat_J_kg_K']*5e-5
+        self.assertTrue(0.0<s['zone_1.thermal.boiling_energy_j']<=cl*(360.0-351.4)+1e-9);self.assertAlmostEqual(self.ledger(),0.0,delta=1e-6)

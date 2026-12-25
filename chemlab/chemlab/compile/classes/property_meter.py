@@ -66,6 +66,28 @@ class PropertyMeterAdapter(StepAdapter):
         ph = self.role(values, 'phase')
         return ph in (self.param('busy_values') or ['running'])
 
+    def world_says(self, ctx, name, *args):
+        """envfix 12-03f: what the lab world's bridge of this instrument states for `status` (``status_extra()``: lines) or for a result
+        channel (``result_detail(channel)``: what was measured there); None without a material world, a bridge or that entry -
+        then the reply is the class text alone, as in every lab without a robot."""
+        world = getattr(ctx.core.backend, 'world', None)
+        b = (getattr(world, 'bridges', None) or {}).get(self.instrument_id) if world is not None else None
+        fn = getattr(b, name, None)
+        if not callable(fn):
+            return None
+        try:
+            return fn(*args)
+        except Exception:                                   # noqa: BLE001 - an added line must never fail the reply
+            return None
+
+    def _h_status(self, ctx, p):
+        r = StepAdapter._h_status(self, ctx, p)
+        extra = self.world_says(ctx, 'status_extra')
+        if extra:
+            r['text'] += ''.join('  %s\n' % x for x in extra)
+            r['json']['world'] = list(extra)
+        return r
+
     def summary(self, values):
         p = self.slot('power')
         on = self.sval(values, p) if p else True
@@ -143,7 +165,7 @@ class PropertyMeterAdapter(StepAdapter):
     # ------------------------------------------------------------------ verbs
     def build_verbs(self):
         temp = Arg('TEMP', 'measuring temperature, e.g. 20C (a bare number is °C)', kind='temperature')
-        return {
+        table = {
             'set-temp': Verb('set-temp', 'set the measuring-cell (or drying / furnace) temperature', self.h_set_temp, positionals=[temp],
                              options={'wait': Opt('then wait until the cell is within the tolerance (moves lab time)', kind='flag'),
                                       'max': Opt('with --wait: the longest wait (default 30 min)', kind='duration', metavar='TIME')},
@@ -199,6 +221,15 @@ class PropertyMeterAdapter(StepAdapter):
                           errors=['OUT_OF_RANGE (usage)', 'LID_CLOSED, BUSY (refused)'], example='chemlab run INST clean --volume 5mL --wait',
                           reference=REF, long_action=True),
         }
+        if (self.map.get('verbs') or {}).get('open'):      # a member whose open / close parts need the class's own
+            from .. import shared                           # mapping (AQUALAB: the lever is OPEN at 0 rad, READ at 1.57 rad)
+            table.update(shared.open_close_verbs(self))
+        # a member whose standard / sample is not "in the cell, filled by the lab operator" states its own
+        # conditions in `chemlab help INST VERB`: "help_preconditions": {verb: [lines]} in its mapping replaces the class lines
+        for name, lines in ((self.map.get('help_preconditions') or {}).items()):
+            if name in table and isinstance(lines, list):
+                table[name].preconditions = [str(x) for x in lines]
+        return table
 
     def need_power(self, ctx):
         s = self.slot('power')
@@ -445,13 +476,16 @@ class PropertyMeterAdapter(StepAdapter):
                 args[m['channel_arg']] = ch
             r = ctx.call(cap, args, 'read the result (%s)' % cap, query=True)
             res = r.get('result') if isinstance(r.get('result'), dict) else {}
+            if ch is not None and m.get('channel_base', 0) and 'channel' in res:
+                # the JSON channel field says the same number as the printed label (MP70: capillary 1-4; the native call used 0-3)
+                res = dict(res, channel=ch + m.get('channel_base', 0), native_channel=res['channel'])
             raw['all' if ch is None else 'channel %s' % (ch + m.get('channel_base', 0))] = res
             rows.append((ch, res))
         if ctx.dry_run:
             return {'text': '', 'json': {}}
         key, label = m['value'], m.get('label', m['value'])
         unit = units.declared(out_props.get(key) or {}) or m.get('unit')
-        lines, values = [], {}
+        lines, values, holds = [], {}, {}
         for ch, res in rows:
             if m.get('value_keys'):
                 key = m['value_keys'].get(res.get(m.get('value_key_field', 'slot')), key)
@@ -460,7 +494,10 @@ class PropertyMeterAdapter(StepAdapter):
             head = '%s%s' % (label, '' if ch is None else ' (channel %d)' % (ch + m.get('channel_base', 0)))
             extra = ['%s=%s' % (k, fmt_value(res.get(k), units.declared(out_props.get(k) or {}))) for k in m.get('extra') or [] if k in res]
             shown = ('%.2f %%' % (v * 100.0)) if (m.get('percent') and finite(v)) else fmt_value(v, unit, m.get('decimals'))
-            lines.append('  %s = %s%s' % (head, shown, ('   ' + ', '.join(extra)) if extra else ''))
+            said = self.world_says(ctx, 'result_detail', ch) if ch is not None else None    # envfix 12-03f: what stands in that channel
+            lines.append('  %s = %s%s%s' % (head, shown, ('   ' + ', '.join(extra)) if extra else '', ('   [%s]' % said) if said else ''))
+            if said:
+                holds['channel_%d' % (ch + m.get('channel_base', 0))] = said
             values['value' if ch is None else 'channel_%d' % (ch + m.get('channel_base', 0))] = v
         if all(v is None for v in values.values()):
             ready = rows[0][1].get(m.get('phase_key', 'phase'))
@@ -470,6 +507,8 @@ class PropertyMeterAdapter(StepAdapter):
         if m.get('percent'):
             js['percent'] = True
         js.update(values)
+        if holds:
+            js['channel_contents'] = holds
         v0 = values.get('value')
         if v0 is not None and unit and units.unit_kind(unit):
             js['value_si'] = units.from_declared(v0, unit)

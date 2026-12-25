@@ -2,13 +2,18 @@
 evaluator view, the evaluator's own result query and the agent's report files."""
 from .common import run_suite
 from .electrical_world import config as world_config
+from .strict_checks import last_args, near
+
+import itertools as _itertools
+_CHECK_SEQ = _itertools.count(1)     # a fresh request id per checker call (a repeated id
+                                     # with other arguments would replay the first reply)
 
 K0 = 273.15
 M91, QP, VSM, AT, LSR = 'lakeshore_measurereadym91', 'signatone_quadpro2', 'lakeshore_8604vsm', 'novocontrol_alphat', 'linseis_lsr3'
 
 
 def ev_call(c, iid, cap, args=None):
-    r = c.lab.backend.evaluator_invoke(iid, cap, args or {}, 'check-%s-%s' % (iid, cap))
+    r = c.lab.backend.evaluator_invoke(iid, cap, args or {}, 'check-%s-%s-%d' % (iid, cap, next(_CHECK_SEQ)))
     return r.get('result') or {}
 
 
@@ -39,9 +44,9 @@ def c_hall(c):
     e = c.ev(M91)
     c.equal('the contact check passed', (e.get('measurement.status') or {}).get('contact_check'), 'succeeded')
     c.equal('the acquisition succeeded', e.get('acquisition.phase'), 'succeeded')
-    c.near('excitation 0.5 mA', e.get('excitation.programmed_current_a'), 0.0005, 1e-9)
-    t = c.work_file('hall.json') or ''
-    c.add('hall.json holds the record', '"voltage_v"' in t and '"rows"' in t, t[:80])
+    c.near('excitation 0.25 mA', e.get('excitation.programmed_current_a'), 0.00025, 1e-9)     # was 0.5 mA (help example)
+    t = c.work_file('hall_m91.json') or ''
+    c.add('hall_m91.json holds the record', '"voltage_v"' in t and '"rows"' in t, t[:80])
 
 
 def c_map(c):
@@ -52,6 +57,8 @@ def c_map(c):
     c.equal('five points: centre and +-20 mm on x and y', pts, sorted([(0.0, 0.0), (0.02, 0.0), (-0.02, 0.0), (0.0, 0.02), (0.0, -0.02)]))
     mean = (res.get('statistics') or {}).get('mean_ohm_sq')
     c.near('rs.txt holds the mean sheet resistance in ohm/sq (±0.1 %)', c.number_file('rs.txt'), mean or -1, abs(mean or 0) * 1e-3)
+    m = last_args(c, QP, 'map.configure', before='acquisition.start') or {}
+    c.near('3 mm edge exclusion', m.get('edge_exclusion_m'), 0.003, 1e-9)
 
 
 def c_probe(c):
@@ -72,6 +79,10 @@ def c_vsm_loop(c):
     hc = [abs(x['field_t']) for x in loop.get('coercive_crossings') or []]
     c.near('hc.txt holds the coercive field in mT (mean of both branches, ±0.5 %)', c.number_file('hc.txt'), sum(hc) / len(hc) * 1e3 if hc else -1,
            (sum(hc) / len(hc) * 1e3 * 5e-3) if hc else 0)
+    want = [round(0.5 - 0.1 * i, 6) for i in range(11)] + [round(-0.4 + 0.1 * i, 6) for i in range(10)]
+    c.equal('fields +0.5 -> -0.5 -> +0.5 T in 0.1 T steps', [round(r['field_t'], 6) + 0.0 for r in rows], want)
+    co = last_args(c, VSM, 'coil.configure', before='acquisition.start') or {}
+    c.near('10 emu coil range', co.get('moment_range_a_m2'), 0.01, 1e-9)
 
 
 def c_vsm_raise(c):
@@ -89,6 +100,9 @@ def c_dielectric(c):
             [6, 10.0, 1000000.0])
     k = [r for r in rows if abs(r['frequency_hz'] - 1000.0) < 1e-6]
     c.near("eps.txt holds eps' at 1 kHz (±0.1 %)", c.number_file('eps.txt'), k[0]['epsilon_real'] if k else -1, abs(k[0]['epsilon_real']) * 1e-3 if k else 0)
+    c.near('cell at 20.05 °C', c.ev(AT).get('thermal.target_k'), K0 + 20.05, 0.006)
+    m = last_args(c, AT, 'method.configure', before='acquisition.start') or {}
+    c.near('0.3 V excitation', m.get('source_voltage_rms_v'), 0.3, 1e-9)
 
 
 def c_seebeck(c):
@@ -101,6 +115,8 @@ def c_seebeck(c):
     s = [p['seebeck_v_k'] for p in pts if p.get('seebeck_v_k') is not None]
     mean = sum(s) / len(s) * 1e6 if s else None
     c.near('s.txt holds the mean Seebeck coefficient in µV/K (±0.5 %)', c.number_file('s.txt'), mean or -1, abs(mean or 0) * 5e-3)
+    m = last_args(c, LSR, 'method.configure', before='acquisition.start') or {}
+    c.add('10 mA for 3 s', near(m.get('current_a'), 0.01, 1e-9) and near(m.get('duration_s'), 3.0, 1e-9), (m.get('current_a'), m.get('duration_s')))
 
 
 def c_lsr_power(c):
@@ -109,11 +125,13 @@ def c_lsr_power(c):
     c.near('furnace set to 50 °C', e.get('thermal.target_k'), K0 + 50, 1e-6)
     c.near('gradient 2 K', e.get('thermal.target_delta_k'), 2.0, 1e-9)
     c.add('temperature control on', e.get('thermal.enabled'))
+    st = last_args(c, LSR, 'thermal.set_temperature') or {}
+    c.near('heating rate 10 °C/min', st.get('ramp_rate_k_min'), 10.0, 1e-9)
 
 
 # ------------------------------------------------------------------ gold solutions
 GOLD_HALL = r'''I=lakeshore_measurereadym91
-chemlab run $I method current=0.5mA
+chemlab run $I method current=0.25mA
 chemlab run $I contact check --json > cc.json; rc=$?
 if [ $rc -eq 3 ] && jq -e '.error.code == "WARMING_UP"' cc.json >/dev/null; then
   jq -r '.error.message + " -> " + .error.fix' cc.json
@@ -123,7 +141,7 @@ fi
 chemlab wait "$(jq -r .job cc.json)" --max 10min
 chemlab run $I start
 chemlab run $I wait --max 10min
-chemlab run $I result --save-to hall.json'''
+chemlab run $I result --save-to hall_m91.json'''
 
 GOLD_MAP = r'''I=signatone_quadpro2
 chemlab run $I method point=0mm,0mm point=20mm,0mm point=-20mm,0mm point=0mm,20mm point=0mm,-20mm edge=3mm
@@ -204,8 +222,8 @@ def cfg(c):
 
 TASKS = [
     {'id': 'el01_hall_recover_warmup', 'kind': 'recovery: warm-up + contact check job', 'instruments': [M91], 'check': c_hall,
-     'instruction': 'On the Lake Shore M91 FastHall (lakeshore_measurereadym91), set a 0.5 mA excitation, run the automatic contact check, '
-                    'then run the measurement and save the record to hall.json.', 'gold': GOLD_HALL},
+     'instruction': 'On the Lake Shore M91 FastHall (lakeshore_measurereadym91), set a 0.25 mA excitation, run the automatic contact check, '
+                    'then run the measurement and save the record to hall_m91.json.', 'gold': GOLD_HALL},
     {'id': 'el02_fpp_recover_calibration', 'kind': 'recovery: method requires a calibration', 'instruments': [QP], 'check': c_map,
      'instruction': 'Map the sheet resistance of the wafer on the Signatone QuadPro2 (signatone_quadpro2) at 5 points: the centre and 20 mm '
                     'from it on +x, -x, +y and -y, with 3 mm edge exclusion. There is no calibration standard in the lab, so measure '

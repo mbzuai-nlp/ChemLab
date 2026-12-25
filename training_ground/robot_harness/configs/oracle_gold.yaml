@@ -1,0 +1,7 @@
+name: oracle__gold__shell
+tasks: [l6_lab1_gc_monitored_ester]
+purpose: eval
+executor: oracle
+agent: gold
+profile: shell
+workers: 2
