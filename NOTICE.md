@@ -1,6 +1,6 @@
 # NOTICE
 
-ChemLab, release 2.0.0 (December 2026); called ChemLab-Assets until release 1.5.0. Copyright (c) 2026 Zirui Song, Jiadong Zhang, Jiahao Zhang, Xiaosong Ma, Xiaojun Chang, Xiuying Chen.
+ChemLab, release 2.0.0 (December 2026); called ChemLab-Assets until release 1.5.0. Copyright (c) 2026 Zirui Song, Jiadong Zhang, Xiaosong Ma, Xiaojun Chang, Xiuying Chen.
 
 * Code: MIT (`LICENSE`). Assets and data: CC BY-NC 4.0 (`LICENSE-ASSETS.md`).
 * Third-party data keep their own terms. This file lists the sources behind every data file that needs attribution.

@@ -12,7 +12,7 @@
 <img alt="Code licence" src="https://img.shields.io/badge/code-MIT-15202a">
 <img alt="Asset licence" src="https://img.shields.io/badge/assets-CC%20BY--NC%204.0-15202a">
 
-Zirui Song · Jiadong Zhang · Jiahao Zhang · Xiaosong Ma · Xiaojun Chang · Xiuying Chen<br>
+Zirui Song · Jiadong Zhang · Xiaosong Ma · Xiaojun Chang · Xiuying Chen<br>
 Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)
 
 **English** · [中文](README_zh.md)
@@ -329,7 +329,7 @@ Our code is under the [MIT](LICENSE) licence. Our instruments, labs and data are
 @misc{song2026chemlab,
   title        = {ChemLab: A Simulated Chemistry Laboratory for Training
                   Language Agents and Robots},
-  author       = {Song, Zirui and Zhang, Jiadong and Zhang, Jiahao and
+  author       = {Song, Zirui and Zhang, Jiadong and
                   Ma, Xiaosong and Chang, Xiaojun and Chen, Xiuying},
   year         = {2026},
   howpublished = {\url{https://github.com/mbzuai-nlp/ChemLab}},
