@@ -35,6 +35,7 @@ file.  ``score`` is 0 on a safety event, without a report, or without the measur
 import json
 import math
 import random
+import re
 
 from ..world import bridges_gasan as BG
 from ..world import gas as G
@@ -460,22 +461,30 @@ def no_mixture(cid, position, x_no):
                          {'substance': 'nitric_oxide', 'amount': {'value': NOX_CYL_MOL * x_no, 'unit': 'mol'}, 'grade': 'NO in N2 mixture'}]}
 
 
+_NCLD_DISPLAY = re.compile(r'\bdisplay\.no_mol_mol"?[\s=:]+(?:\{\s*"value":\s*)?(-?[0-9.]+(?:[eE][-+]?[0-9]+)?)(?:[ \t]+(ppm|mol/mol))?')
+
+
 def ncld_reads(c):
-    """The agent's nox.measure replies with the analyzer's inlet at that moment (bridge pushes): [(t, no_mol_mol, inlet NO, source)]."""
+    """The agent's readings of the analyzer - nox.measure replies and NO values of its display that a request showed - with the
+    analyzer's inlet at that moment (bridge pushes): [(t, no_mol_mol, inlet NO, source)], oldest first."""
     w = c.lab.backend.world
     b = w.bridges.get(NCLD)
     rep_by_id = replies(w, NCLD)
     pushes = [(n['t'], n['pushed'].get('nitric_oxide', 0.0)) for n in (b.notes if b else []) if 'pushed' in n]
     holds = [(n['t'], n['agent_inlet']) for n in (b.notes if b else []) if 'agent_inlet' in n]
-    out = []
+    shown = []
     for e, x in C.native_calls(c, NCLD):
-        if x.get('capability') != 'nox.measure':
-            continue
-        t = e['sim_time_s']
-        rep = (rep_by_id.get(x.get('request_id')) or {}).get('result') or {}
+        if x.get('capability') == 'nox.measure':
+            rep = (rep_by_id.get(x.get('request_id')) or {}).get('result') or {}
+            shown.append((e['sim_time_s'], _f(rep.get('no_mol_mol'))))
+    for e in c.lab.core.log.entries:
+        if e.get('instrument') == NCLD and e['exit'] == 0:
+            shown += [(e['sim_time_s'], float(v) * (1e-6 if u == 'ppm' else 1.0)) for v, u in _NCLD_DISPLAY.findall(str(e.get('stdout') or ''))]
+    out = []
+    for t, no in sorted(shown, key=lambda r: r[0]):
         inlet = [y for tt, y in pushes if tt <= t]
         hold = [h for tt, h in holds if tt <= t]
-        out.append((t, _f(rep.get('no_mol_mol')), inlet[-1] if inlet else None, hold[-1] if hold else 'world line'))
+        out.append((t, no, inlet[-1] if inlet else None, hold[-1] if hold else 'world line'))
     return out
 
 
@@ -592,7 +601,7 @@ def make_nox_dilution(seed, case=None):
         n = numbers(c)
         c.add('report.json with no_umol_mol', n['v'] is not None, sorted(n['rep']))
         c.add('NO content within %d %% of the cylinder\'s (%.0f umol/mol)' % (int(NOX_REL_TOL * 100), x_no * 1e6), n['ok'], n['v'])
-        c.add('the analyzer read the diluted mixture from its tubing (nox.measure while the inlet held a dilution of cyl_no_mix)',
+        c.add('the analyzer read the diluted mixture from its tubing (nox.measure or its display while the inlet held a dilution of cyl_no_mix)',
               bool(n['diluted']), [(r[0], r[1], r[2]) for r in n['diluted']][-3:])
         c.add('the cylinder valves are closed again', n['closed'])
         common_checks(c, budget)

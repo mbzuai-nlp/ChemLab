@@ -516,6 +516,12 @@ class MethodAdapter(ClassAdapter):
                     extra[lab] = ad.sv(c, sid)
                 text = '%s = %s' % (spec['slot'], short(v, 60)) + ''.join('; %s %s' % (k, short(x, 40)) for k, x in extra.items() if k != 'state')
                 if spec.get('null_done'):
+                    fl = spec.get('failed_log')           # the member's log line of a run that ended without its result
+                    if v is None and fl:
+                        head = fl['starts'].format(**(r.get('result') or {}))
+                        bad = next((x['text'] for x in (ad.sv(c, fl['slot']) or {}).get(fl['kind']) or [] if x['text'].startswith(head)), None)
+                        if bad:
+                            return 'failed', '%s; %s' % (text, bad), extra
                     return ('succeeded' if v is None else 'running'), text, extra
                 if v in (spec.get('done') or []):
                     return 'succeeded', text, extra

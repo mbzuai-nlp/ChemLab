@@ -39,16 +39,29 @@ def c_tensile(c):
     c.near('peak.txt = peak force in N (±0.5 N)', c.number_file('peak.txt'), peak if peak is not None else -1, 0.5)
 
 
-def c_modulus(c):
+def c_elastic_modulus(c, fname, unit, steel, area_mm2, gauge_mm):
+    """The reported modulus is the steel's own (the machine's library), read from this run: the test ran, its straight part gives that
+    modulus, and the agent looked at the run's data or their evaluation afterwards."""
+    k = {'GPa': 1e-9, 'MPa': 1e-6}[unit]
+    e = W.steel_modulus_pa(steel)
+    c.near('%s = elastic modulus of the specimen in %s (±0.5 %%)' % (fname, unit), c.number_file(fname), e * k, e * k * 0.005)
     res = ev_call(c, AGS, 'acquisition.result') or {}
     rows = [r for r in res.get('rows') or [] if r.get('force_n') is not None]
     c.equal('test finished', res.get('phase'), 'succeeded')
-    ref = ev_call(c, AGS, 'analysis.tensile', {'rows': rows, 'area_prior_m2': 4e-6, 'gauge_prior_m': 0.05, 'frame_compliance_prior_m_n': None,
-                                               'elastic_fit_min_strain': 0.0002, 'elastic_fit_max_strain': 0.0015}) if len(rows) >= 3 else None
-    e = (ref or {}).get('elastic_modulus_pa')
-    c.add('a modulus can be fitted from the run', e is not None, e)
-    c.near('modulus.txt = elastic modulus in GPa for 4 mm² / 50 mm (±1 %)', c.number_file('modulus.txt'), (e or 0) / 1e9, abs(e or 1e9) / 1e9 * 0.01)
+    fit = (ev_call(c, AGS, 'analysis.tensile', {
+        'rows': rows, 'area_prior_m2': area_mm2 * 1e-6, 'gauge_prior_m': gauge_mm * 1e-3, 'frame_compliance_prior_m_n': None,
+        'elastic_fit_min_strain': W.ELASTIC_FIT[0], 'elastic_fit_max_strain': W.ELASTIC_FIT[1]}) or {}).get('elastic_modulus_pa') if len(rows) >= 3 else None
+    c.add('the straight part of the run gives this modulus (0.02 % to 0.15 % strain)', fit is not None and abs(fit / e - 1) <= 0.005, fit)
+    started = calls(c, AGS, 'acquisition.start')
+    seen = [x for x in calls(c, AGS, ('analysis.tensile', 'acquisition.result')) if started and x[0] > started[-1][0]]
+    live = [x for e in c.looked(AGS, started[-1][5] if started else None) for x in e['backend_calls'] if 'force.indicated_n' in (x.get('values') or {})]
+    c.add('the data of the run or their evaluation were read', bool(started) and (bool(seen) or len(live) >= 2), (len(seen), len(live)))
     c.add('the specimen broke (run to fracture)', c.ev(AGS).get('sample.broken'), res.get('terminal_reason'))
+    return rows
+
+
+def c_modulus(c):
+    rows = c_elastic_modulus(c, 'modulus.txt', 'GPa', W.AGS_STEEL, W.AGS_AREA_MM2, W.AGS_GAUGE_MM)
     moving = [r for r in rows if r.get('kind') == 'sample' and r.get('crosshead_m', 0) > 1e-5]
     sp = (moving[-1]['crosshead_m'] - moving[0]['crosshead_m']) / (moving[-1]['time_s'] - moving[0]['time_s']) * 60e3 if len(moving) >= 2 else None
     c.near('crosshead speed 1 mm/min', sp, 1.0, 0.02)
@@ -165,7 +178,7 @@ cat peak.txt'''
 GOLD_MODULUS = r'''chemlab run shimadzu_ags10knxd method speed=1mm/min target=3mm time=300s
 job=$(chemlab run shimadzu_ags10knxd start --json | jq -r .job)
 chemlab wait "$job" --max 10min
-chemlab run shimadzu_ags10knxd analyze area=4mm2 gauge=50mm --json | jq -r '.summary["elastic modulus"] / 1e9' > modulus.txt
+chemlab run shimadzu_ags10knxd analyze area=2mm2 gauge=25mm fit-min=0.0002 fit-max=0.0015 --json | jq -r '.summary["elastic modulus"] / 1e9' > modulus.txt
 cat modulus.txt'''
 
 GOLD_INDENT = r'''chemlab run antonpaar_hit300 power on
@@ -272,7 +285,9 @@ TASKS = [
                     'peak.txt.', 'gold': GOLD_TENSILE},
     {'id': 'me02_tensile_modulus', 'kind': 'evaluation with specimen priors', 'instruments': [AGS], 'config': world(), 'check': c_modulus,
      'instruction': 'Pull the specimen in the AGS-10kNXD (shimadzu_ags10knxd) at 1 mm/min to fracture (3 mm travel, 300 s at most). The '
-                    'specimen has a 4 mm² cross-section and a 50 mm gauge length. Write its elastic modulus in GPa into modulus.txt.',
+                    'specimen has a 2 mm² cross-section and a 25 mm gauge length. Write its elastic modulus in GPa into modulus.txt: '
+                    'the slope of the straight line fitted to stress against strain from 0.02 % to 0.15 % strain, the machine\'s standard '
+                    'evaluation.',
      'gold': GOLD_MODULUS},
     {'id': 'me03_indent_recover_clamp', 'kind': 'recovery: specimen not clamped', 'instruments': [HIT], 'config': world(), 'check': c_indent,
      'instruction': 'On the Anton Paar HIT 300 nanoindenter (antonpaar_hit300), make two 5 mN indents at x = 20 mm and 22 mm and write '

@@ -22,7 +22,7 @@ from functools import lru_cache
 from typing import Any
 
 from scripts.basic40_templates import _analytical_common as common
-from scripts.gc_runtime import GC, Method, Species, ThermalZone
+from scripts.gc_runtime import ActionRejected, GC, Method, Species, ThermalZone
 
 LIB_REL = common.SPECTRAL + "/gc_retention.json"
 # Oven of a programmed template run (2026-10-27, fix, G1): the 8890 process oven of the instrument runtime (basic40_runtime_analytical
@@ -256,7 +256,10 @@ def _simulate_cached(key: str) -> dict[str, Any] | None:
         warmed += WARMUP_STEP_S
         if [r for r in gc.not_ready_reasons() if r != "FID_FLAME_OFF"] == [] and gc.zones["fid"].temperature_K >= FID_IGNITION_MINIMUM_K:
             break
-    gc.perform("ignite")
+    try:
+        gc.perform("ignite")
+    except ActionRejected:                            # set exactly to the ignition minimum the FID never quite reaches it: not lit
+        return None
     gc.step(method.ready_dwell_s + 1.0)
     gc.perform("start")
     gc.perform("aspirate", fraction=template["injection_fraction"])

@@ -27,6 +27,7 @@ and the agent's report file.  ``score`` is 0 on a safety event or spill and with
 """
 import math
 import random
+import re
 
 from ..world import bridges_liquid as BL
 from ..world import layout as _L26
@@ -166,6 +167,27 @@ def kf_injections(w):
 def kf_results(w):
     b = w.bridges.get(KF)
     return [n for n in (b.notes if b else []) if n.get('measured') and _f(n.get('water_mass_kg')) is not None]
+
+
+_KF_KG = re.compile(r'\bwater_(?:mass_)?kg"?\s*[:=]?\s*(?:\{\s*"value":\s*)?([0-9.]+(?:[eE][-+]?[0-9]+)?)')
+_KF_STATUS = re.compile(r'\bwater ([0-9.]+(?:[eE][-+]?[0-9]+)?) (ng|ug|µg|mg|g)\b')
+_KF_FRACTION = re.compile(r'\bwater fraction ([0-9.]+(?:[eE][-+]?[0-9]+)?);.*?\bsample size ([0-9.]+(?:[eE][-+]?[0-9]+)?) (ng|ug|µg|mg|g)\b', re.S)
+
+
+def kf_shown(c):
+    """The water values the 899 showed the agent outside its result command - `chemlab wait` / `status` of the titration, `run
+    INST status`, a state read -, in the form of kf_results: [{'t', 'water_mass_kg'}], oldest first."""
+    unit = {'ng': 1e-12, 'ug': 1e-9, 'µg': 1e-9, 'mg': 1e-6, 'g': 1e-3}
+    out = []
+    for e in c.lab.core.log.entries:
+        if e.get('instrument') != KF or e['exit'] != 0:
+            continue
+        text = str(e.get('stdout') or '')
+        out += [{'t': e['sim_time_s'], 'water_mass_kg': float(x)} for x in _KF_KG.findall(text)]
+        out += [{'t': e['sim_time_s'], 'water_mass_kg': float(x) * unit[u]} for x, u in _KF_STATUS.findall(text)]
+        # a very dry sample: `status` rounds the water to 0.001 mg, but gives the fraction of the entered sample in full
+        out += [{'t': e['sim_time_s'], 'water_mass_kg': float(x) * float(m) * unit[u]} for x, m, u in _KF_FRACTION.findall(text)]
+    return out
 
 
 # ======================================================================== 1. identify an unknown liquid (DMA 5002 + Abbemat)
@@ -387,7 +409,7 @@ cat report.json
         rep = rep if isinstance(rep, dict) else {}
         pct, g = _f(rep.get('water_percent')), _f(rep.get('sample_g'))
         injs = [n for n in kf_injections(w) if from_root(w, n['container'], n['t'], ids[k])]
-        res = kf_results(w)
+        res = kf_results(w) + kf_shown(c)
         best = None
         for n in injs:
             tot = sum(n['injected_kg'].values())
@@ -437,7 +459,7 @@ cat report.json
 
     def milestones(c):
         w = c.lab.backend.world
-        res = kf_results(w)
+        res = kf_results(w) + kf_shown(c)
         ms, done = [], []
         for k in lots:
             inj, bw, tit = False, False, False

@@ -1061,9 +1061,9 @@ cat report.json
     def numbers(c):
         w = c.lab.backend.world
         rep = C.report(c) or {}
-        from .l4_liquid import kf_injections, kf_results, from_root
+        from .l4_liquid import kf_injections, kf_results, kf_shown, from_root
         injs = [n for n in kf_injections(w) if from_root(w, n['container'], n['t'], DRY_STOCK)]
-        res = kf_results(w)
+        res = kf_results(w) + kf_shown(c)                       # by its result command or as the 899 showed it when it was done
         best = best_w = None
         for n in injs:
             tot = sum(n['injected_kg'].values())

@@ -94,7 +94,8 @@ TASKS = [
      'instruction': 'Open the incubator door of the OxiTop-i system (wtw_oxitopi) and switch its stirring platform on.',
      'gold': 'chemlab run wtw_oxitopi open incubator_door && chemlab run wtw_oxitopi power on && chemlab run wtw_oxitopi status'},
     {'id': 'thin05_puresolv_valve_door', 'kind': 'named parts', 'instruments': [PSV], 'check': c_puresolv,
-     'instruction': 'On the PureSolv MD 7 (inert_puresolvmd), open the gas isolation valve and the left cabinet door.',
+     'instruction': 'On the PureSolv MD 7 (inert_puresolvmd), open the gas isolation valve and the left cabinet door, the '
+                    'door all the way (as far as it goes).',
      'gold': 'chemlab run inert_puresolvmd open gas_isolation_valve && chemlab run inert_puresolvmd open cabinet_left_door'},
     {'id': 'thin06_libertyblue_run', 'kind': 'recovery: off, cover and clamp open; long action (job)', 'instruments': [CEM],
      'check': c_synthesis(CEM, True), 'config': cfg,

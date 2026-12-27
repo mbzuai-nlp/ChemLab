@@ -120,13 +120,23 @@ def c_laser(c):
     c.add('ablated at x 40 mm, y 20 mm, z 8 mm', len(pts) == 1 and all(near(a, b, 1e-6) for a, b in zip(pts[0], (0.04, 0.02, 0.008))), pts)
 
 
+def sorbent_limit_noted(c, fname):
+    """The note names the refusal of the temperature above the sorbent limit: TOO_HOT (the shell's own check) or, when the agent met
+    it, the instrument's TENAX_TEMPERATURE_LIMIT (all that the plain call gives; `chemlab run ... method` shows both)."""
+    t = c.work_file(fname) or ''
+    met = [e['outcome'] for e in c.lab.core.log.entries if e.get('instrument') == UNITY
+           and str(e.get('outcome')) in ('refused/TOO_HOT', 'refused/TENAX_TEMPERATURE_LIMIT')]
+    return c.add('%s names the refusal of the temperature' % fname, 'TOO_HOT' in t or bool(met) and 'TENAX_TEMPERATURE_LIMIT' in t,
+                 'met %s; file: %s' % (sorted(set(met)), t[:120]))
+
+
 def c_unity_limit(c):
     e = c.ev(UNITY)
     m = last_args(c, UNITY, 'method.configure') or {}
     c.near('tube desorbed at 350 °C (the sorbent limit)', m.get('tube_k'), K0 + 350, 1e-6)
     c.equal('analyze mode without re-collection', (m.get('mode'), m.get('recollect')), ('analyze', False))
     c.equal('run succeeded', e.get('acquisition.phase'), 'succeeded')
-    text_has(c, 'limit.txt names the refusal (TOO_HOT)', 'limit.txt', 'TOO_HOT')
+    sorbent_limit_noted(c, 'limit.txt')
 
 
 # ------------------------------------------------------------------ gold solutions

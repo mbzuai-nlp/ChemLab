@@ -1,9 +1,12 @@
 """World/elements.py (formula -> elements, ions, masses, isotopes) and world/bridges_quant.py."""
+import os
+import sys
 import unittest
 
-from chemlab.world import elements as E
-from chemlab.world import substances as S
-from chemlab.world.ledger import Container
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from chemlab.world import elements as E                   # noqa: E402
+from chemlab.world import substances as S                 # noqa: E402
+from chemlab.world.ledger import Container                # noqa: E402
 
 
 class Elements(unittest.TestCase):
@@ -94,7 +97,7 @@ import os
 import sys
 import tempfile
 
-from chemlab.world import bridges_quant as Q
+from chemlab.world import bridges_quant as Q              # noqa: E402
 
 QUANT_IDS = ['shimadzu_icpms2030', 'shimadzu_tocl', 'thermo_orbitrapexploris', 'milestone_dma80', 'jena_multix', 'shimadzu_edx7200',
              'leco_onh836', 'seal_aa500', 'elementar_isoprimeprecision']

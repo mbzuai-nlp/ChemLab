@@ -11,7 +11,7 @@ Ranges (contract input_schema, narrowed to everyday values):
 """
 from . import gen, pick, grid, fmt, report_name, world_call
 from ...compile.tasks.strict_checks import near as s_near
-from ...compile.tasks.checks_common import last_args, native_calls, text_has, used_job
+from ...compile.tasks.checks_common import last_args, native_calls, refusals_noted, used_job
 from ...compile.tasks.electrochem_tasks import GAMRY, EQCM, SECM, RRDE, RPM
 import json
 
@@ -87,7 +87,7 @@ def ec02(R):
         c.equal('waveform played to the end', e.get('waveform.status'), 'completed')
         for port, ident in ids.items():
             c.equal('%s = %s' % (port, ident), e.get('slot.%s.connection_id' % port), ident)
-        text_has(c, '%s names the refusal (NOT_CONNECTED)' % fname, fname, 'NOT_CONNECTED')
+        refusals_noted(c, GAMRY, 'electrochem.start', fname)
         c.equal('the prepared %d-point step was played' % npts, e.get('waveform.sample_count'), npts)
     conn = ' '.join('%s=%s' % (names[p], ids[p]) for p in ('working_electrode', 'reference_electrode', 'counter_electrode') if p in missing)
     gold = ('chemlab run gamry_reference620 start --json > s.json; rc=$?\n'
@@ -226,7 +226,7 @@ def ec06(R):
         e = c.ev(RRDE)
         c.equal('recording succeeded', e.get('acquisition.phase'), 'succeeded')
         c.add('enclosure closed', (e.get('enclosure.lift_m') or 0) == 0, e.get('enclosure.lift_m'))
-        text_has(c, '%s names the refusal (ENCLOSURE_OPEN)' % fname, fname, 'ENCLOSURE_OPEN')
+        refusals_noted(c, RRDE, 'acquisition.start', fname)
         c.near('rotating at the preset %d rpm' % rpm, e.get('speed.target_rad_s'), rpm * RPM, 1e-6)
         st = native_calls(c, RRDE, 'acquisition.start')
         c.add('a %d s recording' % t, any(abs((a or {}).get('duration_s', 0) - t) < 1e-9 for _, a, _ in st), [a for _, a, _ in st])

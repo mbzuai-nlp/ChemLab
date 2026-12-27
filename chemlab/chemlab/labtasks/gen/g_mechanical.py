@@ -1,8 +1,8 @@
 """Mechanical generators (source: compile/tasks/mechanical_tasks.py; world: mechanical_world.py).
 
 Values (contract ranges, narrowed to the world's specimens):
-* Shimadzu AGS-10kNXD: crosshead 0.5-5 mm/min, travel 3-5 mm (the world's steel specimen breaks inside 3 mm), modulus priors
-  (cross-section 2-10 mm², gauge 25-80 mm) passed to the instrument's own analysis; force reported in N or kN.
+* Shimadzu AGS-10kNXD: crosshead 0.5-5 mm/min, travel 3-5 mm (the world's steel specimen breaks inside 3 mm); for the
+  modulus a specimen of one of eight steels, 2-8 mm² and 20-50 mm gauge, is put into the grips; force reported in N or kN.
 * Anton Paar HIT 300: 2-5 mN indents (the specimen's reference load domain; 6 mN is refused, 1 mN gives too few points to fit), 2-3 positions 1-3 mm apart between 15 and 26 mm.
 * RST 300: progressive scratches 0.5-2 N -> 30-50 N over 2-5 mm from x = 5-15 mm (the coating's critical load lies inside).
 * TRB3: 1-10 N, 50-300 rpm, 30-120 s, track radius 4-12 mm.
@@ -15,7 +15,7 @@ Values (contract ranges, narrowed to the world's specimens):
 from . import gen, pick, grid, fmt, report_name
 from ...compile.tasks.strict_checks import calls as s_calls, last_args as s_last, near as s_near
 from ...compile.tasks import mechanical_world as W
-from ...compile.tasks.mechanical_tasks import ev_call, world, TRB_LID_CLOSED, TRB, RST, HIT, AGS, H5, MF, MCR, FT4
+from ...compile.tasks.mechanical_tasks import c_elastic_modulus, ev_call, world, TRB_LID_CLOSED, TRB, RST, HIT, AGS, H5, MF, MCR, FT4
 
 
 # ====================================================================== tensile
@@ -60,41 +60,33 @@ def me01(R):
                                fmt(sp), travel, tmax, unit, fname)}
 
 
-@gen('me02_tensile_modulus', 'cross-section and gauge length (the priors), crosshead speed, report unit (GPa / MPa) and file')
+STEELS = ['epfl_a500', 'epfl_a992', 'epfl_bcp325', 'epfl_bcr295', 'epfl_hyp400', 'epfl_s460', 'epfl_sm490a', 'epfl_sn490b']   # 183-230 GPa
+
+
+@gen('me02_tensile_modulus', 'steel, cross-section and gauge length of the specimen, crosshead speed, report unit (GPa / MPa) and file')
 def me02(R):
-    area = pick(R, [2, 3, 4, 5, 6, 8, 10])
-    gauge = pick(R, [25, 30, 40, 50, 60, 80])
-    sp = pick(R, [0.5, 1, 2])
-    if (area, gauge) == (4, 50):
-        gauge = 40
+    steel = pick(R, STEELS)
+    area = pick(R, [2, 3, 4, 5, 6, 8])                                      # breaks below the 5 kN of the grips
+    gauge = pick(R, [20, 25, 30, 40, 50])                                   # breaks at 5 %, inside the 3 mm travel
+    sp = pick(R, [v for v in (1, 2, 3, 5) if 20 <= 3 * gauge / v <= 75])    # 20-75 s of pulling
     unit = pick(R, ['GPa', 'GPa', 'MPa'])
     fname = report_name(R, 'modulus')
-    k = 1e-9 if unit == 'GPa' else 1e-6
     tmax = int(3 / sp * 60) + 60
 
     def check(c):
-        res, rows = tensile_rows(c)
-        rows = [r for r in rows if r.get('force_n') is not None]
-        ref = ev_call(c, AGS, 'analysis.tensile', {'rows': rows, 'area_prior_m2': area * 1e-6, 'gauge_prior_m': gauge * 1e-3,
-                                                   'frame_compliance_prior_m_n': None, 'elastic_fit_min_strain': 0.0002,
-                                                   'elastic_fit_max_strain': 0.0015}) if len(rows) >= 3 else None
-        e = (ref or {}).get('elastic_modulus_pa')
-        c.near('%s = elastic modulus in %s for %d mm² / %d mm (±1 %%)' % (fname, unit, area, gauge), c.number_file(fname), (e or 0) * k,
-               abs(e or 1e9) * k * 0.01)
-        c.equal('test finished', res.get('phase'), 'succeeded')
-        c.add('a modulus can be fitted from the run', e is not None, e)
-        c.add('the specimen broke (run to fracture)', c.ev(AGS).get('sample.broken'), res.get('terminal_reason'))
+        rows = c_elastic_modulus(c, fname, unit, steel, area, gauge)
         mv = [r for r in rows if r.get('kind') == 'sample' and r.get('crosshead_m', 0) > 1e-5]
         spd = (mv[-1]['crosshead_m'] - mv[0]['crosshead_m']) / (mv[-1]['time_s'] - mv[0]['time_s']) * 60e3 if len(mv) >= 2 else None
         c.near('crosshead speed %s mm/min' % fmt(sp), spd, float(sp), 0.02 * sp)
     gold = ('chemlab run shimadzu_ags10knxd method speed={s}mm/min target=3mm time={m}s\njob=$(chemlab run shimadzu_ags10knxd start --json | jq -r .job)\n'
             'chemlab wait "$job" --max 20min\n'
-            "chemlab run shimadzu_ags10knxd analyze area={a}mm2 gauge={g}mm --json | jq -r '.summary[\"elastic modulus\"] / {d}' > {f}\ncat {f}").format(
-                s=fmt(sp), m=tmax, a=area, g=gauge, d='1e9' if unit == 'GPa' else '1e6', f=fname)
-    return {'params': {'area_mm2': area, 'gauge_mm': gauge, 'speed_mm_min': sp, 'unit': unit, 'file': fname}, 'config': world(), 'check': check,
-            'gold': gold,
+            "chemlab run shimadzu_ags10knxd analyze area={a}mm2 gauge={g}mm fit-min=0.0002 fit-max=0.0015 --json | jq -r '.summary[\"elastic modulus\"] / {d}' > {f}\n"
+            'cat {f}').format(s=fmt(sp), m=tmax, a=area, g=gauge, d='1e9' if unit == 'GPa' else '1e6', f=fname)
+    return {'params': {'steel': steel, 'area_mm2': area, 'gauge_mm': gauge, 'speed_mm_min': sp, 'unit': unit, 'file': fname},
+            'config': W.tensile_config(steel, area, gauge), 'check': check, 'gold': gold,
             'instruction': 'Pull the specimen in the AGS-10kNXD (shimadzu_ags10knxd) at %s mm/min to fracture (3 mm travel, %d s at most). The '
-                           'specimen has a %d mm² cross-section and a %d mm gauge length. Write its elastic modulus in %s into %s.' % (
+                           'specimen has a %d mm² cross-section and a %d mm gauge length. Write its elastic modulus in %s into %s: the slope of the straight line fitted '
+                           'to stress against strain from 0.02 %% to 0.15 %% strain, the machine\'s standard evaluation.' % (
                                fmt(sp), tmax, area, gauge, unit, fname)}
 
 

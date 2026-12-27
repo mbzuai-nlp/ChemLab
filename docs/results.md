@@ -49,6 +49,7 @@ Both models started from released open weights and were trained by reinforcement
 - In 10 of the 190 L4 tasks the test asks for something the text does not say, or an instrument's program is at fault. They are counted; without them L4 goes from 5.8% to 11.9% from the beginning and from 31.1% to 53.6% from halfway.
 - L5 is still open: no try passes from the beginning, and from halfway 2 of 48 do after the training, none before.
 - L1 has no test set. Its row uses 44 development tasks with settings the model was not trained on.
+- Measured on ChemLab 2.0.0. Version 2.0.1 mends 33 of these tasks (texts and tests) and three instruments, so results from 2.0.1 are not directly comparable with this table.
 
 **The course of the training**
 
@@ -77,8 +78,8 @@ The first two figures show the first 100 of the 370 steps; the third goes up to 
 - These 21 tasks are few, so the intervals are wide. They are of the same kinds as the training tasks.
 - The grey line of figure 1 ends at step 60, because tasks already solved were then taken out of training.
 - Figure 1 was measured on the shell the model was trained with. The shell has been improved since, and 2.0 ships the improved one: on it, with one try at each of the same 21 L1 to L3 tasks, the untrained model passes 16 and the model after 370 steps 20 (18 and 24 of 26 with the copies).
-- "From halfway" in figure 2: a reference solution reaches half of the milestones, and the model carries on. By then the reference has usually given about 70% of its commands (25% to 91%, depending on the task), and the model can read them.
-- From the beginning, about four of five tries in figure 2 still fail. 19 of the 21 kinds of experiment were practised in training. This is one training run; a test of the same final model a week earlier gave 31% and 70%.
+- "From halfway" in figure 3: a reference solution reaches half of the milestones, and the model carries on. By then the reference has usually given about 70% of its commands (25% to 91%, depending on the task), and the model can read them.
+- From the beginning, about four of five tries in figure 3 still fail. 19 of the 21 kinds of experiment were practised in training. This is one training run; a test of the same final model a week earlier gave 31% and 70%.
 
 **How it was trained**
 

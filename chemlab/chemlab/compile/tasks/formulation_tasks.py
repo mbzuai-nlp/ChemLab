@@ -3,7 +3,7 @@ included) and the agent's report files.  Five are recovery tasks (the gold meets
 the fix)."""
 from .common import run_suite
 from .formulation_world import config as world_config
-from .strict_checks import calls, last_args, near
+from .strict_checks import calls, in_force, last_args, near
 
 K0 = 273.15
 P11, LIN, ENC, IGN, GL = 'thermo_process11', 'linari_rtadvanced', 'buchi_encapsulatorb', 'cytiva_nanoassemblrignite', 'glatt_miniglatt'
@@ -83,8 +83,7 @@ def c_encap(c):
     m = last_args(c, ENC, 'method.configure', before='acquisition.start') or {}
     c.add('6 mL at about 4 mL/min', near(m.get('target_volume_m3'), 6e-6, 1e-12) and near(m.get('target_flow_m3_s'), 4 * ML_MIN, 0.5 * ML_MIN),
           (m.get('target_volume_m3'), m.get('target_flow_m3_s')))
-    st = calls(c, ENC, 'acquisition.start')
-    fp = [x[3].get('gauge_pa') for x in calls(c, ENC, 'air.set_pressure') if st and x[0] > st[-1][0] and (x[3].get('gauge_pa') or 0) > 0]
+    fp = [p for p in in_force(c, ENC, 'air.set_pressure', 'gauge_pa', 'acquisition.start') if (p or 0) > 0]   # set before or after the start
     c.add('feed driven at 300 mbar', bool(fp) and all(near(p, 3e4, 1.0) for p in fp), fp)
 
 

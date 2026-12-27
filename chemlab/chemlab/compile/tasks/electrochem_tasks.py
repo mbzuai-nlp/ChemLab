@@ -4,7 +4,7 @@ import json
 
 from .common import run_suite
 from .electrochem_world import config as world_config
-from .checks_common import last_args, native_calls, text_has, used_job, world_call
+from .checks_common import last_args, native_calls, refusals_noted, used_job, world_call
 from .strict_checks import near
 
 GAMRY, EQCM, SECM, RRDE = 'gamry_reference620', 'ch_chi440c', 'ch_chi920d', 'pine_wavevortex10'
@@ -65,7 +65,7 @@ def c_gamry_recover(c):
     for port, ident in (('working_electrode', 'we_01'), ('reference_electrode', 'ref_01'), ('counter_electrode', 'ce_01')):
         c.equal('%s = %s' % (port, ident), e.get('slot.%s.connection_id' % port), ident)
     c.equal('waveform played to the end', e.get('waveform.status'), 'completed')
-    text_has(c, 'why.txt names the refusal (NOT_CONNECTED)', 'why.txt', 'NOT_CONNECTED')
+    refusals_noted(c, GAMRY, 'electrochem.start', 'why.txt')
 
 
 def c_eqcm(c):
@@ -110,7 +110,7 @@ def c_rrde_recover(c):
     e = c.ev(RRDE)
     c.add('enclosure closed', (e.get('enclosure.lift_m') or 0) == 0, e.get('enclosure.lift_m'))
     c.equal('recording succeeded', e.get('acquisition.phase'), 'succeeded')
-    text_has(c, 'why.txt names the refusal (ENCLOSURE_OPEN)', 'why.txt', 'ENCLOSURE_OPEN')
+    refusals_noted(c, RRDE, 'acquisition.start', 'why.txt')
     c.near('recorded for 3 s', e.get('acquisition.elapsed_s'), 3.0, 0.05)
 
 

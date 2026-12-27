@@ -781,6 +781,10 @@ jq -n --arg id "$IDENT" --arg ref "$REF" --argjson rtu "$RTU" --argjson rtr "$RT
 cat report.json
 '''
 
+    def id_ir_read(c, w):
+        # the IR of the unknown is the IR of the bottle itself or of a container filled from it (as the GC takes a vial of it)
+        return [b for x in [uid] + [v for v in vials_from(w, uid) if v != uid] for b in ir_spectra_read(c, x)]
+
     def numbers(c):
         w = c.lab.backend.world
         rep = C.report(c) or {}
@@ -798,7 +802,7 @@ cat report.json
         a, b = C.num(rep.get('retention_time_s')), C.num(rep.get('reference_retention_time_s'))
         ok_gc = bool(ref_ok and a is not None and b is not None and any(abs(a - x) <= 1.0 for x in rtu) and any(abs(b - x) <= 1.0 for x in rtr)
                      and abs(a - b) <= 2.0)
-        bands = ir_spectra_read(c, uid)
+        bands = id_ir_read(c, w)
         # the identity counts only as far as measurements of the unknown back it (a completed FT-IR measurement
         # of it, a read GC run of a vial from it): an unmeasured right guess scores 0
         ev = 0.5 * bool(C.measured_samples(c, C.IR_IID, uid)) + 0.5 * bool(rtu)
@@ -832,7 +836,7 @@ cat report.json
         # runs (GC bridge registrations + request log); the report's reference_container is not used
         w = c.lab.backend.world
         stock = STOCK_SOLVENTS[truth][0]
-        ir = 0.5 * bool(C.measured_samples(c, C.IR_IID, uid)) + 0.5 * bool(ir_spectra_read(c, uid))
+        ir = 0.5 * bool(C.measured_samples(c, C.IR_IID, uid)) + 0.5 * bool(id_ir_read(c, w))
         u_vials, s_vials = gc_vials_from(w, uid), gc_vials_from(w, stock)
         u_runs = [r for v in u_vials for r in gc_runs(c, v)]
         s_runs = [r for v in s_vials for r in gc_runs(c, v)]

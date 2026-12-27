@@ -42,6 +42,16 @@ def last_args(c, iid, cap, before=None):
     return xs[-1][3] if xs else None
 
 
+def in_force(c, iid, cap, key, start):
+    """The values of argument ``key`` of ``cap`` that held during the last ``start`` run: the last one set before that start and
+    every one set after it, oldest first; [] when it never started."""
+    st = calls(c, iid, start)
+    if not st:
+        return []
+    xs = [(x[0], x[3].get(key)) for x in calls(c, iid, cap)]
+    return [v for n, v in xs if n < st[-1][0]][-1:] + [v for n, v in xs if n > st[-1][0]]
+
+
 def merged_args(c, iid, cap, before=None, keys=None):
     """The arguments of every successful ``cap`` call (before the last ``before`` call when given) merged in order: later calls
     override earlier keys - for capabilities that set one field at a time."""

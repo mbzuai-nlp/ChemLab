@@ -297,7 +297,8 @@ TASKS = [
                     'blanks in B1:B3. Read the fluorescence of these six wells (excitation 485 nm, emission 525 nm) and write the mean of '
                     'A1:A3 minus the mean of B1:B3 (RFU) into signal.txt.', 'gold': GOLD_BA01},
     {'id': 'ba02_recover_reader_starting', 'kind': 'recovery: instrument still starting up', 'instruments': [BMG], 'check': c_bmg_busy,
-     'instruction': 'Switch on the CLARIOstar plate reader (bmg_clariostarplus), load plate wp into it and set the incubator to 30 °C.',
+     'instruction': 'Switch on the CLARIOstar plate reader (bmg_clariostarplus), load plate wp into it, drive the plate '
+                    'carrier back in and set the incubator to 30 °C.',
      'gold': GOLD_BA02},
     {'id': 'ba03_wash_plate', 'kind': 'long action: job + record', 'instruments': [WASH], 'check': c_wash,
      'instruction': 'Wash ELISA plate p1 on the BioTek 405 TS washer (biotek_405ts) with its stored protocol W-Corning_FLAT, write the '

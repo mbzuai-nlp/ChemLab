@@ -8897,6 +8897,8 @@ def _fts_apply(self, iid, item, cid, args, rid, principal=None):
                 p = _fts_quick_transfer(self, item, args['spec'])
             except LookupError:
                 return fail()
+            except TypeError:                                              # a well given as an object, a number as text, ...
+                return fail('INVALID_ARGUMENT')
             _fts_store(self, item, _fts_check_protocol(item, p))
         elif cid == 'run.setup':
             p = _fts_protocol(ts, args['protocol_id'])

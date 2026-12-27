@@ -4,6 +4,9 @@ agent's work files.  Truth values are the template values of the samples the ope
 World set-up is the operator's: samples on the nebulizer / in the carousel / in the chamber, the instrument brought to a stage
 (blank and standards measured) with the instrument's own calls before the agent starts.
 """
+import json
+import re
+
 from . import quant_analyzer_world as W
 from .common import run_suite
 from .strict_checks import calls, last_args, near
@@ -217,15 +220,29 @@ def c_edx(c):
 RESULT_VERBS = {'result', 'results', 'status', 'export', 'records', 'report'}
 
 
+def prints_copper(text):
+    """A measuring command's own output that ends with the result, copper with a number (text or --json)."""
+    try:
+        rows = json.loads(text).get('rows') or []
+        return any(str(r.get('analyte')).startswith('Cu') and isinstance(r.get('value'), (int, float)) for r in rows)
+    except (ValueError, AttributeError):
+        return bool(re.search(r'^\s*Cu\b[^\n]*\)\s+[0-9]', text.partition('result:')[2], re.M))
+
+
 def read_result_after_measure(c, iid):
     """Round 4 (both measured, the answer written from memory): a successful request of the agent
-    that showed the instrument's result (run result / status / records / export, read, or a call of a result / record capability)
-    after its last measurement."""
+    that showed the instrument's result: its last measurement (`run INST measure` or `call INST measurement.start`) when that
+    command waited and printed the copper value itself, or a later request (run result / status / records / export, read, or a
+    call of a result / record capability)."""
     ents = c.lab.core.log.entries
-    t0 = max([e['seq'] for e in ents if e.get('instrument') == iid and e['exit'] == 0 and e['argv'][1:2] == ['run']
-              and e['argv'][3:4] == ['measure']] + [None], key=lambda x: -1 if x is None else x)
-    if t0 is None:
+    runs = [e for e in ents if e.get('instrument') == iid and e['exit'] == 0 and any(
+        x.get('op') == 'invoke' and x.get('capability') == 'measurement.start' and x.get('status') in ('succeeded', 'accepted')
+        for x in e.get('backend_calls') or [])]
+    if not runs:
         return False
+    t0 = runs[-1]['seq']
+    if prints_copper(runs[-1].get('stdout') or ''):
+        return True
     def shows(a):
         return (a[1:2] == ['run'] and a[3:4] and a[3] in RESULT_VERBS) or a[1:2] == ['read'] or (
             a[1:2] == ['call'] and len(a) > 3 and ('result' in a[3] or 'record' in a[3]))

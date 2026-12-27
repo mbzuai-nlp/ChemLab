@@ -84,6 +84,11 @@
      "job": {
       "slot": "hs.sequence",
       "null_done": true,
+      "failed_log": {
+       "slot": "hs.logs",
+       "kind": "event",
+       "starts": "Sequence {sequence} ended, injection failed"
+      },
       "report": {
        "injections": "measurement.count"
       },

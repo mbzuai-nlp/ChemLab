@@ -1625,7 +1625,7 @@ class AgilentGC8890BSession(HachDR6000Session):
                 return self._response("rejected", request_id=request_id, code="PRECONDITION_FAILED")
             state["measurement.chromatogram"] = host._chromatogram(state)
             if state["measurement.chromatogram"] is None:
-                return self._response("rejected", request_id=request_id, code="PRECONDITION_FAILED")
+                return self._refused(request_id, "The FID flame does not light at the detector's set temperature.")
             state["measurement.count"] += 1
             result = {"chromatogram": state["measurement.chromatogram"]}
         else:
@@ -6220,8 +6220,9 @@ def _hs_inject(host, dev, state, t, job):
     """The injection: the CHEM-108 measure path (chromatogram, injection log, vial status) through the panel principal."""
     host._state = state
     r = host._panel_session._invoke_once("measure", {"oven_slot": job["slot"]}, f"__hs_seq_{dev['seq_seq']}_{job['index']}_{job['done']}")
+    after = _hs8697_copy.deepcopy(host._state)           # before the clear: after a refused injection host._state still is this state
     state.clear()
-    state.update(_hs8697_copy.deepcopy(host._state))
+    state.update(after)
     ok = r["status"] == "succeeded"
     _hs_log(dev, t, f"Injection vial {job['tray_slot']}: " + ("GC run started" if ok else f"failed ({r['error']['code']})"))
     for k in ("run_count", "probe", "sample_loop", "rotor", "valve", "transfer_line", "vent_tubing", "vent_valve"):
@@ -6301,7 +6302,8 @@ def _hs_sequence_tick(host, dev, state, t):
             if m["extraction_mode"] != "Concentrated" or last:
                 host._pending_loop = job.pop("trap", None)
                 try:
-                    _hs_inject(host, dev, state, t, job)
+                    if not _hs_inject(host, dev, state, t, job):
+                        job["failed"] = True
                 finally:
                     host._pending_loop = None
             job["done"] += 1
@@ -6312,9 +6314,10 @@ def _hs_sequence_tick(host, dev, state, t):
             else:
                 job.update(state="returning", until=t + _HS_MOVE_S + purge)
         elif job["state"] == "returning":
-            _hs_finish_job(host, dev, state, t, job, "completed")
+            _hs_finish_job(host, dev, state, t, job, "failed" if job.get("failed") else "completed")
     if dev["sequence"] is not None and all(j["state"] == "done" for j in seq["jobs"]):
-        _hs_log(dev, t, "Sequence completed")
+        failed = [j["tray_slot"] for j in seq["jobs"] if j["result"] == "failed"]
+        _hs_log(dev, t, f"Sequence {seq['id']} ended, injection failed: {', '.join(failed)}" if failed else "Sequence completed")
         dev["sequence"] = None
 
 

@@ -142,9 +142,11 @@ def thin05(R):
                 c.add('%s still closed' % name, is_closed, v)
     gold = ' && '.join('chemlab run inert_puresolvmd open %s' % p for p in opn)
     names = [PSV_PARTS[p][0] for p in opn]
+    doors = sum(p.endswith('_door') for p in opn)
+    far = ['', ', the door all the way (as far as it goes)', ', the doors all the way (as far as they go)'][doors]
     return {'params': {'open': opn}, 'config': thin_config, 'check': check, 'gold': gold,
-            'instruction': 'On the PureSolv MD 7 (inert_puresolvmd), open the %s (leave the rest closed).' % (
-                ' and the '.join(names) if len(names) < 3 else '%s, the %s and the %s' % tuple(names))}
+            'instruction': 'On the PureSolv MD 7 (inert_puresolvmd), open the %s%s (leave the rest closed).' % (
+                ' and the '.join(names) if len(names) < 3 else '%s, the %s and the %s' % tuple(names), far)}
 
 
 def synth_config(iid, cap):

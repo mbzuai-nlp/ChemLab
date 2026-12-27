@@ -375,6 +375,6 @@ rua/rl_lab/host_down.sh 1
                   Ma, Xiaosong and Chang, Xiaojun and Chen, Xiuying},
   year         = {2026},
   howpublished = {\url{https://github.com/mbzuai-nlp/ChemLab}},
-  note         = {Release 2.0.0}
+  note         = {Release 2.0.1}
 }
 ```

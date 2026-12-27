@@ -11,7 +11,7 @@ Ranges (contract input_schema, narrowed to everyday values):
 * Mini-Glatt: inlet air 15-80 °C (40-70), air 0-1667 L/min (150-300), spray 0-100 mL/min (1-5), runs of 2-5 min.
 """
 from . import gen, pick, grid, fmt, report_name
-from ...compile.tasks.strict_checks import calls as s_calls, last_args as s_last, near as s_near
+from ...compile.tasks.strict_checks import calls as s_calls, in_force, last_args as s_last, near as s_near
 from ...compile.tasks.formulation_tasks import jobs_of, cfg, K0, P11, LIN, ENC, IGN, GL, ML_MIN
 
 
@@ -202,8 +202,7 @@ def fo05(R):
         c.near('nozzle heater %d °C' % temp, e['thermal.target_k'], K0 + temp, 1e-6)
         c.add('feed closed after the run (valve shut, no pressure)', (e.get('valve.target_fraction') or 0) == 0 and (e.get('air.target_pa') or 0) == 0,
               (e.get('valve.target_fraction'), e.get('air.target_pa')))
-        st_ = s_calls(c, ENC, 'acquisition.start')
-        fp = [x[3].get('gauge_pa') for x in s_calls(c, ENC, 'air.set_pressure') if st_ and x[0] > st_[-1][0] and (x[3].get('gauge_pa') or 0) > 0]
+        fp = [p for p in in_force(c, ENC, 'air.set_pressure', 'gauge_pa', 'acquisition.start') if (p or 0) > 0]   # set before or after the start
         c.add('feed driven at %d mbar' % mbar, bool(fp) and all(abs(p - mbar * 100.0) <= 1.0 for p in fp), fp)
         m_ = s_last(c, ENC, 'method.configure', before='acquisition.start') or {}
         c.add('%d mL at about %d mL/min' % (vol, flow), s_near(m_.get('target_volume_m3'), vol * 1e-6, 1e-12)

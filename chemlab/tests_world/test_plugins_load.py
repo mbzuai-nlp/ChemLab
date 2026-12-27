@@ -1,7 +1,10 @@
 """Every world/bridges_*.py module imports (load_plugins skips a broken module instead of failing every lab)."""
+import os
+import sys
 import unittest
 
-from chemlab.world import bridges as B
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from chemlab.world import bridges as B                    # noqa: E402
 
 
 class PluginsLoad(unittest.TestCase):

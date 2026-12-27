@@ -1417,9 +1417,9 @@ cat report.json
     def numbers(c):
         w = c.lab.backend.world
         rep = C.report(c) or {}
-        from .l4_liquid import kf_results
+        from .l4_liquid import kf_results, kf_shown
         injs = kf_injections(w)
-        kfr = kf_results(w)
+        kfr = kf_results(w) + kf_shown(c)
         res, backw = {}, {}
         for fl in ('flask_a', 'flask_b'):
             # an injection counts as titrated only with a KF result after it that is its cell water (as l4_liquid / l4_react

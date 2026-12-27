@@ -107,7 +107,8 @@ def ba02(R):
             '  if jq -e \'.error.code == "BUSY"\' l.json >/dev/null; then chemlab wait 20; chemlab run bmg_clariostarplus load {p}; fi\nfi\n'
             'chemlab run bmg_clariostarplus set-temp {t}C\nchemlab run bmg_clariostarplus status').format(p=pid, t=temp)
     return {'params': {'plate': pid, 'plate_type': pick_type, 'temperature_C': temp}, 'world': world, 'check': check, 'gold': gold,
-            'instruction': 'Switch on the CLARIOstar plate reader (bmg_clariostarplus), load plate %s into it and set the incubator to %d °C.' % (pid, temp)}
+            'instruction': 'Switch on the CLARIOstar plate reader (bmg_clariostarplus), load plate %s into it, drive the plate carrier back in and '
+                           'set the incubator to %d °C.' % (pid, temp)}
 
 
 # ====================================================================== washer

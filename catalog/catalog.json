@@ -1,6 +1,6 @@
 {
  "name": "ChemLab",
- "version": "2.0.0",
+ "version": "2.0.1",
  "hf_dataset": "Ziruibest/ChemLab",
  "file_base_url": "https://huggingface.co/datasets/Ziruibest/ChemLab/resolve/main/",
  "totals": {

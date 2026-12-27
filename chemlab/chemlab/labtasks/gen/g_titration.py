@@ -12,7 +12,7 @@ import copy
 
 from . import gen, pick, grid, fmt, report_name
 from ...compile.tasks.strict_checks import last_args as s_last, near as s_near
-from ...compile.tasks.titration_tasks import OMNIS, KF, UDK, w_udk_door_open, text_has, used_job, world_call
+from ...compile.tasks.titration_tasks import OMNIS, KF, UDK, w_udk_door_open, refusals_noted, used_job, world_call
 from ...compile.tasks.titration_world import config as ti_config, OMNIS_SAMPLE
 
 
@@ -101,7 +101,7 @@ def ti02(R):
         e = c.ev(OMNIS)
         c.equal('electrode electrode_01 registered', e.get('slot.electrode.connection_id'), 'electrode_01')
         c.equal('titration completed', e.get('titration.status'), 'completed')
-        c.add('the refusal was read (NOT_CONNECTED in %s)' % why, 'NOT_CONNECTED' in (c.work_file(why) or ''), c.work_file(why))
+        refusals_noted(c, OMNIS, 'titration.start', why)
         if rep:
             c.near('%s reports the end point, about %s mL (±2 %%)' % (fep, fmt(ep_ml, 2)), c.number_file(fep), (e.get('titration.endpoint_volume_m3') or 0) * 1e6, 0.02 * ep_ml)
     gold = ('chemlab run metrohm_omnis start --json > s.json; rc=$?\njq -r \'.error.code + ": " + .error.fix\' s.json | tee {w}\n'
@@ -179,7 +179,7 @@ def ti04(R):
         else:
             c.near('%s reports the water in mg' % fname, c.number_file(fname), (e.get('measurement.water_mass_kg') or 0) * 1e6, 0.002)
         c.equal('determination completed', e.get('coulometry.status'), 'COMPLETED')
-        text_has(c, '%s records the refusals (NO_METHOD)' % why, why, 'NO_METHOD')
+        refusals_noted(c, KF, 'coulometry.start', why, each=True)
         c.add('hold and drift compensation set', e.get('settings.endpoint_hold_s') is not None and e.get('settings.drift_compensation_kg_s') is not None,
               (e.get('settings.endpoint_hold_s'), e.get('settings.drift_compensation_kg_s')))
         c.near('sample size %d mg' % m, e.get('settings.sample_mass_kg'), m * 1e-6, 1e-12)
@@ -190,9 +190,9 @@ def ti04(R):
             '    *drift*) chemlab run metrohm_899 method drift-comp=0ug/min ;;\n  esac\ndone\nchemlab wait "$(jq -r .job s.json)" --max 2h\n'
             "chemlab run metrohm_899 result --json | jq -r '{j}' > {f}\ncat {w} {f}").format(m=m, w=why, j=jq, f=fname)
     return {'params': {'sample_mg': m, 'unit': unit, 'files': [why, fname]}, 'config': kf_cfg(m), 'check': check, 'gold': gold,
-            'instruction': 'Determine the water %s of the %d mg sample in the 899 coulometer (metrohm_899) and write it %s into %s. Fix whatever the instrument '
-                           'says is missing (an end-point hold of 1 s and no drift compensation are fine); write each refusal into %s.' % (
-                               'content' if unit == 'pct' else '', m, 'in percent' if unit == 'pct' else 'in mg', fname, why)}
+            'instruction': 'Determine the water content of the %d mg sample in the 899 coulometer (metrohm_899) and write it %s into %s. Fix whatever the instrument '
+                           'says is missing (an end-point hold of 1 s and no drift compensation are fine); each time it refuses to start, write the error code into %s.' % (
+                               m, 'in percent' if unit == 'pct' else 'in mg', fname, why)}
 
 
 @gen('ti05_kjeldahl_nitrogen', 'titrant concentration (0.1-0.5 M), report (nitrogen mg / crude protein mg, factor 6.25) and file')
@@ -232,7 +232,7 @@ def ti06(R):
         e = c.ev(UDK)
         c.add('door closed', not e.get('door.open_target'), e.get('door.open_target'))
         c.equal('analysis succeeded', e.get('cycle.phase'), 'succeeded')
-        text_has(c, '%s names the refusal (DOOR_OPEN)' % door, door, 'DOOR_OPEN')
+        refusals_noted(c, UDK, 'acquisition.start', door)
         if rep:
             c.near('%s reports the nitrogen in mg' % fn, c.number_file(fn), (e.get('analysis.nitrogen_kg') or 0) * 1e6, 0.05)
     gold = ('chemlab run velp_udk159 start --json > s.json; rc=$?\njq -r \'.error.code\' s.json > {d}\n'

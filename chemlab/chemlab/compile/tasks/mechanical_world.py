@@ -79,3 +79,30 @@ def config(base=None, extra=None):
             e['setup'] = list(e.get('setup') or []) + _resolve(slug, steps)
     return cfg
 READY = {'zwick_hit5p': HIT5P_READY}
+
+
+# ------------------------------------------------------------------ the tensile specimen of the AGS-10kNXD
+AGS = 'shimadzu_ags10knxd'
+AGS_STEEL, AGS_AREA_MM2, AGS_GAUGE_MM = 'epfl_s355_j2m_hem320_web', 2, 25      # the specimen of the default lab (contract example)
+ELASTIC_FIT = (0.0002, 0.0015)           # strain: inside the straight part of every steel below (they yield at 0.164 % or later)
+
+
+def steel_modulus_pa(reference_id=AGS_STEEL):
+    """The elastic modulus of a steel of the machine's library: what the specimen is made of, not what an evaluation gives."""
+    from ...hosts import import_runtime
+    return float(import_runtime('asset_runtime.shimadzu_ags10knxd').library()[reference_id]['elastic_modulus_Pa'])
+
+
+def tensile_config(reference_id, area_mm2, gauge_mm):
+    """The mechanical world with this specimen in the grips (and the extensometer set to its gauge length)."""
+    own = {'sample.load': example(AGS, 'sample.load', reference_id=reference_id, initial_area_m2=area_mm2 * 1e-6, gauge_length_m=gauge_mm * 1e-3,
+                                  volume_m3=2.2 * area_mm2 * gauge_mm * 1e-9),              # shoulders included, as in the example
+           'fixture.configure': example(AGS, 'fixture.configure', extensometer_gauge_m=gauge_mm * 1e-3)}
+
+    def build(cfg):
+        cfg = config(cfg)
+        for e in cfg['instruments']:
+            if e['asset_type_id'] == 'instrument.' + AGS:
+                e['setup'] = [dict(st, arguments=copy.deepcopy(own[st['capability']])) if st.get('capability') in own else st for st in e['setup']]
+        return cfg
+    return build

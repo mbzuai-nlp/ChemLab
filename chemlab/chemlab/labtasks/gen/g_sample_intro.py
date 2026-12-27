@@ -12,7 +12,7 @@ import math
 
 from . import gen, pick, grid, fmt, report_name, world_call
 from ...compile.tasks.checks_common import last_args, native_calls, text_has, used_job
-from ...compile.tasks.sample_intro_tasks import HS, ATOMX, EGA, UNITY, LASER, K0, w_atomx_stopped_run
+from ...compile.tasks.sample_intro_tasks import HS, ATOMX, EGA, UNITY, LASER, K0, sorbent_limit_noted, w_atomx_stopped_run
 
 
 @gen('si01_headspace_sequence', 'vials (1-3 of v1-v4) and tray positions, oven / loop / transfer-line temperatures, equilibration time')
@@ -234,7 +234,7 @@ def si08(R):
         c.near('tube desorbed at 350 °C (the sorbent limit)', m.get('tube_k'), K0 + 350, 1e-6)
         c.equal('analyze mode without re-collection', (m.get('mode'), m.get('recollect')), ('analyze', False))
         c.equal('run succeeded', e.get('acquisition.phase'), 'succeeded')
-        text_has(c, '%s names the refusal (TOO_HOT)' % fname, fname, 'TOO_HOT')
+        sorbent_limit_noted(c, fname)
     gold = ('chemlab run markes_unityxr power on\nchemlab run markes_unityxr method mode=analyze desorb-temp={a}C recollect=false --json > m.json; rc=$?\n'
             'if [ $rc -eq 3 ]; then\n  jq -r \'.error.code + ": " + .error.message\' m.json > {f}\n'
             '  chemlab run markes_unityxr method mode=analyze desorb-temp=350C recollect=false\nfi\ncat {f}\n'

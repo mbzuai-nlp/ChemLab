@@ -4,7 +4,7 @@ from .common import run_suite
 import copy
 
 from .titration_world import config as world_config, OMNIS_SAMPLE
-from .checks_common import text_has, used_job, world_call
+from .checks_common import refusals_noted, used_job, world_call
 from .strict_checks import last_args, near
 
 OMNIS, KF, UDK = 'metrohm_omnis', 'metrohm_899', 'velp_udk159'
@@ -92,7 +92,7 @@ def c_omnis_recover(c):
     e = c.ev(OMNIS)
     c.equal('electrode electrode_01 registered', e.get('slot.electrode.connection_id'), 'electrode_01')
     c.equal('titration completed', e.get('titration.status'), 'completed')
-    c.add('the refusal was read (NOT_CONNECTED in why.txt)', 'NOT_CONNECTED' in (c.work_file('why.txt') or ''), c.work_file('why.txt'))
+    refusals_noted(c, OMNIS, 'titration.start', 'why.txt')
 
 
 def c_kf(c):
@@ -114,7 +114,7 @@ def c_kf_recover(c):
     c.equal('determination completed', e.get('coulometry.status'), 'COMPLETED')
     f = e.get('measurement.water_fraction')
     c.near('percent.txt reports the water content in %', c.number_file('percent.txt'), (f or 0) * 100, 0.05)
-    text_has(c, 'why.txt records the refusals (NO_METHOD)', 'why.txt', 'NO_METHOD')
+    refusals_noted(c, KF, 'coulometry.start', 'why.txt', each=True)
     c.add('hold and drift compensation set', e.get('settings.endpoint_hold_s') is not None and e.get('settings.drift_compensation_kg_s') is not None,
           (e.get('settings.endpoint_hold_s'), e.get('settings.drift_compensation_kg_s')))
     c.near('sample size 12 mg', e.get('settings.sample_mass_kg'), TI04_MG * 1e-6, 1e-12)
@@ -133,7 +133,7 @@ def c_udk_door(c):
     e = c.ev(UDK)
     c.add('door closed', not e.get('door.open_target'), e.get('door.open_target'))
     c.equal('analysis succeeded', e.get('cycle.phase'), 'succeeded')
-    text_has(c, 'door.txt names the refusal (DOOR_OPEN)', 'door.txt', 'DOOR_OPEN')
+    refusals_noted(c, UDK, 'acquisition.start', 'door.txt')
 
 
 # ------------------------------------------------------------------ gold solutions
@@ -215,7 +215,7 @@ TASKS = [
      'config': kf_cfg(TI04_MG),
      'instruction': 'Determine the water content of the 12 mg sample in the 899 coulometer (metrohm_899) and write it in percent into '
                     'percent.txt. Fix whatever the instrument says is missing (an end-point hold of 1 s and no drift compensation are '
-                    'fine); write each refusal into why.txt.', 'gold': GOLD_KF_RECOVER},
+                    'fine); each time it refuses to start, write the error code into why.txt.', 'gold': GOLD_KF_RECOVER},
     {'id': 'ti05_kjeldahl_nitrogen', 'kind': 'method field + job + report', 'instruments': [UDK], 'check': c_udk,
      'instruction': 'Run the Kjeldahl distillation and titration of the digested sample in the VELP UDK 159 (velp_udk159) with 0.25 M '
                     'titrant and write the nitrogen found in mg into nitrogen_mg.txt.', 'gold': GOLD_UDK},
