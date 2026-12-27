@@ -55,10 +55,10 @@ Zirui Song · Jiadong Zhang · Xiaosong Ma · Xiaojun Chang · Xiuying Chen
 - [x] **泊菲莱（PerfectLight）**：桥接完成
 - [ ] 泊菲莱：真机测试（进行中）
 - [ ] 公开桥接代码（coming soon）
-- [ ] 发布厂商接入指南
+- [x] [厂商接入指南](docs/connect_your_instrument_zh.md)
 - [ ] 更多厂商：**现已开放**
 
-**你是仪器厂商吗？我们免费帮你接入。** 接入之后，会用命令行的 AI 智能体都能查询、设置和读取你的仪器。你提供接口说明（Modbus、串口、SDK 或文件导出）、安全范围和一次测试机会，适配代码由我们来写。
+**你是仪器厂商吗？我们免费帮你接入。** 接入之后，会用命令行的 AI 智能体都能查询、设置和读取你的仪器。你提供接口说明（Modbus、串口、SDK 或文件导出）、安全范围和一次测试机会，适配代码由我们来写。每一步怎么做，见[厂商接入指南](docs/connect_your_instrument_zh.md)。
 
 请写信到 **[zirui.song@mbzuai.ac.ae](mailto:zirui.song@mbzuai.ac.ae?subject=%E4%BB%AA%E5%99%A8%E6%8E%A5%E5%85%A5%20ChemLab)**。
 

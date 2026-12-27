@@ -55,10 +55,10 @@ We are connecting the `chemlab` shell to real laboratory instruments, maker by m
 - [x] **PerfectLight**: bridge complete
 - [ ] PerfectLight: tests on the real machines (under way)
 - [ ] Release the bridge code (coming soon)
-- [ ] Release a connection guide for instrument makers
+- [x] [Connection guide for instrument makers](docs/connect_your_instrument.md)
 - [ ] More makers: **open now**
 
-**Do you make instruments? We connect yours for free.** Once it is connected, any AI agent that works at a command line can look it up, set it and read it. You bring the interface description (Modbus, serial, SDK or file export), the safe limits and a chance to test. We write the adapter.
+**Do you make instruments? We connect yours for free.** Once it is connected, any AI agent that works at a command line can look it up, set it and read it. You bring the interface description (Modbus, serial, SDK or file export), the safe limits and a chance to test. We write the adapter. The [connection guide](docs/connect_your_instrument.md) explains each step.
 
 Write to **[zirui.song@mbzuai.ac.ae](mailto:zirui.song@mbzuai.ac.ae?subject=Connect%20our%20instrument%20to%20ChemLab)**.
 
