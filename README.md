@@ -4,7 +4,7 @@
 
 # ChemLab 2.0
 
-**A simulated chemistry laboratory where AI agents and robots learn to do experiments**
+**Physical agentic infrastructure for science: where an AI's idea becomes an experiment**
 
 <a href="https://mbzuai-nlp.github.io/ChemLab/"><img alt="Website" src="https://img.shields.io/badge/website-project%20page-0a6bc2"></a>
 <a href="https://huggingface.co/datasets/Ziruibest/ChemLab"><img alt="Hugging Face dataset" src="https://img.shields.io/badge/%F0%9F%A4%97%20dataset-models%20and%20labs-ff9d00"></a>
@@ -34,9 +34,19 @@ Zirui Song · Jiadong Zhang · Xiaosong Ma · Xiaojun Chang · Xiuying Chen
 <p align="center"><a href="https://mbzuai-nlp.github.io/ChemLab/#video"><img src="docs/media/video/chemlab_2_0_teaser.webp" width="820" alt="ChemLab 2.0 in one minute: a simulated laboratory, an aspirin synthesis typed into a shell, a two-handed robot unscrewing a cap, learning curves and a walk through the lab with a headset"></a></p>
 <p align="center"><sub><a href="https://mbzuai-nlp.github.io/ChemLab/#video">Watch the film (one minute)</a></sub></p>
 
-Use ChemLab to test a language model, to train one, to train a robot, or to put 203 instruments into a simulator of your own.
+**One question. Every lab.** An AI model can already propose the next experiment. To carry it out it needs instruments it can command, hands that move things, a laboratory that answers truthfully, and a way to learn from the answer. ChemLab is this layer between the idea and the bench, and it is open.
 
-In this laboratory instruments need to warm up and refuse a wrong setting. Reagents run down as you use them. Reactions take time, and what you get depends on what you put in. Language agents work in it from a command line, robots use their hands in the 3D scene, and people can walk in with a VR headset. A program that reads the state of the lab decides whether something was done.
+| | |
+|---|---|
+| **Reach** | One command line, `chemlab`, for 203 instruments from 119 makers, for robots, and for five whole laboratories |
+| **Do** | Instruments warm up and refuse a wrong setting, reagents run down, reactions take time, bottles tip over |
+| **Answer** | Every flask keeps a ledger, and instruments measure what is really in it |
+| **Judge** | Checkers read the state of the lab, not the agent's words |
+| **Learn** | Training code for language agents and for robots, with sixty laboratories running side by side |
+
+The laboratories run in simulation. The same shell is bridged to PerfectLight equipment, and tests on the real machines are under way.
+
+Use it to test a language model, to train one, to train a robot, or to put 203 instruments into a simulator of your own.
 
 ## See it at work
 

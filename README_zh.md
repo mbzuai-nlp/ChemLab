@@ -4,7 +4,7 @@
 
 # ChemLab 2.0
 
-**一座仿真的化学实验室，AI 智能体和机器人在这里学做实验**
+**科学实验的 Physical Agentic Infra：让 AI 的想法变成动手做的实验**
 
 <a href="https://mbzuai-nlp.github.io/ChemLab/"><img alt="项目网站" src="https://img.shields.io/badge/website-project%20page-0a6bc2"></a>
 <a href="https://huggingface.co/datasets/Ziruibest/ChemLab"><img alt="Hugging Face 数据集" src="https://img.shields.io/badge/%F0%9F%A4%97%20dataset-models%20and%20labs-ff9d00"></a>
@@ -34,9 +34,19 @@ Zirui Song · Jiadong Zhang · Xiaosong Ma · Xiaojun Chang · Xiuying Chen
 <p align="center"><a href="https://mbzuai-nlp.github.io/ChemLab/#video"><img src="docs/media/video/chemlab_2_0_zh_teaser.webp" width="820" alt="一分钟看 ChemLab 2.0：仿真的实验室，在命令行里合成阿司匹林，双手机器人拧开管盖，学习曲线，戴头显走进实验室"></a></p>
 <p align="center"><sub><a href="https://mbzuai-nlp.github.io/ChemLab/#video">观看短片（一分钟）</a></sub></p>
 
-用 ChemLab 可以测试一个语言模型，训练一个语言模型，训练一台机器人，也可以把 203 台 3D 仪器放进你自己的仿真器。
+**一个问题，所有实验室。** AI 已经能提出下一个该做的实验。要真正做出来，还需要能调用的仪器、能动手的机器人、如实给出结果的实验室，以及从结果里学习的办法。ChemLab 就是想法和实验台之间的这一层，并且是开源的。
 
-这座实验室里，仪器要预热，设错了会报错；试剂用掉就少了；反应要等时间，产物有多少由配料和条件决定。语言智能体用命令行操作它，机器人在 3D 场景里用手操作它，人可以戴上 VR 头显走进去。每件事做成没有，由程序检查实验室里的实际状态来判定。
+| | |
+|---|---|
+| **调用** | 一个命令行 `chemlab`，连起 119 家厂商的 203 台仪器、机器人和五间完整的实验室 |
+| **动手** | 仪器要预热，设错了会报错；试剂用掉就少了；反应要等时间；瓶子会碰倒 |
+| **结果** | 每个容器都有一本账，仪器测的是里面真正有的东西 |
+| **评判** | 程序检查实验室的实际状态，不听智能体自己怎么说 |
+| **学习** | 语言智能体和机器人的训练代码都有，六十间实验室同时运行 |
+
+实验室在仿真中运行。同一个命令行已完成与泊菲莱（PerfectLight）设备的桥接，正在进行真机测试。
+
+你可以用它测试一个语言模型，训练一个语言模型，训练一台机器人，也可以把 203 台 3D 仪器放进你自己的仿真器。
 
 ## 看它怎么做实验
 
