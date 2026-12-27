@@ -18,7 +18,7 @@ Zirui Song · Jiadong Zhang · Xiaosong Ma · Xiaojun Chang · Xiuying Chen
 
 **English** · [中文](README_zh.md)
 
-[Quick start](#quick-start) · [What is in it](#what-is-in-it) · [Results](#results) · [Infrastructure](#infrastructure) · [Pictures and VR](#pictures-and-vr) · [In the repository](#what-is-in-the-repository) · [Documents](#documents) · [Citation](#citation)
+[Quick start](#quick-start) · [What is in it](#what-is-in-it) · [Results](#results) · [Real instruments](#real-instruments) · [Infrastructure](#infrastructure) · [Pictures and VR](#pictures-and-vr) · [In the repository](#what-is-in-the-repository) · [Documents](#documents) · [Citation](#citation)
 
 </div>
 
@@ -44,9 +44,27 @@ Zirui Song · Jiadong Zhang · Xiaosong Ma · Xiaojun Chang · Xiuying Chen
 | **Judge** | Checkers read the state of the lab, not the agent's words |
 | **Learn** | Training code for language agents and for robots, with sixty laboratories running side by side |
 
-The laboratories run in simulation. The same shell is bridged to PerfectLight equipment, and tests on the real machines are under way.
+The laboratories run in simulation. The same shell is bridged to PerfectLight equipment, and tests on the real machines are under way. [Connect your instrument](#real-instruments).
 
 Use it to test a language model, to train one, to train a robot, or to put 203 instruments into a simulator of your own.
+
+## Real instruments
+
+We are connecting the `chemlab` shell to real laboratory instruments, maker by maker.
+
+- [x] **PerfectLight**: bridge complete
+- [ ] PerfectLight: tests on the real machines (under way)
+- [ ] Release the bridge code (coming soon)
+- [ ] Release a connection guide for instrument makers
+- [ ] More makers: **open now**
+
+**Do you make instruments? We connect yours for free.** Once it is connected, any AI agent that works at a command line can look it up, set it and read it. You bring the interface description (Modbus, serial, SDK or file export), the safe limits and a chance to test. We write the adapter.
+
+Write to **[zirui.song@mbzuai.ac.ae](mailto:zirui.song@mbzuai.ac.ae?subject=Connect%20our%20instrument%20to%20ChemLab)**.
+
+**Partners**
+
+<a href="https://www.perfectlight.com.cn/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/partners/perfectlight_white.png"><img src="docs/media/partners/perfectlight.png" height="60" alt="PerfectLight"></picture></a>
 
 ## See it at work
 
@@ -146,7 +164,7 @@ Have a trainer of your own? Use the lab as an environment: the interface is `res
 
 ### 6. Real equipment
 
-The `chemlab` shell is bridged to PerfectLight equipment, and tests on the real machines are under way. The bridge code is coming soon.
+The `chemlab` shell is bridged to PerfectLight equipment, and tests on the real machines are under way. The bridge code is coming soon. Where it stands, and how to connect yours: [Real instruments](#real-instruments).
 
 ## Results
 
