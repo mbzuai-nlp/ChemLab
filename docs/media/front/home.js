@@ -27,7 +27,7 @@ addEventListener('scroll', run, { passive: true }); let w8; new ResizeObserver((
 const hero = $('.hero'), cv = $('canvas', hero), ring = $('.ring'), found = $('.found'), no = $('#no'), T = hero.dataset;
 const put = (e, x, y) => e.style.transform = `translate(${x}px,${y}px)`;
 mountain(cv, { marks: T.marks, still: hero.hasAttribute('data-still'),
-  place: (w, h) => w > 820 ? { x: w > 1100 ? .735 : .76, y: .36, dist: 37, el: .33, az: -.25, lens: 2.15 } : { x: .60, y: .675, dist: 44, el: .33, az: -.25, lens: 1.55 },
+  place: (w, h) => w > 820 ? { x: w > 1100 ? .735 : .76, y: .36, dist: 37, el: .33, az: -.25, lens: 2.15 } : { x: .60, y: w > 600 ? .62 : .755, dist: 44, el: .33, az: -.25, lens: 1.55 },
   summit: (x, y) => { const s = hero.clientWidth > 820 ? 1 : .72; ring.style.transform = `translate(${x-56*s}px,${y-34*s}px) scale(${s})`; ring.style.transformOrigin = '0 0'; hero.clientWidth > 820 ? put(found, Math.min(x+78, hero.clientWidth-found.offsetWidth-12), y-92) : put(found, Math.max(16, x-54-found.offsetWidth), y-60); },
   found: () => hero.classList.add('on') }).then(m => {
   if (!m) throw 0; $('.still', hero)?.remove(); if (!matchMedia('(hover:hover)').matches) return; let f = 0;
