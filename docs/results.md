@@ -8,6 +8,52 @@ Both models started from released open weights and were trained by reinforcement
 
 ## Language agent
 
+**Before and after**
+
+<!-- results table -->
+| Test set | Tasks | Before | After | Gain |
+|---|--:|--:|--:|--:|
+| L2 and L3, all three sets | 504 | 62.1% (59.1 to 65.1) | 91.5% (89.7 to 93.2) | **+29.4** (26.6 to 32.2) |
+| &nbsp;&nbsp;&nbsp;Instruments it never used | 162 | 60.2% (54.9 to 65.4) | 87.7% (83.5 to 91.5) | **+27.5** (22.2 to 32.7) |
+| &nbsp;&nbsp;&nbsp;Makers it never met | 51 | 63.7% (53.4 to 74.0) | 87.7% (79.9 to 94.6) | **+24.0** (16.7 to 31.9) |
+| &nbsp;&nbsp;&nbsp;New tasks on instruments it trained on | 291 | 62.9% (58.9 to 66.8) | 94.3% (92.6 to 95.9) | **+31.4** (27.7 to 35.2) |
+| L4, whole experiments, from the beginning | 190 | 5.5% (3.2 to 8.4) | 11.6% (8.2 to 15.5) | **+6.1** (2.9 to 9.2) |
+| L4, from halfway | 190 | 31.3% (26.1 to 36.8) | 53.7% (47.6 to 59.7) | **+22.4** (17.1 to 27.6) |
+| L5, the longest experiments, from the beginning | 24 | 0% | 0% | 0 |
+| L5, from halfway | 24 | 0% | 4.2% (0 to 10.4) | +4.2 (0 to 10.4) |
+| L1, open development tasks | 44 | 98.9% (97.2 to 100) | 100% | at its ceiling before the training |
+| **L2 and L3 apart** | | | | |
+| L2, all | 273 | 60.4% (56.1 to 64.6) | 91.8% (89.2 to 94.1) | **+31.3** (27.3 to 35.3) |
+| L3, all | 231 | 64.1% (59.7 to 68.4) | 91.2% (88.5 to 93.7) | **+27.2** (23.3 to 31.2) |
+| L2, instruments it never used | 80 | 59.1% (51.9 to 66.3) | 87.2% (80.9 to 92.8) | **+28.1** (20.3 to 35.6) |
+| L3, instruments it never used | 82 | 61.3% (53.7 to 68.6) | 88.1% (82.3 to 93.3) | **+26.8** (19.8 to 33.8) |
+| L2, makers it never met | 26 | 56.7% (42.3 to 71.2) | 83.7% (71.2 to 94.2) | **+26.9** (17.3 to 36.5) |
+| L3, makers it never met | 25 | 71.0% (56.0 to 84.0) | 92.0% (82.0 to 100) | **+21.0** (10.0 to 33.0) |
+| L2, new tasks on instruments of the training | 167 | 61.7% (56.1 to 67.1) | 95.2% (93.1 to 97.2) | **+33.5** (28.4 to 38.8) |
+| L3, new tasks on instruments of the training | 124 | 64.5% (58.7 to 70.2) | 93.1% (90.5 to 95.6) | **+28.6** (23.2 to 34.1) |
+| **L4 by test set** | | | | |
+| L4 from the beginning, instruments it never used | 61 | 7.4% (2.5 to 13.1) | 17.2% (9.8 to 25.4) | **+9.8** (3.3 to 17.2) |
+| L4 from halfway, instruments it never used | 61 | 37.7% (28.7 to 47.5) | 57.4% (45.9 to 68.9) | **+19.7** (10.7 to 28.7) |
+| L4 from the beginning, makers it never met | 29 | 6.9% (0 to 15.5) | 10.3% (3.4 to 19.0) | +3.4 (0 to 8.6) |
+| L4 from halfway, makers it never met | 29 | 27.6% (15.5 to 41.4) | 50.0% (34.5 to 65.5) | **+22.4** (8.6 to 36.2) |
+| L4 from the beginning, new tasks on instruments of the training | 100 | 4.0% (1.5 to 7.0) | 8.5% (4.5 to 13.0) | **+4.5** (0.5 to 8.5) |
+| L4 from halfway, new tasks on instruments of the training | 100 | 28.5% (21.5 to 36.0) | 52.5% (44.0 to 60.5) | **+24.0** (16.5 to 31.5) |
+<!-- end of table -->
+
+- Before is Qwen3.5-9B as released, after is the same model after 370 training steps in ChemLab. Both work at the shell of 2.0, on the same tasks, four tries each (two at L4 and L5; halfway means that a recorded solution does the first half). A try passes when every check on the true state of the lab passes.
+- Every task counts the same. In brackets: 95% intervals. A gain in bold has an interval above zero.
+- None of the 1,330 tasks it trained on uses an instrument of the 75 that were kept out for the rows "never used" and "never met". 42 more L2 and L3 test tasks equal one of the training tasks, or nearly so, and are left out for both.
+- In 12 of the 504 tasks the test asks for something the text does not say. They are counted; without them the pass rate goes from 63.3% to 93.2%.
+- In 4 of the 504 tasks an instrument's program broke down in 11 of the 4,032 tries, 9 before and 2 after the training. They count as not passed. Had all 11 passed, the pass rate would go from 62.5% to 91.6%.
+- L4 has 190 tasks: all 90 on instruments or makers it never met, and 100 of the 247 others, drawn by lot. L5 has all 24. Each is tried twice from the beginning and twice from halfway, where a recorded solution has reached half of the milestones and the model can read its commands. 33 L4 test tasks that equal a training task, or differ from one only in a name or a single hidden value, are left out; for 55 of the 247, training held a task with the same words and other right values.
+- In 10 of the 190 L4 tasks the test asks for something the text does not say, or an instrument's program is at fault. They are counted; without them L4 goes from 5.8% to 11.9% from the beginning and from 31.1% to 53.6% from halfway.
+- L5 is still open: no try passes from the beginning, and from halfway 2 of 48 do after the training, none before.
+- L1 has no test set. Its row uses 44 development tasks with settings the model was not trained on.
+
+**The course of the training**
+
+The first two figures show the first 100 of the 370 steps; the third goes up to step 370.
+
 <p align="center"><img src="media/figs/text_rl_l1_l3.png" width="820" alt="Pass rate on 21 L1 to L3 test tasks rises from 45% to 88% in 100 training steps"></p>
 <p align="center"><sub>Qwen3.5-9B from the untrained model (step 0). Blue: 21 test tasks that were not in its training (10, 6 and 5 for L1, L2 and L3), 2 tries each (4 at steps 50, 60 and 70), with 95% intervals. Grey: about 17,700 tries on the training tasks.</sub></p>
 
@@ -17,7 +63,7 @@ Both models started from released open weights and were trained by reinforcement
 <p align="center"><img src="media/figs/text_rl_l4.png" width="820" alt="Pass rate on 21 L4 experiments. From the beginning: 8% untrained, 21% trained. From halfway: 37% untrained, 67% trained"></p>
 <p align="center"><sub>21 L4 test tasks, 4 tries each, 95% intervals. Open circles: the untrained and the final model, tested on the same day.</sub></p>
 
-**How it was measured**
+**How the course was measured**
 
 | Test tasks | Before (95% interval) | After (95% interval) |
 |---|--:|--:|
@@ -27,7 +73,8 @@ Both models started from released open weights and were trained by reinforcement
 
 - There were 52 test tasks at first, 26 in each set. Compared by content, 10 of them turned out to be copies of training tasks, so they are left out (7 exact; 3 that differ only in the name of a result file or in one hidden starting amount, with the same right answer). With them, L1 to L3 go from 38% to 85%, L4 from 11% to 25% from the beginning and from 35% to 72% from halfway.
 - For 8 of the 21 L4 tasks, training held tasks with the same wording and other right values. On the other 13 the model goes from 8% to 23% from the beginning and from 46% to 75% from halfway.
-- The test set is small, so the intervals are wide. The test tasks are of the same kinds as the training tasks.
+- The table at the top and these figures use different tasks: the table the public test sets, the figures 21 tasks of L1 to L3 and 21 of L4 that were kept aside to follow the training. 19 of these 21 L4 tasks are of kinds practised in training, and the untrained model, too, passes more of them (8% and 37%) than of the 190 in the table (5.5% and 31.3%).
+- These 21 tasks are few, so the intervals are wide. They are of the same kinds as the training tasks.
 - The grey line of figure 1 ends at step 60, because tasks already solved were then taken out of training.
 - Figure 1 was measured on the shell the model was trained with. The shell has been improved since, and 2.0 ships the improved one: on it, with one try at each of the same 21 L1 to L3 tasks, the untrained model passes 16 and the model after 370 steps 20 (18 and 24 of 26 with the copies).
 - "From halfway" in figure 2: a reference solution reaches half of the milestones, and the model carries on. By then the reference has usually given about 70% of its commands (25% to 91%, depending on the task), and the model can read them.
@@ -44,21 +91,50 @@ Both models started from released open weights and were trained by reinforcement
 
 ## Robot model
 
-<p align="center"><img src="media/figs/robot_exam.png" width="820" alt="One exam, before training, after 43 updates and after 107 updates. The five experiments it trained on: 72% to 86%. The five it never trained on: 62% to 73%"></p>
+<p align="center"><img src="media/figs/robot_exam.png" width="820" alt="One exam, before training, after 43 updates and after 107 updates. The five experiments it trained on: 71.6% to 85.5%. The five it never trained on: 61.5% to 73.4%"></p>
 <p align="center"><sub>One exam, three states of the same Qwen3.8-27B, over the same 314 actions (pick up a bottle, open a furnace door), in 616, 314 and 920 tries, judged by the simulator. Thin bars: 95% intervals.</sub></p>
+
+**Before and after, by kind of action**
+
+<!-- results table -->
+| Single actions | Actions | Before | After | Gain |
+|---|--:|--:|--:|--:|
+| All ten experiments | 314 | 66.5% (62.5 to 70.3) | 80.8% (77.6 to 84.0) | **+14.4** (10.5 to 18.4) |
+| The five experiments it trained on | 165 | 71.6% (66.8 to 76.4) | 85.5% (81.6 to 89.1) | **+13.9** (9.4 to 18.5) |
+| The five experiments it never trained on | 149 | 61.5% (55.3 to 67.4) | 73.4% (67.7 to 78.8) | **+11.9** (5.8 to 18.1) |
+| **By kind, all ten experiments** | | | | |
+| Pick up | 114 | 46.5% (39.0 to 53.9) | 78.7% (72.4 to 84.5) | **+32.2** (25.0 to 39.2) |
+| Open and close doors and lids | 42 | 51.2% (39.3 to 63.1) | 79.0% (69.8 to 87.3) | **+27.8** (16.3 to 40.5) |
+| Take caps off | 20 | 50.0% (32.5 to 67.5) | 53.3% (38.3 to 70.0) | +3.3 (−12.5 to 20.8) |
+| Put down | 105 | 81.4% (75.2 to 87.1) | 84.4% (79.4 to 89.2) | +3.0 (−2.7 to 8.7) |
+| Press keys | 27 | 94.4% (85.2 to 100) | 92.6% (87.7 to 97.5) | −1.9 (−9.9 to 8.0) |
+| Valves and regulators | 6 | 6 of 12 | 15 of 18 | too few to judge |
+| **By kind, the five it trained on** | | | | |
+| Pick up | 58 | 56.0% (45.7 to 66.4) | 86.5% (79.0 to 93.4) | **+30.5** (19.8 to 40.8) |
+| Put down | 53 | 84.9% (76.4 to 92.5) | 89.3% (83.6 to 94.3) | +4.4 (−1.3 to 10.7) |
+| Doors and lids, keys, caps off, valves together | 54 | 73.0% (65.1 to 80.5) | 82.6% (76.3 to 88.7) | **+9.6** (2.3 to 16.7) |
+| **By kind, the five it never trained on** | | | | |
+| Pick up | 56 | 36.6% (26.8 to 46.4) | 70.5% (60.7 to 79.8) | **+33.9** (24.7 to 43.7) |
+| Put down | 52 | 77.9% (68.3 to 86.5) | 79.5% (71.2 to 87.2) | +1.6 (−8.0 to 10.6) |
+| Doors and lids, keys, caps off, valves together | 41 | 66.6% (56.3 to 76.7) | 71.4% (61.8 to 81.0) | +4.8 (−5.0 to 15.3) |
+| **Begun with the thing in hand, not among the 314** | | | | |
+| Put caps on, pour, pipette | 21 | 49.2% (37.0 to 61.7) | 61.0% (45.7 to 76.0) | +11.8 (−1.5 to 25.3) |
+<!-- end of table -->
+
+Share of single actions done, in brackets the 95% interval. A gain in bold has an interval above zero.
 
 <p align="center"><img src="media/figs/robot_training.png" width="820" alt="Twelve hours of training. The model in training goes from 68% to 74%; the untouched copy ends at 59%"></p>
 <p align="center"><sub>Twelve hours of training: 14,927 tries of the model, 1,665 of the copy, with 95% intervals.</sub></p>
 
 **How it was measured**
 
-- After training the model does 14 more actions in every 100 than before (95% interval 10 to 18). On the five experiments it trained on it does 14 more (10 to 19), on the five it never trained on 12 more (6 to 17). Differences are computed before rounding.
+- After training the model does 14.4 more actions in every 100 than before (95% interval 10.5 to 18.4). On the five experiments it trained on it does 13.9 more (9.4 to 18.5), on the five it never trained on 11.9 more (5.8 to 18.1). Differences are computed before rounding.
 - The axis of both figures begins at 40%.
-- The exam asked 335 actions; the figure shows the 314 that all three states of the model were asked.
-- The exam was held on 24 December 2026, on a version of the labs before 2.0, with the Unitree G1-D. Some judges are stricter now; counted again with a stricter judge the gain is 13.6.
+- The table and the figure count the 314 actions that all three states of the model were asked. Every action counts the same within its kind, and the kinds count as often as they occur in the ten experiments.
+- The exam was held on 24 December 2026, on a version of the labs before 2.0, with the Unitree G1-D. Some judges are stricter now; counted again with a stricter judge the gain is 13.6 points instead of 14.4.
 - The prompt holds two close-up pictures. The untrained model and the model after 43 updates met them for the first time in the exam, the final model knew them from its training, so a part of the gain can come from there.
 - The five experiments it never trained on take place in the same five labs: the rooms were known, the experiments were not. On them, the later 64 updates added nothing we could measure.
-- In the picture of the training, about one action in ten, drawn by lot, goes to a copy of the model this training began with, which had already been updated 47 times. The actions change a little from round to round, so the copy's line moves too, partly by chance. The gap opens from both sides: the model gains 6 points, the copy loses 10. Over the whole training the gap is 10 points (95% interval 7 to 13), in the last eleven rounds 16 (10 to 21). Rounds 1 and 2 are left out, because the model had not changed yet.
+- In the picture of the training, about one action in ten, drawn by lot, goes to a copy of the model this training began with, which had already been updated 47 times. The actions change a little from round to round, so the copy's line moves too, partly by chance. The gap opens from both sides: the model gains 6.6 points, the copy loses 9.9. Over the whole training the gap is 9.9 points (95% interval 7.4 to 12.5), in the last eleven rounds 15.6 (10.3 to 20.9). Rounds 1 and 2 are left out, because the model had not changed yet.
 
 **Ten more hours, later on**, with seven experiments and a repaired lab: no measurable gain. The model and the untouched copy both complete 85% (difference −0.3 points, 95% interval −2.0 to +1.3; 12,278 against 2,912 tries). The actions differ from those of the picture above, so the two heights must not be compared. Another training of 3.4 hours on 24 December gave no measurable gain either (difference +0.4 points, 95% interval −3.0 to +4.0; 5,038 against 561 tries).
 
@@ -66,7 +142,7 @@ Both models started from released open weights and were trained by reinforcement
 
 **What did not improve**
 
-- In the exam, pressing keys (96% before, 93% after), putting things down (80%, 84%) and taking caps off (49%, 51%) did not change measurably.
+- In the exam, pressing keys (94.4% before, 92.6% after), putting things down (81.4%, 84.4%) and taking caps off (50.0%, 53.3%) did not change measurably.
 - The screw caps of 2 mL vials were never opened or closed: 0 of 131 tries in the first night; they were not trained after that.
 - Whole experiments are out of reach: begun at the first action and without help, the model gets 4.5 actions far on average (69 tries); before the twelve hours above it was 2.1.
 
@@ -138,7 +214,7 @@ Measured on our own machines (Intel Xeon 8558, NVIDIA H200). New weights were in
 - No model does a whole L6 experiment alone yet; the robot results count single actions. The trained models are not part of 2.0.
 - Of the 2,158 actions in the five labs, 2,147 have been done, by a model or by commands written by hand.
 - The instruments reproduce behaviour described in public documents and were not calibrated against real units. 787 functions are marked "unsupported". The 203 instruments here are simulated.
-- The training ground for robots has run on Linux with H200 cards, on no other machine so far. All models were trained with the Unitree G1-D; on the Unitree H2 Plus only a few kinds of action were tried.
+- The training ground for robots has run on Linux with H200 cards, on no other machine so far. On 26 December 2026 its quick start was run as a stranger would: from the public repository and the public dataset, with a freshly installed Isaac Sim. All models were trained with the Unitree G1-D; on the Unitree H2 Plus only a few kinds of action were tried.
 - VR has been worn in one lab (analysis), with an earlier copy of its files; the published files of all five labs passed the file check. It runs in Isaac Sim on Windows.
 - The Unreal renderer draws glass opaque and has no Lumen lighting. The published copy of its code has been tested without Unreal; the original ran with Unreal Engine 5.8.
 - Some decorations in the showcase pictures of the labs come from other people's libraries and are not in the download; each is named in the [credits](media/labs/CREDITS.md).

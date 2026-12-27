@@ -25,8 +25,8 @@ Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)
 <tr>
 <td align="center" width="25%"><b>203</b><br>台仪器，每台对应一款真实产品</td>
 <td align="center" width="25%"><b>2,267</b><br>个任务，从给一台仪器下一条命令，到在一整间实验室里做完一项实验</td>
-<td align="center" width="25%"><b>37% → 67%</b><br>语言模型从一半接手、做完一项多仪器实验的比例，训练前后</td>
-<td align="center" width="25%"><b>每 100 个动作 +14</b><br>机器人模型训练后比训练前多做成的动作</td>
+<td align="center" width="25%"><b>62.1% → 91.5%</b><br>语言模型在 504 道仪器操作题上的通过率，训练前后</td>
+<td align="center" width="25%"><b>66.5% → 80.8%</b><br>机器人模型在 314 个单步动作里做成的比例，训练前后</td>
 </tr>
 </table>
 
@@ -36,6 +36,19 @@ Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)
 用 ChemLab 可以测试一个语言模型，训练一个语言模型，训练一台机器人，也可以把 203 台 3D 仪器放进你自己的仿真器。
 
 这座实验室里，仪器要预热，设错了会报错；试剂用掉就少了；反应要等时间，产物有多少由配料和条件决定。语言智能体用命令行操作它，机器人在 3D 场景里用手操作它，人可以戴上 VR 头显走进去。每件事做成没有，由程序检查实验室里的实际状态来判定。
+
+## 看它怎么做实验
+
+在[网站](https://mbzuai-nlp.github.io/ChemLab/#examples)上可以看[机器人的双手](https://mbzuai-nlp.github.io/ChemLab/#ex-hands)怎么操作，看看[五间实验室](https://mbzuai-nlp.github.io/ChemLab/#ex-rooms)，逐条命令读[智能体做实验的记录](https://mbzuai-nlp.github.io/ChemLab/#ex-shell)，连同每一项检查，其中一题是训练前后对照；还有[同一个实验做两遍](https://mbzuai-nlp.github.io/ChemLab/#ex-chem)，一次认真做，一次赶着做：
+
+<!-- pairs table -->
+|  | 认真做 | 赶着做 |
+|---|---|---|
+| 阿司匹林：干燥产物，开始熔化 | 1.198 g，134.4 °C | 0.454 g，129.9 °C |
+| 氧化铜：按重量算的产率，主要的 X 射线图样 | 100%，氧化铜 | 137%，碱式碳酸铜 |
+| 白醋，实际含酸 2.29%：滴定测得 | 2.30% | 2.24% |
+| 水杨酸：回收的晶体 | 93.4%，冰冷时过滤 | 86.3%，温热时过滤 |
+<!-- end of pairs -->
 
 ## 里面有什么
 
@@ -128,14 +141,39 @@ net 31.3755 g (NOT stable ...) · gross 101.3755 g · tare 70.0000 g
 
 两个模型都从公开的开放权重出发，只用强化学习训练。模型反复做实验，程序按做成了多少给分，再按得分更新模型。
 
+<!-- results table -->
+| 测试 | 题数 | 训练前 | 训练后 | 提高 |
+|---|--:|--:|--:|--:|
+| **Agentic mode（命令行）：Qwen3.5-9B** | | | | |
+| L2 和 L3，三组合计 | 504 | 62.1%（59.1 到 65.1） | 91.5%（89.7 到 93.2） | **+29.4**（26.6 到 32.2） |
+| &nbsp;&nbsp;&nbsp;从没用过的仪器 | 162 | 60.2%（54.9 到 65.4） | 87.7%（83.5 到 91.5） | **+27.5**（22.2 到 32.7） |
+| &nbsp;&nbsp;&nbsp;从没见过的厂家 | 51 | 63.7%（53.4 到 74.0） | 87.7%（79.9 到 94.6） | **+24.0**（16.7 到 31.9） |
+| &nbsp;&nbsp;&nbsp;训练里有的仪器，没见过的题目 | 291 | 62.9%（58.9 到 66.8） | 94.3%（92.6 到 95.9） | **+31.4**（27.7 到 35.2） |
+| L4，完整的实验，从头做 | 190 | 5.5%（3.2 到 8.4） | 11.6%（8.2 到 15.5） | **+6.1**（2.9 到 9.2） |
+| L4，从半途接着做 | 190 | 31.3%（26.1 到 36.8） | 53.7%（47.6 到 59.7） | **+22.4**（17.1 到 27.6） |
+| L5，最长的实验，从头做 | 24 | 0% | 0% | 0 |
+| L5，从半途接着做 | 24 | 0% | 4.2%（0 到 10.4） | +4.2（0 到 10.4） |
+| L1，公开的开发题 | 44 | 98.9%（97.2 到 100） | 100% | 训练前已经到顶 |
+| **RUA（机器人双手）：Qwen3.8-27B** | | | | |
+| 全部十个实验 | 314 | 66.5%（62.5 到 70.3） | 80.8%（77.6 到 84.0） | **+14.4**（10.5 到 18.4） |
+| 训练过的五个实验 | 165 | 71.6%（66.8 到 76.4） | 85.5%（81.6 到 89.1） | **+13.9**（9.4 到 18.5） |
+| 从没训练过的五个实验 | 149 | 61.5%（55.3 到 67.4） | 73.4%（67.7 到 78.8） | **+11.9**（5.8 到 18.1） |
+<!-- end of table -->
+
+Agentic mode：同一个开放模型，在 ChemLab 里训练 370 步之前和之后，做同样的题，每题试 4 次（L4 和 L5 试 2 次；“从半途接着做”是说前一半由录好的解法做完）。RUA：同一个开放模型在 ChemLab 里训练之前和之后；一题是一个单步动作，逐个出题，由仿真器判定。括号里是 95% 区间；提高的幅度先算差、再取整。
+
 ### 语言智能体：在命令行里做实验
 
-训练 100 步，在 21 道训练里没有出现过的 L1 到 L3 测试题上，**通过率从 45% 升到 88%**。
+在 504 道 L2 和 L3 测试题上，**通过率从 62.1% 升到 91.5%**。其中 162 道用的是模型训练时从没用过的仪器，也从 60.2% 升到 87.7%。
+
+下图是 370 步训练里的前 100 步，用专门留出的 21 道 L1 到 L3 测试题跟踪：
 
 <p align="center"><img src="docs/media/figs/text_rl_l1_l3.png" width="820" alt="21 道 L1 到 L3 测试题的通过率在 100 步训练里从 45% 升到 88%"></p>
 <p align="center"><sub>Qwen3.5-9B，在训练所用的命令行版本上测。蓝线：21 道测试题，每题 2 到 4 次，浅蓝为 95% 区间；灰线：训练题上的约 1.77 万次尝试。</sub></p>
 
-L4 是完整的实验，通常要用 2 到 4 台仪器，一次要下近两百条命令。参考解法先做一半，模型接着做完，**做成的比例从 37% 升到 67%**；从头到尾自己做，从 8% 升到 21%。
+L4 是完整的实验，通常要用 2 到 4 台仪器，一次要下近两百条命令。录好的解法先做一半，模型接着做完，190 道题里**做成的比例从 31.3% 升到 53.7%**；从头到尾自己做，从 5.5% 升到 11.6%。最长的实验 L5，目前还没有攻下来。
+
+下图是 L4 到第 370 步的变化，用另外专门留出的 21 道题跟踪，几乎都是模型练过的实验类型：
 
 <p align="center"><img src="docs/media/figs/text_rl_l4.png" width="820" alt="21 项 L4 实验的通过率。从头做：训练前 8%，训练后 21%；从一半接手：训练前 37%，训练后 67%"></p>
 <p align="center"><sub>21 道 L4 测试题，每题 4 次，附 95% 区间；空心圆是同一天测的训练前和训练后。一半：完成一半的阶段目标。</sub></p>
@@ -144,9 +182,9 @@ L4 是完整的实验，通常要用 2 到 4 台仪器，一次要下近两百�
 
 ### 机器人模型：在整间实验室里动手
 
-训练之后，模型**每 100 个动作比训练前多做成 14 个**。它只练过五项实验；在没练过的另外五项上，也从 62% 升到 73%。
+考 314 个单步动作，模型做成的比例**从 66.5% 升到 80.8%**。它只练过五项实验，在这五项上从 71.6% 升到 85.5%；在没练过的另外五项上，也从 61.5% 升到 73.4%。
 
-<p align="center"><img src="docs/media/figs/robot_exam.png" width="820" alt="同一场考试，训练前、43 次更新后、107 次更新后。练过的五项实验从 72% 到 86%，没练过的五项从 62% 到 73%"></p>
+<p align="center"><img src="docs/media/figs/robot_exam.png" width="820" alt="同一场考试，训练前、43 次更新后、107 次更新后。练过的五项实验从 71.6% 到 85.5%，没练过的五项从 61.5% 到 73.4%"></p>
 <p align="center"><sub>同一场考试，Qwen3.8-27B 的三个阶段，同样的 314 个单步动作，分别尝试 616、314、920 次，由仿真器判定。细线为 95% 区间。</sub></p>
 
 十二小时的训练里，模型从 68% 升到 74%；同时做同样动作的原样副本，最后是 59%。
@@ -242,17 +280,21 @@ python -m chemlab.rl.play --url http://localhost:8000/v1 --model NAME --n 20 --w
 
 ### 训练机器人模型
 
-需要 Linux、一张 NVIDIA 显卡、45 GB 可用磁盘，以及 gcc、numactl、curl。Isaac Sim 6.0 和 Isaac Lab 3.0 按 NVIDIA 的条款自行安装。下面打开合成实验室，走过酯化实验开头的十二条命令：
+需要 Linux、一张 NVIDIA 显卡、45 GB 可用磁盘，以及 gcc、numactl、curl。下面把 Isaac Sim 6.0 和 Isaac Lab 3.0 按 NVIDIA 的条款装进一个单独的 Python（第一次启动会问你是否同意），打开合成实验室，走过酯化实验开头的十二条命令：
 
 ```bash
+python3.12 -m venv sim                                  # 下载 12 GB，约半小时
+sim/bin/pip install -r training_ground/requirements_sim.txt --extra-index-url https://pypi.nvidia.com
 hf download Ziruibest/ChemLab --repo-type dataset --include "training_ground/*" --local-dir labs
+export RL_SIM_PY=$PWD/sim/bin/python PY=$PWD/sim/bin/python RL_ROOT=$HOME/chemlab_runs
 mv labs/training_ground lab && cd training_ground
-export RL_SIM_PY=/path/to/isaac/python PY=/path/to/isaac/python RL_ROOT=$HOME/chemlab_runs
 RL_LAB=room:lab1 rua/rl_lab/host_up.sh 1 0 19101        # 1 号仿真器，0 号显卡
 $PY -m rua.host2.wholetask labtask --port 19101 --task l6_lab1_gc_monitored_ester \
     --model nothing --on-fail assist --max-commands 12 --out $RL_ROOT/try
 rua/rl_lab/host_down.sh 1
 ```
+
+第一次运行时，那条长命令最多十分钟没有任何输出，Isaac Sim 在准备实验室；以后约三分钟。结尾是 `"end": "max_commands"`。这里没有接模型，手上的活由辅助程序完成，所以得分是 0，步骤显示 `ABSTAINED`。
 
 接上你自己的模型、开始训练、考试：见[训练场说明](training_ground/README.md)。
 

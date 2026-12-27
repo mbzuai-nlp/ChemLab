@@ -53,7 +53,7 @@ The walks between the stations are steps too, but the model is not asked for the
 - Linux on x86-64 with glibc 2.35 or newer (Ubuntu 22.04 or later) and one NVIDIA card. Isaac Sim asks for an RTX card; we have used H200 cards and nothing else. The physics runs on the processor.
 - For one simulator: a whole processor core, 7 GB of main memory (measured 4.7 to 5.3 GB, at most 7.0), and 0.7 GB of the card's memory once the room is open. The program that draws the pictures takes 3 GB of main memory and about 1 GB on the card for a room.
 - Disk: about 2.3 GB for `lab/`, 0.2 GB for `code/`, 26 GB for the simulator's Python (12 GB to download), about 10 GB for the training's. A room writes up to 2 GB an hour, mostly less than 0.6. While `pip` installs Isaac Sim it needs another 15 GB for temporary files: if `/tmp` is small, set `TMPDIR` to a larger folder.
-- Python 3.12 with Isaac Sim 6.0 and Isaac Lab 3.0 (`requirements_sim.txt`). You install them yourself, under NVIDIA's terms. The list was installed once from scratch, on our machine, in 26 minutes; our tests ran in it, a simulator was not started with it.
+- Python 3.12 with Isaac Sim 6.0 and Isaac Lab 3.0 (`requirements_sim.txt`). You install them yourself, under NVIDIA's terms. The list was installed once from scratch, on our machine, in 26 minutes; the quick start and our tests ran in it.
 - The labs, `lab/`: instruments, labware, rooms and the text world, from Hugging Face (next section).
 - From your Linux: `gcc` (or another C compiler called `cc`; the lab's terminal program is compiled at the first start), `numactl` and `curl`; `ss` and `bc` as well if a model runs on this machine.
 - The first start fetches about 10 MB from NVIDIA's server; later starts need no net.
@@ -91,7 +91,7 @@ cat $RL_ROOT/logs/start_slot1.json                    # "healthy": true; if not,
 curl -s http://127.0.0.1:19101/rua/health
 ```
 
-**3. Let the job run without a model.** Every step ends at once and the helper does the work. The very first opening of a room takes longest, up to ten minutes with many simulators running beside it: some tables of the lab are computed once and then kept in `RUA_CACHE`. Later openings take two to five.
+**3. Let the job run without a model.** Every step ends at once and the helper does the work. The very first opening of a room takes longest, up to ten minutes, and prints nothing meanwhile: Isaac Sim prepares the shapes of the lab once and keeps them. Later openings take two to five. At the end stands `"end": "max_commands"`; the steps read `ABSTAINED` and the score is 0, because no model was asked.
 ```bash
 $PY -m rua.host2.wholetask labtask --port 19101 --task l6_lab1_gc_monitored_ester --model nothing --on-fail assist --max-commands 12 --out $RL_ROOT/try
 ```
@@ -101,7 +101,8 @@ $PY -m rua.host2.wholetask labtask --port 19101 --task l6_lab1_gc_monitored_este
 mkdir -p $RL_ROOT/by_hand                             # the replies may lie there before they are asked for
 $PY -m rua.host2.wholetask labtask --port 19101 --task l6_lab1_gc_monitored_ester --model spool:$RL_ROOT/by_hand --on-fail assist --start-verb 28 --max-verbs 1 --out $RL_ROOT/one &
 cp rua/docs/example_reply.txt $RL_ROOT/by_hand/reply_1.txt                       # what the model reads: prompt_1.txt; what came of the reply: prompt_2.txt
-printf '```python\ndone()\n```\n' > $RL_ROOT/by_hand/reply_2.txt; wait                # the judge's word: "verdict" in $RL_ROOT/one/labtask.json
+printf '```python\ndone()\n```\n' > $RL_ROOT/by_hand/reply_2.txt; wait
+grep -B5 '"by": "host"' $RL_ROOT/one/labtask.json                 # the judge's word on step 28: "success": true, "code": "OK" (the 27 steps before it say "by": "helper")
 ```
 
 **5. Let a model do it.** Any server on this machine that speaks the OpenAI chat form, takes pictures and wants no key (for example SGLang). The backend is called `local_qwen` whatever the model is.
@@ -119,7 +120,7 @@ kill $(cat $RL_ROOT/logs/eyes_18770.pid); rua/rl_lab/host_down.sh 1
 Another step: `--start-verb N`, its number in the job's list; the helper does what stands before it. How to see the list: `rua/GUIDE.md`, section 3.
 Training, watching a run, and the exam: `rua/GUIDE.md`.
 
-**Tests**, without a simulator and without a card: `rua/rl_lab/suite.sh` (it asks NVIDIA's licence question too, because some tests use libraries that come with Isaac Sim). Expect about 8,200 passed, some 60 skipped and none failed, in 10 to 15 minutes on 18 cores; the last lines say so and give the reasons for skipping (most often: something that is not part of the package, or `RL_MODEL` is not set). How to run only the tests that your change can reach: `rua/GUIDE.md`, section 9.
+**Tests**, without a simulator and without a card: `rua/rl_lab/suite.sh` (it asks NVIDIA's licence question too, because some tests use libraries that come with Isaac Sim). Expect about 8,100 passed, some 60 skipped and none failed, in 5 to 15 minutes on 18 cores; the last lines say so and give the reasons for skipping (most often: something that is not part of the package, or `RL_MODEL` is not set). How to run only the tests that your change can reach: `rua/GUIDE.md`, section 9.
 
 ## What a reward is
 Two things are read from the scene, never from the model's words:

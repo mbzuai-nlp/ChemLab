@@ -25,8 +25,8 @@ Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)
 <tr>
 <td align="center" width="25%"><b>203</b><br>instruments, each modelled on a real product</td>
 <td align="center" width="25%"><b>2,267</b><br>tasks, from one command to one instrument to a whole experiment in a whole laboratory</td>
-<td align="center" width="25%"><b>37% → 67%</b><br>of multi-instrument experiments finished from the halfway point by a language model, before and after training</td>
-<td align="center" width="25%"><b>+14 in 100</b><br>robot actions done after training, compared with before</td>
+<td align="center" width="25%"><b>62.1% → 91.5%</b><br>pass rate of a language model on 504 instrument tasks, before and after training</td>
+<td align="center" width="25%"><b>66.5% → 80.8%</b><br>of 314 single actions done by a robot model, before and after training</td>
 </tr>
 </table>
 
@@ -36,6 +36,19 @@ Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)
 Use ChemLab to test a language model, to train one, to train a robot, or to put 203 instruments into a simulator of your own.
 
 In this laboratory instruments need to warm up and refuse a wrong setting. Reagents run down as you use them. Reactions take time, and what you get depends on what you put in. Language agents work in it from a command line, robots use their hands in the 3D scene, and people can walk in with a VR headset. A program that reads the state of the lab decides whether something was done.
+
+## See it at work
+
+On the [website](https://mbzuai-nlp.github.io/ChemLab/#examples) you can watch the [robot's hands](https://mbzuai-nlp.github.io/ChemLab/#ex-hands), look around the [five labs](https://mbzuai-nlp.github.io/ChemLab/#ex-rooms), and read [an agent's sessions](https://mbzuai-nlp.github.io/ChemLab/#ex-shell) command by command, with every check, one of them before and after training. It also shows [the same experiment twice](https://mbzuai-nlp.github.io/ChemLab/#ex-chem), done by a recorded solution, with care and in a rush:
+
+<!-- pairs table -->
+|  | With care | In a rush |
+|---|---|---|
+| Aspirin: dry product, starts to melt at | 1.198 g, 134.4 °C | 0.454 g, 129.9 °C |
+| Copper oxide: yield by weight, main X-ray pattern | 100%, copper oxide | 137%, copper carbonate |
+| Vinegar, really 2.29% acid: found by titration | 2.30% | 2.24% |
+| Salicylic acid: crystals recovered | 93.4%, filtered ice-cold | 86.3%, filtered warm |
+<!-- end of pairs -->
 
 ## What is in it
 
@@ -128,14 +141,39 @@ The `chemlab` shell is bridged to PerfectLight equipment, and tests on the real 
 
 Both models started from released open weights and were trained by reinforcement learning alone. The model tries an experiment, a program scores what was really done, and the scores update the model.
 
+<!-- results table -->
+| Test set | Tasks | Before | After | Gain |
+|---|--:|--:|--:|--:|
+| **Agentic mode (command line): Qwen3.5-9B** | | | | |
+| L2 and L3, all three sets | 504 | 62.1% (59.1 to 65.1) | 91.5% (89.7 to 93.2) | **+29.4** (26.6 to 32.2) |
+| &nbsp;&nbsp;&nbsp;Instruments it never used | 162 | 60.2% (54.9 to 65.4) | 87.7% (83.5 to 91.5) | **+27.5** (22.2 to 32.7) |
+| &nbsp;&nbsp;&nbsp;Makers it never met | 51 | 63.7% (53.4 to 74.0) | 87.7% (79.9 to 94.6) | **+24.0** (16.7 to 31.9) |
+| &nbsp;&nbsp;&nbsp;New tasks on instruments it trained on | 291 | 62.9% (58.9 to 66.8) | 94.3% (92.6 to 95.9) | **+31.4** (27.7 to 35.2) |
+| L4, whole experiments, from the beginning | 190 | 5.5% (3.2 to 8.4) | 11.6% (8.2 to 15.5) | **+6.1** (2.9 to 9.2) |
+| L4, from halfway | 190 | 31.3% (26.1 to 36.8) | 53.7% (47.6 to 59.7) | **+22.4** (17.1 to 27.6) |
+| L5, the longest experiments, from the beginning | 24 | 0% | 0% | 0 |
+| L5, from halfway | 24 | 0% | 4.2% (0 to 10.4) | +4.2 (0 to 10.4) |
+| L1, open development tasks | 44 | 98.9% (97.2 to 100) | 100% | at its ceiling before the training |
+| **RUA (robot, two hands): Qwen3.8-27B** | | | | |
+| All ten experiments | 314 | 66.5% (62.5 to 70.3) | 80.8% (77.6 to 84.0) | **+14.4** (10.5 to 18.4) |
+| The five experiments it trained on | 165 | 71.6% (66.8 to 76.4) | 85.5% (81.6 to 89.1) | **+13.9** (9.4 to 18.5) |
+| The five experiments it never trained on | 149 | 61.5% (55.3 to 67.4) | 73.4% (67.7 to 78.8) | **+11.9** (5.8 to 18.1) |
+<!-- end of table -->
+
+Agentic mode: the same open model before and after 370 training steps in ChemLab, on the same tasks, four tries each (two at L4 and L5; halfway means that a recorded solution does the first half). RUA: the same open model before and after training in ChemLab; a task is a single hand action, asked one by one and judged by the simulator. In brackets: 95% intervals. Gains are computed before rounding.
+
 ### The language agent, at the command line
 
-In 100 training steps the **pass rate rises from 45% to 88%** on 21 L1 to L3 test tasks that were not in its training.
+On 504 test tasks of L2 and L3 the **pass rate rises from 62.1% to 91.5%**. On 162 of them the model works an instrument it never used in training, and still goes from 60.2% to 87.7%.
+
+These are the first 100 of the 370 training steps, followed on 21 test tasks of L1 to L3 kept aside for it:
 
 <p align="center"><img src="docs/media/figs/text_rl_l1_l3.png" width="820" alt="Pass rate on 21 L1 to L3 test tasks rises from 45% to 88% in 100 training steps"></p>
 <p align="center"><sub>Qwen3.5-9B, measured on the shell it was trained with. Blue: 21 test tasks, 2 to 4 tries each, with 95% intervals. Grey: about 17,700 tries on the training tasks.</sub></p>
 
-An L4 task is a whole experiment, usually on two to four instruments, and takes close to two hundred commands. When a reference solution does the first half, the trained model **finishes 67% of them, up from 37%**. From the very beginning it finishes 21%, up from 8%.
+An L4 task is a whole experiment, usually on two to four instruments, and takes close to two hundred commands. When a recorded solution does the first half, the trained model **finishes 53.7% of 190 such tasks, up from 31.3%**. From the very beginning it finishes 11.6%, up from 5.5%. L5, the longest experiments, is still open.
+
+This is how L4 developed up to step 370, on 21 tasks of its own, kept aside for it and nearly all of kinds the model practised:
 
 <p align="center"><img src="docs/media/figs/text_rl_l4.png" width="820" alt="Pass rate on 21 L4 experiments. From the beginning: 8% untrained, 21% trained. From halfway: 37% untrained, 67% trained"></p>
 <p align="center"><sub>21 L4 test tasks, 4 tries each, 95% intervals. Open circles: the untrained and the final model, tested on the same day. Halfway: half of the milestones reached.</sub></p>
@@ -144,9 +182,9 @@ An L4 task is a whole experiment, usually on two to four instruments, and takes 
 
 ### The robot model, in the whole labs
 
-After training, the model does **14 more actions in every 100** than it did before. It trained on five experiments only; on five others it had never trained on, it goes from 62% to 73%.
+In an exam of 314 single actions, the model goes **from 66.5% to 80.8%**. It trained on five experiments only, and goes from 71.6% to 85.5% on them. On five others it had never trained on, it goes from 61.5% to 73.4%.
 
-<p align="center"><img src="docs/media/figs/robot_exam.png" width="820" alt="One exam, before training, after 43 updates and after 107 updates. The five experiments it trained on: 72% to 86%. The five it never trained on: 62% to 73%"></p>
+<p align="center"><img src="docs/media/figs/robot_exam.png" width="820" alt="One exam, before training, after 43 updates and after 107 updates. The five experiments it trained on: 71.6% to 85.5%. The five it never trained on: 61.5% to 73.4%"></p>
 <p align="center"><sub>One exam, three states of the same Qwen3.8-27B, the same 314 single actions, in 616, 314 and 920 tries, judged by the simulator. Thin bars: 95% intervals.</sub></p>
 
 In twelve hours of training the model goes from 68% to 74%, while an untouched copy, given the same kinds of action, ends at 59%.
@@ -242,17 +280,21 @@ To train on it, use the lab as an environment: `from chemlab.rl import ChemLabEn
 
 ### Train a robot model
 
-You need Linux, one NVIDIA card, 45 GB of free disk, and gcc, numactl and curl. Install Isaac Sim 6.0 and Isaac Lab 3.0 under NVIDIA's terms. This opens the synthesis lab and takes the ester experiment through its first twelve commands:
+You need Linux, one NVIDIA card, 45 GB of free disk, and gcc, numactl and curl. This installs Isaac Sim 6.0 and Isaac Lab 3.0 into a Python of their own, under NVIDIA's terms (the first start asks for your yes), opens the synthesis lab and takes the ester experiment through its first twelve commands:
 
 ```bash
+python3.12 -m venv sim                                  # 12 GB to download, about half an hour
+sim/bin/pip install -r training_ground/requirements_sim.txt --extra-index-url https://pypi.nvidia.com
 hf download Ziruibest/ChemLab --repo-type dataset --include "training_ground/*" --local-dir labs
+export RL_SIM_PY=$PWD/sim/bin/python PY=$PWD/sim/bin/python RL_ROOT=$HOME/chemlab_runs
 mv labs/training_ground lab && cd training_ground
-export RL_SIM_PY=/path/to/isaac/python PY=/path/to/isaac/python RL_ROOT=$HOME/chemlab_runs
 RL_LAB=room:lab1 rua/rl_lab/host_up.sh 1 0 19101        # simulator 1, card 0
 $PY -m rua.host2.wholetask labtask --port 19101 --task l6_lab1_gc_monitored_ester \
     --model nothing --on-fail assist --max-commands 12 --out $RL_ROOT/try
 rua/rl_lab/host_down.sh 1
 ```
+
+The first time, the long command prints nothing for up to ten minutes while Isaac Sim prepares the lab; later it takes about three. It ends with `"end": "max_commands"`. No model was asked here: a helper did the work of the hands, so the score is 0 and the steps read `ABSTAINED`.
 
 To let your own model act, to train and to run the exam: [training_ground/README.md](training_ground/README.md).
 

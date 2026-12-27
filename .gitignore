@@ -6,6 +6,8 @@
 # the labs of the training ground, from Hugging Face too
 /labs/
 /lab/
+# a Python with Isaac Sim, when it is installed here
+/sim/
 __pycache__/
 *.pyc
 *.blend1
