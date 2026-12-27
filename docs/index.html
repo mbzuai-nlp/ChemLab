@@ -430,8 +430,14 @@ dialog.lb { border: 0; padding: 0; background: transparent; max-width: none; max
     </div>
   </section>
 
-  <section class="wrap wide sec video-slot" id="video" aria-label="Film">
-    <figure class="shot">
+  <section class="wrap wide sec video-slot" id="video" aria-label="Films">
+    <figure class="shot" id="a-lifetime">
+      <video controls playsinline preload="none" poster="media/video/lifetime_poster_en.jpg" width="1920" height="1080">
+        <source src="media/video/lifetime_en.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>A Lifetime.</b> One question, every lab: a short film about what ChemLab is for. The scientist and the numbers are invented. <a href="media/video/lifetime_zh.mp4">中文版</a> · <a href="https://github.com/mbzuai-nlp/ChemLab/blob/main/docs/media/video/CREDITS_LIFETIME.md">Credits</a></figcaption>
+    </figure>
+    <figure class="shot" style="margin-top:36px">
       <video controls preload="none" poster="media/video/chemlab_2_0_poster.jpg" width="1280" height="720">
         <source src="media/video/chemlab_2_0_720p.mp4" type="video/mp4">
       </video>
