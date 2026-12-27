@@ -12,8 +12,9 @@
 <img alt="Code licence" src="https://img.shields.io/badge/code-MIT-15202a">
 <img alt="Asset licence" src="https://img.shields.io/badge/assets-CC%20BY--NC%204.0-15202a">
 
-Zirui Song · Jiadong Zhang · Xiaosong Ma · Xiaojun Chang · Xiuying Chen<br>
-Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/figs/mbzuai_logo_white.svg"><img src="docs/media/figs/mbzuai_logo.svg" width="230" alt="Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)"></picture>
+
+Zirui Song · Jiadong Zhang · Xiaosong Ma · Xiaojun Chang · Xiuying Chen
 
 **English** · [中文](README_zh.md)
 

@@ -573,3 +573,7 @@ The pictures in `docs/media/labs/` (`media/labs/` on Hugging Face) and the heads
 by others: LabUtopia (CC BY-NC 4.0), CC BY 4.0, CC0 and Apache-2.0 models, the robot of Unitree Robotics (BSD-3-Clause), models from BlenderKit (https://www.blenderkit.com) under
 its Royalty Free licence, and three canisters from NVIDIA Omniverse content. Every one is named with its author in
 `docs/media/labs/CREDITS.md`. The BlenderKit Royalty Free and NVIDIA Omniverse files themselves are not part of this release.
+
+## University logo
+
+The logo of Mohamed bin Zayed University of Artificial Intelligence (`docs/media/figs/mbzuai_logo.svg` and `mbzuai_logo_white.svg` in the GitHub repository) belongs to the university. It is not covered by the licences of this repository.
