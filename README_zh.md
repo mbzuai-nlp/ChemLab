@@ -31,8 +31,8 @@ Zirui Song · Jiadong Zhang · Xiaosong Ma · Xiaojun Chang · Xiuying Chen
 </tr>
 </table>
 
-<p align="center"><a href="https://mbzuai-nlp.github.io/ChemLab/#video"><img src="docs/media/video/chemlab_2_0_zh_teaser.webp" width="820" alt="一分钟看 ChemLab 2.0：仿真的实验室，在命令行里合成阿司匹林，双手机器人拧开管盖，学习曲线，戴头显走进实验室"></a></p>
-<p align="center"><sub><a href="https://mbzuai-nlp.github.io/ChemLab/#video">观看短片（一分钟）</a></sub></p>
+<p align="center"><a href="https://mbzuai-nlp.github.io/ChemLab/research/#video"><img src="docs/media/video/chemlab_2_0_zh_teaser.webp" width="820" alt="一分钟看 ChemLab 2.0：仿真的实验室，在命令行里合成阿司匹林，双手机器人拧开管盖，学习曲线，戴头显走进实验室"></a></p>
+<p align="center"><sub><a href="https://mbzuai-nlp.github.io/ChemLab/research/#video">观看短片（一分钟）</a></sub></p>
 
 **一个问题，所有实验室。** AI 已经能提出下一个该做的实验。要真正做出来，还需要能调用的仪器、能动手的机器人、如实给出结果的实验室，以及从结果里学习的办法。ChemLab 就是想法和实验台之间的这一层，并且是开源的。
 
@@ -50,7 +50,7 @@ Zirui Song · Jiadong Zhang · Xiaosong Ma · Xiaojun Chang · Xiuying Chen
 
 ## 看它怎么做实验
 
-在[网站](https://mbzuai-nlp.github.io/ChemLab/#examples)上可以看[机器人的双手](https://mbzuai-nlp.github.io/ChemLab/#ex-hands)怎么操作，看看[五间实验室](https://mbzuai-nlp.github.io/ChemLab/#ex-rooms)，逐条命令读[智能体做实验的记录](https://mbzuai-nlp.github.io/ChemLab/#ex-shell)，连同每一项检查，其中一题是训练前后对照；还有[同一个实验做两遍](https://mbzuai-nlp.github.io/ChemLab/#ex-chem)，一次认真做，一次赶着做：
+在[网站](https://mbzuai-nlp.github.io/ChemLab/research/#examples)上可以看[机器人的双手](https://mbzuai-nlp.github.io/ChemLab/research/#ex-hands)怎么操作，看看[五间实验室](https://mbzuai-nlp.github.io/ChemLab/research/#ex-rooms)，逐条命令读[智能体做实验的记录](https://mbzuai-nlp.github.io/ChemLab/research/#ex-shell)，连同每一项检查，其中一题是训练前后对照；还有[同一个实验做两遍](https://mbzuai-nlp.github.io/ChemLab/research/#ex-chem)，一次认真做，一次赶着做：
 
 <!-- pairs table -->
 |  | 认真做 | 赶着做 |

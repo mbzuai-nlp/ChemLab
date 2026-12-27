@@ -31,8 +31,8 @@ Zirui Song · Jiadong Zhang · Xiaosong Ma · Xiaojun Chang · Xiuying Chen
 </tr>
 </table>
 
-<p align="center"><a href="https://mbzuai-nlp.github.io/ChemLab/#video"><img src="docs/media/video/chemlab_2_0_teaser.webp" width="820" alt="ChemLab 2.0 in one minute: a simulated laboratory, an aspirin synthesis typed into a shell, a two-handed robot unscrewing a cap, learning curves and a walk through the lab with a headset"></a></p>
-<p align="center"><sub><a href="https://mbzuai-nlp.github.io/ChemLab/#video">Watch the film (one minute)</a></sub></p>
+<p align="center"><a href="https://mbzuai-nlp.github.io/ChemLab/research/#video"><img src="docs/media/video/chemlab_2_0_teaser.webp" width="820" alt="ChemLab 2.0 in one minute: a simulated laboratory, an aspirin synthesis typed into a shell, a two-handed robot unscrewing a cap, learning curves and a walk through the lab with a headset"></a></p>
+<p align="center"><sub><a href="https://mbzuai-nlp.github.io/ChemLab/research/#video">Watch the film (one minute)</a></sub></p>
 
 **One question. Every lab.** An AI model can already propose the next experiment. To carry it out it needs instruments it can command, hands that move things, a laboratory that answers truthfully, and a way to learn from the answer. ChemLab is this layer between the idea and the bench, and it is open.
 
@@ -50,7 +50,7 @@ Use it to test a language model, to train one, to train a robot, or to put 203 i
 
 ## See it at work
 
-On the [website](https://mbzuai-nlp.github.io/ChemLab/#examples) you can watch the [robot's hands](https://mbzuai-nlp.github.io/ChemLab/#ex-hands), look around the [five labs](https://mbzuai-nlp.github.io/ChemLab/#ex-rooms), and read [an agent's sessions](https://mbzuai-nlp.github.io/ChemLab/#ex-shell) command by command, with every check, one of them before and after training. It also shows [the same experiment twice](https://mbzuai-nlp.github.io/ChemLab/#ex-chem), done by a recorded solution, with care and in a rush:
+On the [website](https://mbzuai-nlp.github.io/ChemLab/research/#examples) you can watch the [robot's hands](https://mbzuai-nlp.github.io/ChemLab/research/#ex-hands), look around the [five labs](https://mbzuai-nlp.github.io/ChemLab/research/#ex-rooms), and read [an agent's sessions](https://mbzuai-nlp.github.io/ChemLab/research/#ex-shell) command by command, with every check, one of them before and after training. It also shows [the same experiment twice](https://mbzuai-nlp.github.io/ChemLab/research/#ex-chem), done by a recorded solution, with care and in a rush:
 
 <!-- pairs table -->
 |  | With care | In a rush |

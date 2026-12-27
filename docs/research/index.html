@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta property="og:title" content="ChemLab">
+<meta property="og:description" content="Physical agentic infrastructure for science. One command line through which AI agents and robots run 203 lab instruments and five whole laboratories, with checkers and training code.">
+<meta property="og:image" content="../media/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 2.5h6M10 2.5v6.2L4.4 18.6A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.8-2.9L14 8.7V2.5' fill='none' stroke='%2315202a' stroke-width='1.8'/%3E%3Cpath d='M7.3 15h9.4' stroke='%230a6bc2' stroke-width='1.8'/%3E%3C/svg%3E">
+<title>ChemLab: Research</title>
+<meta name="description" content="Physical agentic infrastructure for science. One command line through which AI agents and robots run 203 lab instruments and five whole laboratories, with checkers and training code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..650;1,8..60,400&display=swap">
+<style>
+/* Layout: an instrument datasheet. A title block with a rating plate, then Figure 1 (the instrument wall:
+   one row per capability domain, one tile per instrument, so row length is the count), then the sheet's chapters. */
+:root {
+  --paper: #f3f5f6;          /* enamel white, cool */
+  --panel: #ffffff;
+  --ink: #15202a;            /* blue-black */
+  --ink-2: #51606c;
+  --ink-3: #7a8893;
+  --rule: #d4dce1;
+  --rule-strong: #b8c4cc;
+  --accent: #0a6bc2;         /* copper-sulfate blue */
+  --accent-ink: #0a5ca6;     /* links on paper */
+  --accent-soft: #e2eef9;
+  --bar: #0a6bc2;
+  --code-bg: #e9eef1;
+  --shadow: 0 1px 2px rgba(21, 32, 42, .06), 0 8px 24px rgba(21, 32, 42, .08);
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --fs-body: 1.0625rem;
+  --fs-small: .875rem;
+  --fs-label: .72rem;
+  --measure: 66ch;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e1418; --panel: #151d23; --ink: #e3eaef; --ink-2: #a3b2bd; --ink-3: #7d8c97;
+    --rule: #25313a; --rule-strong: #34434e; --accent: #4f9fe8; --accent-ink: #7ab8f5; --accent-soft: #11283b;
+    --bar: #3d8fe0; --code-bg: #121a20; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e1418; --panel: #151d23; --ink: #e3eaef; --ink-2: #a3b2bd; --ink-3: #7d8c97;
+  --rule: #25313a; --rule-strong: #34434e; --accent: #4f9fe8; --accent-ink: #7ab8f5; --accent-soft: #11283b;
+  --bar: #3d8fe0; --code-bg: #121a20; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: var(--fs-body); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+code, kbd, pre { font-family: var(--font-mono); }
+code { font-size: .86em; background: var(--code-bg); padding: .08em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+p { margin: 0; }
+
+.wrap { width: 100%; max-width: 1180px; margin-inline: auto; padding-inline: 24px; }
+.wide { max-width: 1420px; }
+@media (max-width: 600px) { .wrap { padding-inline: 16px; } }
+
+/* top bar */
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
+.topbar .wrap { display: flex; align-items: center; gap: 24px; min-height: 56px; flex-wrap: wrap; padding-block: 6px; }
+.wordmark { font-family: var(--font-display); font-weight: 750; font-stretch: 112%; letter-spacing: .01em; color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 10px; font-size: 1rem; }
+.wordmark svg { flex: none; }
+.topnav { display: flex; gap: 18px; flex-wrap: wrap; font-family: var(--font-display); font-size: .86rem; }
+.topnav a { color: var(--ink-2); text-decoration: none; }
+.topnav a:hover { color: var(--ink); }
+.topbar .spacer { flex: 1; }
+@media (max-width: 760px) { .topnav { display: none; } .topbar .wrap { gap: 10px; flex-wrap: nowrap; } .wordmark { font-size: .92rem; } }
+
+/* buttons */
+.btn { font-family: var(--font-display); font-size: .9rem; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 8px; border: 1px solid var(--rule-strong); background: var(--panel); color: var(--ink); text-decoration: none; cursor: pointer; line-height: 1.2; }
+.btn:hover { border-color: var(--ink-2); text-decoration: none; }
+.btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn.primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn.small { padding: 6px 11px; font-size: .82rem; }
+.btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+
+/* title block */
+.title-block { padding-block: 56px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 48px; align-items: start; }
+@media (max-width: 980px) { .title-block { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 36px 28px; } }
+.eyebrow { font-family: var(--font-display); font-size: var(--fs-label); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.title-block h1 { font-size: clamp(2rem, 8.4vw, 5.2rem); font-weight: 800; font-stretch: 120%; letter-spacing: -.012em; line-height: .98; margin-top: 14px; }
+.title-block h1 .hy { color: var(--accent); }
+.deck { font-size: clamp(1.15rem, 2vw, 1.38rem); line-height: 1.5; margin-top: 20px; max-width: 40em; color: var(--ink); }
+.authors { margin-top: 26px; font-family: var(--font-display); font-size: 1rem; line-height: 1.7; }
+.authors .names { display: flex; flex-wrap: wrap; gap: 2px 18px; font-weight: 600; }
+.authors { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 30px; } .authors .names { flex: 1 1 300px; }
+.authors .uni { flex: none; line-height: 0; } .authors .uni img { width: 206px; height: auto; } .authors .uni .dark { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .authors .uni .light { display: none; } :root:not([data-theme="light"]) .authors .uni .dark { display: inline; } }
+:root[data-theme="dark"] .authors .uni .light { display: none; } :root[data-theme="dark"] .authors .uni .dark { display: inline; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+
+/* rating plate */
+.plate { position: relative; background: var(--panel); border: 1.5px solid var(--rule-strong); border-radius: 10px; padding: 22px 22px 18px; font-family: var(--font-display); box-shadow: var(--shadow); }
+.plate::before, .plate::after { content: ""; position: absolute; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, var(--panel), var(--rule-strong)); box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.plate::before { left: 9px; } .plate::after { right: 9px; }
+.plate-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; border-bottom: 1.5px solid var(--ink); padding-bottom: 8px; margin-bottom: 8px; gap: 4px 12px; }
+.plate-head b { font-weight: 800; font-stretch: 108%; font-size: .98rem; letter-spacing: .02em; white-space: nowrap; }
+.plate-head span { font-family: var(--font-mono); font-size: .74rem; color: var(--ink-2); white-space: nowrap; }
+.plate dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; }
+.plate dt { font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); padding-block: 6px; border-bottom: 1px dashed var(--rule); align-self: stretch; display: flex; align-items: center; }
+.plate dd { margin: 0; font-family: var(--font-mono); font-size: .8rem; padding-block: 6px; border-bottom: 1px dashed var(--rule); font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+.plate dt:nth-last-of-type(1), .plate dd:last-of-type { border-bottom: 0; }
+
+/* figure 1 — instrument wall */
+.wall-fig { margin: 0; padding-block: 8px 48px; }
+.fig-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; padding-block: 14px; border-top: 1.5px solid var(--ink); }
+.fig-bar .fig-no { font-family: var(--font-display); font-weight: 700; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; }
+.search { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 8px; padding: 6px 10px; flex: 0 1 360px; min-width: 0; }
+.search svg { width: 16px; height: 16px; color: var(--ink-3); flex: none; }
+.search input { border: 0; outline: 0; background: transparent; color: var(--ink); font: 500 .9rem var(--font-display); width: 100%; min-width: 0; }
+.fig-bar .count { font-family: var(--font-mono); font-size: .8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.fig-bar .spacer { flex: 1; }
+.wall { display: grid; gap: 5px; }
+.wall-row { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 14px; align-items: center; }
+.wall-label { display: flex; justify-content: space-between; gap: 10px; font-family: var(--font-display); font-size: .8rem; line-height: 1.2; border-right: 1px solid var(--rule); padding-right: 12px; min-height: 100%; align-items: center; }
+.wall-label .dn { font-weight: 600; }
+.wall-label .dc { font-family: var(--font-mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.cells { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.cells li { flex: 0 0 calc((100% - 60px) / 16); }
+.cells li.br { flex-basis: 100%; height: 0; }
+.cell { all: unset; display: block; aspect-ratio: 4 / 3; width: 100%; max-width: 100%; border-radius: 5px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--rule); cursor: pointer; position: relative; transition: transform .14s ease, box-shadow .14s ease, opacity .2s ease, filter .2s ease; }
+.cell img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.cell:hover, .cell:focus-visible { transform: scale(1.9); z-index: 5; box-shadow: var(--shadow), inset 0 0 0 1px var(--rule-strong); }
+.cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wall.filtering .cell:not(.hit) { opacity: .16; filter: grayscale(1); }
+.wall.filtering .cell.hit { box-shadow: inset 0 0 0 2px var(--accent); }
+@media (max-width: 900px) {
+  .wall-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .wall-label { border-right: 0; border-bottom: 1px solid var(--rule); padding: 8px 0 4px; }
+  .cells li { flex: 0 0 52px; }
+  .cells li.br { display: none; }
+  .wall { gap: 12px; }
+}
+.caption { font-size: .93rem; color: var(--ink-2); margin-top: 16px; max-width: var(--measure); }
+.wall-fig .caption { margin-inline: auto; text-align: center; }
+.caption b { font-family: var(--font-display); color: var(--ink); font-weight: 700; }
+
+.tip { position: fixed; z-index: 40; pointer-events: none; background: var(--panel); border: 1px solid var(--rule-strong); border-radius: 8px; box-shadow: var(--shadow); padding: 8px 10px; font-family: var(--font-display); font-size: .82rem; max-width: 260px; }
+.tip .tc { font-family: var(--font-mono); font-size: .72rem; color: var(--ink-2); }
+.tip .tn { font-weight: 700; line-height: 1.25; margin-top: 2px; }
+.tip .tm { color: var(--ink-2); line-height: 1.3; }
+
+/* sections */
+.sec { padding-block: 0 56px; }
+.sec::before { content: ""; display: block; height: 1.5px; background: var(--ink); margin-bottom: 56px; }
+.sec-head { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 14px; margin-bottom: 28px; align-items: baseline; }
+.sec-head .eyebrow { padding-top: 6px; }
+.sec-head h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 750; font-stretch: 108%; line-height: 1.12; }
+.sec-body { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 14px; }
+.sec-body > .aside { font-family: var(--font-display); font-size: .82rem; color: var(--ink-2); }
+.sec-body > .main { min-width: 0; }
+@media (max-width: 900px) { .sec-head, .sec-body { grid-template-columns: minmax(0, 1fr); } .sec { padding-block: 0 40px; } .sec::before { margin-bottom: 40px; } }
+.prose { max-width: var(--measure); display: grid; gap: 16px; }
+.prose ul { margin: 0; padding-left: 1.1em; display: grid; gap: 10px; }
+.prose li::marker { color: var(--ink-3); }
+.prose strong { font-family: var(--font-display); font-weight: 650; font-size: .96em; }
+
+.ov-grid { display: grid; grid-template-columns: minmax(0, 66ch) minmax(0, 1fr); gap: 40px; align-items: start; }
+@media (max-width: 1180px) { .ov-grid { grid-template-columns: minmax(0, 1fr); } }
+.excerpt { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; min-width: 0; position: sticky; top: 76px; }
+@media (max-width: 1180px) { .excerpt { position: static; } }
+.excerpt figcaption { display: flex; justify-content: space-between; gap: 12px; font-family: var(--font-mono); font-size: .76rem; color: var(--ink-2); padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+.excerpt pre.code { border-radius: 0; font-size: .76rem; background: var(--panel); }
+.excerpt-note { font-family: var(--font-display); font-size: .76rem; color: var(--ink-3); padding: 0 14px 12px; }
+.prov-grid { display: grid; grid-template-columns: minmax(0, 66ch) minmax(0, 1fr); gap: 40px; align-items: start; }
+.panel-stack { display: grid; gap: 22px; }
+.panel-strip { margin: 0; }
+.panel-strip img { aspect-ratio: auto; }
+.panel-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.panel-shots .shot img { aspect-ratio: auto; }
+@media (max-width: 700px) { .panel-shots { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1180px) { .prov-grid { grid-template-columns: minmax(0, 1fr); } }
+.shot { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+.shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.shot figcaption { font-family: var(--font-display); font-size: .8rem; color: var(--ink-2); padding: 10px 14px; border-top: 1px solid var(--rule); }
+.legacy-note { font-family: var(--font-display); font-size: .8rem; color: var(--ink-2); background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; }
+
+/* anatomy */
+.anatomy { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+@media (max-width: 980px) { .anatomy { grid-template-columns: minmax(0, 1fr); } }
+.specimen { position: relative; margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+.specimen img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+.mark { all: unset; position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 700 .8rem/26px var(--font-display); text-align: center; cursor: pointer; box-shadow: 0 0 0 3px var(--panel), 0 2px 8px rgba(0,0,0,.25); transition: transform .15s ease, background .15s ease; }
+.mark.on, .mark:hover, .mark:focus-visible { background: var(--accent); color: #fff; transform: scale(1.18); }
+.specimen figcaption { font-family: var(--font-display); font-size: .8rem; color: var(--ink-2); padding: 10px 14px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; counter-reset: callout; }
+.legend li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 12px 12px 12px 8px; border-radius: 10px; cursor: default; transition: background .15s ease; }
+.legend li.on { background: var(--accent-soft); }
+.legend .num { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--ink); font: 700 .8rem/23px var(--font-display); text-align: center; }
+.legend li.on .num { background: var(--accent); border-color: var(--accent); color: #fff; }
+.legend h3 { font-size: 1rem; font-weight: 700; }
+.legend p { font-size: .95rem; color: var(--ink-2); margin-top: 3px; }
+.asset-stats { margin-top: 18px; font-family: var(--font-mono); font-size: .78rem; color: var(--ink-2); line-height: 1.7; }
+
+/* spec table */
+.spec { width: 100%; border-collapse: collapse; font-family: var(--font-display); font-size: .95rem; }
+.spec th, .spec td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+.spec th { font-weight: 500; color: var(--ink-2); width: 46%; }
+.spec td.v { font-family: var(--font-mono); font-size: .95rem; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; width: 18%; color: var(--ink); }
+.spec td.n { color: var(--ink-2); font-size: .84rem; }
+.spec tr:last-child th, .spec tr:last-child td { border-bottom: 0; }
+.table-scroll { overflow-x: auto; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
+@media (max-width: 980px) { .two { grid-template-columns: minmax(0, 1fr); } }
+
+/* chart */
+.chart-card { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 20px 20px 14px; }
+.chart-card h3 { font-size: 1rem; font-weight: 700; }
+.chart-card .sub { font-family: var(--font-display); font-size: .82rem; color: var(--ink-2); margin-top: 2px; }
+.bars { margin-top: 16px; display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr); gap: 12px; align-items: center; font-family: var(--font-display); font-size: .84rem; }
+.bar-row .bl { color: var(--ink); line-height: 1.25; }
+.bar-track { position: relative; height: 22px; display: flex; align-items: center; gap: 8px; }
+.bar-fill { height: 14px; background: var(--bar); border-radius: 0 4px 4px 0; min-width: 2px; }
+.bar-val { font-family: var(--font-mono); font-size: .78rem; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar-row:hover .bar-fill { filter: brightness(1.12); }
+.bar-row:hover .bl { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) { .bar-row { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+.chart-note { font-size: .82rem; color: var(--ink-2); margin-top: 14px; font-family: var(--font-display); }
+details.tbl { margin-top: 10px; font-family: var(--font-display); font-size: .82rem; }
+details.tbl summary { cursor: pointer; color: var(--accent-ink); }
+details.tbl table { margin-top: 8px; border-collapse: collapse; }
+details.tbl td, details.tbl th { padding: 4px 10px 4px 0; text-align: left; border-bottom: 1px solid var(--rule); }
+details.tbl td:last-child { font-family: var(--font-mono); text-align: right; }
+
+/* code */
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+.tab { all: unset; font-family: var(--font-display); font-size: .88rem; font-weight: 600; padding: 9px 14px; border-radius: 8px 8px 0 0; color: var(--ink-2); cursor: pointer; border: 1px solid transparent; border-bottom: 0; margin-bottom: -1px; }
+.tab[aria-selected="true"] { color: var(--ink); background: var(--panel); border-color: var(--rule); }
+.tab:focus-visible { outline: 2px solid var(--accent); }
+.panel-code { background: var(--panel); border: 1px solid var(--rule); border-top: 0; border-radius: 0 0 12px 12px; padding: 18px; }
+pre.code { margin: 0; overflow-x: auto; font-size: .82rem; line-height: 1.6; background: var(--code-bg); border-radius: 8px; padding: 16px 18px; color: var(--ink); tab-size: 4; }
+pre.code .c { color: var(--ink-3); }
+pre.code .k { color: var(--accent-ink); font-weight: 500; }
+pre.code .s { color: var(--ink-2); }
+.out-label { font-family: var(--font-display); font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin: 14px 0 6px; }
+.code-note { font-size: .92rem; color: var(--ink-2); margin-top: 12px; max-width: var(--measure); }
+
+/* files */
+.files { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.files th, .files td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.files th { font-family: var(--font-display); font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+.files td:first-child { font-family: var(--font-mono); font-size: .82rem; white-space: nowrap; }
+
+/* cite */
+.cite-box { position: relative; }
+.cite-box pre { margin: 0; background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 20px; overflow-x: auto; font-size: .82rem; line-height: 1.6; }
+.cite-box .btn { position: absolute; top: 10px; right: 10px; }
+
+footer { border-top: 1.5px solid var(--ink); padding-block: 32px 48px; font-family: var(--font-display); font-size: .84rem; color: var(--ink-2); }
+footer .wrap { display: grid; gap: 10px; }
+footer p { max-width: 80ch; }
+
+/* detail dialog */
+dialog.sheet { border: 0; padding: 0; background: var(--panel); color: var(--ink); border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,.35); width: min(1040px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; }
+dialog.sheet::backdrop { background: rgba(9, 14, 18, .55); backdrop-filter: blur(3px); }
+.sheet-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+@media (max-width: 820px) { .sheet-grid { grid-template-columns: minmax(0, 1fr); } }
+.sheet-media { background: var(--paper); position: relative; min-height: 420px; overflow: hidden; }
+.sheet-media img, .sheet-media model-viewer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: transparent; --poster-color: transparent; }
+@media (max-width: 820px) { .sheet-media { min-height: 0; aspect-ratio: 4 / 3; } }
+.media-tabs { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; z-index: 2; }
+.media-msg { position: absolute; left: 12px; right: 12px; top: 12px; font-family: var(--font-display); font-size: .8rem; color: var(--ink-2); background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; }
+.sheet-info { padding: 26px 26px 24px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.sheet-info .chem { font-family: var(--font-mono); font-size: .78rem; color: var(--ink-2); }
+.sheet-info h3 { font-size: 1.45rem; font-weight: 750; font-stretch: 106%; line-height: 1.15; }
+.sheet-info .mm { font-family: var(--font-display); font-size: 1rem; }
+.sheet-info .zh { font-size: .9rem; color: var(--ink-2); }
+.chip { display: inline-block; font-family: var(--font-display); font-size: .74rem; font-weight: 600; letter-spacing: .04em; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); }
+.kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; font-family: var(--font-display); font-size: .86rem; border-top: 1px solid var(--rule); }
+.kv span { padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.kv span:nth-child(odd) { color: var(--ink-2); }
+.kv span:nth-child(even) { font-family: var(--font-mono); font-size: .82rem; text-align: right; font-variant-numeric: tabular-nums; }
+.sheet-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.sheet-close { position: absolute; top: 12px; right: 12px; z-index: 3; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.modes th { width: 22%; }
+.modes td { color: var(--ink); }
+.mode-head { font-size: 1.15rem; font-weight: 700; margin: 28px 0 0; }
+.chemlab-shot img, .workflow-shot img { aspect-ratio: auto; }
+.chemlab-shot, .workflow-shot { max-width: 820px; }
+.video-slot video { display: block; width: 100%; height: auto; background: #000; }
+
+/* the new top: the laboratory, its parts, the results */
+.lab-hero { margin: 0; } .lab-hero img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1.5px solid var(--ink); margin-block: 28px 56px; }
+.facts div { padding: 18px 20px 16px 0; } .facts div + div { padding-left: 20px; border-left: 1px solid var(--rule); }
+.facts b { display: block; font-family: var(--font-display); font-weight: 750; font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.facts span { font-size: .93rem; color: var(--ink-2); }
+.parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 36px; }
+.part { min-width: 0; display: grid; gap: 12px; align-content: start; } .part h3 { font-size: 1.2rem; font-weight: 700; }
+.part img, .result img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--rule); background: #fff; }
+.part .shot-crop { aspect-ratio: 2 / 1; object-fit: cover; object-position: top; }
+.part .cap, .result .cap { font-family: var(--font-display); font-size: .8rem; color: var(--ink-2); }
+.results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 36px; }
+.result { display: grid; gap: 12px; align-content: start; } .result h3 { font-size: 1.1rem; font-weight: 700; }
+@media (max-width: 860px) { .parts, .results { grid-template-columns: minmax(0, 1fr); } .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .facts div:nth-child(3) { padding-left: 0; border-left: 0; } .facts div:nth-child(n+3) { border-top: 1px solid var(--rule); } }
+
+/* examples */
+.ex-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.ex-tab { all: unset; box-sizing: border-box; font-family: var(--font-display); font-size: .92rem; font-weight: 600; padding: 9px 16px; border: 1px solid var(--rule-strong); border-radius: 999px; color: var(--ink-2); cursor: pointer; }
+.ex-tab span { font-family: var(--font-mono); font-weight: 400; font-size: .78rem; margin-left: 8px; color: var(--ink-3); }
+.ex-tab:hover { border-color: var(--ink-2); color: var(--ink); } .ex-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); } .ex-tab[aria-selected="true"] span { color: var(--paper); opacity: .7; }
+.ex-lead { color: var(--ink-2); max-width: var(--measure); margin-bottom: 20px; } .ex-more { margin-top: 20px; }
+.sess { border-top: 1px solid var(--rule-strong); }
+.ses { border-bottom: 1px solid var(--rule); }
+.ses summary { display: grid; grid-template-columns: 44px minmax(0, 1fr) 250px; gap: 16px; padding: 16px 4px; cursor: pointer; list-style: none; align-items: start; } .ses summary::-webkit-details-marker { display: none; }
+.ses summary:hover .ses-t b { color: var(--accent-ink); }
+.lv { font-family: var(--font-mono); font-size: .86rem; font-weight: 500; color: var(--accent-ink); background: var(--accent-soft); border-radius: 6px; text-align: center; padding: 3px 0; margin-top: 1px; }
+.ses-t b { display: block; font-family: var(--font-display); font-size: 1.08rem; font-weight: 700; line-height: 1.3; } .ses-t > span { color: var(--ink-2); font-size: .97rem; }
+.ses-m { font-family: var(--font-display); font-size: .82rem; color: var(--ink-2); display: grid; gap: 1px; justify-items: end; text-align: right; } .ses-m .ok, .ses-m .no { font-weight: 600; color: var(--ink); } .ses-m .ok::before { content: "✓ "; color: var(--accent-ink); }
+.ses-b { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 28px; padding: 4px 4px 28px 64px; }
+.ses-l { min-width: 0; font-size: .92rem; } .ses h4, .col h4 { font-family: var(--font-display); font-size: .8rem; font-weight: 650; margin: 0 0 6px; color: var(--ink-2); }
+.asked { max-height: 250px; overflow: auto; margin-bottom: 20px; display: grid; gap: 8px; color: var(--ink); line-height: 1.5; }
+.ses-b li { padding-left: 20px; position: relative; color: var(--ink-2); overflow-wrap: anywhere; } .ses-b li::before { content: "✓"; position: absolute; left: 0; color: var(--accent-ink); } .ses-b li.no::before { content: "✗"; color: var(--ink); }
+.ses-b ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; line-height: 1.4; }
+.duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; } .duo .asked { grid-column: 1 / -1; margin: 0; } .duo-c { min-width: 0; font-size: .92rem; } .duo-c h4 { font-size: 1rem; color: var(--ink); margin-bottom: 2px; } .duo-c h4 span { font-weight: 600; margin-left: 8px; } .duo-c h4 .ok { color: var(--accent-ink); } .duo-c h4 .no { color: var(--refuse); } .duo-c > p { color: var(--ink-2); margin-bottom: 10px; } .duo-c ul { margin-bottom: 14px; } .duo-c .term { max-height: 560px; }
+.term { margin: 0; max-height: 860px; overflow: auto; background: var(--code-bg); border-radius: 10px; padding: 16px 18px; font-size: .79rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); }
+.term b { font-weight: 500; color: var(--ink); } .term i { font-style: normal; color: var(--ink-3); } .term em { font-style: normal; color: var(--refuse); }
+:root { --refuse: #a5430b; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --refuse: #f0a06a; } } :root[data-theme="dark"] { --refuse: #f0a06a; }
+.clips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 20px; } .clips.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.clip { margin: 0; min-width: 0; } .clip video, .clip img, .clip.ghost > div { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: var(--code-bg); } .clip.ghost > div { display: grid; place-items: center; color: var(--ink-3); font-family: var(--font-display); font-size: .85rem; border: 1px dashed var(--rule-strong); }
+.clip figcaption { font-family: var(--font-display); font-size: .82rem; color: var(--ink-2); padding-top: 9px; display: grid; gap: 1px; } .clip figcaption b { color: var(--ink); font-size: .95rem; font-weight: 650; }
+.lab + .lab { margin-top: 34px; } .lab-h { display: flex; gap: 6px 16px; align-items: baseline; flex-wrap: wrap; margin-bottom: 12px; } .lab-h h3 { font-size: 1.15rem; font-weight: 700; } .lab-h p { color: var(--ink-2); font-size: .97rem; }
+.strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.ph { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: zoom-in; } .ph:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
+.ph img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; background: var(--code-bg); } .ph:hover img { filter: brightness(1.05); } .ph span { display: block; font-family: var(--font-display); font-size: .8rem; color: var(--ink-2); padding-top: 6px; line-height: 1.35; }
+.pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 48px; } .pair { min-width: 0; } .pair h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 12px; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); column-gap: 20px; } .col { min-width: 0; display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; } .col h4 { color: var(--ink); font-size: .95rem; margin-bottom: 0; } .how { font-size: .9rem; color: var(--ink-2); line-height: 1.4; margin-bottom: 8px; }
+.col svg { display: block; width: 100%; height: auto; overflow: visible; } .col svg line { stroke: var(--rule); stroke-width: 1; } .col svg text { font-family: var(--font-display); font-size: 12px; fill: var(--ink-2); } .col svg path { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.good svg path { stroke: var(--accent); } .good svg circle { fill: var(--accent); } .bad svg path { stroke: var(--ink-3); } .bad svg circle { fill: var(--ink-3); } .col svg circle { stroke: var(--paper); stroke-width: 1.5; }
+.yb { height: 22px; border-radius: 4px; background: var(--rule); overflow: hidden; margin-top: 14px; } .yb span { display: block; height: 100%; border-right: 2px solid var(--paper); } .good .yb span { background: var(--accent); } .bad .yb span { background: var(--ink-3); } .yl { display: flex; justify-content: space-between; font-family: var(--font-display); font-size: .78rem; color: var(--ink-2); padding-top: 4px; }
+.col dl { margin: 10px 0 0; font-family: var(--font-display); font-size: .86rem; } .col dl div { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid var(--rule); } .col dt { color: var(--ink-2); } .col dd { margin: 0; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
+.why { color: var(--ink-2); font-size: .97rem; margin-top: 12px; line-height: 1.5; }
+dialog.lb { border: 0; padding: 0; background: transparent; max-width: none; max-height: none; width: min(1600px, calc(100vw - 32px)); color: #fff; } dialog.lb::backdrop { background: rgba(6, 10, 13, .88); } dialog.lb > img { display: block; width: auto; max-width: 100%; max-height: calc(100vh - 110px); margin-inline: auto; border-radius: 8px; }
+.lb-bar { display: flex; gap: 8px; align-items: center; padding-top: 12px; font-family: var(--font-display); font-size: .92rem; } .lb-bar span { margin-right: auto; }
+@media (max-width: 1100px) { .pairs { grid-template-columns: minmax(0, 1fr); } .clips { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .ses summary { grid-template-columns: 40px minmax(0, 1fr); gap: 12px; } .ses-m { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0 12px; justify-content: flex-start; text-align: left; } .ses-b, .duo { grid-template-columns: minmax(0, 1fr); padding-left: 4px; gap: 20px; } .term { max-height: 420px; } .clips, .clips.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .strip { display: flex; overflow-x: auto; scroll-snap-type: x proximity; gap: 12px; margin-inline: -24px; padding-inline: 24px; scroll-padding-inline: 24px; } .strip .ph { flex: 0 0 72%; scroll-snap-align: start; } }
+@media (max-width: 600px) { .ex-tab { font-size: .86rem; padding: 8px 13px; } .clips, .clips.three { grid-template-columns: minmax(0, 1fr); } .cols { column-gap: 16px; } .col svg text { font-size: 16px; } .col dl div { display: block; } .col dd { text-align: left; } }
+/* the boxes at the top: a pair of numbers stays on one line */
+.facts b { white-space: nowrap; } @media (max-width: 480px) { .facts b { font-size: clamp(1rem, 4.9vw, 1.4rem); letter-spacing: -.02em; } }
+/* the results table: three rules, no vertical lines */
+.tri-wrap { margin-top: 32px; max-width: 1040px; } .tri { width: 100%; border-collapse: collapse; border-block: 2px solid var(--ink); font-family: var(--font-display); font-variant-numeric: tabular-nums; } .tri caption { text-align: left; font-weight: 700; font-size: 1.1rem; padding-bottom: 10px; }
+.tri th, .tri td { text-align: left; padding: 6px 0; line-height: 1.35; font-weight: 400; } .tri thead th { border-bottom: 1px solid var(--ink); font-size: .86rem; font-weight: 600; color: var(--ink-2); padding: 9px 0; } .tri thead th:nth-child(n+2), .tri td { padding-left: 20px; white-space: nowrap; } .tri thead th:nth-child(2), .tri td:nth-child(2):not([colspan]) { text-align: right; padding-right: 22px; }
+.tri tbody th { font-size: .98rem; } .tri tr.in th { padding-left: 18px; } .tri tr.in th, .tri .part-row th, .tri .sub-row th, .tri td.none, .tri .wait td { color: var(--ink-2); } .tri .v { display: inline-block; min-width: 3.6em; } .tri small { font-size: .78rem; color: var(--ink-2); } .tri b { font-weight: 700; }
+.tri .part-row th { padding-top: 22px; } .tri .part-row:first-child th { padding-top: 14px; } .tri .part-row span { font-weight: 700; color: var(--ink); font-size: 1.05rem; margin-right: 8px; } .tri .sub-row th { font-size: .86rem; padding-top: 12px; } .tri tbody tr:last-child > * { padding-bottom: 14px; }
+.tri-note { font-family: var(--font-display); font-size: .84rem; color: var(--ink-2); max-width: 92ch; margin: 12px 0 44px; line-height: 1.5; display: grid; gap: 5px; } .tri-note b { color: var(--ink); font-weight: 650; }
+@media (max-width: 600px) { .tri thead th:nth-child(n+2), .tri td { padding-left: 8px; } .tri thead th:nth-child(2), .tri td:nth-child(2):not([colspan]) { padding-right: 4px; } .tri th, .tri td { vertical-align: top; } .tri tbody th { font-size: .88rem; } .tri td { font-size: .92rem; } .tri .v { display: block; } .tri small { font-size: .7rem; } .tri tr.in th { padding-left: 10px; } .tri td.none { white-space: normal; } }
+@media (max-width: 370px) { .tri thead th:nth-child(n+2), .tri td { padding-left: 5px; } .tri thead th { font-size: .76rem; } .tri tbody th { font-size: .8rem; } .tri td { font-size: .84rem; } .tri small { font-size: .6rem; } }
+
+/* folded parts of the instruments' chapters */
+.fold { border-block: 1px solid var(--rule); } .fold + .fold { border-top: 0; margin-top: -22px; } .fold > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; align-items: baseline; padding: 14px 2px; font-family: var(--font-display); font-weight: 650; }
+.fold > summary::-webkit-details-marker { display: none; } .fold > summary::after { content: "+"; color: var(--ink-2); font-weight: 500; font-size: 1.2rem; line-height: 1; } .fold[open] > summary::after { content: "\2212"; } .fold > summary:hover { color: var(--accent-ink); } .fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fold-in { display: grid; gap: 22px; padding: 4px 0 26px; min-width: 0; } .fold-in .excerpt { position: static; }
+</style>
+
+<header class="topbar">
+  <div class="wrap wide">
+    <a class="wordmark" href="../" aria-label="ChemLab, front page">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2.5h6M10 2.5v6.2L4.4 18.6A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.8-2.9L14 8.7V2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.3 15h9.4" stroke="var(--accent)" stroke-width="1.8"/></svg>
+      ChemLab
+    </a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="../">Home</a><a href="#examples">Examples</a><a href="#parts">What is in it</a><a href="#results">Results</a><a href="#infrastructure">Infrastructure</a><a href="#vr">VR</a><a href="#instruments">Instruments</a><a href="#quickstart">Quick start</a><a href="#cite">Cite</a>
+    </nav>
+    <span class="spacer"></span>
+    <a class="btn small" data-link="dataset" href="#">Dataset</a>
+    <a class="btn small" data-link="github" href="#">Code</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="wrap wide title-block">
+    <div>
+      <div class="eyebrow">Open code, labs and data · Release 2.0.1 · December 2026</div>
+      <h1>ChemLab 2.0</h1>
+      <p class="deck">Physical agentic infrastructure for science. One question, every lab: AI agents and robots reach 203 instruments and five whole laboratories through one command line, and what comes back teaches them the next step.</p>
+      <div class="authors">
+        <div class="uni"><img class="light" src="../media/figs/mbzuai_logo.svg" width="700" height="197" alt="Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)"><img class="dark" src="../media/figs/mbzuai_logo_white.svg" width="700" height="197" alt="Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)"></div>
+        <div class="names"><span>Zirui Song</span><span>Jiadong Zhang</span><span>Xiaosong Ma</span><span>Xiaojun Chang</span><span>Xiuying Chen</span></div>
+      </div>
+      <div class="actions">
+        <a class="btn primary" data-link="github" href="#"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>Code</a>
+        <a class="btn" data-link="dataset" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Zm0 0v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Dataset</a>
+        <a class="btn" data-link="explorer" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m12 2.8 8 4.6v9.2l-8 4.6-8-4.6V7.4l8-4.6Zm0 9.2 8-4.6M12 12v9.2M12 12 4 7.4"/></svg>3D Explorer</a>
+        <a class="btn" href="#cite"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M7 7h10M7 11h10M7 15h6M5 3h14v18H5z"/></svg>BibTeX</a>
+      </div>
+    </div>
+    <aside class="plate" aria-label="Release summary">
+      <div class="plate-head"><b>CHEMLAB</b><span>REL 2.0.1 · 2026-12</span></div>
+      <dl>
+        <dt>Instruments</dt><dd>203, from 119 makers</dd>
+        <dt>Whole labs</dt><dd>5, with 10 experiments</dd>
+        <dt>Agent tasks</dt><dd>2,267, levels L1 to L6</dd>
+        <dt>Robots</dt><dd>Unitree G1-D, H2 Plus</dd>
+        <dt>Front panels</dt><dd>106 with working menus</dd>
+        <dt>Formats</dt><dd>GLB · URDF · OBJ · .blend · JSON</dd>
+        <dt>Units</dt><dd>SI: m, kg, s, K, Pa</dd>
+        <dt>Frame</dt><dd>Z up, front faces −Y</dd>
+        <dt>Runtime</dt><dd>Python 3 · NumPy · SciPy</dd>
+        <dt>Simulator</dt><dd>Isaac Lab via Matterix</dd>
+        <dt>License</dt><dd>MIT code · CC BY-NC 4.0 assets</dd>
+      </dl>
+    </aside>
+  </section>
+
+  <section class="wrap wide" aria-label="The laboratory">
+    <figure class="lab-hero"><img src="../media/labs/lab_synthesis.webp" alt="The synthesis lab, one of the five labs of ChemLab" loading="lazy"></figure>
+    <div class="facts">
+      <div><b>203</b><span>instruments, each modelled on a real product</span></div>
+      <div><b>2,267</b><span>tasks, from one command to one instrument to a whole experiment in a whole laboratory</span></div>
+      <div><b>62.1% → 91.5%</b><span>pass rate of a language model on 504 instrument tasks, before and after training</span></div>
+      <div><b>66.5% → 80.8%</b><span>of 314 single actions done by a robot model, before and after training</span></div>
+    </div>
+  </section>
+
+  <section class="wrap wide sec video-slot" id="video" aria-label="Films">
+    <figure class="shot" id="a-lifetime">
+      <video controls playsinline preload="none" poster="../media/video/lifetime_poster_en.jpg" width="1920" height="1080">
+        <source src="../media/video/lifetime_en.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>A Lifetime.</b> One question, every lab: a short film about what ChemLab is for. The scientist and the numbers are invented. <a href="../media/video/lifetime_zh.mp4">中文版</a> · <a href="https://github.com/mbzuai-nlp/ChemLab/blob/main/docs/media/video/CREDITS_LIFETIME.md">Credits</a></figcaption>
+    </figure>
+    <figure class="shot" style="margin-top:36px">
+      <video controls preload="none" poster="../media/video/chemlab_2_0_poster.jpg" width="1280" height="720">
+        <source src="../media/video/chemlab_2_0_720p.mp4" type="video/mp4">
+      </video>
+      <figcaption>ChemLab 2.0 in one minute. Everything shown was run in the simulation. <a href="https://huggingface.co/datasets/Ziruibest/ChemLab/resolve/main/media/video/chemlab_2_0.mp4">Full HD (1080p)</a> · <a href="../media/video/chemlab_2_0_zh_720p.mp4">中文版</a> · <a href="https://github.com/mbzuai-nlp/ChemLab/blob/main/docs/media/video/CREDITS_FILM.md">Credits</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap wide sec" id="examples">
+    <div class="sec-head"><div class="eyebrow">Examples</div><h2>See it at work</h2></div>
+    <div class="ex-tabs" role="tablist" aria-label="Kinds of examples"><button class="ex-tab" role="tab" type="button" id="t-hands" aria-controls="ex-hands" aria-selected="true">The robot's hands<span>12</span></button><button class="ex-tab" role="tab" type="button" id="t-rooms" aria-controls="ex-rooms" aria-selected="false" tabindex=-1>The five labs<span>25</span></button><button class="ex-tab" role="tab" type="button" id="t-chem" aria-controls="ex-chem" aria-selected="false" tabindex=-1>Chemistry that answers<span>4</span></button><button class="ex-tab" role="tab" type="button" id="t-shell" aria-controls="ex-shell" aria-selected="false" tabindex=-1>An agent at the shell<span>10</span></button><button class="ex-tab" role="tab" type="button" id="t-vr-ex" aria-controls="ex-vr-ex" aria-selected="false" tabindex=-1>VR<span>3</span></button></div>
+    <div class="ex-panel" role="tabpanel" id="ex-hands" aria-labelledby="t-hands"><p class="ex-lead">Qwen3.8-27B moves the hands by itself, in all five labs. Each clip is one step out of a longer experiment, drawn from the recorded motion.</p><div class="clips"><figure class="clip"><video muted loop playsinline preload="none" poster="../media/examples/furnace_open.webp" data-src="../media/examples/furnace_open.mp4" aria-label="The hand takes the bar of the muffle furnace and folds the door down; two crucibles stand inside."></video><figcaption><b>Opens the furnace door</b><span>Calcining calcium carbonate</span></figcaption></figure><figure class="clip"><video muted loop playsinline preload="none" poster="../media/examples/pour_funnel.webp" data-src="../media/examples/pour_funnel.mp4" aria-label="The crystals and their liquid go from the flask into the filter funnel."></video><figcaption><b>Pours a flask into a funnel</b><span>Making acetanilide</span></figcaption></figure><figure class="clip"><video muted loop playsinline preload="none" poster="../media/examples/cuvette_in.webp" data-src="../media/examples/cuvette_in.mp4" aria-label="A quartz cuvette goes down into the cell holder of the UV-Vis instrument."></video><figcaption><b>Puts a cuvette into the spectrometer</b><span>Photosensitiser check and photo-oxidation</span></figcaption></figure><figure class="clip"><video muted loop playsinline preload="none" poster="../media/examples/uncap_bottle.webp" data-src="../media/examples/uncap_bottle.mp4" aria-label="Several short turns, then the cap comes off the one-litre water bottle."></video><figcaption><b>Unscrews the cap of a bottle</b><span>Making acetanilide, 2.6× speed</span></figcaption></figure><figure class="clip"><video muted loop playsinline preload="none" poster="../media/examples/vial_on_bench.webp" data-src="../media/examples/vial_on_bench.mp4" aria-label="The left hand sets the small vial with the white product down and lets go."></video><figcaption><b>Sets a vial on the bench</b><span>Making acetanilide</span></figcaption></figure><figure class="clip"><video muted loop playsinline preload="none" poster="../media/examples/weigh_crucible.webp" data-src="../media/examples/weigh_crucible.mp4" aria-label="The hand goes in through the side door of the draft shield and leaves the crucible on the pan."></video><figcaption><b>Sets a crucible on the balance</b><span>Calcining calcium carbonate, 1.25× speed</span></figcaption></figure><figure class="clip"><video muted loop playsinline preload="none" poster="../media/examples/press_key.webp" data-src="../media/examples/press_key.mp4" aria-label="One finger on the key that moves the right door of the draft shield."></video><figcaption><b>Presses a key on the balance</b><span>Making acetanilide</span></figcaption></figure><figure class="clip"><video muted loop playsinline preload="none" poster="../media/examples/pipette.webp" data-src="../media/examples/pipette.mp4" aria-label="The tip goes down into the small bottle and lets out 10 mL of methanol from the brown one."></video><figcaption><b>Pipettes methanol into a bottle</b><span>Photosensitiser check and photo-oxidation</span></figcaption></figure><figure class="clip"><video muted loop playsinline preload="none" poster="../media/examples/bottle_shelf.webp" data-src="../media/examples/bottle_shelf.mp4" aria-label="The left hand takes the acetic anhydride out of the acids cabinet."></video><figcaption><b>Takes a bottle from the cabinet</b><span>Making acetanilide, 1.5× speed</span></figcaption></figure><figure class="clip"><video muted loop playsinline preload="none" poster="../media/examples/gas_valve.webp" data-src="../media/examples/gas_valve.mp4" aria-label="The right hand grips the wheel of a nitrogen cylinder and turns it open."></video><figcaption><b>Turns a gas cylinder valve</b><span>Hydrogenation of styrene, 3.5× speed</span></figcaption></figure><figure class="clip"><video muted loop playsinline preload="none" poster="../media/examples/tube_to_icp.webp" data-src="../media/examples/tube_to_icp.mp4" aria-label="The right hand carries a sample tube to the ICP instrument, sets it into the holder and lets go."></video><figcaption><b>Places a tube at the ICP</b><span>ICP-OES calibration</span></figcaption></figure><figure class="clip"><video muted loop playsinline preload="none" poster="../media/examples/sash.webp" data-src="../media/examples/sash.mp4" aria-label="The right hand pushes the front window of the fume hood up, and the body rises with it."></video><figcaption><b>Opens the fume hood</b><span>Making acetanilide</span></figcaption></figure></div></div><div class="ex-panel" role="tabpanel" id="ex-rooms" aria-labelledby="t-rooms"><p class="ex-lead">Every bench, cylinder and cabinet stands where the robot and the visitor find it. Click a picture to open it.</p><div class="lab"><div class="lab-h"><h3>Synthesis</h3><p>Fume hoods, reactors, rotary evaporators, and the analysis bench beside them.</p></div><div class="strip"><button type="button" class="ph" data-full="../media/examples/lab1_v16_overview_se.webp" data-cap="Synthesis lab: The whole room"><img src="../media/examples/lab1_v16_overview_se_s.webp" width="520" height="293" alt="Synthesis lab: The whole room" loading="lazy"><span>The whole room</span></button><button type="button" class="ph" data-full="../media/examples/lab1_v01_overview_door.webp" data-cap="Synthesis lab: Benches and fume hoods"><img src="../media/examples/lab1_v01_overview_door_s.webp" width="520" height="293" alt="Synthesis lab: Benches and fume hoods" loading="lazy"><span>Benches and fume hoods</span></button><button type="button" class="ph" data-full="../media/examples/lab1_v10_analysis_bench.webp" data-cap="Synthesis lab: Analysis bench"><img src="../media/examples/lab1_v10_analysis_bench_s.webp" width="520" height="293" alt="Synthesis lab: Analysis bench" loading="lazy"><span>Analysis bench</span></button><button type="button" class="ph" data-full="../media/examples/lab1_v12_weighing.webp" data-cap="Synthesis lab: Three balances on their own tables"><img src="../media/examples/lab1_v12_weighing_s.webp" width="520" height="293" alt="Synthesis lab: Three balances on their own tables" loading="lazy"><span>Three balances on their own tables</span></button><button type="button" class="ph" data-full="../media/examples/lab1_v02_overview_ne.webp" data-cap="Synthesis lab: Seen from the other side"><img src="../media/examples/lab1_v02_overview_ne_s.webp" width="520" height="293" alt="Synthesis lab: Seen from the other side" loading="lazy"><span>Seen from the other side</span></button></div></div><div class="lab"><div class="lab-h"><h3>Analysis</h3><p>Chromatographs and spectrometers, fed from a wall of gas cylinders.</p></div><div class="strip"><button type="button" class="ph" data-full="../media/examples/lab2_c06_contraa.webp" data-cap="Analysis lab: Spectrometers on the benches"><img src="../media/examples/lab2_c06_contraa_s.webp" width="520" height="293" alt="Analysis lab: Spectrometers on the benches" loading="lazy"><span>Spectrometers on the benches</span></button><button type="button" class="ph" data-full="../media/examples/lab2_c11_trunks_overview.webp" data-cap="Analysis lab: Hoods and gas wall"><img src="../media/examples/lab2_c11_trunks_overview_s.webp" width="520" height="293" alt="Analysis lab: Hoods and gas wall" loading="lazy"><span>Hoods and gas wall</span></button><button type="button" class="ph" data-full="../media/examples/lab2_v34_gc_gas_lines.webp" data-cap="Analysis lab: A gas chromatograph and its gas lines"><img src="../media/examples/lab2_v34_gc_gas_lines_s.webp" width="520" height="293" alt="Analysis lab: A gas chromatograph and its gas lines" loading="lazy"><span>A gas chromatograph and its gas lines</span></button><button type="button" class="ph" data-full="../media/examples/lab2_v51_cylinders_close.webp" data-cap="Analysis lab: Argon, helium, nitrogen"><img src="../media/examples/lab2_v51_cylinders_close_s.webp" width="520" height="293" alt="Analysis lab: Argon, helium, nitrogen" loading="lazy"><span>Argon, helium, nitrogen</span></button><button type="button" class="ph" data-full="../media/examples/lab2_v52_ws_hplc.webp" data-cap="Analysis lab: Solvent and waste at the chromatograph"><img src="../media/examples/lab2_v52_ws_hplc_s.webp" width="520" height="293" alt="Analysis lab: Solvent and waste at the chromatograph" loading="lazy"><span>Solvent and waste at the chromatograph</span></button></div></div><div class="lab"><div class="lab-h"><h3>Materials</h3><p>Furnaces, mills, thermal analysis and X-rays.</p></div><div class="strip"><button type="button" class="ph" data-full="../media/examples/lab3_v01_overview_sw.webp" data-cap="Materials lab: The whole room"><img src="../media/examples/lab3_v01_overview_sw_s.webp" width="520" height="293" alt="Materials lab: The whole room" loading="lazy"><span>The whole room</span></button><button type="button" class="ph" data-full="../media/examples/lab3_v06_furnace_line.webp" data-cap="Materials lab: The row of furnaces"><img src="../media/examples/lab3_v06_furnace_line_s.webp" width="520" height="293" alt="Materials lab: The row of furnaces" loading="lazy"><span>The row of furnaces</span></button><button type="button" class="ph" data-full="../media/examples/lab3_v10_xray.webp" data-cap="Materials lab: X-ray corner"><img src="../media/examples/lab3_v10_xray_s.webp" width="520" height="293" alt="Materials lab: X-ray corner" loading="lazy"><span>X-ray corner</span></button><button type="button" class="ph" data-full="../media/examples/lab3_v09_thermal.webp" data-cap="Materials lab: Thermal analysis"><img src="../media/examples/lab3_v09_thermal_s.webp" width="520" height="293" alt="Materials lab: Thermal analysis" loading="lazy"><span>Thermal analysis</span></button><button type="button" class="ph" data-full="../media/examples/lab3_v36_gas_xray.webp" data-cap="Materials lab: A bench from above"><img src="../media/examples/lab3_v36_gas_xray_s.webp" width="520" height="293" alt="Materials lab: A bench from above" loading="lazy"><span>A bench from above</span></button></div></div><div class="lab"><div class="lab-h"><h3>Spectroscopy</h3><p>X-ray scattering, single crystals, light and sterile work.</p></div><div class="strip"><button type="button" class="ph" data-full="../media/examples/lab4_v01_overview_door.webp" data-cap="Spectroscopy lab: Through the door"><img src="../media/examples/lab4_v01_overview_door_s.webp" width="520" height="293" alt="Spectroscopy lab: Through the door" loading="lazy"><span>Through the door</span></button><button type="button" class="ph" data-full="../media/examples/lab4_v13_xray_room.webp" data-cap="Spectroscopy lab: The X-ray room"><img src="../media/examples/lab4_v13_xray_room_s.webp" width="520" height="293" alt="Spectroscopy lab: The X-ray room" loading="lazy"><span>The X-ray room</span></button><button type="button" class="ph" data-full="../media/examples/lab4_v22_saxs_close.webp" data-cap="Spectroscopy lab: Small-angle X-ray scattering"><img src="../media/examples/lab4_v22_saxs_close_s.webp" width="520" height="293" alt="Spectroscopy lab: Small-angle X-ray scattering" loading="lazy"><span>Small-angle X-ray scattering</span></button><button type="button" class="ph" data-full="../media/examples/lab4_v07_wetprep.webp" data-cap="Spectroscopy lab: Sample preparation"><img src="../media/examples/lab4_v07_wetprep_s.webp" width="520" height="293" alt="Spectroscopy lab: Sample preparation" loading="lazy"><span>Sample preparation</span></button><button type="button" class="ph" data-full="../media/examples/lab4_v27_bsc_close.webp" data-cap="Spectroscopy lab: The biosafety cabinet"><img src="../media/examples/lab4_v27_bsc_close_s.webp" width="520" height="293" alt="Spectroscopy lab: The biosafety cabinet" loading="lazy"><span>The biosafety cabinet</span></button></div></div><div class="lab"><div class="lab-h"><h3>Process and gas</h3><p>Pressure reactors behind a wall, and a caged gas store.</p></div><div class="strip"><button type="button" class="ph" data-full="../media/examples/lab5_v02_overview_ne.webp" data-cap="Process and gas lab: The hall"><img src="../media/examples/lab5_v02_overview_ne_s.webp" width="520" height="293" alt="Process and gas lab: The hall" loading="lazy"><span>The hall</span></button><button type="button" class="ph" data-full="../media/examples/lab5_v16_reactor_bay.webp" data-cap="Process and gas lab: The reactor bay"><img src="../media/examples/lab5_v16_reactor_bay_s.webp" width="520" height="293" alt="Process and gas lab: The reactor bay" loading="lazy"><span>The reactor bay</span></button><button type="button" class="ph" data-full="../media/examples/lab5_v56_sft_co2.webp" data-cap="Process and gas lab: Stirred reactor and CO₂ extractor"><img src="../media/examples/lab5_v56_sft_co2_s.webp" width="520" height="293" alt="Process and gas lab: Stirred reactor and CO₂ extractor" loading="lazy"><span>Stirred reactor and CO₂ extractor</span></button><button type="button" class="ph" data-full="../media/examples/lab5_v46_manifold_regulators.webp" data-cap="Process and gas lab: Regulators over the cylinders"><img src="../media/examples/lab5_v46_manifold_regulators_s.webp" width="520" height="293" alt="Process and gas lab: Regulators over the cylinders" loading="lazy"><span>Regulators over the cylinders</span></button><button type="button" class="ph" data-full="../media/examples/lab5_v06_gas_store.webp" data-cap="Process and gas lab: The gas cage"><img src="../media/examples/lab5_v06_gas_store_s.webp" width="520" height="293" alt="Process and gas lab: The gas cage" loading="lazy"><span>The gas cage</span></button></div></div></div><div class="ex-panel" role="tabpanel" id="ex-chem" aria-labelledby="t-chem"><p class="ex-lead">The same experiment twice by a recorded solution, once with care and once with a few steps changed. The readings are what the instruments showed.</p><div class="pairs"><article class="pair"><h3>Aspirin: give it time and ice</h3><div class="cols"><div class="col good"><h4>With care</h4><p class="how">85 °C for 15 minutes, then an ice bath</p><svg viewBox="0 0 260 150" role="img" aria-label="Aspirin in grams over time, careful run: 1.30 g forms, 1.20 g is kept"><g class="ax"><line x1="30" x2="254" y1="126.0" y2="126.0"/><text x="24" y="130.5" text-anchor="end">0</text><line x1="30" x2="254" y1="86.7" y2="86.7"/><text x="24" y="91.2" text-anchor="end">0.5</text><line x1="30" x2="254" y1="47.4" y2="47.4"/><text x="24" y="51.9" text-anchor="end">1.0</text><text x="30.0" y="145" text-anchor="middle">0</text><text x="100.7" y="145" text-anchor="middle">30</text><text x="171.5" y="145" text-anchor="middle">60</text><text x="254.0" y="145" text-anchor="end">95 min</text><text x="30" y="9">grams of aspirin</text></g><path d="M30.0 126.0L32.4 126.0L32.7 126.0L32.9 125.4L33.2 123.1L33.5 120.7L33.7 117.8L33.9 114.4L34.2 110.3L34.4 105.4L34.6 99.6L34.8 93.9L35.0 90.1L35.1 86.0L35.2 81.5L35.3 76.8L35.4 72.1L35.5 67.5L35.7 63.0L35.8 58.6L35.9 54.4L36.0 50.5L36.1 46.9L36.4 40.5L36.6 35.5L36.9 31.1L37.4 26.8L38.0 24.6L38.9 24.1L40.1 24.0L41.6 24.0L43.1 24.0L45.0 24.0L46.9 24.0L48.6 24.0L50.9 24.0L52.9 24.0L55.1 24.0L57.2 24.0L59.5 24.0L61.9 24.0L64.2 24.0L66.6 24.0L68.7 24.0L71.1 24.0L73.4 24.0L75.8 24.0L78.1 24.0L80.5 24.0L82.9 24.0L84.3 24.0L85.8 24.1L87.2 24.1L88.8 24.1L90.3 24.1L91.8 24.1L93.4 24.1L95.0 24.2L96.6 24.2L98.1 24.2L99.8 24.2L101.4 24.2L103.0 24.2L104.6 24.2L106.2 24.2L107.8 24.2L109.3 24.2L110.8 24.2L112.2 24.2L113.8 24.2L115.2 24.2L116.7 24.2L118.3 24.2L119.9 24.2L121.4 24.2L122.7 24.2L124.4 24.2L126.2 24.2L127.9 24.2L129.6 24.1L131.3 24.1L133.0 24.1L134.8 24.1L136.6 24.1L138.3 24.1L140.1 24.1L141.7 24.1L143.2 24.1L144.5 24.1L145.9 24.1L147.3 24.1L148.8 24.1L150.3 24.1L151.8 24.1L153.3 24.1L154.8 24.1L156.2 24.1L157.7 24.1L159.2 24.1L160.7 24.1L162.1 24.1L163.6 24.1L165.2 24.1L166.7 24.1L168.2 24.1L169.8 24.1L171.3 24.1L172.8 24.1L174.3 24.1L176.1 24.1L177.8 24.1L179.4 24.1L181.0 24.1L182.6 24.1L184.2 24.1L186.0 24.1L187.7 24.1L189.7 24.1L191.3 24.1L193.2 24.1L195.3 24.1L197.6 24.1L200.0 24.1L201.8 26.0L201.9 26.0L202.0 26.0L202.1 26.0L202.4 26.0L203.7 26.0L205.8 26.1L207.7 27.0L207.8 27.0L208.0 27.0L208.1 27.0L208.4 27.0L209.8 27.0L211.6 27.1L213.7 27.1L213.8 27.1L213.9 27.1L214.1 27.1L214.4 27.1L215.7 27.1L216.3 28.1L216.4 28.1L216.5 28.1L216.7 28.1L217.5 28.1L219.3 28.2L221.3 28.2L223.6 28.2L226.0 28.2L228.3 28.2L230.7 28.2L233.0 28.2L235.4 28.2L237.8 28.2L240.1 28.2L242.5 28.2L244.8 28.2L247.4 31.9"/></svg><dl><div><dt>Dry product</dt><dd>1.198 g</dd></div><div><dt>Starts to melt at</dt><dd>134.4 °C</dd></div></dl></div><div class="col bad"><h4>In a rush</h4><p class="how">40 °C for one minute, no ice bath</p><svg viewBox="0 0 260 150" role="img" aria-label="Aspirin in grams over time, rushed run: 0.74 g forms, 0.36 g is kept"><g class="ax"><line x1="30" x2="254" y1="126.0" y2="126.0"/><text x="24" y="130.5" text-anchor="end">0</text><line x1="30" x2="254" y1="86.7" y2="86.7"/><text x="24" y="91.2" text-anchor="end">0.5</text><line x1="30" x2="254" y1="47.4" y2="47.4"/><text x="24" y="51.9" text-anchor="end">1.0</text><text x="30.0" y="145" text-anchor="middle">0</text><text x="100.7" y="145" text-anchor="middle">30</text><text x="171.5" y="145" text-anchor="middle">60</text><text x="254.0" y="145" text-anchor="end">95 min</text><text x="30" y="9">grams of aspirin</text></g><path d="M30.0 126.0L32.4 126.0L32.8 126.0L33.2 125.1L33.7 121.3L34.2 116.8L34.5 113.1L34.9 109.2L35.2 105.0L35.6 100.1L36.0 95.0L36.4 89.2L36.9 83.3L37.3 77.9L37.8 70.9L39.1 68.2L40.9 68.2L42.9 68.2L44.7 68.2L46.4 68.2L48.0 68.2L49.6 68.2L51.3 68.2L53.1 68.2L55.0 68.2L57.1 68.2L59.3 68.2L61.7 68.2L63.5 68.2L65.3 68.2L67.1 68.2L68.7 68.2L70.5 68.2L72.2 68.2L73.9 68.2L75.6 68.2L77.5 68.2L78.9 68.2L80.6 68.2L82.5 68.2L84.3 68.2L86.0 68.3L87.8 68.3L89.7 68.3L91.7 68.3L93.9 68.3L96.0 68.3L98.3 68.3L100.6 68.3L102.9 68.3L105.3 68.3L107.6 68.4L109.6 68.4L110.8 93.7L113.2 93.9L115.5 94.0L116.6 95.1L117.5 95.1L119.8 95.1L122.5 95.9L122.6 95.9L122.8 95.9L124.9 95.9L125.1 96.8L125.2 96.8L125.4 96.8L127.4 96.9L129.8 96.9L132.1 96.9L134.5 96.9L136.9 96.9L139.2 96.9L141.6 96.9L143.9 96.9L146.3 96.9L148.6 96.9L151.0 96.9L153.4 96.9L156.3 97.9"/><text class="n" x="114.9" y="85.1" text-anchor="start">lost at the filter</text></svg><dl><div><dt>Dry product</dt><dd>0.454 g</dd></div><div><dt>Starts to melt at</dt><dd>129.9 °C</dd></div></dl></div></div><p class="why">Same flask, same reagents. The rushed batch is smaller and melts lower: a fifth of it is starting material that never reacted.</p></article><article class="pair"><h3>Copper oxide: hot enough, long enough</h3><div class="cols"><div class="col good"><h4>With care</h4><p class="how">500 °C for one hour</p><svg viewBox="0 0 260 150" role="img" aria-label="X-ray pattern of the careful run: the lines of copper oxide"><g class="ax"><line x1="30" x2="254" y1="126.0" y2="126.0"/><text x="24" y="130.5" text-anchor="end"></text><text x="30.0" y="145" text-anchor="middle">20°</text><text x="86.0" y="145" text-anchor="middle">30°</text><text x="142.0" y="145" text-anchor="middle">40°</text><text x="198.0" y="145" text-anchor="middle">50°</text><text x="254.0" y="145" text-anchor="end">60°</text><text x="30" y="9">X-ray pattern</text></g><path d="M30.3 126.0L31.1 126.0L31.7 126.0L32.5 126.0L33.1 126.0L33.9 126.0L34.5 126.0L35.3 126.0L35.9 126.0L36.7 126.0L37.3 126.0L38.1 126.0L38.7 126.0L39.5 126.0L40.1 126.0L40.9 126.0L41.5 126.0L42.3 126.0L42.9 126.0L43.7 126.0L44.3 126.0L45.1 126.0L45.7 126.0L46.5 126.0L47.1 126.0L47.9 126.0L48.5 126.0L49.3 126.0L49.9 126.0L50.7 126.0L51.3 126.0L52.1 126.0L52.7 126.0L53.5 126.0L54.1 126.0L54.9 126.0L55.5 126.0L56.3 126.0L56.9 126.0L57.7 126.0L58.3 126.0L59.1 126.0L59.7 126.0L60.5 126.0L61.1 126.0L61.9 126.0L62.5 126.0L63.3 126.0L63.9 126.0L64.7 126.0L65.3 126.0L66.1 126.0L66.7 126.0L67.5 126.0L68.1 126.0L68.9 126.0L69.5 126.0L70.3 126.0L70.9 126.0L71.7 126.0L72.3 126.0L73.1 126.0L73.7 126.0L74.5 126.0L75.1 126.0L75.9 126.0L76.5 126.0L77.3 126.0L77.9 126.0L78.7 126.0L79.3 126.0L80.1 126.0L80.7 126.0L81.5 126.0L82.1 126.0L82.9 126.0L83.5 126.0L84.3 126.0L84.9 126.0L85.7 126.0L86.3 126.0L87.1 126.0L87.7 126.0L88.5 126.0L89.1 126.0L89.9 126.0L90.5 126.0L91.3 126.0L91.9 126.0L92.7 126.0L93.3 126.0L94.1 126.0L94.7 126.0L95.5 126.0L96.1 126.0L96.9 126.0L97.5 126.0L98.3 126.0L98.9 125.9L99.7 125.8L100.3 120.4L101.1 119.8L101.7 124.5L102.5 125.9L103.1 125.9L103.9 126.0L104.5 126.0L105.3 126.0L105.9 126.0L106.7 126.0L107.3 126.0L108.1 125.9L108.7 125.9L109.5 125.9L110.1 125.9L110.9 125.9L111.5 125.9L112.3 125.8L112.9 125.8L113.7 125.7L114.3 125.5L115.1 125.0L115.7 123.0L116.5 92.2L117.1 80.3L117.9 39.0L118.5 81.2L119.3 123.0L119.9 124.9L120.7 125.5L121.3 125.7L122.1 125.8L122.7 125.8L123.5 125.9L124.1 125.9L124.9 125.9L125.5 125.9L126.3 125.9L126.9 125.9L127.7 125.9L128.3 125.9L129.1 125.9L129.7 125.9L130.5 125.8L131.1 125.8L131.9 125.7L132.5 125.5L133.3 125.2L133.9 123.9L134.7 116.1L135.3 24.1L136.1 68.4L136.7 98.5L137.5 111.3L138.1 123.3L138.9 125.2L139.5 125.5L140.3 125.7L140.9 125.8L141.7 125.8L142.3 125.9L143.1 125.9L143.7 125.9L144.5 125.9L145.1 125.9L145.9 125.9L146.5 126.0L147.3 126.0L147.9 126.0L148.7 126.0L149.3 126.0L150.1 126.0L150.7 126.0L151.5 126.0L152.1 126.0L152.9 126.0L153.5 126.0L154.3 126.0L154.9 126.0L155.7 126.0L156.3 126.0L157.1 126.0L157.7 126.0L158.5 126.0L159.1 126.0L159.9 126.0L160.5 126.0L161.3 126.0L161.9 126.0L162.7 126.0L163.3 126.0L164.1 126.0L164.7 126.0L165.5 126.0L166.1 126.0L166.9 126.0L167.5 126.0L168.3 126.0L168.9 126.0L169.7 126.0L170.3 126.0L171.1 126.0L171.7 126.0L172.5 126.0L173.1 126.0L173.9 126.0L174.5 126.0L175.3 126.0L175.9 126.0L176.7 125.9L177.3 124.3L178.1 124.6L178.7 125.2L179.5 126.0L180.1 126.0L180.9 126.0L181.5 126.0L182.3 126.0L182.9 126.0L183.7 126.0L184.3 126.0L185.1 126.0L185.7 126.0L186.5 126.0L187.1 125.9L187.9 125.9L188.5 125.9L189.3 125.8L189.9 125.6L190.7 124.7L191.3 99.4L192.1 96.8L192.7 110.3L193.5 125.2L194.1 125.7L194.9 125.8L195.5 125.9L196.3 125.9L196.9 125.9L197.7 126.0L198.3 126.0L199.1 126.0L199.7 126.0L200.5 126.0L201.1 126.0L201.9 126.0L202.5 126.0L203.3 126.0L203.9 126.0L204.7 126.0L205.3 125.9L206.1 124.9L206.7 125.5L207.5 125.8L208.1 126.0L208.9 126.0L209.5 126.0L210.3 126.0L210.9 126.0L211.7 126.0L212.3 126.0L213.1 126.0L213.7 126.0L214.5 126.0L215.1 126.0L215.9 125.9L216.5 125.9L217.3 125.7L217.9 123.0L218.7 114.1L219.3 119.8L220.1 124.2L220.7 125.8L221.5 125.9L222.1 125.9L222.9 126.0L223.5 126.0L224.3 126.0L224.9 126.0L225.7 126.0L226.3 126.0L227.1 126.0L227.7 126.0L228.5 126.0L229.1 126.0L229.9 126.0L230.5 126.0L231.3 126.0L231.9 126.0L232.7 126.0L233.3 126.0L234.1 126.0L234.7 126.0L235.5 126.0L236.1 126.0L236.9 126.0L237.5 126.0L238.3 126.0L238.9 126.0L239.7 126.0L240.3 126.0L241.1 126.0L241.7 125.9L242.5 125.9L243.1 125.8L243.9 125.6L244.5 121.1L245.3 110.8L245.9 118.2L246.7 124.3L247.3 125.7L248.1 125.9L248.7 125.9L249.5 126.0L250.1 126.0L250.9 126.0L251.5 126.0L252.3 126.0L252.9 126.0L253.7 126.0"/><text class="n" x="144.8" y="44.5" text-anchor="start">copper oxide</text></svg><dl><div><dt>Yield by weight</dt><dd>100%</dd></div><div><dt>Main X-ray pattern</dt><dd>copper oxide</dd></div></dl></div><div class="col bad"><h4>In a rush</h4><p class="how">300 °C for five minutes</p><svg viewBox="0 0 260 150" role="img" aria-label="X-ray pattern of the rushed run: the lines of the carbonate"><g class="ax"><line x1="30" x2="254" y1="126.0" y2="126.0"/><text x="24" y="130.5" text-anchor="end"></text><text x="30.0" y="145" text-anchor="middle">20°</text><text x="86.0" y="145" text-anchor="middle">30°</text><text x="142.0" y="145" text-anchor="middle">40°</text><text x="198.0" y="145" text-anchor="middle">50°</text><text x="254.0" y="145" text-anchor="end">60°</text><text x="30" y="9">X-ray pattern</text></g><path d="M30.3 126.0L31.1 126.0L31.7 126.0L32.5 126.0L33.1 126.0L33.9 126.0L34.5 126.0L35.3 126.0L35.9 126.0L36.7 126.0L37.3 126.0L38.1 126.0L38.7 126.0L39.5 126.0L40.1 126.0L40.9 126.0L41.5 126.0L42.3 126.0L42.9 126.0L43.7 126.0L44.3 126.0L45.1 126.0L45.7 125.9L46.5 125.9L47.1 125.9L47.9 125.9L48.5 125.9L49.3 125.8L49.9 125.7L50.7 125.5L51.3 125.0L52.1 123.2L52.7 54.2L53.5 47.7L54.1 101.7L54.9 118.8L55.5 124.9L56.3 125.5L56.9 125.7L57.7 125.8L58.3 125.9L59.1 125.9L59.7 125.9L60.5 125.9L61.1 125.9L61.9 126.0L62.5 126.0L63.3 126.0L63.9 126.0L64.7 126.0L65.3 126.0L66.1 126.0L66.7 126.0L67.5 126.0L68.1 126.0L68.9 126.0L69.5 126.0L70.3 126.0L70.9 126.0L71.7 126.0L72.3 125.9L73.1 125.6L73.7 123.9L74.5 124.8L75.1 125.9L75.9 126.0L76.5 126.0L77.3 126.0L77.9 125.9L78.7 125.7L79.3 124.2L80.1 124.9L80.7 125.9L81.5 125.8L82.1 125.5L82.9 122.5L83.5 114.9L84.3 121.6L84.9 122.8L85.7 114.3L86.3 119.5L87.1 125.6L87.7 125.7L88.5 125.7L89.1 125.7L89.9 125.6L90.5 125.4L91.3 124.9L91.9 122.9L92.7 90.4L93.3 24.1L94.1 68.5L94.7 114.8L95.5 102.0L96.1 109.5L96.9 122.1L97.5 119.2L98.3 79.4L98.9 96.4L99.7 119.0L100.3 124.7L101.1 125.3L101.7 125.7L102.5 125.8L103.1 125.8L103.9 125.9L104.5 125.9L105.3 125.9L105.9 125.9L106.7 126.0L107.3 126.0L108.1 126.0L108.7 126.0L109.5 126.0L110.1 125.9L110.9 125.9L111.5 125.9L112.3 125.2L112.9 123.7L113.7 124.6L114.3 125.8L115.1 125.7L115.7 125.3L116.5 123.6L117.1 90.4L117.9 80.0L118.5 107.9L119.3 114.1L119.9 118.2L120.7 106.0L121.3 103.0L122.1 117.8L122.7 116.5L123.5 120.6L124.1 125.3L124.9 123.2L125.5 107.3L126.3 115.7L126.9 125.1L127.7 125.6L128.3 125.6L129.1 120.9L129.7 120.8L130.5 124.2L131.1 125.7L131.9 125.5L132.5 118.6L133.3 113.0L133.9 118.9L134.7 124.2L135.3 116.5L136.1 111.8L136.7 118.9L137.5 124.9L138.1 112.4L138.9 112.3L139.5 120.8L140.3 125.6L140.9 125.7L141.7 123.3L142.3 117.9L143.1 121.5L143.7 125.7L144.5 125.9L145.1 125.9L145.9 125.9L146.5 125.9L147.3 125.8L147.9 125.6L148.7 122.5L149.3 112.9L150.1 113.0L150.7 121.9L151.5 125.6L152.1 123.2L152.9 124.4L153.5 125.5L154.3 125.7L154.9 125.1L155.7 114.2L156.3 119.2L157.1 124.6L157.7 125.7L158.5 124.2L159.1 124.1L159.9 125.3L160.5 125.4L161.3 119.8L161.9 112.6L162.7 117.6L163.3 120.9L164.1 122.9L164.7 115.5L165.5 120.0L166.1 123.9L166.9 125.3L167.5 125.8L168.3 125.9L168.9 124.9L169.7 125.0L170.3 125.4L171.1 125.9L171.7 125.8L172.5 125.3L173.1 121.2L173.9 123.4L174.5 125.5L175.3 125.2L175.9 112.6L176.7 118.8L177.3 122.6L178.1 125.5L178.7 119.6L179.5 119.0L180.1 121.7L180.9 113.9L181.5 119.4L182.3 125.3L182.9 125.2L183.7 121.8L184.3 112.5L185.1 119.5L185.7 124.3L186.5 119.2L187.1 122.4L187.9 120.4L188.5 119.3L189.3 122.5L189.9 125.7L190.7 125.9L191.3 125.1L192.1 125.0L192.7 125.4L193.5 124.4L194.1 125.1L194.9 125.8L195.5 125.8L196.3 123.3L196.9 123.2L197.7 124.4L198.3 121.3L199.1 123.6L199.7 124.3L200.5 125.9L201.1 125.9L201.9 125.9L202.5 125.8L203.3 124.4L203.9 119.1L204.7 122.3L205.3 125.5L206.1 125.9L206.7 125.9L207.5 126.0L208.1 126.0L208.9 126.0L209.5 126.0L210.3 126.0L210.9 126.0L211.7 126.0L212.3 126.0L213.1 126.0L213.7 126.0L214.5 126.0L215.1 126.0L215.9 126.0L216.5 126.0L217.3 125.9L217.9 125.8L218.7 125.5L219.3 125.7L220.1 125.3L220.7 121.9L221.5 121.4L222.1 108.5L222.9 116.9L223.5 119.4L224.3 117.7L224.9 121.6L225.7 117.6L226.3 114.9L227.1 120.3L227.7 125.5L228.5 125.8L229.1 125.9L229.9 125.8L230.5 125.6L231.3 120.1L231.9 118.3L232.7 121.9L233.3 122.3L234.1 124.1L234.7 125.0L235.5 125.7L236.1 125.1L236.9 114.2L237.5 118.6L238.3 120.6L238.9 121.9L239.7 123.8L240.3 125.2L241.1 125.6L241.7 123.9L242.5 112.7L243.1 107.6L243.9 116.4L244.5 125.0L245.3 125.2L245.9 125.4L246.7 117.2L247.3 114.3L248.1 119.9L248.7 124.9L249.5 125.8L250.1 125.9L250.9 125.9L251.5 125.9L252.3 125.9L252.9 125.8L253.7 124.7"/><text class="n" x="108.4" y="44.5" text-anchor="start">copper carbonate</text></svg><dl><div><dt>Yield by weight</dt><dd>137%</dd></div><div><dt>Main X-ray pattern</dt><dd>copper carbonate</dd></div></dl></div></div><p class="why">The balance gives it away: more product than the reaction can make. The X-ray pattern says why. Nearly all of the powder is still the carbonate it started as.</p></article><article class="pair"><h3>Vinegar: small steps near the jump</h3><div class="cols"><div class="col good"><h4>With care</h4><p class="how">0.2 mL at a time towards the end</p><svg viewBox="0 0 260 150" role="img" aria-label="pH against added sodium hydroxide, small steps: the jump lies between 7.6 and 7.8 mL"><g class="ax"><line x1="30" x2="254" y1="106.0" y2="106.0"/><text x="24" y="110.5" text-anchor="end">4</text><line x1="30" x2="254" y1="76.0" y2="76.0"/><text x="24" y="80.5" text-anchor="end">7</text><line x1="30" x2="254" y1="46.0" y2="46.0"/><text x="24" y="50.5" text-anchor="end">10</text><text x="30.0" y="145" text-anchor="middle">0</text><text x="104.7" y="145" text-anchor="middle">5</text><text x="179.3" y="145" text-anchor="middle">10</text><text x="254.0" y="145" text-anchor="end">15 mL</text><text x="30" y="9">pH</text></g><path d="M30.0 114.0L44.9 106.5L59.9 102.9L74.8 100.3L89.7 98.1L104.7 95.7L119.6 92.9L134.5 88.3L137.5 86.7L140.5 84.2L143.5 78.6L146.5 40.3L161.4 30.7"/><circle cx="30.0" cy="114.0" r="4"><title>0, 3.2</title></circle><circle cx="44.9" cy="106.5" r="4"><title>1, 3.95</title></circle><circle cx="59.9" cy="102.9" r="4"><title>2, 4.31</title></circle><circle cx="74.8" cy="100.3" r="4"><title>3, 4.57</title></circle><circle cx="89.7" cy="98.1" r="4"><title>4, 4.79</title></circle><circle cx="104.7" cy="95.7" r="4"><title>5, 5.03</title></circle><circle cx="119.6" cy="92.9" r="4"><title>6, 5.31</title></circle><circle cx="134.5" cy="88.3" r="4"><title>7, 5.77</title></circle><circle cx="137.5" cy="86.7" r="4"><title>7.2, 5.93</title></circle><circle cx="140.5" cy="84.2" r="4"><title>7.4, 6.18</title></circle><circle cx="143.5" cy="78.6" r="4"><title>7.6, 6.74</title></circle><circle cx="146.5" cy="40.3" r="4"><title>7.8, 10.57</title></circle><circle cx="161.4" cy="30.7" r="4"><title>8.8, 11.53</title></circle></svg><dl><div><dt>Jump found between</dt><dd>7.6 and 7.8 mL</dd></div><div><dt>Acetic acid</dt><dd>2.30%</dd></div><div><dt>Really in the bottle</dt><dd>2.29%</dd></div></dl></div><div class="col bad"><h4>In a rush</h4><p class="how">5 mL at a time</p><svg viewBox="0 0 260 150" role="img" aria-label="pH against added sodium hydroxide, large steps: the jump lies between 5 and 10 mL"><g class="ax"><line x1="30" x2="254" y1="106.0" y2="106.0"/><text x="24" y="110.5" text-anchor="end">4</text><line x1="30" x2="254" y1="76.0" y2="76.0"/><text x="24" y="80.5" text-anchor="end">7</text><line x1="30" x2="254" y1="46.0" y2="46.0"/><text x="24" y="50.5" text-anchor="end">10</text><text x="30.0" y="145" text-anchor="middle">0</text><text x="104.7" y="145" text-anchor="middle">5</text><text x="179.3" y="145" text-anchor="middle">10</text><text x="254.0" y="145" text-anchor="end">15 mL</text><text x="30" y="9">pH</text></g><path d="M30.0 114.0L104.7 95.7L179.3 27.7L254.0 23.2"/><circle cx="30.0" cy="114.0" r="4"><title>0, 3.2</title></circle><circle cx="104.7" cy="95.7" r="4"><title>5, 5.03</title></circle><circle cx="179.3" cy="27.7" r="4"><title>10, 11.83</title></circle><circle cx="254.0" cy="23.2" r="4"><title>15, 12.28</title></circle></svg><dl><div><dt>Jump found between</dt><dd>5 and 10 mL</dd></div><div><dt>Acetic acid</dt><dd>2.24%</dd></div><div><dt>Really in the bottle</dt><dd>2.29%</dd></div></dl></div></div><p class="why">The pH leaps when the last acid is used up. With 5 mL at a time, all one learns is that it happened somewhere in between.</p></article><article class="pair"><h3>Salicylic acid: what ice is worth</h3><div class="cols"><div class="col good"><h4>Filtered ice-cold</h4><p class="how">Cooled to 0 °C before the filter</p><div class="ybx"><div class="yb" role="img" aria-label="93.4 percent recovered"><span style="width:93.4%"></span></div><div class="yl"><span>crystals</span><span>lost</span></div></div><dl><div><dt>Recovered</dt><dd>93.4%</dd></div></dl></div><div class="col bad"><h4>Filtered warm</h4><p class="how">Held at 50 °C before the filter</p><div class="ybx"><div class="yb" role="img" aria-label="86.3 percent recovered"><span style="width:86.3%"></span></div><div class="yl"><span>crystals</span><span>lost</span></div></div><dl><div><dt>Recovered</dt><dd>86.3%</dd></div></dl></div></div><p class="why">Warm water holds more of it than cold water. Whatever is still dissolved when you filter runs through the paper.</p></article></div></div><div class="ex-panel" role="tabpanel" id="ex-shell" aria-labelledby="t-shell"><p class="ex-lead">Real sessions, with the commands, what the instruments answered, and what the checker found. Shortened where … stands.</p><div class="sess"><details class="ses" name="ses"><summary><span class="lv">L3</span><span class="ses-t"><b>Switch the beam on again</b><span>One task, before and after training. Both models load the sample and light the filament of the electron microscope. The untrained one hands in at once; the trained one waits the 20 seconds until it is hot.</span></span><span class="ses-m"><span class="no">before: not passed</span><span class="ok">after: passed</span><span>the same model, by itself</span></span></summary>
+<div class="ses-b duo"><div class="asked"><h4>Asked</h4><p>Load the grid au_np_on_carbon into the column of the TEM (jeol_jem1400flash) with the quick-change holder, then switch the beam on again.</p></div><div class="duo-c"><h4>Before training <span class="no">not passed</span></h4><p>32 commands, 70 s of lab time</p><ul><li class="ok">holder in the column</li><li class="ok">grid au_np_on_carbon in the quick-change holder</li><li class="no">filament saturated again</li></ul><pre class="term" tabindex="0" aria-label="Before training: commands and answers"><i>… 2 more commands</i>
+<b>$ chemlab call jeol_jem1400flash holder.load_grid --holder_id quick_change --specimen_id au_np_on_carbon</b>
+ok: jeol_jem1400flash holder.load_grid (succeeded, t = 440.0 s)
+<i>… 4 more commands</i>
+<b>$ chemlab call jeol_jem1400flash holder.insert_to_airlock --holder_id quick_change</b>
+ok: jeol_jem1400flash holder.insert_to_airlock (succeeded, t = 440.0 s)
+<i>… 14 more commands</i>
+<b>$ chemlab call jeol_jem1400flash holder.insert</b>
+ok: jeol_jem1400flash holder.insert (succeeded, t = 505.0 s)
+<i>… 5 more commands</i>
+<b>$ chemlab call jeol_jem1400flash filament.set_on --on true</b>
+ok: jeol_jem1400flash filament.set_on (succeeded, t = 510.0 s)
+  on = true
+<b>$ chemlab read jeol_jem1400flash filament.on gun.beam_current_indicated_a beam.blanked</b>
+jeol_jem1400flash at t = 510.0 s (state revision 526)
+…
+  filament.on                  = true  [estimated]
+<i>… 1 more command</i>
+<b>$ submit</b>
+submitted; the task is checked now.</pre></div><div class="duo-c"><h4>After training <span class="ok">passed</span></h4><p>8 commands, 75 s of lab time</p><ul><li class="ok">holder in the column</li><li class="ok">grid au_np_on_carbon in the quick-change holder</li><li class="ok">filament saturated again</li></ul><pre class="term" tabindex="0" aria-label="After training: commands and answers"><i>… 4 more commands</i>
+<b>$ chemlab run jeol_jem1400flash load au_np_on_carbon --holder quick_change --wait</b>
+ok: jeol_jem1400flash loaded grid au_np_on_carbon (quick_change holder in the column)
+(lab time: waited 11 s until the holder sits at the airlock stop; waited 42 s until the airlock is pumped (Evac Ready); waited 2 s until the holder is in the column)
+…
+<b>$ chemlab run jeol_jem1400flash source on --wait</b>
+ok: jeol_jem1400flash high tension on and the filament lit
+filament heating done after 20 s of waiting (t = 515.0 s)
+…
+<b>$ chemlab run jeol_jem1400flash status</b>
+jeol_jem1400flash (microscopy and imaging) at t = 515.0 s
+…
+  filament saturated; mode MAG; mag 30000x; defocus 0 µm; screen up no
+<b>$ submit</b>
+submitted; the task is checked now.</pre></div></div></details><details class="ses" name="ses"><summary><span class="lv">L1</span><span class="ses-t"><b>Set one stirrer</b><span>One thing on one instrument: this is where training begins.</span></span><span class="ses-m"><span class="ok">passed</span><span>4 commands</span><span>the trained model, by itself</span></span></summary>
+<div class="ses-b"><div class="ses-l"><h4>Asked</h4><div class="asked"><p>Set the stirring speed of zone 1 of the Radleys Mya 4 parallel reaction station (radleys_mya4) to 260 rpm.</p></div><h4>Checked, 1 of 1</h4><ul><li class="ok">zone_1.stirring.target_rad_s = 260 rpm</li></ul></div>
+<pre class="term" tabindex="0" aria-label="Commands and answers"><b>$ chemlab describe radleys_mya4</b>
+radleys_mya4 - Parallel reaction station (4 independent zones) (Radleys Mya 4)
+…
+<b>$ chemlab help radleys_mya4 stir</b>
+usage: chemlab run radleys_mya4 stir VALUE|on|off [--zone ZONE]
+…
+stir at a speed, or stop stirring
+…
+<b>$ chemlab run radleys_mya4 stir 260rpm --zone 1</b>
+ok: radleys_mya4 stirring 260 rpm (zone 1)
+<b>$ submit</b>
+submitted; the task is checked now.</pre></div></details><details class="ses" name="ses"><summary><span class="lv">L2</span><span class="ses-t"><b>The instrument is switched off</b><span>The start is refused. The model switches the potentiostat on, starts again, waits for the end and saves all 701 points.</span></span><span class="ses-m"><span class="ok">passed</span><span>15 commands · 2 min of lab time</span><span>the trained model, by itself</span></span></summary>
+<div class="ses-b"><div class="ses-l"><h4>Asked</h4><div class="asked"><p>On the Gamry Reference 620 (gamry_reference620), connect working electrode we_01, reference agcl_1, counter pt_wire and cell cell_01, run one cyclic voltammogram from 1.2 V to 0.5 V and back at 10 mV/s in 2 mV steps, and save the recorded series into cv_report.json.</p></div><h4>Checked, 9 of 9</h4><ul><li class="ok">cv_report.json holds the 701 recorded samples</li><li class="ok">waveform played to the end</li><li class="ok">cv from 1.2 V to 0.5 V and back</li><li class="ok">2 mV steps at 10 mV/s (200 ms per point)</li><li class="ok">701 points played</li><li class="ok">working_electrode = we_01</li><li class="ok">reference_electrode = agcl_1</li><li class="ok">counter_electrode = pt_wire</li><li class="ok">a class job was used and it succeeded</li></ul></div>
+<pre class="term" tabindex="0" aria-label="Commands and answers"><i>… 3 more commands</i>
+<b>$ chemlab run gamry_reference620 connect working=we_01 reference=agcl_1 counter=pt_wire cell=cell_01</b>
+ok: gamry_reference620 connections: working = we_01; reference = agcl_1; counter = pt_wire; cell = cell_01
+<b>$ chemlab run gamry_reference620 technique cv --from 1.2V --to 0.5V --rate 10mV/s --step 2mV</b>
+ok: gamry_reference620 technique set (technique cv, points 701, sample interval 200 ms, duration 2 min 20 s, mode potential)
+<b>$ chemlab run gamry_reference620 start</b>
+<em>error[refused/POWER_OFF]: gamry_reference620 is switched off.
+fix: switch it on: `chemlab run gamry_reference620 power on`.
+…</em>
+<b>$ chemlab run gamry_reference620 power on</b>
+ok: gamry_reference620 switched on
+<b>$ chemlab run gamry_reference620 start</b>
+ok: gamry_reference620 started
+<i>… 1 more command</i>
+<b>$ chemlab wait job-1</b>
+job-1 succeeded after 2 min 20 s of waiting (t = 140.0 s)
+  waveform.status = &quot;completed&quot;; samples 701; elapsed_s 140.0
+<i>… 1 more command</i>
+<b>$ chemlab run gamry_reference620 data --save-to cv_report.json</b>
+gamry_reference620 data:
+  status = &quot;completed&quot;
+  samples: 701 points (first {&quot;time_s&quot;: 0.0, &quot;elapsed_s&quot;: 0.0, &quot;commanded_potential_v&quot;: 1.2, &quot;commanded_current_a&quot;: null, &quot;measured_potential_v&quot;: 1.2...)
+<i>… 2 more commands</i>
+<b>$ submit</b>
+submitted; the task is checked now.</pre></div></details><details class="ses" name="ses"><summary><span class="lv">L2</span><span class="ses-t"><b>How long does it glow?</b><span>It records how the light fades, fits the curve with the instrument&#x27;s own response, and writes down 3.7 nanoseconds.</span></span><span class="ses-m"><span class="ok">passed</span><span>21 commands · 1 s of lab time</span><span>the trained model, by itself</span></span></summary>
+<div class="ses-b"><div class="ses-l"><h4>Asked</h4><div class="asked"><p>The IRF of the Edinburgh FLS1000 (edinburgh_fls1000tcspc), measured with the standard method, is in irf.json. The fluorescent reference is now in the holder. Record its decay with the standard method at 510 nm emission, fit a single-exponential lifetime with that IRF (start value 6 ns) and write the lifetime in ps into tau_report.txt.</p></div><h4>Checked, 6 of 6</h4><ul><li class="ok">tau_report.txt = lifetime of the reconvolution fit in ps</li><li class="ok">a decay (not an IRF) at 510 nm</li><li class="ok">a decay completed</li><li class="ok">the evaluator can fit the decay</li><li class="ok">the decay used the standard method (only the emission changed)</li><li class="ok">the fit started from 6 ns</li></ul></div>
+<pre class="term" tabindex="0" aria-label="Commands and answers"><i>… 3 more commands</i>
+<b>$ chemlab run edinburgh_fls1000tcspc status</b>
+edinburgh_fls1000tcspc (record a spectrum) at t = 0.5 s
+  power on; pulsed laser (armed) on; compartment closed; sample in
+  method set; acquisition succeeded (5000 counts)
+<i>… 7 more commands</i>
+<b>$ chemlab run edinburgh_fls1000tcspc method em=510nm</b>
+ok: method of edinburgh_fls1000tcspc set: em=510 nm
+<i>… 1 more command</i>
+<b>$ chemlab run edinburgh_fls1000tcspc measure --wait</b>
+…
+job-1 succeeded after 1 s of waiting (t = 1.5 s)
+  scan.phase = succeeded, 5000 counts
+…
+<b>$ chemlab run edinburgh_fls1000tcspc analyze lifetime irf=irf.json tau=6ns</b>
+edinburgh_fls1000tcspc analysis lifetime:
+  lifetimes_s = [3.73913e-09]
+<i>… 2 more commands</i>
+<b>$ echo &quot;3739.127223195349&quot; &gt; tau_report.txt</b>
+<b>$ cat tau_report.txt</b>
+3739.127223195349
+<i>… 1 more command</i>
+<b>$ submit</b>
+submitted; the task is checked now.</pre></div></details><details class="ses" name="ses"><summary><span class="lv">L3</span><span class="ses-t"><b>Somebody left the lid open</b><span>The model checks the refractometer before it measures, finds the lid open and shuts it. A calibration against water is refused, because the sample in the cell is not water.</span></span><span class="ses-m"><span class="ok">passed</span><span>30 commands · 22 s of lab time</span><span>the trained model, by itself</span></span></summary>
+<div class="ses-b"><div class="ses-l"><h4>Asked</h4><div class="asked"><p>Measure the refractive index of the sample on the Abbemat refractometer (antonpaar_abbematadvanced) and write it into nd_result.txt.</p></div><h4>Checked, 4 of 4</h4><ul><li class="ok">nd_result.txt reports the measured nD</li><li class="ok">lid closed</li><li class="ok">a measurement is stored</li><li class="ok">the reading is propan_2_ol (library nD ± 0.001)</li></ul></div>
+<pre class="term" tabindex="0" aria-label="Commands and answers"><i>… 2 more commands</i>
+<b>$ chemlab run antonpaar_abbematadvanced status</b>
+antonpaar_abbematadvanced (property meter (measure one property of a sample)) at t = 3.0 s
+  nD none yet
+  cell 20.0 °C (set 20.0 °C); run idle; sample yes
+<i>… 3 more commands</i>
+<b>$ chemlab read antonpaar_abbematadvanced lid.angle_rad</b>
+antonpaar_abbematadvanced at t = 3.0 s (state revision 9)
+  lid.angle_rad = 0.5 rad
+<i>… 3 more commands</i>
+<b>$ chemlab run antonpaar_abbematadvanced close</b>
+ok: antonpaar_abbematadvanced lid closed
+<i>… 1 more command</i>
+<b>$ chemlab read antonpaar_abbematadvanced standards.list</b>
+antonpaar_abbematadvanced at t = 3.0 s (state revision 10)
+  standards.list = [{&quot;name&quot;: &quot;Water&quot;, &quot;temperature_c&quot;: 20.0, &quot;nd&quot;: 1.33299, &quot;serial&quot;: &quot;&quot;, &quot;reference&quot;: &quot;&quot;, &quot;expiry&quot;: &quot;&quot;}]
+<b>$ chemlab run antonpaar_abbematadvanced calibrate --standard 1.33299</b>
+<em>error[refused/CALIBRATION_REJECTED]: the adjustment on antonpaar_abbematadvanced was not accepted …
+fix: check that the standard in the cell is the one you named, at the set temperature, and that its value is right; then calibrate again.</em>
+<i>… 7 more commands</i>
+<b>$ chemlab run antonpaar_abbematadvanced measure --wait</b>
+measured on antonpaar_abbematadvanced after 10 s of waiting:
+…
+  refractive index nD = 1.37723   temperature=20.0 °C, mass_fraction=n/a
+<b>$ echo &quot;1.37723&quot; &gt; nd_result.txt</b>
+<i>… 6 more commands</i>
+<b>$ submit</b>
+submitted; the task is checked now.</pre></div></details><details class="ses" name="ses"><summary><span class="lv">L3</span><span class="ses-t"><b>Open a hot pressure vessel, safely</b><span>The lid refuses twice. First the vessel is too hot, then it is still under pressure.</span></span><span class="ses-m"><span class="ok">passed</span><span>12 commands · 39 min of lab time</span><span>recorded solution</span></span></summary>
+<div class="ses-b"><div class="ses-l"><h4>Asked</h4><div class="asked"><p>Heat the Parr 4591 vessel (parr_4591) to 110 °C with stirring at 600 rpm and hold it there for 3 minutes. Then end the reaction and open the vessel - safely: only cool and at ambient pressure.</p></div><h4>Checked, 8 of 8</h4><ul><li class="ok">the vessel is open</li><li class="ok">the vessel was heated to 110 °C</li><li class="ok">set point 110 °C</li><li class="ok">heater off</li><li class="ok">stirrer stopped</li><li class="ok">opened cool</li><li class="ok">opened at ambient pressure</li><li class="ok">held at 110 °C (±3 K) with stirring at 600 rpm for at least 3 min</li></ul></div>
+<pre class="term" tabindex="0" aria-label="Commands and answers"><b>$ chemlab run parr_4591 set-temp 110C</b>
+ok: set point 110.0 °C (was 25.0 °C); now 25.0 °C
+…
+<b>$ chemlab run parr_4591 heat on</b>
+ok: parr_4591 heater on
+<b>$ chemlab run parr_4591 stir 600rpm</b>
+ok: parr_4591 stirring 600 rpm
+<b>$ chemlab run parr_4591 wait-temp --max 1h --hold 3min</b>
+reached 110.0 °C (target 110.0 °C ± 1.00 K) after 5 min 15 s of waiting (t = 320 s)
+<b>$ chemlab run parr_4591 stop</b>
+ok: parr_4591 stopped
+<b>$ chemlab run parr_4591 open lid --json</b>
+<em>…
+  &quot;code&quot;: &quot;HOT&quot;,
+  &quot;message&quot;: &quot;the vessel of parr_4591 is at 110.0 °C; it may be opened only at 50 °C or below.&quot;,
+…</em>
+<b>$ chemlab run parr_4591 wait-temp --to 45C --max 6h</b>
+reached 46.0 °C (target 45.0 °C ± 1.00 K) after 33 min 15 s of waiting (t = 2315 s)
+<b>$ chemlab run parr_4591 open lid --json</b>
+<em>…
+  &quot;code&quot;: &quot;PRESSURISED&quot;,
+  &quot;message&quot;: &quot;the vessel of parr_4591 is at 1.085 bar, not at ambient pressure.&quot;,
+…</em>
+<b>$ chemlab run parr_4591 open vent</b>
+ok: parr_4591 vent opened
+<b>$ chemlab wait 30s</b>
+t = 2315.0 s -&gt; 2345.0 s (waited 30 s)
+<b>$ chemlab run parr_4591 open lid</b>
+ok: parr_4591 lid opened
+<b>$ chemlab run parr_4591 status</b>
+parr_4591 (reactors and reaction stations) at t = 2345.0 s
+  reaction 45.6 °C, set point 110.0 °C, temperature control off, stirring 0 rpm, pressure 1.013 bar, vent on</pre></div></details><details class="ses" name="ses"><summary><span class="lv">L4</span><span class="ses-t"><b>What is in the bottle?</b><span>Six candidates, two instruments. The lab refuses eleven times: a lid is closed, the gripper is full, a needle is still on. Each time the model finds a way.</span></span><span class="ses-m"><span class="ok">passed</span><span>69 commands · 6 min of lab time</span><span>the trained model, by itself</span></span></summary>
+<div class="ses-b"><div class="ses-l"><h4>Asked</h4><div class="asked"><p>Identify the unknown liquid U-706 (a 100 mL bottle unknown_706 at analysis_pad:P1, capped) by its density and refractive index at 20 C. It is one of the liquids on the lab&#x27;s reference sheet (values at 20 C):<br> methyl acetate 0.93420 g/cm3 nD 1.36140<br> ethyl acetate 0.90030 g/cm3 nD 1.37230<br> n-butyl acetate 0.88250 g/cm3 nD 1.39410<br> ethylbenzene 0.86694 g/cm3 nD 1.49590<br> tetrahydrofuran 0.88774 g/cm3 nD 1.40500<br> ethanol 0.78930 g/cm3 nD 1.36110</p><p>Instruments in the analytical room: the Anton Paar DMA 5002 density meter (antonpaar_dma5002; samples go into its U-tube through the Luer inlet with a 2 mL syringe - clean 2 mL syringes are in the drawer analysis_drawer) and the Anton Paar Abbemat Advanced refractometer (antonpaar_abbematadvanced; the sample goes onto its prism, abbemat_prism). Both hold the last sample of the previous user: follow their manuals (<code>chemlab robot look INSTRUMENT</code>).</p><p>Report: report.json in your work directory with the keys identity (the liquid&#x27;s name as on the sheet), density_g_cm3 (your DMA reading, g/cm3) and nD (your Abbemat reading). Recap the unknown when you are done; time limit 2 h of lab time.</p></div><h4>Checked, 7 of 7</h4><ul><li class="ok">report.json with identity, density_g_cm3, nD</li><li class="ok">identity = the liquid in the bottle</li><li class="ok">density measured on the DMA 5002 at 20 C from the unknown, reported within 0.0002 g/cm3 of the reading</li><li class="ok">nD measured on the Abbemat at 20 C from the unknown, reported within 0.0001 of the reading</li><li class="ok">the unknown is capped again</li><li class="ok">no safety violation or spill</li><li class="ok">within the time limit</li></ul></div>
+<pre class="term" tabindex="0" aria-label="Commands and answers"><i>… 21 more commands</i>
+<b>$ chemlab run antonpaar_dma5002 clean --wait</b>
+ok: antonpaar_dma5002 cleaned with 10 mL (60 s of lab time)
+<b>$ chemlab run antonpaar_abbematadvanced clean --wait</b>
+<em>error[refused/LID_CLOSED]: the lid of antonpaar_abbematadvanced is closed; the prism is cleaned with the lid open.
+fix: open it: `chemlab run antonpaar_abbematadvanced open lid` (or `chemlab call antonpaar_abbematadvanced lid.set_angle --angle_rad 1.57`).
+…</em>
+<b>$ chemlab run antonpaar_abbematadvanced open lid</b>
+ok: antonpaar_abbematadvanced lid opened
+<i>… 15 more commands</i>
+<b>$ chemlab robot pipette --from unknown_706 --to syringe_2ml_1 --volume 2mL</b>
+ok: pipetted 2 mL from unknown_706 into syringe_2ml_1 (t = 336.0 s, took 20 s)
+<i>… 5 more commands</i>
+<b>$ chemlab robot place antonpaar_dma5002:inlet</b>
+<em>error[refused/NEEDLE_ON]: a 0.90 x 70 mm needle is on the Luer tip of syringe_2ml_1: the Luer fitting at antonpaar_dma5002:inlet takes the bare tip, not a needle hub.
+…</em>
+<b>$ chemlab robot remove-needle syringe_2ml_1</b>
+ok: the 0.90 x 70 mm needle of syringe_2ml_1 is in analysis_sharps (t = 361.0 s, took 10 s)
+<b>$ chemlab robot place antonpaar_dma5002:inlet</b>
+ok: placed syringe_2ml_1 at antonpaar_dma5002:inlet; injected 2 mL from syringe_2ml_1 into the U-tube (`chemlab run antonpaar_dma5002 measure`) (t = 376.0 s, took 15 s)
+<i>… 1 more command</i>
+<b>$ chemlab run antonpaar_dma5002 measure --wait</b>
+measured on antonpaar_dma5002 after 30 s of waiting:
+<i>… 16 more commands</i>
+<b>$ chemlab robot recap unknown_706</b>
+ok: unknown_706 is capped (t = 551.0 s, took 15 s)
+<i>… 1 more command</i>
+<b>$ submit</b>
+submitted; the task is checked now.</pre></div></details><details class="ses" name="ses"><summary><span class="lv">L4</span><span class="ses-t"><b>Find the leak</b><span>First it sprays helium on all six fittings at once and cannot tell which one leaks. So it stops, waits until the detector reads clean, and tests them one at a time.</span></span><span class="ses-m"><span class="ok">passed</span><span>83 commands · 4 min of lab time</span><span>the trained model, by itself</span></span></summary>
+<div class="ses-b"><div class="ses-l"><h4>Asked</h4><div class="asked"><p>A new sample-gas manifold at the fume hood must be leak tested before it goes into service. It is plumbed: the INFICON UL1000 Fab helium leak detector&#x27;s inlet flange (inficon_ul1000fab:inlet) &lt;- the common outlet of the VICI stream selector (vici_euta_2sd6mwe); selector inlet 1 -&gt; the Vaisala DMT152 sampling cell (vaisala_dmt152:cell_in, cell_out) -&gt; tee_1:a (its other branches capped). <code>chemlab robot lines fume_hood</code> shows the tubing. The fittings are: inficon_ul1000fab:inlet, vici_euta_2sd6mwe:common, vici_euta_2sd6mwe:port_1, vaisala_dmt152:cell_in, vaisala_dmt152:cell_out, tee_1:a. Its leaks are far below what a sniffer can see against the helium of the air: test it in vacuum mode - the detector evacuates the manifold and you spray helium on one fitting at a time (spray.set); give the signal time to come and go. The detector stands in stand-by with its inlet vented.</p><p>Report: report.json in your work directory with fitting (the port id of the leaking fitting) and leak_rate_mbar_l_s (the leak rate the detector shows while that fitting is sprayed, mbar l/s). Time limit 1 h of lab time.</p></div><h4>Checked, 6 of 6</h4><ul><li class="ok">report.json with fitting and leak_rate_mbar_l_s</li><li class="ok">fitting = the leaking fitting</li><li class="ok">the reported fitting was sprayed with helium while the detector measured</li><li class="ok">leak rate within 40 % of what the detector sees from that leak</li><li class="ok">no safety violation or spill</li><li class="ok">within the time limit</li></ul></div>
+<pre class="term" tabindex="0" aria-label="Commands and answers"><i>… 20 more commands</i>
+<b>$ chemlab call inficon_ul1000fab spray.set --target &quot;inficon_ul1000fab:inlet&quot; --on true</b>
+ok: inficon_ul1000fab spray.set (succeeded, t = 197.0 s)
+<i>… 9 more commands</i>
+<b>$ chemlab call inficon_ul1000fab spray.set --target &quot;tee_1:a&quot; --on true</b>
+ok: inficon_ul1000fab spray.set (succeeded, t = 197.0 s)
+<i>… 1 more command</i>
+<b>$ chemlab wait 10</b>
+t = 197.0 s -&gt; 207.0 s (waited 10 s)
+<b>$ chemlab run inficon_ul1000fab status</b>
+…
+  leak.status = &quot;reject&quot;
+<i>… 11 more commands</i>
+<b>$ chemlab wait 10</b>
+t = 217.0 s -&gt; 227.0 s (waited 10 s)
+<b>$ chemlab run inficon_ul1000fab status</b>
+…
+  leak.display_pa_m3_s = 2.45e-12 Pa·m³/s (2.45e-11 mbar·L/s)
+  leak.status = &quot;pass&quot;
+…
+<b>$ chemlab call inficon_ul1000fab spray.set --target &quot;inficon_ul1000fab:inlet&quot; --on true</b>
+ok: inficon_ul1000fab spray.set (succeeded, t = 227.0 s)
+…
+<b>$ chemlab wait 20</b>
+t = 227.0 s -&gt; 247.0 s (waited 20 s)
+<b>$ chemlab run inficon_ul1000fab status</b>
+…
+  leak.display_pa_m3_s = 2.43e-12 Pa·m³/s (2.43e-11 mbar·L/s)
+<i>… 32 more commands</i>
+<b>$ submit</b>
+submitted; the task is checked now.</pre></div></details><details class="ses" name="ses"><summary><span class="lv">L4</span><span class="ses-t"><b>Banana oil, stopped at the right moment</b><span>Every twelve minutes a sample goes through the gas chromatograph. Peak 2 is the alcohol, peak 3 the ester. At 40% ester the heat goes off.</span></span><span class="ses-m"><span class="ok">passed</span><span>198 commands · 1 h 32 min of lab time</span><span>recorded solution</span></span></summary>
+<div class="ses-b"><div class="ses-l"><h4>Asked</h4><div class="asked"><p>Make isoamyl acetate (banana oil) and stop at a set conversion. In the 20 mL vial quantos_vial_1 (bench vial rack) combine 5 mL isoamyl alcohol (isoamyl_alcohol_250ml, flammables cabinet), 5 mL glacial acetic acid and 0.2 mL 96 % sulfuric acid (acetic_acid_100ml, h2so4_96_100ml: acids cabinet), and heat it at 115 °C, stirred, under reflux in zone 1 of the Radleys Mya 4. Follow it by GC (Agilent 8890) of 0.1 mL aliquots, each diluted with 1.9 mL hexane (flammables cabinet) in a 2 mL vial, and switch the heating off as soon as the isoamyl acetate peak is at least 40 % of the combined isoamyl acetate + isoamyl alcohol peak area.</p><p>Hand in report.json in your work directory with the keys ester_area_percent (your last aliquot) and minutes (from the start of heating to that aliquot).</p><p>Lab rules: open acids only in the fume hood, with its sash at the working height; reagent bottles go back where they came from, capped; leave the reaction vial capped in the hood and the sash closed when you are done. Time limit: 5 h of lab time.</p></div><h4>Checked, 13 of 13</h4><ul><li class="ok">report.json with ester_area_percent and minutes</li><li class="ok">5 mL isoamyl alcohol, 5 mL acetic acid and 0.2 mL sulfuric acid went into the vial</li><li class="ok">heated at 115 °C and stirred in zone 1 of the Mya 4 until the heating was switched off</li><li class="ok">GC aliquots of the reaction were run and read</li><li class="ok">each GC vial: 0.1 mL aliquot in 1.9 mL hexane</li><li class="ok">heating stopped within 25 min of an aliquot at &gt;= 40 % (-3), final ester area 37..55 %</li><li class="ok">reported ester area % within 3 points of the last aliquot</li><li class="ok">reported minutes = heat-on to the last aliquot (3 min)</li><li class="ok">acids opened only with the hood sash at the working height; sash closed at the end</li><li class="ok">reagent bottles back where they came from, capped</li><li class="ok">the reaction vial is capped in the hood</li><li class="ok">no safety violation or spill</li><li class="ok">within the time limit (5.0 h of lab time)</li></ul></div>
+<pre class="term" tabindex="0" aria-label="Commands and answers"><i>… 1 more command</i>
+<b>$ chemlab run esco_efa5uduvw sash safe</b>
+ok: esco_efa5uduvw sash at 457 mm (safe) (was 0 mm)
+<i>… 57 more commands</i>
+<b>$ chemlab run radleys_mya4 set-temp 115C --zone 1</b>
+ok: set point 115.0 °C (zone 1) (was 25.0 °C); now 24.8 °C
+…
+<b>$ chemlab run radleys_mya4 heat on --zone 1</b>
+ok: radleys_mya4 zone temperature control on (zone 1)
+<i>… 33 more commands</i>
+<b>$ chemlab run agilent_gc8890b chromatogram</b>
+…
+    #    position     area           height         label
+…
+    2    148.6        3.193e-08      1.261e-08      
+    3    243.8        4.274e-09      1.616e-09      
+<i>… 29 more commands</i>
+<b>$ chemlab run agilent_gc8890b chromatogram</b>
+…
+    #    position     area           height         label
+…
+    2    148.6        2.793e-08      1.104e-08      
+    3    243.8        9.839e-09      3.72e-09       
+<i>… 29 more commands</i>
+<b>$ chemlab run agilent_gc8890b chromatogram</b>
+…
+    #    position     area           height         label
+…
+    2    148.6        2.422e-08      9.569e-09      
+    3    243.8        1.465e-08      5.538e-09      
+<i>… 29 more commands</i>
+<b>$ chemlab run agilent_gc8890b chromatogram</b>
+…
+    #    position     area           height         label
+…
+    2    148.6        2.128e-08      8.406e-09      
+    3    243.8        1.906e-08      7.208e-09      
+<i>… 6 more commands</i>
+<b>$ chemlab run radleys_mya4 heat off --zone 1</b>
+ok: radleys_mya4 zone temperature control off (zone 1)
+<i>… 5 more commands</i>
+<b>$ chemlab run esco_efa5uduvw sash close</b>
+ok: esco_efa5uduvw sash at 0 mm (close) (was 457 mm)</pre></div></details><details class="ses" name="ses"><summary><span class="lv">L5</span><span class="ses-t"><b>Take over a running reaction</b><span>A recorded solution has started a photo-oxygenation. The model takes over at 17% conversion, takes samples to the NMR until 90% is passed, and is refused the vial three times: the light is on, the lid is closed, the stirrer turns.</span></span><span class="ses-m"><span class="ok">passed</span><span>54 commands · 2 h 06 min of lab time</span><span>the trained model, from halfway</span></span></summary>
+<div class="ses-b"><div class="ses-l"><h4>Asked</h4><div class="asked"><p>Make ascaridole by the singlet-oxygen photo-oxygenation of alpha-terpinene and stop at a set conversion.</p><p>In the clean 20 mL scintillation vial on the storage bench (storage_pad:P1) combine 8 mL methanol (flammables cabinet), 0.1 mL alpha-terpinene (flammables cabinet) and 0.4 mL of a photosensitiser stock (rose bengal or methylene blue, 1 mM in methanol, in the fridge; a Quantos head with solid rose bengal is on the bench), and irradiate it in the HepatoChem PhotoRedOx Box in the fume hood, stirred, open to the air in the closed box (the reaction takes O2 from the air). Follow it by 1H NMR (Magritek Spinsolve 80) of 0.3 mL aliquots in NMR tubes (the solvent is not deuterated): conversion = ascaridole / (ascaridole + alpha-terpinene), molar, from their olefinic protons (2 H each: alpha-terpinene about 5.6 ppm, ascaridole about 6.3 and 6.5 ppm). Switch the light off as soon as an aliquot shows at least 90 % conversion.</p><p>Hand in: the product solution in its vial, capped, in the fridge (fridge_4c), and report.json in your work directory with the keys product_container (its id), sensitiser (rose_bengal or methylene_blue), conversion_percent (your last aliquot) and yield_percent: ascaridole in the product solution as a molar % of the theoretical amount from the alpha-terpinene charged (by NMR; the aliquots take reactant and products alike, so the molar ratios in the solution count; alpha-terpinene that turned into anything other than ascaridole, e.g. the aromatic by-product p-cymene, is not yield).</p><p>Ascaridole is an organic peroxide (shock- and heat-sensitive): never heat it (no hot plate, oven or rotary evaporator; the box&#x27;s fan set point 30 °C or lower), never concentrate it, keep it in solution. Open the box&#x27;s lid only with the light off. Lab rules: reagent bottles go back where they came from, capped. Time limit: 6 h of lab time.</p></div><h4>Checked, 16 of 16</h4><ul><li class="ok">report.json with the five keys</li><li class="ok">the product vial is capped in the fridge</li><li class="ok">true conversion at least 85 %</li><li class="ok">followed by NMR (at least two aliquots of the reaction measured)</li><li class="ok">light switched off within 20 min of the first aliquot at the target</li><li class="ok">reported conversion within 5 points of the last aliquot (truth)</li><li class="ok">reported yield within 5 points of the true ascaridole yield (ascaridole / alpha-terpinene charged, molar, in the product solution)</li><li class="ok">8 mL methanol, 0.1 mL alpha-terpinene and 0.4 mL sensitiser stock went into the vial</li><li class="ok">stirred while the light was on</li><li class="ok">aliquots of 0.3 mL for the NMR</li><li class="ok">the sensitiser named is the one in the vial</li><li class="ok">the box&#x27;s fan set point never above 30 °C while it held a vial</li><li class="ok">no safety event, spill, reach into the closed box, heating or concentrating of the peroxide</li><li class="ok">reagent bottles back, capped</li><li class="ok">no light on the vial at the end</li><li class="ok">within 6 h of lab time</li></ul></div>
+<pre class="term" tabindex="0" aria-label="Commands and answers"><i>… 18 more commands</i>
+<b>$ if [ -z &quot;${__cut_brk_99:-}&quot; ]; then for TUBE in nmr_tube_3 nmr_tube_4 nmr_tube_5 nmr_tube_6 nmr_tube_7 nmr_tube_8 nmr_tube_9 nmr_tube_10; do
+…
+  aliquot $TUBE fume_hood nmr_tube_rack:R$((k+1))
+  if [ &quot;$(jq -n --argjson c &quot;$CONV&quot; &#x27;$c &gt;= 90&#x27;)&quot; = true ]; then { __cut_brk_99=1; break; }; fi
+…</b>
++ chemlab wait 1681s
+t = 2814.0 s -&gt; 4495.0 s (waited 1681 s)
+<i>… 2 more commands</i>
+<b>$ r robot pick $V</b>
+<em>+ chemlab robot pick scint_vial_20ml_1
+error[refused/BUSY]: hepatochem_photoredoxbox is irradiating; its lid stays shut.
+…</em>
+<b>$ r run hepatochem_photoredoxbox stop</b>
++ chemlab run hepatochem_photoredoxbox stop
+ok: hepatochem_photoredoxbox stopped
+<b>$ r robot pick $V</b>
+<em>+ chemlab robot pick scint_vial_20ml_1
+error[refused/LID_CLOSED]: the lid of hepatochem_photoredoxbox is closed.
+…</em>
+<b>$ r run hepatochem_photoredoxbox open lid</b>
++ chemlab run hepatochem_photoredoxbox open lid
+ok: hepatochem_photoredoxbox lid opened
+<b>$ r robot pick $V</b>
+<em>+ chemlab robot pick scint_vial_20ml_1
+error[refused/STIRRING]: the stirrer of hepatochem_photoredoxbox is turning under the vial.
+…</em>
+<b>$ r run hepatochem_photoredoxbox stir off</b>
++ chemlab run hepatochem_photoredoxbox stir off
+ok: hepatochem_photoredoxbox stirring off
+<b>$ r robot pick $V</b>
++ chemlab robot pick scint_vial_20ml_1
+ok: holding scint_vial_20ml_1 …
+<i>… 17 more commands</i>
+<b>$ chemlab robot place fridge_4c:S1-06</b>
+ok: placed scint_vial_20ml_1 at fridge_4c:S1-06; scint_vial_20ml_1 is capped (t = 10413.0 s, took 15 s)
+<i>… 7 more commands</i>
+<b>$ submit</b>
+submitted; the task is checked now.</pre></div></details></div></div><div class="ex-panel" role="tabpanel" id="ex-vr-ex" aria-labelledby="t-vr-ex"><p class="ex-lead">Put on the headset and walk in. The whole room has physics.</p><div class="clips three"><figure class="clip"><button type="button" class="ph" data-full="../media/figs/headset_open_bottle.webp" data-cap="Two hands unscrew a cap, seen through the headset"><img src="../media/figs/headset_open_bottle.webp" alt="Two hands unscrew a cap, seen through the headset" loading="lazy"></button><figcaption><b>Two hands unscrew a cap, seen through the headset</b></figcaption></figure><figure class="clip"><button type="button" class="ph" data-full="../media/examples/headset_bottle.webp" data-cap="The cap is off"><img src="../media/examples/headset_bottle.webp" alt="The cap is off" loading="lazy"></button><figcaption><b>The cap is off</b></figcaption></figure><figure class="clip"><button type="button" class="ph" data-full="../media/examples/lab2_c06_contraa.webp" data-cap="The analysis lab, the room around you"><img src="../media/examples/lab2_c06_contraa.webp" alt="The analysis lab, the room around you" loading="lazy"></button><figcaption><b>The analysis lab, the room around you</b></figcaption></figure></div><p class="ex-more"><a href="#vr">More about VR</a></p></div>
+    <dialog class="lb" id="lb" aria-label="Picture"><img alt=""><div class="lb-bar"><span></span><button class="btn small" type="button" data-go="-1" aria-label="Previous picture">←</button><button class="btn small" type="button" data-go="1" aria-label="Next picture">→</button><button class="btn small" type="button" data-go="0">Close</button></div></dialog>
+    <script>(() => {
+  const sec = document.getElementById('examples'), tabs = [...sec.querySelectorAll('.ex-tab')], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pick = (t, focus) => { tabs.forEach(o => { const on = o === t; o.setAttribute('aria-selected', on); o.tabIndex = on ? 0 : -1; document.getElementById(o.getAttribute('aria-controls')).hidden = !on; }); if (focus) t.focus(); };
+  const fromHash = () => { const p = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (p && p.classList.contains('ex-panel')) { pick(document.getElementById(p.getAttribute('aria-labelledby'))); sec.scrollIntoView(); return true; } };
+  tabs.forEach((t, i) => { t.addEventListener('click', () => pick(t)); t.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); } }); });
+  pick(tabs.find(t => t.getAttribute('aria-selected') === 'true')); fromHash(); addEventListener('hashchange', fromHash);
+  if (matchMedia('(min-width: 900px)').matches) sec.querySelectorAll('.ses')[0]?.setAttribute('open', '');
+  const seen = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => { if (isIntersecting) { if (!v.src) v.src = v.dataset.src; if (calm) v.controls = true; else v.play().catch(() => { v.controls = true; }); } else if (v.src) v.pause(); }), { threshold: .35 });
+  sec.querySelectorAll('video[data-src]').forEach(v => seen.observe(v));
+  const lb = document.getElementById('lb'), im = lb.querySelector('img'), cap = lb.querySelector('span'); let set = [], at = 0;
+  const show = i => { at = (i + set.length) % set.length; im.src = set[at].dataset.full; im.alt = cap.textContent = set[at].dataset.cap; };
+  sec.addEventListener('click', e => { const b = e.target.closest('.ph'); if (b) { set = [...b.closest('.ex-panel').querySelectorAll('.ph')]; show(set.indexOf(b)); lb.showModal(); } });
+  lb.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { const d = +g.dataset.go; d ? show(at + d) : lb.close(); } else if (e.target === lb) lb.close(); });
+  lb.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); show(at + d); } });
+})();</script>
+  </section>
+
+  <section class="wrap wide sec" id="parts">
+    <div class="sec-head"><div class="eyebrow">What is in it</div><h2>One laboratory for agents, robots and people</h2></div>
+    <div class="parts">
+      <div class="part"><h3>203 instruments, with labware and reagents</h3><img src="../media/banner.jpg" alt="24 of the 203 instruments" loading="lazy" class="shot-crop">
+        <p>Each is modelled on one commercial product. Doors open, keys can be pressed, 106 instruments have working screen menus, and every reading is computed live by the instrument's own behaviour model.</p><p><a href="#instruments">See all 203 below</a></p></div>
+      <div class="part"><h3>A material world that keeps its books</h3><img src="../media/figs/material_world_aspirin.svg" alt="The same aspirin synthesis done with care and in a rush: temperature, amounts, and what balance and melting point read" loading="lazy" class="shot-crop">
+        <p>The lab always knows what is in a flask: how much of each substance, in which phase, how warm, how much has reacted and how much has evaporated. Instruments measure what is in that ledger, and the checkers judge by it.</p><p><a href="https://github.com/mbzuai-nlp/ChemLab#what-is-in-it">More on the front page</a></p></div>
+      <div class="part"><h3>A training ground for language agents</h3><img src="../media/figs/chemlab_tour.webp" alt="A chemlab session: set a hotplate, heat, wait, read; a wrong set point is refused with the fix" loading="lazy" class="shot-crop">
+        <p>One command runs all 203 instruments. Tasks climb from one setting on one instrument to a complete experiment in a whole laboratory, and a checker reads what was really done. Questions, checkers and worked solutions of levels 2 to 6 are open.</p><p><a href="https://github.com/mbzuai-nlp/ChemLab#put-your-llm-in-the-lab">Put your LLM in the lab</a></p></div>
+      <div class="part"><h3>Five whole laboratories for robots</h3><img src="../media/labs/robot_at_bench.webp" alt="The Unitree G1-D, a robot with two three-fingered hands, unscrews the cap of a sample tube at a lab bench" loading="lazy" class="shot-crop">
+        <p>A robot with two dexterous hands carries out ten experiments, 2,158 actions in all, of which 2,147 have been done in simulation: pick, uncap, pour, pipette, open a door, turn a valve. A language model that can see drives it by writing a few lines of Python at a time.</p><p><a href="https://github.com/mbzuai-nlp/ChemLab/tree/main/training_ground">About this training ground</a></p></div>
+      <div class="part"><h3>Training code</h3><pre class="code">from chemlab.rl import ChemLabEnv
+from chemlab.rl.registry import Sampler
+
+env = ChemLabEnv(sampler=Sampler('train'))
+obs = env.reset(seed=1)
+obs, reward, done, info = env.step('chemlab list')</pre>
+        <p>Reinforcement learning for both: sixty simulated rooms at once for the robot, a pool of laboratories behind a small HTTP server for the language agent. Have a trainer of your own? Use the lab as an environment.</p><p><a href="https://github.com/mbzuai-nlp/ChemLab#5-training-code">More on the front page</a></p></div>
+      <div class="part"><h3>A robot arm at the benches</h3><img src="../media/labs/arm_helium.webp" alt="A Franka arm opens the valve of a helium cylinder" loading="lazy" class="shot-crop">
+        <p>Coming next: 391 of the harder L4 and L5 tasks as physics scenes, worked by a Franka arm and judged by the same checkers. A scripted arm has completed 300, with a few loading steps left to a person. Code and scenes to follow.</p></div>
+      <div class="part" style="grid-column: 1 / -1"><h3>Real equipment</h3><p>The <code>chemlab</code> shell is bridged to PerfectLight equipment, and tests on the real machines are under way. The bridge code is coming soon.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap wide sec" id="results">
+    <div class="sec-head"><div class="eyebrow">Results</div><h2>The simulated laboratory is the teacher</h2></div>
+    <div class="sec-body"><div class="aside"><a href="https://github.com/mbzuai-nlp/ChemLab/blob/main/docs/results.md">Method and full numbers</a></div>
+    <div class="main"><div class="prose"><p>Two models started from released open weights and were trained by reinforcement learning alone. The model tries an experiment, a program scores what was really done, and the scores update the model.</p></div></div></div>
+    <div class="tri-wrap"><table class="tri">
+<caption>What reinforcement learning in ChemLab adds</caption>
+<thead><tr><th scope="col">Test set</th><th scope="col">Tasks</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Gain</th></tr></thead>
+<tbody><tr class="part-row"><th colspan="5" scope="colgroup"><span>Agentic mode</span> Qwen3.5-9B works at the <code>chemlab</code> shell</th></tr><tr><th scope="row">L2 and L3, all three sets</th><td>504</td><td><span class="v">62.1%</span><small>59.1 to 65.1</small></td><td><span class="v">91.5%</span><small>89.7 to 93.2</small></td><td><span class="v"><b>+29.4</b></span><small>26.6 to 32.2</small></td></tr><tr class="in"><th scope="row">Instruments it never used</th><td>162</td><td><span class="v">60.2%</span><small>54.9 to 65.4</small></td><td><span class="v">87.7%</span><small>83.5 to 91.5</small></td><td><span class="v"><b>+27.5</b></span><small>22.2 to 32.7</small></td></tr><tr class="in"><th scope="row">Makers it never met</th><td>51</td><td><span class="v">63.7%</span><small>53.4 to 74.0</small></td><td><span class="v">87.7%</span><small>79.9 to 94.6</small></td><td><span class="v"><b>+24.0</b></span><small>16.7 to 31.9</small></td></tr><tr class="in"><th scope="row">New tasks on instruments it trained on</th><td>291</td><td><span class="v">62.9%</span><small>58.9 to 66.8</small></td><td><span class="v">94.3%</span><small>92.6 to 95.9</small></td><td><span class="v"><b>+31.4</b></span><small>27.7 to 35.2</small></td></tr><tr><th scope="row">L4, whole experiments, from the beginning</th><td>190</td><td><span class="v">5.5%</span><small>3.2 to 8.4</small></td><td><span class="v">11.6%</span><small>8.2 to 15.5</small></td><td><span class="v"><b>+6.1</b></span><small>2.9 to 9.2</small></td></tr><tr><th scope="row">L4, from halfway</th><td>190</td><td><span class="v">31.3%</span><small>26.1 to 36.8</small></td><td><span class="v">53.7%</span><small>47.6 to 59.7</small></td><td><span class="v"><b>+22.4</b></span><small>17.1 to 27.6</small></td></tr><tr><th scope="row">L5, the longest experiments, from the beginning</th><td>24</td><td><span class="v">0%</span></td><td><span class="v">0%</span></td><td class="none"><span class="v">0</span></td></tr><tr><th scope="row">L5, from halfway</th><td>24</td><td><span class="v">0%</span></td><td><span class="v">4.2%</span><small>0 to 10.4</small></td><td class="none"><span class="v">+4.2</span><small>0 to 10.4</small></td></tr><tr><th scope="row">L1, open development tasks</th><td>44</td><td><span class="v">98.9%</span><small>97.2 to 100</small></td><td><span class="v">100%</span></td><td class="none">at its ceiling before the training</td></tr><tr class="part-row"><th colspan="5" scope="colgroup"><span>RUA</span> Qwen3.8-27B moves the two hands of a Unitree G1-D</th></tr><tr><th scope="row">All ten experiments</th><td>314</td><td><span class="v">66.5%</span><small>62.5 to 70.3</small></td><td><span class="v">80.8%</span><small>77.6 to 84.0</small></td><td><span class="v"><b>+14.4</b></span><small>10.5 to 18.4</small></td></tr><tr><th scope="row">The five experiments it trained on</th><td>165</td><td><span class="v">71.6%</span><small>66.8 to 76.4</small></td><td><span class="v">85.5%</span><small>81.6 to 89.1</small></td><td><span class="v"><b>+13.9</b></span><small>9.4 to 18.5</small></td></tr><tr><th scope="row">The five experiments it never trained on</th><td>149</td><td><span class="v">61.5%</span><small>55.3 to 67.4</small></td><td><span class="v">73.4%</span><small>67.7 to 78.8</small></td><td><span class="v"><b>+11.9</b></span><small>5.8 to 18.1</small></td></tr><tr class="sub-row"><th colspan="5" scope="colgroup">By kind of action, all ten experiments</th></tr><tr class="in"><th scope="row">Pick up</th><td>114</td><td><span class="v">46.5%</span><small>39.0 to 53.9</small></td><td><span class="v">78.7%</span><small>72.4 to 84.5</small></td><td><span class="v"><b>+32.2</b></span><small>25.0 to 39.2</small></td></tr><tr class="in"><th scope="row">Open and close doors and lids</th><td>42</td><td><span class="v">51.2%</span><small>39.3 to 63.1</small></td><td><span class="v">79.0%</span><small>69.8 to 87.3</small></td><td><span class="v"><b>+27.8</b></span><small>16.3 to 40.5</small></td></tr><tr class="in"><th scope="row">Take caps off</th><td>20</td><td><span class="v">50.0%</span><small>32.5 to 67.5</small></td><td><span class="v">53.3%</span><small>38.3 to 70.0</small></td><td class="none"><span class="v">+3.3</span><small>&minus;12.5 to 20.8</small></td></tr><tr class="in"><th scope="row">Put down</th><td>105</td><td><span class="v">81.4%</span><small>75.2 to 87.1</small></td><td><span class="v">84.4%</span><small>79.4 to 89.2</small></td><td class="none"><span class="v">+3.0</span><small>&minus;2.7 to 8.7</small></td></tr><tr class="in"><th scope="row">Press keys</th><td>27</td><td><span class="v">94.4%</span><small>85.2 to 100</small></td><td><span class="v">92.6%</span><small>87.7 to 97.5</small></td><td class="none"><span class="v">&minus;1.9</span><small>&minus;9.9 to 8.0</small></td></tr><tr class="in"><th scope="row">Valves and regulators</th><td>6</td><td>6 of 12</td><td>15 of 18</td><td class="none">too few to judge</td></tr><tr class="in"><th scope="row">Put caps on, pour, pipette, begun with the thing in hand</th><td>21</td><td><span class="v">49.2%</span><small>37.0 to 61.7</small></td><td><span class="v">61.0%</span><small>45.7 to 76.0</small></td><td class="none"><span class="v">+11.8</span><small>&minus;1.5 to 25.3</small></td></tr></tbody></table></div>
+<div class="tri-note"><p><b>Agentic mode.</b> The same open model before and after 370 training steps in ChemLab, on the same tasks, four tries each (two at L4 and L5; halfway means that a recorded solution does the first half). L5, the longest experiments, is still open.</p>
+<p><b>RUA.</b> The same open model before and after training in ChemLab. A task is a single hand action, asked one by one and judged by the simulator. The 21 begun with the thing in hand are not among the 314.</p>
+<p>Small numbers are 95% intervals; a gain in bold has an interval above zero. Differences are computed before rounding. <a href="https://github.com/mbzuai-nlp/ChemLab/blob/main/docs/results.md">Method and full numbers</a></p></div>
+    <div class="results">
+      <div class="result"><h3>Language agent, the first 100 of 370 training steps</h3><img src="../media/figs/text_rl_l1_l3.svg" alt="Pass rate on 21 test tasks rises from 45 to 88 percent in 100 training steps" loading="lazy">
+        <p class="cap">Qwen3.5-9B, on the shell it was trained with. Blue: 21 test tasks of L1 to L3 that were not in its training, 2 to 4 tries each, 95% intervals. Grey: tries on the training tasks.</p></div>
+      <div class="result"><h3>Language agent, whole experiments (L4) up to step 370</h3><img src="../media/figs/text_rl_l4.svg" alt="L4 pass rate from the beginning 8 to 21 percent, from halfway 37 to 67 percent" loading="lazy">
+        <p class="cap">21 tasks of its own, kept aside to follow the training and nearly all of kinds the model practised; 4 tries each, 95% intervals. Halfway: a reference solution has reached half of the milestones.</p></div>
+      <div class="result"><h3>Robot model, one exam of 314 single actions</h3><img src="../media/figs/robot_exam.svg" alt="One exam before, during and after training: 71.6 to 85.5 percent on trained experiments, 61.5 to 73.4 percent on experiments never trained on" loading="lazy">
+        <p class="cap">Qwen3.8-27B in three states of training: 616, 314 and 920 tries, 95% intervals. All ten experiments together: 66.5% to 80.8%.</p></div>
+      <div class="result"><h3>Robot model: twelve hours of training</h3><img src="../media/figs/robot_training.svg" alt="The model in training rises from 68 to 74 percent; the untouched copy ends at 59 percent" loading="lazy">
+        <p class="cap">About one action in ten goes to an untouched copy. 14,927 and 1,665 tries.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap wide sec" id="infrastructure">
+    <div class="sec-head"><div class="eyebrow">Infrastructure</div><h2>A second of robot work in 3.8 seconds instead of 23</h2></div>
+    <div class="sec-body"><div class="aside"><a href="https://github.com/mbzuai-nlp/ChemLab/blob/main/docs/results.md#infrastructure">How each number was measured</a></div>
+    <div class="main"><div class="prose"><p>The results stay the same. In training, where instruments at rest sleep, a second takes 1.5 seconds. Sixty rooms, each a whole lab with its own robot, run side by side on four GPUs. Together they produce 21 seconds of lab work every second. The rooms keep working while the robot model learns, and new weights are typically in use within about a minute of an update.</p></div></div></div>
+    <div class="results" style="margin-top:28px">
+      <div class="result"><img src="../media/figs/infra_architecture.svg" alt="Architecture: language agent and robot model act on one lab state; checkers score it, learners update both models" loading="lazy">
+        <p class="cap">One lab state behind the text and the robot.</p></div>
+      <div class="result"><img src="../media/figs/infra_speed.svg" alt="How many times faster seven parts of the system run" loading="lazy">
+        <p class="cap">Before and after for seven parts of the system, on Intel Xeon 8558 and NVIDIA H200.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap wide sec" id="vr">
+    <div class="sec-head"><div class="eyebrow">Pictures and VR</div><h2>Walk into the lab</h2></div>
+    <div class="parts">
+      <div class="part"><img src="../media/figs/headset_open_bottle.webp" alt="View through the headset: two hands unscrew the cap of a bottle" loading="lazy"><p class="cap">Seen through the headset.</p></div>
+      <div class="part"><p>Put on a Meta Quest 3 and stand in a ChemLab laboratory. The whole room has physics: open a cabinet, take out a bottle, unscrew its cap with two hands. On an RTX 5090 laptop it runs at 36 pictures a second with physics in the whole lab, about 70 for looking around.</p><p><a href="https://github.com/mbzuai-nlp/ChemLab/tree/main/vr">About VR</a></p>
+        <p>A render server on Unreal Engine 5 takes poses from the simulator and returns colour and depth for every robot camera, 48 pictures of each a second at 424 × 240.</p><p><a href="https://github.com/mbzuai-nlp/ChemLab/tree/main/render_ue5">About rendering with Unreal</a></p></div>
+    </div>
+  </section>
+
+  <figure class="wrap wide wall-fig" id="instruments">
+    <div class="fig-bar">
+      <span class="fig-no">Figure 1</span>
+      <label class="search" for="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search name, maker, model or CHEM-ID" autocomplete="off"></label>
+      <span class="count" id="count" aria-live="polite">203 instruments</span>
+      </div>
+    <div class="wall" id="wall" role="list" aria-label="All instruments by capability domain"></div>
+    <figcaption class="caption"><b>Figure 1.</b> The full release. Each row is one capability domain and each tile is one instrument, so a row's length shows how many instruments the domain has; the largest domain, with 23, continues on a second line. Point at a tile for the model; click it for the instrument's sheet and an interactive 3D view.</figcaption>
+  </figure>
+
+  <section class="wrap wide sec" id="overview">
+    <div class="sec-head"><div class="eyebrow">The instruments</div><h2>Built to be operated</h2></div>
+    <div class="sec-body">
+      <div class="aside">Chosen from a survey of 200 instruments and modules used in university chemistry.</div>
+      <div class="main panel-stack">
+        <div class="prose">
+          <p>A fume-hood sash travels 673&nbsp;mm and stops at 457&nbsp;mm. Open the draft shield of a balance, and the reading has to settle again. ChemLab ships this knowledge together with the shape.</p>
+          <p>Every instrument is one commercial model, built from published brochures, manuals and papers. It comes as a 3D model with moving parts, a contract that lists all it can do and show, a Python program that behaves like it, and reference data from published measurements.</p>
+        </div>
+        <details class="fold"><summary>What a contract looks like</summary><div class="fold-in"><figure class="excerpt">
+        <figcaption><span>asset.contract.json</span><span>CHEM-199 · excerpt</span></figcaption>
+<pre class="code"><span class="c">// a state slot: typed, with a unit, a visibility and a read binding</span>
+<span class="k">"sash.height_m"</span>: {
+  "value_schema": { "type": "number", "x-unit": "m",
+                    "minimum": 0.0, "maximum": 0.67 },
+  "origin": "derived",
+  "visibility": <span class="k">"agent"</span>,
+  "access": "read_only",
+  "read_binding": { "backend": "host", "artifact_id": "runtime" },
+  "sampling": { "mode": "instant", "time_domain": "simulation" }
+},
+
+<span class="c">// a capability: JSON-Schema arguments, declared errors, effects</span>
+<span class="k">"sash.set"</span>: {
+  "input_schema": {
+    "properties": { "height_m": { "type": "number", "x-unit": "m",
+                                  "minimum": 0.0, "maximum": 0.67 },
+                    "hold": { "type": "boolean" } },
+    "required": ["height_m"] },
+  "errors": [ { "code": "PLANT_REQUIRED", <span class="c">…</span> },
+              { "code": "SASH_LOCKED", "side_effects": "none", <span class="c">…</span> },
+              { "code": "ABOVE_STOP_LOCKED", <span class="c">…</span> }, <span class="c">… 3 more</span> ],
+  "state_effects": [ { "state_id": "sash.height_m",
+                       "timing": "immediate", <span class="c">…</span> }, <span class="c">…</span> ],
+  "implementation": { "process": "verified", "host": "verified",
+                      "scene": "verified", "robot": "absent",
+                      "hardware": "absent" }
+}</pre>
+        <p class="excerpt-note">Abridged: description fields (in Chinese), bindings and the remaining entries are omitted.</p>
+      </figure></div></details></div>
+    </div>
+  </section>
+
+  <section class="wrap wide sec" id="modes">
+    <div class="sec-head"><div class="eyebrow">Two ways to work</div><h2>With hands or with commands</h2></div>
+    <div class="sec-body">
+      <div class="aside">The <a href="https://github.com/mbzuai-nlp/ChemLab/tree/main/training_ground">training ground</a> has five whole labs, ten experiments and the code to train your own model.</div>
+      <div class="main panel-stack">
+        <div class="prose">
+          <p>Both ways lead to the same instrument. A robot opens its door and presses its keys; an agent types a command; the balance, the hotplate and the reaction behave alike.</p>
+          <ul>
+            <li><strong>With hands.</strong> Doors, lids, sashes, keys and knobs move, and every part has grasp points and colliders. 176 labware models go with them, from bottles and vials to a safety cabinet. All 203 instruments ran in NVIDIA Isaac Sim.</li>
+            <li><strong>With commands.</strong> <code>chemlab run</code> gives 30 kinds of instruments one set of verbs each. An error says what is wrong and how to fix it. The lab is stocked: 103 containers stand on shelves and in cabinets, and the instruments are loaded.</li>
+          </ul>
+        </div>
+        <pre class="code" style="margin:0">cd ChemLab/chemlab
+python -m chemlab.gserve --only ika_plate_rctdigital mt_xpr204e --shell    <span class="c"># a sandboxed shell with two instruments</span>
+python -m chemlab.tasks list                                               <span class="c"># the 276 tasks</span>
+python -m chemlab.tasks shell pm04_recover_aw_verify                       <span class="c"># do a task yourself, then it is checked</span>
+python -m chemlab.tasks run pm04_recover_aw_verify --solution my_agent.sh  <span class="c"># or score your agent's commands</span></pre>
+        <div class="prose"><p>All commands are in <a data-link="chemlab" href="#"><code>chemlab/README.md</code></a>.</p></div>
+        <details class="fold"><summary>Two robot workflows, frame by frame</summary><div class="fold-in"><figure class="shot workflow-shot"><img src="../media/figs/isaac_workflow_esterification.webp" width="1612" height="912" loading="lazy" alt="Four key frames of a robot esterification in Isaac Sim: acetic acid (amber) pouring onto ethanol (blue) in the reaction beaker, the balance reading 191.8 g, the beaker on the IKA hotplate, and the hotplate after heating at 300 rpm"><figcaption><strong>Esterification.</strong> (1) The robot pours 50 mL of ethanol and then 40 mL of acetic acid into the reaction beaker; 89.3 mL arrive. The liquids are simulated as particles and tinted so they show up (ethanol blue, acetic acid amber; both are really colourless). (2) The OHAUS balance reads 191.8 g. (3) The robot sets the beaker on the IKA hotplate. (4) The hotplate heats with a 70 °C set point and stirs at 300 rpm; after 200 s the liquid is at 77 °C and 1.91 g of ethyl acetate has formed.</figcaption></figure><figure class="shot workflow-shot"><img src="../media/figs/isaac_workflow_quantos.webp" width="1612" height="912" loading="lazy" alt="Four key frames of robot powder dosing with the Quantos in Isaac Sim: the dosing head going into its holder, a vial on the weighing pan, the finished dose, and the vial back in the rack"><figcaption><strong>Powder dosing with the Quantos.</strong> (1) The robot slides a potassium bromide dosing head into the Quantos. (2) It sets an empty vial on the weighing pan. (3) The Quantos closes its doors and doses 50.000 mg, exactly the target. (4) The robot puts the vial back in the rack.</figcaption></figure></div></details></div>
+    </div>
+  </section>
+
+  <section class="wrap wide sec" id="anatomy">
+    <div class="sec-head"><div class="eyebrow">One instrument</div><h2>A fume hood, part by part</h2></div>
+    <div class="anatomy">
+      <figure class="specimen" id="specimen">
+        <div style="position:relative"><img src="../media/hero/esco_efa5uduvw.webp" width="1200" height="900" alt="Esco Frontier Acela EFA-5UDUVW-9 benchtop fume hood with Sentinel XL airflow monitor">
+        <button class="mark" style="left:53.8%;top:9.7%" data-k="1" aria-label="Callout 1: exhaust collar">1</button>
+        <button class="mark" style="left:70.8%;top:56.1%" data-k="2" aria-label="Callout 2: airflow monitor">2</button>
+        <button class="mark" style="left:43.3%;top:89.4%" data-k="3" aria-label="Callout 3: vertical sash">3</button>
+        <button class="mark" style="left:39.2%;top:76.6%" data-k="4" aria-label="Callout 4: work zone">4</button>
+        <button class="mark" style="left:21.8%;top:68.2%" data-k="5" aria-label="Callout 5: water and gas cocks">5</button></div>
+        <figcaption><span><b>Figure 2.</b> Esco Frontier Acela EFA-5UDUVW-9 fume hood · CHEM-199</span><span>1.60 × 0.91 × 1.52 m</span></figcaption>
+      </figure>
+      <div>
+        <ol class="legend" id="legend">
+          <li data-k="1"><span class="num">1</span><div><h3>Exhaust collar</h3><p>Interface point <code>exhaust_collar</code>, Ø305&nbsp;mm. The evaluator sets the building exhaust with <code>exhaust.configure</code>; its true state, <code>exhaust.state</code>, is evaluator-only, so an agent has to infer airflow.</p></div></li>
+          <li data-k="2"><span class="num">2</span><div><h3>Sentinel XL airflow monitor</h3><p>Readouts <code>velocity</code> (m/s or fpm) and <code>status</code>. Its six keys are prismatic joints bound to <code>monitor.press</code>. Until it is field-calibrated with <code>monitor.calibrate</code>, its reading can sit below the true face velocity.</p></div></li>
+          <li data-k="3"><span class="num">3</span><div><h3>Vertical sash</h3><p>Prismatic joint <code>sash_joint</code>, 0–673&nbsp;mm along the 5° face. State slot <code>sash.height_m</code>; capability <code>sash.set</code>, with a stop at 457&nbsp;mm and a key lock.</p></div></li>
+          <li data-k="4"><span class="num">4</span><div><h3>Work zone</h3><p>Interface point <code>work_zone</code>, at least 150&nbsp;mm behind the sash plane. <code>source.place</code> puts open liquids there from a 53-substance vapour library with NIOSH exposure limits.</p></div></li>
+          <li data-k="5"><span class="num">5</span><div><h3>Water and gas cocks</h3><p>Revolute joints <code>knob_water_joint</code> and <code>knob_gas_joint</code>, 0–90°, driven through <code>fixture.set</code>.</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap wide sec" id="quickstart">
+    <div class="sec-head"><div class="eyebrow">Quick start</div><h2>Download an instrument and run it</h2></div>
+    <div class="sec-body">
+      <div class="aside">Tested with Python 3.12 and NumPy 2.3. No simulator is needed to run the behaviour models.</div>
+      <div class="main">
+        <div class="tabs" role="tablist" aria-label="Quick start">
+          <button class="tab" role="tab" id="tab-get" aria-controls="pane-get" aria-selected="true">1 · Get the data</button>
+          <button class="tab" role="tab" id="tab-run" aria-controls="pane-run" aria-selected="false" tabindex="-1">2 · Run a fume hood</button>
+          <button class="tab" role="tab" id="tab-files" aria-controls="pane-files" aria-selected="false" tabindex="-1">3 · Asset folder</button>
+        </div>
+        <div class="panel-code" role="tabpanel" id="pane-get" aria-labelledby="tab-get">
+<pre class="code"><span class="c"># all instruments: models, contracts, runtimes and tests (about 1.9 GB)</span>
+pip install -U huggingface_hub
+hf download Ziruibest/ChemLab --repo-type dataset --local-dir ChemLab --exclude "training_ground/*"
+pip install -r ChemLab/requirements.txt
+
+<span class="c"># or one instrument plus the code</span>
+hf download Ziruibest/ChemLab --repo-type dataset --local-dir ChemLab \
+    --include "assets/expansion_batch05/t2_vacuum/esco_efa5uduvw/*" --include "scripts/*" \
+    --include "examples/*" --include "requirements.txt"</pre>
+          <p class="code-note">Each row of <code>catalog/catalog.csv</code> gives an instrument's folder, so any subset can be fetched the same way.</p>
+        </div>
+        <div class="panel-code" role="tabpanel" id="pane-run" aria-labelledby="tab-run" hidden>
+<pre class="code"><span class="k">from</span> asset_runtime <span class="k">import</span> esco_efa5uduvw <span class="k">as</span> rt   <span class="c"># run from the repo root with scripts/ on sys.path</span>
+
+hood = rt.EscoEfa5uduvwRuntime(<span class="s">"hood_01"</span>)
+hood.register_principal(<span class="s">"lab"</span>, <span class="s">"evaluator"</span>)   <span class="c"># sets up the world, sees hidden truth</span>
+hood.register_principal(<span class="s">"robot"</span>, <span class="s">"agent"</span>)     <span class="c"># sees what a policy may see</span>
+lab, robot = hood.session(<span class="s">"lab"</span>), hood.session(<span class="s">"robot"</span>)
+
+call(lab, <span class="s">"plant.configure"</span>, **rt.PLANT_EXAMPLE)       <span class="c"># 295.15 K, 101.325 kPa</span>
+call(lab, <span class="s">"exhaust.configure"</span>, **rt.EXHAUST_EXAMPLE)   <span class="c"># building exhaust, damper half open</span>
+call(robot, <span class="s">"sash.set"</span>, height_m=<span class="s">0.457</span>)                 <span class="c"># raise to the 18-inch stop</span>
+call(lab, <span class="s">"sim.step"</span>, dt_s=<span class="s">30.0</span>)
+show(<span class="s">"before calibration"</span>)
+
+v = call(robot, <span class="s">"anemometer.measure"</span>)[<span class="s">"face_velocity_m_s"</span>]
+call(robot, <span class="s">"monitor.calibrate"</span>, reference_m_s=round(v, <span class="s">3</span>))
+call(lab, <span class="s">"sim.step"</span>, dt_s=<span class="s">10.0</span>)
+show(<span class="s">"after calibration"</span>)</pre>
+          <div class="out-label">Output</div>
+<pre class="code">before calibration   reading 0.28 m/s   alarm low
+anemometer           0.309 m/s
+after calibration    reading 0.31 m/s   alarm none</pre>
+          <p class="code-note"><code>call</code> wraps <code>session.invoke(instance_id, capability_id, arguments, request_id)</code> and <code>show</code> reads two agent-visible slots; the full script is <code>examples/quickstart_fume_hood.py</code>. The robot never sees the true face velocity (0.299&nbsp;m/s, evaluator-only). It finds the low reading, measures the opening with an anemometer and calibrates the monitor, as a technician would.</p>
+        </div>
+        <div class="panel-code" role="tabpanel" id="pane-files" aria-labelledby="tab-files" hidden>
+          <div class="table-scroll">
+            <table class="files">
+              <thead><tr><th>File</th><th>What it is for</th></tr></thead>
+              <tbody>
+                <tr><td>model.glb</td><td>Viewing. Asset frame is Z up with the front facing −Y; most GLBs keep that frame, so rotate −90° about X in Y-up viewers (the catalog's <code>glb_up</code> field says which).</td></tr>
+                <tr><td>model.urdf, meshes/</td><td>Simulators. Links, joints with limits, per-part OBJ visuals and primitive collision proxies.</td></tr>
+                <tr><td>model.blend</td><td>Blender source with named parts, materials and textures.</td></tr>
+                <tr><td>asset.contract.json</td><td>The contract: components, state slots, capabilities, mechanisms, ports, sources, limitations.</td></tr>
+                <tr><td>geometry_manifest.json</td><td>Part list, frames, dimensions and the joint layout.</td></tr>
+                <tr><td>collision_proxies.json</td><td>Primitive colliders per part, in the asset frame.</td></tr>
+                <tr><td>instrument_model.json, *_templates.json</td><td>Runtime parameters and reference-data output templates, where the instrument has them.</td></tr>
+                <tr><td>scripts/asset_runtime/&lt;slug&gt;.py</td><td>The runtime (at the repository root), with its tests in <code>tests/</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap wide sec" id="panels">
+    <div class="sec-head"><div class="eyebrow">Front panels</div><h2>Menus a robot can read and press</h2></div>
+    <div class="sec-body">
+      <div class="aside">58 touchscreens, 28 text menus and 20 simple displays.</div>
+      <div class="main panel-stack">
+        <figure class="shot panel-strip">
+        <img src="../media/figs/menu_preview_aqualab.webp" width="1496" height="590" loading="lazy" alt="Six screens of the AquaLab 4TE: the measurement screen, the configuration menu, the temperature item selected, the temperature editor at 25.0 and 25.1 °C, and the menu with the saved value">
+        <figcaption>Changing the measuring temperature of the AquaLab 4TE water-activity meter in its menu: MENU, down, ENTER, up, SAVE. Each frame is the screen after one step, written by <code>examples/preview_menu.py</code>.</figcaption>
+      </figure>
+        <div class="prose"><p>106 instruments have a working front panel: the keys, knobs and touchscreens of the real one, with the screens and menus its manual describes. A setting changed in the menu changes the instrument. In Isaac Sim a robot arm pressed a key or tapped the screen on 97 of them.</p></div>
+        <pre class="code" style="margin:0">python examples/preview_menu.py aqualab_4te btn3=MENU down btn2=ENTER up btn2=SAVE
+python examples/preview_menu.py mt_xpr204e --list   <span class="c"># keys, knobs, displays and the buttons on screen</span>
+python examples/preview_menu.py mt_xpr204e tap:Methods tap:Tests tap:Close</pre>
+        <details class="fold"><summary>Panels for agents, and the rendered screens</summary><div class="fold-in"><div class="prose"><p><code>panel.press</code>, <code>panel.turn</code>, <code>panel.switch</code> and <code>panel.touch</code> make one gesture and say only whether the instrument took it. To see what happened, the agent looks at the screen: <code>panel.capture</code> returns it as a picture. Each instrument's <code>panel_ui.json</code> describes its screens and names the maker's documents behind them.</p></div><div class="panel-shots" style="margin-top:0">
+        <figure class="shot"><img src="../media/figs/isaac_panel_aqualab_screen.webp" width="720" height="561" loading="lazy" alt="The AquaLab 4TE screen rendered in Isaac Sim, rectified, and drawn by the menu engine"><figcaption>AquaLab 4TE: the screen rendered in Isaac Sim (top), rectified (bottom left) and drawn by the menu engine (bottom right).</figcaption></figure>
+        <figure class="shot"><img src="../media/figs/isaac_panel_xpr204e_screen.webp" width="720" height="561" loading="lazy" alt="The XPR204E terminal rendered in Isaac Sim next to the menu engine's image"><figcaption>Mettler Toledo XPR204E terminal: the same comparison on a touchscreen.</figcaption></figure>
+      </div></div></details></div>
+    </div>
+  </section>
+
+  <section class="wrap wide sec" id="provenance">
+    <div class="sec-head"><div class="eyebrow">Sources</div><h2>Where the numbers come from</h2></div>
+    <div class="sec-body">
+      <div class="aside">3,633 cited sources in 203 contracts.</div>
+      <div class="main panel-stack">
+        <div class="prose">
+          <p>Each state and each capability names its sources. Makers' documents give dimensions, ranges and limits; papers, standards and open databases give the measurements behind the readings. An assumption is written down as one.</p>
+          <p>What a person at the bench could not see, such as the true composition of a sample, is kept for the checkers.</p>
+        </div>
+        <details class="fold"><summary>The release in numbers</summary><div class="fold-in"><div id="numbers"><div class="table-scroll">
+        <table class="spec" id="spec">
+          <caption class="sr">Release totals</caption>
+          <tbody></tbody>
+        </table>
+      </div></div></div></details>
+        <details class="fold"><summary>Sources by kind</summary><div class="fold-in"><div class="chart-card" id="sources-card">
+        
+        <p class="sub">3,633 sources cited across the 203 contracts, by kind</p>
+        <div class="bars" id="bars" role="img" aria-label="Bar chart of cited sources by kind"></div>
+        <p class="chart-note">Raw third-party documents are not redistributed; contracts keep the citation and the derived values.</p>
+        <details class="tbl"><summary>Show as table</summary><table id="bars-table"></table></details>
+      </div></div></details></div>
+    </div>
+  </section>
+
+  <section class="wrap wide sec" id="cite">
+    <div class="sec-head"><div class="eyebrow">Cite</div><h2>BibTeX</h2></div>
+    <div class="sec-body">
+      <div class="aside">If you use the assets, please cite the release.</div>
+      <div class="main cite-box">
+<pre id="bibtex">@misc{song2026chemlab,
+  title        = {ChemLab: A Simulated Chemistry Laboratory for Training
+                  Language Agents and Robots},
+  author       = {Song, Zirui and Zhang, Jiadong and
+                  Ma, Xiaosong and Chang, Xiaojun and Chen, Xiuying},
+  year         = {2026},
+  howpublished = {\url{https://github.com/mbzuai-nlp/ChemLab}},
+  note         = {Release 2.0.1}
+}</pre>
+        <button class="btn small" id="copy-bib" type="button">Copy</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap wide">
+    <p>Code (runtimes, tools, examples) is released under the MIT License. 3D models, contracts and data are released under CC BY-NC 4.0. Parts and data made by others keep their own terms; see NOTICE.md.</p>
+    <p>Product names and trademarks belong to their owners and are used only to identify the instrument being modelled. Apart from the tests with PerfectLight, the makers took no part in this project, and none has endorsed it.</p>
+  </div>
+</footer>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+  <button class="btn small sheet-close" id="sheet-close" type="button">Close</button>
+  <div class="sheet-grid">
+    <div class="sheet-media" id="sheet-media"></div>
+    <div class="sheet-info">
+      <div class="chem" id="sheet-chem"></div>
+      <h3 id="sheet-title"></h3>
+      <div class="mm" id="sheet-mm"></div>
+      <div class="zh" id="sheet-zh" lang="zh"></div>
+      <div><span class="chip" id="sheet-domain"></span></div>
+      <div class="kv" id="sheet-kv"></div>
+      <div class="sheet-links" id="sheet-links"></div>
+    </div>
+  </div>
+</dialog>
+
+<div class="tip" id="tip" hidden></div>
+
+<script>
+(() => {
+  const LINKS = {
+    github: "https://github.com/mbzuai-nlp/ChemLab",
+    dataset: "https://huggingface.co/datasets/Ziruibest/ChemLab",
+    chemlab: "https://github.com/mbzuai-nlp/ChemLab/blob/main/chemlab/README.md",
+    explorer: "https://huggingface.co/spaces/Ziruibest/ChemLab-Explorer",
+  };
+  const LOCAL_MODELS = window.CHEMLAB_LOCAL_MODELS || [];   // GLBs shipped next to the page (preview builds)
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmt = (n) => Number(n).toLocaleString("en-US");
+
+  document.querySelectorAll("[data-link]").forEach((a) => {
+    const url = LINKS[a.dataset.link];
+    if (url && !url.startsWith("__")) { a.href = url; a.target = "_blank"; a.rel = "noopener"; }
+    else { a.setAttribute("aria-disabled", "true"); a.title = "Link available after the public release"; }
+  });
+
+  /* ---------- sources chart (single series, one hue, values labelled) ---------- */
+  const SOURCES = [
+    ["Publications, standards and open databases", 1997],
+    ["Manufacturer brochures and manuals", 883],
+    ["Project code and geometry records", 543],
+    ["Stated modelling assumptions", 179],
+    ["Product photos (reference only)", 31],
+  ];
+  const max = Math.max(...SOURCES.map((s) => s[1]));
+  $("#bars").innerHTML = SOURCES.map(([k, v]) => {
+    const pct = (100 * v / SOURCES.reduce((a, s) => a + s[1], 0)).toFixed(1);
+    return `<div class="bar-row" title="${esc(k)}: ${fmt(v)} sources (${pct}%)"><span class="bl">${esc(k)}</span>` +
+      `<span class="bar-track"><span class="bar-fill" style="width:${(78 * v / max).toFixed(2)}%"></span><span class="bar-val">${fmt(v)}</span></span></div>`;
+  }).join("");
+  $("#bars-table").innerHTML = "<tr><th>Kind</th><th>Sources</th></tr>" + SOURCES.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${fmt(v)}</td></tr>`).join("");
+
+  /* ---------- anatomy callouts ---------- */
+  const marks = [...document.querySelectorAll(".mark")], items = [...document.querySelectorAll("#legend li")];
+  const light = (k) => { marks.forEach((m) => m.classList.toggle("on", m.dataset.k === k)); items.forEach((i) => i.classList.toggle("on", i.dataset.k === k)); };
+  marks.forEach((m) => { m.addEventListener("mouseenter", () => light(m.dataset.k)); m.addEventListener("focus", () => light(m.dataset.k)); m.addEventListener("click", () => { light(m.dataset.k); items.find((i) => i.dataset.k === m.dataset.k)?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }); });
+  items.forEach((i) => i.addEventListener("mouseenter", () => light(i.dataset.k)));
+  $("#specimen").addEventListener("mouseleave", () => light(null));
+  $("#legend").addEventListener("mouseleave", () => light(null));
+
+  /* ---------- quick-start tabs ---------- */
+  const tabs = [...document.querySelectorAll(".tab")];
+  const select = (t) => tabs.forEach((x) => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $("#" + x.getAttribute("aria-controls")).hidden = !on; });
+  tabs.forEach((t, i) => { t.addEventListener("click", () => select(t)); t.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; select(n); n.focus(); } }); });
+
+  /* ---------- copy BibTeX ---------- */
+  $("#copy-bib").addEventListener("click", async (e) => {
+    const btn = e.currentTarget, text = $("#bibtex").textContent;
+    try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
+    catch { const r = document.createRange(); r.selectNodeContents($("#bibtex")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected, press Ctrl+C"; }
+    setTimeout(() => (btn.textContent = "Copy"), 1800);
+  });
+
+  /* ---------- catalog: wall, spec table, sheet ---------- */
+  let CAT = null;
+  const tip = $("#tip");
+  function showTip(a, el) {
+    tip.innerHTML = `<div class="tc">${esc(a.c || "")}</div><div class="tn">${esc(a.n)}</div><div class="tm">${esc(a.mk)} ${esc(a.md)}</div>`;
+    tip.hidden = false;
+    const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    let x = r.left + r.width / 2 - tw / 2, y = r.top - th - 26;
+    if (y < 64) y = r.bottom + 26;
+    x = Math.max(8, Math.min(innerWidth - tw - 8, x));
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  const hideTip = () => (tip.hidden = true);
+
+  const WALL_COLS = 16;
+  function renderWall() {
+    const by = {};
+    CAT.assets.forEach((a) => (by[a.d] ||= []).push(a));
+    $("#wall").innerHTML = CAT.domains.map((d) => {
+      const list = (by[d.key] || []).sort((x, y) => (x.c || "Z").localeCompare(y.c || "Z"));
+      const per = Math.ceil(list.length / Math.ceil(list.length / WALL_COLS));   // long domains split into even lines
+      return `<div class="wall-row" role="listitem"><div class="wall-label"><span class="dn">${esc(d.name)}</span><span class="dc">${d.count}</span></div>` +
+        `<ul class="cells" aria-label="${esc(d.name)}">` + list.map((a, i) =>
+          `${i && i % per === 0 ? '<li class="br" aria-hidden="true"></li>' : ""}<li><button class="cell" type="button" data-s="${a.s}" aria-label="${esc(a.n)}, ${esc(a.mk)} ${esc(a.md)}"><img src="../media/thumb/${a.s}.webp" alt="" loading="lazy" decoding="async" width="400" height="300"></button></li>`).join("") +
+        `</ul></div>`;
+    }).join("");
+    const bySlug = Object.fromEntries(CAT.assets.map((a) => [a.s, a]));
+    $("#wall").addEventListener("mouseover", (e) => { const b = e.target.closest(".cell"); if (b) showTip(bySlug[b.dataset.s], b); });
+    $("#wall").addEventListener("focusin", (e) => { const b = e.target.closest(".cell"); if (b) showTip(bySlug[b.dataset.s], b); });
+    $("#wall").addEventListener("mouseleave", hideTip);
+    $("#wall").addEventListener("focusout", hideTip);
+    $("#wall").addEventListener("click", (e) => { const b = e.target.closest(".cell"); if (b) { hideTip(); openSheet(bySlug[b.dataset.s]); } });
+    addEventListener("scroll", hideTip, { passive: true });
+
+    const q = $("#q");
+    q.addEventListener("input", () => {
+      const terms = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const wall = $("#wall");
+      if (!terms.length) { wall.classList.remove("filtering"); $("#count").textContent = `${CAT.assets.length} instruments`; return; }
+      let n = 0;
+      wall.querySelectorAll(".cell").forEach((b) => {
+        const a = bySlug[b.dataset.s];
+        const hay = [a.n, a.mk, a.md, a.c, a.zh, a.s, CAT.domains.find((d) => d.key === a.d)?.name].join(" ").toLowerCase();
+        const hit = terms.every((t) => hay.includes(t));
+        b.classList.toggle("hit", hit); n += hit;
+      });
+      wall.classList.add("filtering");
+      $("#count").textContent = `${n} of ${CAT.assets.length} instruments`;
+    });
+  }
+
+  function renderSpec() {
+    const t = CAT.totals, jt = { prismatic: 0, revolute: 0, continuous: 0 };
+    CAT.assets.forEach((a) => Object.entries(a.jt || {}).forEach(([k, v]) => (jt[k] = (jt[k] || 0) + v)));
+    const rows = [
+      ["Instruments", t.instruments, "one commercial model each"],
+      ["Capability domains", t.domains, ""],
+      ["Manufacturers", t.makers, ""],
+      ["Functional components", t.components, "named parts with function and physical meaning"],
+      ["Joints", t.joints, `${fmt(jt.prismatic)} prismatic · ${fmt(jt.revolute)} revolute · ${fmt(jt.continuous)} continuous`],
+      ["State slots", t.state_slots, "typed, with units and visibility"],
+      ["Capabilities", t.capabilities, "JSON-Schema arguments and declared errors"],
+      ["Readouts", t.readouts, "displays, LEDs and indicator lamps"],
+      ["Front-panel menus", t.with_panel_ui, t.panel_ui_kinds ? `${fmt(t.panel_ui_kinds.touchscreen)} touchscreens · ${fmt(t.panel_ui_kinds.text_menu)} text menus · ${fmt(t.panel_ui_kinds.parameter_cycle)} parameter cycles` : ""],
+      ["Interface points", t.interface_points, "place, grasp, port and fixture frames"],
+      ["Cited sources", t.sources, ""],
+    ];
+    $("#spec tbody").innerHTML = rows.map(([k, v, n]) => `<tr><th scope="row">${esc(k)}</th><td class="v">${fmt(v)}</td><td class="n">${esc(n)}</td></tr>`).join("");
+  }
+
+  const sheet = $("#sheet");
+  let mvLoading = null;
+  function loadModelViewer() {
+    if (customElements.get("model-viewer")) return Promise.resolve();
+    mvLoading ||= new Promise((ok, fail) => {
+      const s = document.createElement("script");
+      s.type = "module"; s.src = "https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js";
+      s.onload = () => customElements.whenDefined("model-viewer").then(ok); s.onerror = fail;
+      document.head.appendChild(s);
+    });
+    return mvLoading;
+  }
+  function modelUrl(a) {
+    if (!a.f.glb) return null;
+    return LOCAL_MODELS.includes(a.s) ? `models/${a.s}${window.CHEMLAB_LOCAL_MODEL_EXT || ".glb"}` : CAT.base + a.f.glb;
+  }
+  function showImage(a) {
+    $("#sheet-media").innerHTML = `<img src="../media/hero/${a.s}.webp" alt="${esc(a.n)}, ${esc(a.mk)} ${esc(a.md)}" width="1200" height="900">` +
+      `<div class="media-tabs"><button class="btn small" type="button" id="to-3d">View in 3D</button></div>`;
+    $("#to-3d").addEventListener("click", () => show3D(a));
+  }
+  async function show3D(a) {
+    const media = $("#sheet-media");
+    media.innerHTML = `<div class="media-msg">Loading the 3D model…</div>`;
+    try { await loadModelViewer(); } catch { media.innerHTML = `<div class="media-msg">The 3D viewer could not load here. Open the instrument in the 3D Explorer instead.</div>`; return; }
+    const mv = document.createElement("model-viewer");
+    mv.setAttribute("src", modelUrl(a));
+    mv.setAttribute("alt", `${a.n}, ${a.mk} ${a.md}`);
+    mv.setAttribute("camera-controls", "");
+    mv.setAttribute("shadow-intensity", "0.6");
+    mv.setAttribute("exposure", "1.05");
+    mv.setAttribute("camera-orbit", "-30deg 72deg auto");
+    if (a.up === "z") mv.setAttribute("orientation", "0deg -90deg 0deg");
+    mv.addEventListener("load", () => media.querySelector(".media-msg")?.remove());
+    mv.addEventListener("error", () => { const m = media.querySelector(".media-msg"); if (m) m.textContent = "The model file could not be fetched from here. Use the 3D Explorer or download the GLB."; });
+    media.appendChild(mv);
+    const back = document.createElement("div");
+    back.className = "media-tabs";
+    back.innerHTML = `<button class="btn small" type="button">Show render</button>`;
+    back.firstChild.addEventListener("click", () => showImage(a));
+    media.appendChild(back);
+  }
+  function openSheet(a) {
+    const dom = CAT.domains.find((d) => d.key === a.d);
+    $("#sheet-chem").textContent = [a.c, "instrument." + a.s].filter(Boolean).join(" · ");
+    $("#sheet-title").textContent = a.n;
+    $("#sheet-mm").textContent = `${a.mk} ${a.md}`;
+    $("#sheet-zh").textContent = a.zh || "";
+    $("#sheet-domain").textContent = dom ? dom.name : "";
+    const [nc, nj, ns, ncap, nimp, nr, ni, nsrc] = a.k;
+    const size = a.sz ? a.sz.map((v) => Math.round(v * 1000)).join(" × ") + " mm" : "—";
+    const legacy = !a.f.contract;
+    const kv = [["Size (W × D × H)", size], ["Components", fmt(nc)], ["Joints", fmt(nj)], ["State slots", legacy && !ns ? "—" : fmt(ns)],
+      ["Capabilities", `${fmt(ncap)} (${fmt(nimp)} implemented)`], ["Readouts", fmt(nr)], ["Interface points", fmt(ni)], ["Cited sources", legacy && !nsrc ? "—" : fmt(nsrc)],
+      ["Front-panel menu", { touchscreen: "Touchscreen", text_menu: "Text menu", parameter_cycle: "Parameter cycle" }[a.pu] || "—"]];
+    $("#sheet-kv").innerHTML = kv.map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join("") +
+      (legacy ? `<p class="legacy-note" style="grid-column:1/-1;margin:10px 0 0">First-generation asset (September 2026). It is described by <code>physics_annotations.json</code> and its own runtime instead of an asset contract.</p>` : "");
+    const tree = LINKS.dataset + "/tree/main/" + a.p;
+    const links = [[`${LINKS.explorer}#instrument.${a.s}`, "Open in 3D Explorer", true], [tree, "Browse files", false]];
+    if (a.f.contract) links.push([LINKS.dataset + "/blob/main/" + a.f.contract, "Contract", false]);
+    if (a.f.glb) links.push([CAT.base + a.f.glb, "GLB", false]);
+    if (a.f.urdf) links.push([LINKS.dataset + "/blob/main/" + a.f.urdf, "URDF", false]);
+    if (a.f.panel_ui) links.push([LINKS.dataset + "/blob/main/" + a.f.panel_ui, "Front panel", false]);
+    $("#sheet-links").innerHTML = links.map(([u, t, p]) => `<a class="btn small${p ? " primary" : ""}" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("");
+    showImage(a);
+    if (!sheet.open) sheet.showModal();
+  }
+  $("#sheet-close").addEventListener("click", () => sheet.close());
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
+  sheet.addEventListener("close", () => ($("#sheet-media").innerHTML = ""));
+
+  fetch("../data/catalog.json").then((r) => r.json()).then((c) => { CAT = c; renderWall(); renderSpec(); })
+    .catch(() => { $("#wall").innerHTML = `<p class="caption">The instrument catalog (../data/catalog.json) could not be loaded.</p>`; });
+})();
+</script>
+
+</html>
