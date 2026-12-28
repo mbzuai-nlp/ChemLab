@@ -132,11 +132,11 @@ A turn earns the change of the progress. A step earns 1 when it is done, else ha
 The model never sees the number or the verdict. It is told facts (where things are, sizes, limits, what stopped the hand), not how to do the step. All values: `rua/rl_lab/CONTRACT.md`.
 
 ## What training has shown
-One exam on single hand steps, 335 questions from all ten jobs, a question being one step asked of both models (Qwen3.8-27B, ± is one standard error):
-- After about 110 updates in a row, over two nights and on five jobs, the model did **14.0 ± 1.8 more of 100 steps** than the same model untrained (95 % range 10.4 to 17.6). On the five jobs it had never trained on it was 11.7 ± 2.9.
-- The gain is in picking things up and in doors. For the other kinds of steps no difference could be told.
-- This was measured on an older version of the labs. It has not been measured again on this one, and **you cannot repeat it from the package**: the trained model, the exam's own program and the labs of that time are not in it.
-- Two trainings went on from that model, and neither showed a further gain. The last one, after 45 more updates and on all seven training jobs, did 0.6 fewer of 100 steps than the model it began with, which was already trained (95 % range 2.1 fewer to 0.9 more).
+One exam on single hand steps, held on 28 December 2026: 312 steps from all ten jobs, asked of the untrained and the trained model (Qwen3.8-27B) at the same time in the same rooms.
+- The trained model did **89.5 of 100 steps, the untrained one 74.7**: 14.8 more (95 % range 12.3 to 17.3). On the three jobs it had never trained on it was 9.5 more (4.5 to 14.5).
+- The gain is in picking things up, in doors and in taking caps off. For putting things down and pressing keys no difference could be told.
+- This was measured on a newer version of the labs than the one in this package, and **you cannot repeat it from the package**: the trained model, the exam's own program and those labs are not in it.
+- The trained model had 171 updates in about 39 hours. The last 64 of them, in two trainings, showed no further gain over the model each training began with.
 - No model has done a whole job alone.
 
 ## Robots

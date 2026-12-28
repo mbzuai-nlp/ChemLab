@@ -27,7 +27,7 @@ Zirui Song · Jiadong Zhang · Xiaosong Ma · Xiaojun Chang · Xiuying Chen
 <td align="center" width="25%"><b>203</b><br>instruments, each modelled on a real product</td>
 <td align="center" width="25%"><b>2,267</b><br>tasks, from one command to one instrument to a whole experiment in a whole laboratory</td>
 <td align="center" width="25%"><b>62.1% → 91.5%</b><br>pass rate of a language model on 504 instrument tasks, before and after training</td>
-<td align="center" width="25%"><b>66.5% → 80.8%</b><br>of 314 single actions done by a robot model, before and after training</td>
+<td align="center" width="25%"><b>74.7% → 89.5%</b><br>of 312 single actions done by a robot model, before and after training</td>
 </tr>
 </table>
 
@@ -184,9 +184,9 @@ Both models started from released open weights and were trained by reinforcement
 | L5, from halfway | 24 | 0% | 4.2% (0 to 10.4) | +4.2 (0 to 10.4) |
 | L1, open development tasks | 44 | 98.9% (97.2 to 100) | 100% | at its ceiling before the training |
 | **RUA (robot, two hands): Qwen3.8-27B** | | | | |
-| All ten experiments | 314 | 66.5% (62.5 to 70.3) | 80.8% (77.6 to 84.0) | **+14.4** (10.5 to 18.4) |
-| The five experiments it trained on | 165 | 71.6% (66.8 to 76.4) | 85.5% (81.6 to 89.1) | **+13.9** (9.4 to 18.5) |
-| The five experiments it never trained on | 149 | 61.5% (55.3 to 67.4) | 73.4% (67.7 to 78.8) | **+11.9** (5.8 to 18.1) |
+| All ten experiments | 312 | 74.7% (72.0 to 77.3) | 89.5% (86.9 to 91.9) | **+14.8** (12.3 to 17.3) |
+| The seven experiments it trained on | 224 | 76.4% (73.5 to 79.2) | 91.1% (88.4 to 93.6) | **+14.7** (12.1 to 17.3) |
+| The three experiments it never trained on | 88 | 69.3% (61.9 to 76.8) | 78.8% (70.6 to 88.4) | **+9.5** (4.5 to 14.5) |
 <!-- end of table -->
 
 Agentic mode: the same open model before and after 370 training steps in ChemLab, on the same tasks, four tries each (two at L4 and L5; halfway means that a recorded solution does the first half). RUA: the same open model before and after training in ChemLab; a task is a single hand action, asked one by one and judged by the simulator. In brackets: 95% intervals. Gains are computed before rounding.
@@ -211,10 +211,10 @@ This is how L4 developed up to step 370, on 21 tasks of its own, kept aside for 
 
 ### The robot model, in the whole labs
 
-In an exam of 314 single actions, the model goes **from 66.5% to 80.8%**. It trained on five experiments only, and goes from 71.6% to 85.5% on them. On five others it had never trained on, it goes from 61.5% to 73.4%.
+In an exam of 312 single actions, the model goes **from 74.7% to 89.5%**. On the seven experiments it trained on, it goes from 76.4% to 91.1%. On three others it had never trained on, it goes from 69.3% to 78.8%.
 
-<p align="center"><img src="docs/media/figs/robot_exam.png" width="820" alt="One exam, before training, after 43 updates and after 107 updates. The five experiments it trained on: 71.6% to 85.5%. The five it never trained on: 61.5% to 73.4%"></p>
-<p align="center"><sub>One exam, three states of the same Qwen3.8-27B, the same 314 single actions, in 616, 314 and 920 tries, judged by the simulator. Thin bars: 95% intervals.</sub></p>
+<p align="center"><img src="docs/media/figs/robot_exam.png" width="820" alt="One exam for the robot model, before and after training. All ten experiments: 74.7% to 89.5%. The seven it trained on: 76.4% to 91.1%. The three it never trained on: 69.3% to 78.8%"></p>
+<p align="center"><sub>Qwen3.8-27B, untrained and trained, on the same 312 single actions in the same rooms: 1,581 and 1,535 tries, judged by the simulator. Thin bars: 95% intervals.</sub></p>
 
 In twelve hours of training the model goes from 68% to 74%, while an untouched copy, given the same kinds of action, ends at 59%.
 

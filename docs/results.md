@@ -92,34 +92,32 @@ The first two figures show the first 100 of the 370 steps; the third goes up to 
 
 ## Robot model
 
-<p align="center"><img src="media/figs/robot_exam.png" width="820" alt="One exam, before training, after 43 updates and after 107 updates. The five experiments it trained on: 71.6% to 85.5%. The five it never trained on: 61.5% to 73.4%"></p>
-<p align="center"><sub>One exam, three states of the same Qwen3.8-27B, over the same 314 actions (pick up a bottle, open a furnace door), in 616, 314 and 920 tries, judged by the simulator. Thin bars: 95% intervals.</sub></p>
+<p align="center"><img src="media/figs/robot_exam.png" width="820" alt="One exam for the robot model, before and after training. All ten experiments: 74.7% to 89.5%. The seven it trained on: 76.4% to 91.1%. The three it never trained on: 69.3% to 78.8%"></p>
+<p align="center"><sub>Qwen3.8-27B, untrained and trained, on the same 312 single actions in the same rooms: 1,581 and 1,535 tries, judged by the simulator. Thin bars: 95% intervals.</sub></p>
 
 **Before and after, by kind of action**
 
 <!-- results table -->
 | Single actions | Actions | Before | After | Gain |
 |---|--:|--:|--:|--:|
-| All ten experiments | 314 | 66.5% (62.5 to 70.3) | 80.8% (77.6 to 84.0) | **+14.4** (10.5 to 18.4) |
-| The five experiments it trained on | 165 | 71.6% (66.8 to 76.4) | 85.5% (81.6 to 89.1) | **+13.9** (9.4 to 18.5) |
-| The five experiments it never trained on | 149 | 61.5% (55.3 to 67.4) | 73.4% (67.7 to 78.8) | **+11.9** (5.8 to 18.1) |
+| All ten experiments | 312 | 74.7% (72.0 to 77.3) | 89.5% (86.9 to 91.9) | **+14.8** (12.3 to 17.3) |
+| The seven experiments it trained on | 224 | 76.4% (73.5 to 79.2) | 91.1% (88.4 to 93.6) | **+14.7** (12.1 to 17.3) |
+| The three experiments it never trained on | 88 | 69.3% (61.9 to 76.8) | 78.8% (70.6 to 88.4) | **+9.5** (4.5 to 14.5) |
 | **By kind, all ten experiments** | | | | |
-| Pick up | 114 | 46.5% (39.0 to 53.9) | 78.7% (72.4 to 84.5) | **+32.2** (25.0 to 39.2) |
-| Open and close doors and lids | 42 | 51.2% (39.3 to 63.1) | 79.0% (69.8 to 87.3) | **+27.8** (16.3 to 40.5) |
-| Take caps off | 20 | 50.0% (32.5 to 67.5) | 53.3% (38.3 to 70.0) | +3.3 (−12.5 to 20.8) |
-| Put down | 105 | 81.4% (75.2 to 87.1) | 84.4% (79.4 to 89.2) | +3.0 (−2.7 to 8.7) |
-| Press keys | 27 | 94.4% (85.2 to 100) | 92.6% (87.7 to 97.5) | −1.9 (−9.9 to 8.0) |
-| Valves and regulators | 6 | 6 of 12 | 15 of 18 | too few to judge |
-| **By kind, the five it trained on** | | | | |
-| Pick up | 58 | 56.0% (45.7 to 66.4) | 86.5% (79.0 to 93.4) | **+30.5** (19.8 to 40.8) |
-| Put down | 53 | 84.9% (76.4 to 92.5) | 89.3% (83.6 to 94.3) | +4.4 (−1.3 to 10.7) |
-| Doors and lids, keys, caps off, valves together | 54 | 73.0% (65.1 to 80.5) | 82.6% (76.3 to 88.7) | **+9.6** (2.3 to 16.7) |
-| **By kind, the five it never trained on** | | | | |
-| Pick up | 56 | 36.6% (26.8 to 46.4) | 70.5% (60.7 to 79.8) | **+33.9** (24.7 to 43.7) |
-| Put down | 52 | 77.9% (68.3 to 86.5) | 79.5% (71.2 to 87.2) | +1.6 (−8.0 to 10.6) |
-| Doors and lids, keys, caps off, valves together | 41 | 66.6% (56.3 to 76.7) | 71.4% (61.8 to 81.0) | +4.8 (−5.0 to 15.3) |
-| **Begun with the thing in hand, not among the 314** | | | | |
-| Put caps on, pour, pipette | 21 | 49.2% (37.0 to 61.7) | 61.0% (45.7 to 76.0) | +11.8 (−1.5 to 25.3) |
+| Pick up | 114 | 69.7% (64.1 to 75.0) | 87.6% (82.5 to 92.2) | **+17.9** (13.0 to 22.9) |
+| Open and close doors and lids | 42 | 55.8% (47.3 to 64.4) | 89.5% (81.0 to 96.4) | **+33.7** (23.8 to 43.2) |
+| Take caps off | 20 | 45.2% (34.9 to 55.7) | 77.3% (67.3 to 86.7) | **+32.1** (20.4 to 43.7) |
+| Put down | 105 | 84.1% (78.4 to 89.2) | 87.7% (82.1 to 92.8) | +3.6 (−0.1 to 7.5) |
+| Press keys | 25 | 98.5% (96.3 to 100) | 100% | +1.5 (0 to 3.7) |
+| Valves and regulators | 6 | 19 of 35 | 33 of 36 | too few to judge |
+| **By kind, the seven it trained on** | | | | |
+| Pick up | 81 | 77.7% (72.1 to 82.6) | 91.6% (86.3 to 95.9) | **+14.0** (8.2 to 19.8) |
+| Put down | 76 | 83.3% (76.2 to 89.0) | 87.6% (80.5 to 93.6) | +4.3 (−0.2 to 9.0) |
+| Doors and lids, keys, caps off, valves together | 67 | 71.4% (67.7 to 75.2) | 92.9% (89.8 to 95.6) | **+21.5** (17.6 to 25.3) |
+| **By kind, the three it never trained on** | | | | |
+| Pick up | 33 | 50.1% (38.7 to 60.9) | 77.8% (66.2 to 88.9) | **+27.7** (19.2 to 37.0) |
+| Put down | 29 | 86.2% (75.3 to 94.8) | 87.9% (77.6 to 96.0) | +1.7 (−4.3 to 8.0) |
+| Doors and lids, keys, caps off, valves together | 26 | 70.7% (58.0 to 84.7) | 73.8% (60.1 to 94.9) | +3.2 (−6.9 to 12.4) |
 <!-- end of table -->
 
 Share of single actions done, in brackets the 95% interval. A gain in bold has an interval above zero.
@@ -129,32 +127,34 @@ Share of single actions done, in brackets the 95% interval. A gain in bold has a
 
 **How it was measured**
 
-- After training the model does 14.4 more actions in every 100 than before (95% interval 10.5 to 18.4). On the five experiments it trained on it does 13.9 more (9.4 to 18.5), on the five it never trained on 11.9 more (5.8 to 18.1). Differences are computed before rounding.
-- The axis of both figures begins at 40%.
-- The table and the figure count the 314 actions that all three states of the model were asked. Every action counts the same within its kind, and the kinds count as often as they occur in the ten experiments.
-- The exam was held on 24 December 2026, on a version of the labs before 2.0, with the Unitree G1-D. Some judges are stricter now: by the rules of 27 December the same tries give about 63% before and 76% after, a gain of 12.8 points (95% interval 8.9 to 16.9) instead of 14.4.
-- The prompt holds two close-up pictures. The untrained model and the model after 43 updates met them for the first time in the exam, the final model knew them from its training, so a part of the gain can come from there.
-- The five experiments it never trained on take place in the same five labs: the rooms were known, the experiments were not. On them, the later 64 updates added nothing we could measure.
+- After training the model does 14.8 more actions in every 100 than before (95% interval 12.3 to 17.3). On the seven experiments it trained on it does 14.7 more (12.1 to 17.3), on the three it never trained on 9.5 more (4.5 to 14.5). Differences are computed before rounding.
+- The axis of the exam figure begins at 30%, that of the training figure at 40%.
+- Both models were asked the same 312 actions at the same time, in the same 60 simulated rooms: 1,581 tries before, 1,535 after. Four more tries got no answer and are left out. Every action counts the same within its kind, and the kinds count as often as they occur in the ten experiments.
+- The plan and the measure were fixed before the first answer. Two counting programs, written apart, give the same numbers.
+- The exam was held on 28 December 2026 with the Unitree G1-D, on a version of the labs newer than 2.0.1.
+- The prompt holds two camera pictures. The trained model knew this kind of prompt from its training, the untrained one met it for the first time, so a part of the gain can come from there.
+- The exam's actions were not kept out of training: the model had practised 218 of the 224 actions in the seven experiments it trained on, and none of the 88 in the three others (a water analysis, copper oxide, spray-dried mannitol). Those three are the test on new experiments. They take place in labs that the training also used.
 - In the picture of the training, about one action in ten, drawn by lot, goes to a copy of the model this training began with, which had already been updated 47 times. The actions change a little from round to round, so the copy's line moves too, partly by chance. The gap opens from both sides: the model gains 6.6 points, the copy loses 9.9. Over the whole training the gap is 9.9 points (95% interval 7.4 to 12.5), in the last eleven rounds 15.6 (10.3 to 20.9). Rounds 1 and 2 are left out, because the model had not changed yet.
 
-**Ten more hours, later on**, with seven experiments and a repaired lab: no measurable gain. The model and the untouched copy both complete 85% (difference −0.3 points, 95% interval −2.0 to +1.3; 12,278 against 2,912 tries). The actions differ from those of the picture above, so the two heights must not be compared. Another training of 3.4 hours on 24 December gave no measurable gain either (difference +0.4 points, 95% interval −3.0 to +4.0; 5,038 against 561 tries).
+**The last 64 of the 171 updates** brought no measurable gain while training. In the last ten hours, with seven experiments and a repaired lab, the model and the untouched copy both complete 85% (difference −0.3 points, 95% interval −2.0 to +1.3; 12,278 against 2,912 tries). The actions differ from those of the picture above, so the two heights must not be compared. The 3.4 hours before them gave no measurable gain either (difference +0.4 points, 95% interval −3.0 to +4.0; 5,038 against 561 tries).
 
 <p align="center"><img src="media/figs/robot_training_flat.png" width="780" alt="Ten later hours of training: the model and the untouched copy both stay at about 85%"></p>
 
 **What did not improve**
 
-- In the exam, pressing keys (94.4% before, 92.6% after), putting things down (81.4%, 84.4%) and taking caps off (50.0%, 53.3%) did not change measurably.
+- In the exam, putting things down (84.1% before, 87.7% after) and pressing keys (98.5%, 100%) did not change measurably.
+- Ten of the 312 actions were done by neither model.
 - The screw caps of 2 mL vials were never opened or closed: 0 of 131 tries in the first night; they were not trained after that.
-- Whole experiments are out of reach: begun at the first action and without help, the model gets 4.5 actions far on average (69 tries); before the twelve hours above it was 2.1.
+- Whole experiments are out of reach: begun at the first action and without help, the model after 107 updates got 4.5 actions far on average (69 tries); before the twelve hours above it was 2.1.
 
 **How it was trained**
 
 - Model: Qwen3.8-27B, open weights. Only a small added part (LoRA, rank 32) was trained.
-- What it does: it reads the action asked for as text and two camera pictures, answers with a few robot moves, sees the result and answers again. Walking is done by the program.
+- What it does: it reads the action asked for as text and two camera pictures (three in the first 47 updates), answers with a few robot moves, sees the result and answers again. Walking is done by the program.
 - Method: policy gradient with a learned estimate of each answer's share in the result. No imitation.
-- Reward: each answer earns the progress it makes towards the goal as the simulator measures it, less what it knocks over, drops or spills.
-- Size: 107 updates in about 26 hours, on four H200 cards that also ran 40 to 60 simulators; about 23,000 tries and 212,000 answers of the model.
-- Length of a try: half of them end within 5 answers, nine in ten within 18; on average 46 seconds of lab time.
+- Reward: finishing the action counts most, partial progress counts half, less what the robot knocks over, drops or spills. The simulator measures it.
+- Size: 171 updates in about 39 hours, about 42,000 tries and 329,000 answers of the model, on four H200 cards that also ran 40 to 60 simulators.
+- Length of a try: half of them end within 5 answers, nine in ten within 18; on average 45 seconds of lab time.
 
 <p align="center"><img src="media/labs/robot_eyes.webp" width="820" alt="Three cameras of the robot: left wrist, head, right wrist, looking at bottles, a hotplate and pipettes in a fume hood"></p>
 <p align="center"><sub>The robot's three cameras: left wrist, head, right wrist. The model's pictures are taken from them.</sub></p>
