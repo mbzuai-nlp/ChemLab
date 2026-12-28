@@ -27,7 +27,7 @@ Zirui Song · Jiadong Zhang · Xiaosong Ma · Xiaojun Chang · Xiuying Chen
 <td align="center" width="25%"><b>203</b><br>instruments, each modelled on a real product</td>
 <td align="center" width="25%"><b>2,267</b><br>tasks, from one command to one instrument to a whole experiment in a whole laboratory</td>
 <td align="center" width="25%"><b>62.1% → 91.5%</b><br>pass rate of a language model on 504 instrument tasks, before and after training</td>
-<td align="center" width="25%"><b>74.7% → 89.5%</b><br>of 312 single actions done by a robot model, before and after training</td>
+<td align="center" width="25%"><b>75.1% → 90.4%</b><br>of 312 single actions done by a robot model, before and after training</td>
 </tr>
 </table>
 
@@ -184,8 +184,8 @@ Both models started from released open weights and were trained by reinforcement
 | L5, from halfway | 24 | 0% | 4.2% (0 to 10.4) | +4.2 (0 to 10.4) |
 | L1, open development tasks | 44 | 98.9% (97.2 to 100) | 100% | at its ceiling before the training |
 | **RUA (robot, two hands): Qwen3.8-27B** | | | | |
-| All ten experiments | 312 | 74.7% (72.0 to 77.3) | 89.5% (86.9 to 91.9) | **+14.8** (12.3 to 17.3) |
-| The seven experiments it trained on | 224 | 76.4% (73.5 to 79.2) | 91.1% (88.4 to 93.6) | **+14.7** (12.1 to 17.3) |
+| All ten experiments | 312 | 75.1% (72.5 to 77.6) | 90.4% (88.1 to 92.6) | **+15.3** (12.7 to 17.8) |
+| The seven experiments it trained on | 224 | 76.9% (74.3 to 79.6) | 92.3% (89.9 to 94.4) | **+15.4** (12.6 to 18.1) |
 | The three experiments it never trained on | 88 | 69.3% (61.9 to 76.8) | 78.8% (70.6 to 88.4) | **+9.5** (4.5 to 14.5) |
 <!-- end of table -->
 
@@ -211,10 +211,10 @@ This is how L4 developed up to step 370, on 21 tasks of its own, kept aside for 
 
 ### The robot model, in the whole labs
 
-In an exam of 312 single actions, the model goes **from 74.7% to 89.5%**. On the seven experiments it trained on, it goes from 76.4% to 91.1%. On three others it had never trained on, it goes from 69.3% to 78.8%.
+In an exam of 312 single actions, the model goes **from 75.1% to 90.4%**. On the seven experiments it trained on, it goes from 76.9% to 92.3%. On three others it had never trained on, it goes from 69.3% to 78.8%.
 
-<p align="center"><img src="docs/media/figs/robot_exam.png" width="820" alt="One exam for the robot model, before and after training. All ten experiments: 74.7% to 89.5%. The seven it trained on: 76.4% to 91.1%. The three it never trained on: 69.3% to 78.8%"></p>
-<p align="center"><sub>Qwen3.8-27B, untrained and trained, on the same 312 single actions in the same rooms: 1,581 and 1,535 tries, judged by the simulator. Thin bars: 95% intervals.</sub></p>
+<p align="center"><img src="docs/media/figs/robot_exam.png" width="820" alt="One exam for the robot model, before and after training. All ten experiments: 75.1% to 90.4%. The seven it trained on: 76.9% to 92.3%. The three it never trained on: 69.3% to 78.8%"></p>
+<p align="center"><sub>Qwen3.8-27B, untrained and trained, on the same 312 single actions in the same rooms: 1,596 and 1,551 tries, judged by the simulator. Thin bars: 95% intervals.</sub></p>
 
 In twelve hours of training the model goes from 68% to 74%, while an untouched copy, given the same kinds of action, ends at 59%.
 

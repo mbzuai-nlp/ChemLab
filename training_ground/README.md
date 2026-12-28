@@ -133,8 +133,8 @@ The model never sees the number or the verdict. It is told facts (where things a
 
 ## What training has shown
 One exam on single hand steps, held on 28 December 2026: 312 steps from all ten jobs, asked of the untrained and the trained model (Qwen3.8-27B) at the same time in the same rooms.
-- The trained model did **89.5 of 100 steps, the untrained one 74.7**: 14.8 more (95 % range 12.3 to 17.3). On the three jobs it had never trained on it was 9.5 more (4.5 to 14.5).
-- The gain is in picking things up, in doors and in taking caps off. For putting things down and pressing keys no difference could be told.
+- The trained model did **90.4 of 100 steps, the untrained one 75.1**: 15.3 more (95 % range 12.7 to 17.8). On the three jobs it had never trained on it was 9.5 more (4.5 to 14.5).
+- The gain is in picking things up, in doors and in taking caps off. For pressing keys no difference could be told, and for putting things down only a small one that rests on four steps asked again after a judge was mended.
 - This was measured on a newer version of the labs than the one in this package, and **you cannot repeat it from the package**: the trained model, the exam's own program and those labs are not in it.
 - The trained model had 171 updates in about 39 hours. The last 64 of them, in two trainings, showed no further gain over the model each training began with.
 - No model has done a whole job alone.

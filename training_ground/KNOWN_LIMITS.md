@@ -3,9 +3,9 @@
 What this package does not do, or does differently from a real lab. The numbers are ours, from our own simulators; nobody else has repeated them yet.
 
 ## What training has shown, and what not
-- One gain was measured, on 28 December 2026: the trained model did 89.5 of 100 single hand steps, the untrained one 74.7 (312 steps from all ten jobs, 1,535 and 1,581 tries; the gain is 14.8, 95 % range 12.3 to 17.3). On the three jobs that model had never trained on it was 9.5 (4.5 to 14.5).
+- One gain was measured, on 28 December 2026: the trained model did 90.4 of 100 single hand steps, the untrained one 75.1 (312 steps from all ten jobs, 1,551 and 1,596 tries; the gain is 15.3, 95 % range 12.7 to 17.8). On the three jobs that model had never trained on it was 9.5 (4.5 to 14.5).
 - **You cannot repeat this number from the package:** the trained model, the exam's own program and the labs it was held in, newer than these, are not in it. A training of your own, and an exam by the program that is here, you can run.
-- The gain is in picking things up, in doors and in taking caps off. For putting things down and pressing keys no difference could be told; valves and gas regulators were too few to judge.
+- The gain is in picking things up, in doors and in taking caps off. For pressing keys no difference could be told, and for putting things down only a small one that rests on four steps asked again after a judge was mended; valves and gas regulators were too few to judge.
 - The exam's actions were not kept out of training: the model had practised 218 of the 224 steps in the seven training jobs, and none of the 88 in the three exam jobs. A part of the gain can also come from the prompt with its two camera pictures, which only the trained model had learned with.
 - The trained model had 171 updates in about 39 hours. The last 64 of them, in two trainings, showed no further gain over the model each training began with. Another training, on 27 December, was not kept: its model had got worse at gas regulators.
 - No model has done a whole job alone. Planning is not asked: what to type at the instruments, and in which order, is a recorded list.
