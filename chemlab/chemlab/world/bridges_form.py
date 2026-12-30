@@ -44,6 +44,7 @@ import os
 from . import layout as L
 from . import powder as W
 from . import substances as S
+from . import written as NW
 from .bridges import BRIDGES, Bridge
 from .ledger import Container
 from .world import WorldError
@@ -371,7 +372,7 @@ class IgniteBridge(Bridge):
             lp = S.logp(main) if main else None
             if lp is not None and lp >= LOW_POLARITY_LOGP:
                 raise WorldError('INCOMPATIBLE_SOLVENT', 'the cartridges are cyclo olefin polymer: low-polarity solvents such as %s are not '
-                                 'on the compatibility list (manual p.115: acetone, DMSO, DMF, ethanol, isopropanol, methanol ...).' % main,
+                                 'on the compatibility list (manual p.115: acetone, DMSO, DMF, ethanol, isopropanol, methanol ...).' % NW.said(main, 'this one'),
                                  'dissolve the solute in a listed solvent.')
         elif slot in ('sample_tube', 'waste_tube'):
             if c.closure and c.cap == 'on':
@@ -666,8 +667,8 @@ class MinisprayBridge(Bridge):
             raise WorldError('NO_LIQUID', '%s holds no liquid feed.' % c.id, 'dissolve the solid in water first.')
         organic = sum(m for k, m in liquid.items() if k != 'water' and (S.table().get(k) or {}).get('phase') == 'liquid')
         if organic > SPRAY_ORGANIC_MAX * sum(liquid.values()):
-            raise WorldError('ORGANIC_SOLVENT', 'open mode takes feeds with up to 20 %% organic solvent (manual p.13); %s holds %.0f %%.' % (
-                c.id, 100.0 * organic / sum(liquid.values())), 'organic feeds need the closed mode with the Inert Loop (not fitted).')
+            raise WorldError('ORGANIC_SOLVENT', 'open mode takes feeds with up to 20 %% organic solvent (manual p.13); %s holds %s.' % (
+                c.id, NW.said('%.0f %%' % (100.0 * organic / sum(liquid.values())), 'more')), 'organic feeds need the closed mode with the Inert Loop (not fitted).')
         if solid:
             raise WorldError('UNDISSOLVED_SOLID', '%s holds undissolved solid: it settles in the vessel and blocks the 0.7 mm nozzle '
                              '(manual p.69: nozzle blocked).' % c.id, 'filter the feed or dilute it until it is clear.')
@@ -754,7 +755,7 @@ class MinisprayBridge(Bridge):
             r = self.host_call('world_load_feed', **args)
         except Exception as exc:                                            # noqa: BLE001
             self.note(container=c.id, feed_refused=str(exc), args=args)
-            return 'the instrument did not take the feed (%s)' % exc
+            return 'the instrument did not take the feed (%s)' % NW.why(exc)
         self.feeds.append({'t': self.world.backend.now(), 'container': c.id, 'args': args, 'solutes_kg': dict(solutes),
                            'liquid_kg': sum(c.phases()[0].values()), 'loaded': r})
         self.note(container=c.id, feed=args, solutes_kg=dict(solutes))
@@ -1039,7 +1040,7 @@ class EncapsulatorBridge(Bridge):
             r = self.host_call('world_load_feed', **args)
         except Exception as exc:                                            # noqa: BLE001
             self.note(bottle_refused=str(exc), args=args)
-            return 'the instrument did not take the mixture (%s)' % exc
+            return 'the instrument did not take the mixture (%s)' % NW.why(exc)
         self.loads.append({'t': self.world.backend.now(), 'args': args, 'composition_kg': dict(liquid), 'loaded': r})
         self.note(bottle_loaded=args, composition_kg=dict(liquid))
         return 'the pressure bottle holds %.0f mL' % (vol * 1e6)
@@ -1061,7 +1062,7 @@ class EncapsulatorBridge(Bridge):
             self.host_call('world_set_bath', **args)
         except Exception as exc:                                            # noqa: BLE001
             self.note(bath_refused=str(exc), args=args)
-            return 'the instrument did not take the bath (%s)' % exc
+            return 'the instrument did not take the bath (%s)' % NW.why(exc)
         self.note(bath=c.id, bath_args=args)
         return 'bath %s under the nozzle (grounding clip in the liquid, stirrer on)' % c.id
 
@@ -1236,7 +1237,8 @@ class MiniGlattBridge(Bridge):
         org = sum(m for k, m in liquid.items() if k != 'water' and (S.table().get(k) or {}).get('phase') == 'liquid')
         if tot > 0 and org > 0.05 * tot:
             raise WorldError('ORGANIC_SOLVENT', 'this Mini-Glatt sprays aqueous liquids only (not an inert-gas / explosion-protected unit; the '
-                             'runtime\'s liquid model is aqueous): %s holds %.0f %% organic solvent.' % (c.id, 100.0 * org / tot),
+                             'runtime\'s liquid model is aqueous): %s holds %s organic solvent.' % (
+                                 c.id, NW.said('%.0f %%' % (100.0 * org / tot), 'too much')),
                              'use an aqueous binder solution.')
 
     def check_remove(self, c, slot):
@@ -1325,7 +1327,7 @@ class MiniGlattBridge(Bridge):
             self.host_call('world_set_bed', **args)
         except Exception as exc:                                            # noqa: BLE001
             self.note(bed_refused=str(exc), args=args)
-            return 'the instrument did not take the powder (%s)' % {'BATCH_RANGE': 'batch outside 25-375 g (brochure p.5)'}.get(str(exc), exc)
+            return 'the instrument did not take the powder (%s)' % {'BATCH_RANGE': 'batch outside 25-375 g (brochure p.5)'}.get(str(exc), NW.why(exc))
         if not (same_batch and self.ref):
             self.ref = ({k: W.get(c, k) for k in self.carrier if c.mass(k) > 0}, self.rt._diameter())
             self.batches.append({'t': self.world.backend.now(), 'carrier': dict(core), 'args': args, 'agg_from': agg_key})
@@ -1346,7 +1348,7 @@ class MiniGlattBridge(Bridge):
             self.host_call('world_load_liquid', **args)
         except Exception as exc:                                            # noqa: BLE001
             self.note(liquid_refused=str(exc), args=args)
-            return 'the pump did not take the liquid (%s)' % exc
+            return 'the pump did not take the liquid (%s)' % NW.why(exc)
         self.note(liquid=args, bottle=c.id if c else None)
         return ''
 
@@ -1570,11 +1572,11 @@ class Process11Bridge(Bridge):
         rid, frac, why = self.record_for(mix)
         if rid is None:
             raise WorldError('NO_MATERIAL_DATA', 'the extruder\'s material library has no melt data for this feed (%s); records: neat copovidone, '
-                             'copovidone with 5-35 %% paracetamol.' % why, 'feed one of those blends.')
+                             'copovidone with 5-35 %% paracetamol.' % NW.said(why, 'none of its records'), 'feed one of those blends.')
         if rt.material is not None and rt.material.get('reference_id') != rid and self.world_mode:
             if rt.drive or rt.phase == 'running' or any(sum(z) > 1e-12 for z in rt.zones):
                 raise WorldError('OTHER_MATERIAL', 'the barrel still runs %s: another material only with the screws stopped and the barrel '
-                                 'empty.' % rt.material.get('reference_id'), 'run the barrel empty (feeder off, screws on) and stop the screws, '
+                                 'empty.' % NW.said(rt.material.get('reference_id'), 'the blend of before'), 'run the barrel empty (feeder off, screws on) and stop the screws, '
                                  'or purge it.')
         return None
 
@@ -1618,7 +1620,7 @@ class Process11Bridge(Bridge):
         if rid is None:                     # (robot.scrape does not ask check_fill_from: say it here; the feeder stays as it was)
             self.note(material_refused='NO_MATERIAL_DATA', why=why, composition_kg=dict(solid))
             return ('the feeder did not take it: the extruder\'s material library has no melt data for this feed (%s); records: neat '
-                    'copovidone, copovidone with 5-35 %% paracetamol - scrape it back out of %s' % (why, self.hopper.id))
+                    'copovidone, copovidone with 5-35 %% paracetamol - scrape it back out of %s' % (NW.said(why, 'none of its records'), self.hopper.id))
         have = sum(rt.hopper)
         new_kg = max(0.0, sum(solid.values()) - have) if (rt.material or {}).get('reference_id') == rid else sum(solid.values())
         args = dict(reference_id=rid, mass_kg=min(0.05, new_kg))
@@ -1628,7 +1630,7 @@ class Process11Bridge(Bridge):
             r = self.host_call('world_load_material', **args)
         except Exception as exc:                                            # noqa: BLE001
             self.note(material_refused=str(exc), args=args)
-            return 'the feeder did not take the powder (%s)' % exc
+            return 'the feeder did not take the powder (%s)' % NW.why(exc)
         self.record_id = rid
         self.note(material=args, drug_fraction=frac, composition_kg=dict(solid), loaded=r)
         self._resync()
@@ -1859,7 +1861,7 @@ class RTAdvancedBridge(Bridge):
         rid, rec = fiber_anchor(ps, sv, wt)
         if rid is None:
             self.note(container=c.id, pump=i, loaded=None, why=rec)
-            msg.append('the instrument has no spinning data for this solution (%s)' % rec)
+            msg.append('the instrument has no spinning data for this solution (%s)' % NW.said(rec, 'no fibre record'))
             self._resync()
             return '; '.join(m for m in msg if m)
         args = dict(pump=i, reference_id=rid, solvent_kg=sum(solv.values()), polymer_kg=sum(poly.values()),

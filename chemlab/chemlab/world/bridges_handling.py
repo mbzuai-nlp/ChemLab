@@ -41,6 +41,7 @@ capabilities (and read evaluator state or a runtime's own records).
 import math
 
 from . import substances as S
+from . import written as NW
 from . import unitops as U
 from .bridges import BRIDGES, Bridge, _num
 from .ledger import is_organic
@@ -849,12 +850,12 @@ class MieleBridge(Bridge):
         solvent = [s for s, m in c.masses.items() if m > PLW_TRACE_KG and _codes(s) & set(FLAMMABLE_CODES)]
         if solvent:
             raise WorldError('SOLVENT_RESIDUE', '%s carries more than a trace of %s: the PLW 6111 is for water and process chemicals only; '
-                             '"no more than a trace of any solvents with a flash point of below 21 C" (manual p.9-10).' % (c.id, ', '.join(solvent)),
+                             '"no more than a trace of any solvents with a flash point of below 21 C" (manual p.9-10).' % (c.id, ', '.join(NW.said(solvent, 'a flammable solvent'))),
                              'let the solvent evaporate in the fume hood first.')
         acid = [s for s, m in c.masses.items() if m > PLW_TRACE_KG and (_storage_class(s) == 'acid' or s == 'hydrochloric_acid')]
         if acid:
             raise WorldError('ACID_RESIDUE', '%s carries %s: "Solvent residues, chloride solutions and acids, particularly hydrochloric acid, '
-                             'can damage steel components and must not be introduced into the wash chamber" (manual p.15).' % (c.id, ', '.join(acid)),
+                             'can damage steel components and must not be introduced into the wash chamber" (manual p.15).' % (c.id, ', '.join(NW.said(acid, 'acid'))),
                              'rinse it out with water first.')
 
     def check_remove(self, c, slot):

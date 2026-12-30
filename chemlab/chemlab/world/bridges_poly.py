@@ -65,6 +65,7 @@ import math
 from . import layout as L
 from . import polymer as P
 from . import substances as S
+from . import written as NW
 from .bridges import BRIDGES, Bridge, _need_open, _num
 from .ledger import Container
 from .world import WorldError
@@ -204,7 +205,7 @@ class GPC1290Bridge(Bridge):
         if not solutes:
             self.note(container=c.id, registered=None, left_out=left_out, undissolved=undissolved)
             self.registered(c, None)
-            extra = ' (%s is not dissolved)' % ', '.join(undissolved) if undissolved else ''
+            extra = ' (%s is not dissolved)' % ', '.join(NW.said(undissolved, 'a solid in it')) if undissolved else ''
             return 'nothing in %s gives a polymer peak on this GPC%s; the vial stands in the drawer' % (c.id, extra)
         sample_id = self.sample_id(c)
         args = {'sample_id': sample_id, 'volume_m3': min(vol, 0.01), 'solvent': solvent, 'solutes': solutes}
@@ -215,7 +216,7 @@ class GPC1290Bridge(Bridge):
             self.registered(c, None)
             if code == 'SAMPLE_COMPATIBILITY':
                 return ('the vial stands in the drawer but cannot be injected: the selected column runs a different eluent or polymer '
-                        'type than this sample (the vial holds a %s solution)' % solvent)
+                        'type than this sample (the vial holds a %s solution)' % NW.said(solvent, 'different'))
             return 'the vial stands in the drawer; the autosampler refused it (%s)' % code
         self.note(container=c.id, registered=sample_id, composition_kg={s['substance_id']: s['concentration_kg_m3'] * args['volume_m3']
                                                                        for s in solutes},
@@ -223,7 +224,7 @@ class GPC1290Bridge(Bridge):
                   volume_m3=args['volume_m3'], left_out=left_out, undissolved=undissolved,
                   truth={fam: {k: v for k, v in b.items() if k != 'grades'} for fam, b in P.blend(polys).items()})
         self.registered(c, sample_id)
-        return 'the autosampler knows the vial as sample %s (%s solution)' % (sample_id, solvent)
+        return 'the autosampler knows the vial as sample %s%s' % (sample_id, '' if NW.on() else ' (%s solution)' % solvent)
 
     def on_place(self, c, slot):
         return self.register(c)
@@ -366,7 +367,7 @@ class VivaflowBridge(Bridge):
         bad = [sid for sid in TFF_NOT_COMPATIBLE if liquid.get(sid, 0.0) > 1e-3 * tot]
         if tot <= 0 or liquid.get('water', 0.0) < 0.5 * tot or bad:
             raise WorldError('NOT_COMPATIBLE', '%s is not an aqueous feed the PES cassette and acrylic housing of %s may take%s.' % (
-                c.id, self.iid, (' (%s)' % ', '.join(bad)) if bad else ''),
+                c.id, self.iid, (' (%s)' % ', '.join(bad)) if bad and not NW.on() else ''),
                 'the manual\'s chemical-compatibility table (8.5.2) allows aqueous solutions only: no organic solvents, no NaOH.')
 
     def check_remove(self, c, slot):
@@ -615,7 +616,7 @@ class MflowBridge(Bridge):
         T, Tset = _num(st.get('thermal.indicated_k')), _num(st.get('thermal.target_k')) or 0.0
         if not st.get('power.enabled') or T is None or abs(T - Tset) > BARREL_TEMP_TOL_K or Tset < g['melting_K']:
             raise WorldError('BARREL_NOT_READY', 'the barrel of %s is not at a test temperature for %s (display %s, set point %.1f C).' % (
-                self.iid, g['name'], 'off' if T is None else '%.1f C' % (T - 273.15), Tset - 273.15),
+                self.iid, NW.said(g['name'], 'these pellets'), 'off' if T is None else '%.1f C' % (T - 273.15), Tset - 273.15),
                 'switch it on and set the test temperature (`chemlab run %s set-temp 250C`), wait until the display reaches it.' % self.iid)
 
     def check_remove(self, c, slot):
@@ -759,7 +760,7 @@ class AF4Bridge(Bridge):
         except Exception as exc:                                            # noqa: BLE001 - the runtime's refusal
             self.note(container=c.id, registered=None, refused=str(exc))
             self.registered(c, None)
-            return 'the autosampler could not take %s (%s)' % (c.id, exc)
+            return 'the autosampler could not take %s (%s)' % (c.id, NW.why(exc))
         self.note(container=c.id, registered=pid, concentrations_kg_m3=comps, templates=recs)
         self.registered(c, pid)
         return 'the AF4 system knows this vial as sample %s (`chemlab run %s load %s --volume 20uL`)' % (pid, self.iid, pid)
@@ -950,7 +951,7 @@ class PyrolyzerBridge(Bridge):
         if len({table[s]['polymer_id'] for s in polys}) > 1:
             self.note(container=c.id, registered=None, why='several polymers (one parent polymer per cup in the runtime)', polymers=sorted(polys))
             self.registered(c, None)
-            return 'the pyrolyzer model takes one kind of polymer per cup; %s holds %s' % (c.id, ', '.join(sorted(polys)))
+            return 'the pyrolyzer model takes one kind of polymer per cup; %s holds %s' % (c.id, ', '.join(NW.said(sorted(polys), 'more than one')))
         sample_id = self.sample_id(c)
         args = {'sample_id': sample_id, 'polymer_id': pid, 'cup_ul': '50', 'density_kg_m3': CUP_LOAD_DENSITY_KG_M3, 'channels': channels,
                 'accept_assumed_kinetics': True}

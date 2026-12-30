@@ -26,6 +26,7 @@ import math
 
 from . import gas as G
 from . import substances as S
+from . import written as NW
 from .bridges import BRIDGES, Bridge, _num
 from .world import WorldError
 
@@ -398,7 +399,7 @@ class CEMWBridge(GasBridge):
         bad = sorted(k for k in liq if k not in lib)
         if bad or solid:
             raise WorldError('NOT_EVAPORABLE', 'the CEM twin evaporates only plain liquids of its vapour library; %s holds %s.' % (
-                c.id, ', '.join(bad + sorted(solid)) or 'solid'), 'use a bottle of a pure liquid or a liquid mixture without solids.')
+                c.id, ', '.join(NW.said(bad + sorted(solid))) or 'solid'), 'use a bottle of a pure liquid or a liquid mixture without solids.')
 
     def check_remove(self, c, slot):
         if (self.rt.sp.get('liquid') or 0.0) > 0:

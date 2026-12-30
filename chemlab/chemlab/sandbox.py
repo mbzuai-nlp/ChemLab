@@ -1,21 +1,28 @@
-"""Agent sandbox without root: Landlock (file and exec allowlist) + seccomp (no signals, no ptrace, AF_UNIX sockets only).
+"""Agent sandbox without root: Landlock (file and exec allowlist) + seccomp (no signals, no ptrace, no socket but the lab's).
 
 Containers need root (or the docker group) and unprivileged user namespaces are often blocked, so the sandbox uses the two
 kernel features an unprivileged process may apply to itself:
 
-* Landlock (ABI >= 3, Linux 6.2 or newer with Landlock enabled; TCP rules need ABI 4, Linux 6.7): the shell may read system
-  files (/usr, /etc), execute only an allowlist of shell tools plus the chemlab client, and write only inside its work
-  directory.  Everything else - the Chemistry-Sim source, the contracts, the evaluator data, the home directory, /proc,
+* Landlock (ABI >= 3, Linux 6.2 or newer with Landlock enabled; TCP rules need ABI 4, Linux 6.7): the shell may read /etc,
+  execute only an allowlist of shell tools plus the chemlab client, and write only inside its work directory.  Of /usr it may
+  list the folders, but read only the allowed tools, the libraries they are linked with and their data (locales, time zones,
+  terminals): the dynamic loader starts any program it can read (``ld-linux-x86-64.so.2 /usr/bin/python3``), so no other
+  program may be readable.  Everything else - the Chemistry-Sim source, the contracts, the evaluator data, the home directory, /proc,
   /tmp - is invisible ("Permission denied").  TCP bind/connect is denied (ABI 4).
-* seccomp: kill/tkill/tgkill/pidfd*, ptrace, process_vm_*, bpf, perf_event_open, io_uring, memfd_create, execveat fail with
-  EPERM; socket() only for AF_UNIX.
+* seccomp: kill/tkill/tgkill/pidfd*, ptrace, process_vm_*, bpf, perf_event_open, io_uring, memfd_create, execveat, bind,
+  listen, socketpair, signals by way of a file or a terminal, watching a folder, System V and POSIX shared memory and queues, and setting limits, priority or cores of
+  another process fail with EPERM.  Calls that change the mode, the owner or the attributes of a file do nothing.  No program
+  in the sandbox can make a socket: the one call the chemlab client uses, socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC), is
+  answered from outside by a small helper process, which hands over a connection to this run's own lab.sock and to nothing
+  else; connect() then does nothing (the connection stands already), and every other socket() fails with EPERM.  Without
+  CHEMLAB_SOCKET in the environment there is no socket at all.
 
-Limits (written in the README): Landlock ABI 4 does not restrict connect() on UNIX sockets, so any same-user UNIX socket on
-the host stays reachable by a program that can speak to it; only the allowlisted tools can run, and none of them opens UNIX
-sockets except the chemlab client, which only talks to a socket named lab.sock and authenticates with a per-run token.  A
-hand-written ELF shared object loaded with LD_PRELOAD into an allowed tool could run arbitrary code (Landlock does not check
-mmap); it would still be confined by Landlock and seccomp.  Processes share the user id and the PID namespace (no user
-namespaces), so /proc is simply not readable.
+Limits (written in the README): native code that the agent writes itself, byte by byte, as an ELF file can still run - the
+loader maps any file it may read, also one in the work directory (as a program or with LD_PRELOAD), and Landlock does not
+check mmap.  Such code is confined like the tools.  Outside its work directory it can only ask whether a path it knows exists,
+with size and dates, and set the dates of a file of the same user; it can use processor time, memory and disk space.
+Processes share the user id and the PID namespace (no user namespaces), so /proc is simply not readable.  Use a separate user
+or a container where that matters.
 
 Requirements: Linux on x86_64 (the seccomp filter uses x86_64 system-call numbers), Landlock ABI >= 3, /usr/bin/bash.
 ``check()`` says what is missing on this machine; ``require()`` raises SandboxUnavailable with that text.  The sandbox is never
@@ -28,6 +35,8 @@ import ctypes
 import os
 import platform
 import shutil
+import signal
+import socket
 import struct
 import subprocess
 import sys
@@ -43,8 +52,15 @@ READ = FS['READ_FILE'] | FS['READ_DIR']
 WRITE_TREE = (READ | FS['WRITE_FILE'] | FS['REMOVE_DIR'] | FS['REMOVE_FILE'] | FS['MAKE_DIR'] | FS['MAKE_REG']
               | FS['MAKE_FIFO'] | FS['MAKE_SYM'] | FS['REFER'] | FS['TRUNCATE'])
 
-# System trees the shell may read (no execute right on them: executing needs a file rule below).
-READ_TREES = ['/usr', '/etc', '/lib', '/lib64']
+# System trees the shell may list, and those it may read (no execute right on them: executing needs a file rule below).  No
+# readable tree may hold programs: the loader would start them.
+LIST_TREES = ['/usr', '/lib', '/lib64']
+READ_TREES = ['/etc', '/usr/share/locale', '/usr/share/zoneinfo', '/usr/share/terminfo', '/usr/share/awk', '/usr/lib/locale',
+              '/usr/lib/terminfo', '/lib/terminfo', '/usr/lib/os-release']
+# Where the loader looks for the libraries of the allowed tools; libnss_files is opened by name (glibc before 2.34).
+LIB_DIRS = ['/lib/x86_64-linux-gnu', '/usr/lib/x86_64-linux-gnu', '/lib64', '/usr/lib64', '/lib', '/usr/lib', '/usr/local/lib',
+            '/usr/local/lib64']
+LIBS_BY_NAME = ['libnss_files.so.2']
 # The only programs the agent can run.  Interpreters with socket support (python, perl, nc, curl, ...) are not here.
 EXEC_ALLOW = ['bash', 'sh', 'dash', 'ls', 'cat', 'echo', 'printf', 'head', 'tail', 'wc', 'sort', 'uniq', 'cut', 'tr', 'seq',
               'sleep', 'date', 'tee', 'true', 'false', 'env', 'xargs', 'grep', 'egrep', 'fgrep', 'sed', 'gawk', 'mawk', 'jq',
@@ -101,7 +117,7 @@ def require():
     if _PROBED is None:
         problems = check()
         if not problems:
-            r = subprocess.run(sandbox_argv(os.devnull, os.devnull, 'true'), env={'PATH': '/usr/bin:/bin'},
+            r = subprocess.run(sandbox_argv(os.devnull, os.devnull, 'true'), env={'PATH': '/usr/bin:/bin', 'CHEMLAB_SOCKET': '/lab.sock'},
                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, cwd='/')
             if r.returncode != 0:
                 problems = [r.stderr.decode('utf-8', 'replace').strip().splitlines()[-1:] or ['exit %d' % r.returncode]][0]
@@ -148,9 +164,24 @@ def _landlock(rules):
 _DENY_SYSCALLS = {'kill': 62, 'tkill': 200, 'tgkill': 234, 'rt_sigqueueinfo': 129, 'rt_tgsigqueueinfo': 297,
                   'pidfd_send_signal': 424, 'pidfd_open': 434, 'pidfd_getfd': 438, 'ptrace': 101, 'process_vm_readv': 310,
                   'process_vm_writev': 311, 'bpf': 321, 'perf_event_open': 298, 'io_uring_setup': 425, 'memfd_create': 319,
-                  'execveat': 322, 'keyctl': 250, 'add_key': 248, 'request_key': 249, 'userfaultfd': 323}
-_SOCKET_NR = 41
+                  'execveat': 322, 'bind': 49, 'listen': 50, 'socketpair': 53, 'keyctl': 250, 'add_key': 248, 'request_key': 249, 'userfaultfd': 323}
+# Calls that need no right to open a file, so Landlock does not see them; they would reach files and programs of the same user
+# outside the work directory.  Watching a folder; limits, priority and cores of another process; memory and queues shared by name:
+_DENY_SYSCALLS.update({
+    'inotify_init': 253, 'inotify_init1': 294, 'fanotify_init': 300, 'setpriority': 141, 'ioprio_set': 251, 'sched_setparam': 142,
+    'sched_setscheduler': 144, 'sched_setattr': 314, 'sched_setaffinity': 203, 'migrate_pages': 256, 'move_pages': 279,
+    'process_madvise': 440, 'kcmp': 312, 'shmget': 29, 'shmat': 30, 'shmctl': 31, 'semget': 64, 'semop': 65, 'semctl': 66,
+    'semtimedop': 220, 'msgget': 68, 'msgsnd': 69, 'msgrcv': 70, 'msgctl': 71, 'mq_open': 240, 'mq_unlink': 241})
+# Rights, owner and attributes of files: these calls report success and do nothing (cp -p and sed -i make them and would complain).
+_IDLE_SYSCALLS = {'chmod': 90, 'fchmod': 91, 'fchmodat': 268, 'fchmodat2': 452, 'chown': 92, 'fchown': 93, 'lchown': 94,
+                  'fchownat': 260, 'setxattr': 188, 'lsetxattr': 189, 'fsetxattr': 190, 'removexattr': 197, 'lremovexattr': 198,
+                  'fremovexattr': 199, 'setxattrat': 463, 'removexattrat': 466, 'file_setattr': 469}
+# A signal by way of a file (fcntl F_SETOWN, F_SETSIG, F_SETOWN_EX; ioctl FIOSETOWN, SIOCSPGRP), keys put into a terminal (TIOCSTI).
+_DENY_COMMANDS = {72: (8, 10, 15), 16: (0x8901, 0x8902, 0x5412)}
+_PRLIMIT_NR = 302                                                         # allowed for the calling process (0): ulimit
+_SOCKET_NR, _CONNECT_NR, _SECCOMP_NR = 41, 42, 317
 _AF_UNIX = 1
+_LAB_TYPE = 0x80001                                                       # SOCK_STREAM | SOCK_CLOEXEC, as the chemlab client asks
 _EPERM = 1
 _AUDIT_ARCH_X86_64 = 0xC000003E
 
@@ -159,16 +190,27 @@ def _bpf(code, jt, jf, k):
     return struct.pack('HBBI', code, jt, jf, k)
 
 
-def _seccomp():
+def _seccomp(door=False):
+    """door: the client's socket() call is left to the helper of _open_door; returns the descriptor the helper listens on."""
     LD_W_ABS, JEQ, JGE, RET = 0x20, 0x15, 0x35, 0x06
-    ALLOW, KILL, ERRNO = 0x7FFF0000, 0x80000000, 0x00050000 | _EPERM
+    ALLOW, KILL, IDLE, ERRNO, NOTIFY = 0x7FFF0000, 0x80000000, 0x00050000, 0x00050000 | _EPERM, 0x7FC00000
     prog = [_bpf(LD_W_ABS, 0, 0, 4), _bpf(JEQ, 1, 0, _AUDIT_ARCH_X86_64), _bpf(RET, 0, 0, KILL),
             _bpf(LD_W_ABS, 0, 0, 0), _bpf(JGE, 0, 1, 0x40000000), _bpf(RET, 0, 0, ERRNO)]
     for nr in sorted(_DENY_SYSCALLS.values()):
         prog += [_bpf(JEQ, 0, 1, nr), _bpf(RET, 0, 0, ERRNO)]
-    # socket(domain, ...): allow AF_UNIX only
-    prog += [_bpf(JEQ, 0, 3, _SOCKET_NR), _bpf(LD_W_ABS, 0, 0, 16), _bpf(JEQ, 1, 0, _AF_UNIX), _bpf(RET, 0, 0, ERRNO),
-             _bpf(RET, 0, 0, ALLOW)]
+    for nr in sorted(_IDLE_SYSCALLS.values()):
+        prog += [_bpf(JEQ, 0, 1, nr), _bpf(RET, 0, 0, IDLE)]
+    prog += [_bpf(JEQ, 0, 4, _PRLIMIT_NR), _bpf(LD_W_ABS, 0, 0, 16), _bpf(JEQ, 1, 0, 0), _bpf(RET, 0, 0, ERRNO), _bpf(RET, 0, 0, ALLOW)]
+    for nr, commands in sorted(_DENY_COMMANDS.items()):                     # the second argument is the command
+        prog += [_bpf(JEQ, 0, 2 + 2 * len(commands), nr), _bpf(LD_W_ABS, 0, 0, 24)]
+        for k in commands:
+            prog += [_bpf(JEQ, 0, 1, k), _bpf(RET, 0, 0, ERRNO)]
+        prog += [_bpf(RET, 0, 0, ALLOW)]
+    # connect(): success without doing anything (errno 0); the only socket there can be is connected already
+    prog += [_bpf(JEQ, 0, 1, _CONNECT_NR), _bpf(RET, 0, 0, IDLE if door else ERRNO)]
+    # socket(domain, type, ...): the client's own call goes to the helper, any other fails (also glibc's look for nscd)
+    prog += [_bpf(JEQ, 0, 6, _SOCKET_NR), _bpf(LD_W_ABS, 0, 0, 16), _bpf(JEQ, 0, 3, _AF_UNIX), _bpf(LD_W_ABS, 0, 0, 24),
+             _bpf(JEQ, 0, 1, _LAB_TYPE), _bpf(RET, 0, 0, NOTIFY if door else ERRNO), _bpf(RET, 0, 0, ERRNO), _bpf(RET, 0, 0, ALLOW)]
     buf = ctypes.create_string_buffer(b''.join(prog))
 
     class _Fprog(ctypes.Structure):
@@ -176,12 +218,125 @@ def _seccomp():
     fprog = _Fprog(len(prog), ctypes.addressof(buf))
     if _libc.prctl(38, 1, 0, 0, 0) != 0:
         raise OSError(ctypes.get_errno(), 'no_new_privs')
-    if _libc.prctl(22, 2, ctypes.byref(fprog), 0, 0) != 0:                # PR_SET_SECCOMP, SECCOMP_MODE_FILTER
+    # SECCOMP_SET_MODE_FILTER; SECCOMP_FILTER_FLAG_NEW_LISTENER returns the descriptor
+    fd = _libc.syscall(_SECCOMP_NR, ctypes.c_uint(1), ctypes.c_uint(8 if door else 0), ctypes.byref(fprog))
+    if fd < 0:
         raise OSError(ctypes.get_errno(), 'seccomp')
+    return fd if door else None
+
+
+# ---- the one socket: a connection to this run's lab.sock, made outside and handed in
+_NOTIF_RECV, _NOTIF_SEND, _NOTIF_ADDFD = 0xC0502100, 0xC0182101, 0x40182103
+
+
+def _open_door(path):
+    """Start the helper (outside the sandbox, so before enter); returns the socket on which it waits for the listener."""
+    ours, its = socket.socketpair()
+    pid = os.fork()
+    if pid == 0:
+        try:
+            if os.fork() == 0:                                              # not a child of the shell
+                ours.close()
+                _doorkeeper(its, os.path.dirname(os.path.abspath(path)))
+        except BaseException:                                               # noqa: BLE001 - no door then: socket() fails inside
+            pass
+        os._exit(0)
+    os.waitpid(pid, 0)
+    its.close()
+    return ours
+
+
+def _doorkeeper(control, folder):
+    """Answers every socket() call the filter lets through with a new connection to folder/lab.sock.  What the caller asked for is
+    not looked at, so there is nothing to forge.  Ends with the last process of the sandbox."""
+    for s in (signal.SIGINT, signal.SIGQUIT, signal.SIGTSTP):
+        signal.signal(s, signal.SIG_IGN)                                    # keys at the shell's terminal
+    os.chdir(folder)                                                        # socket paths are limited to 108 bytes
+    listener = socket.recv_fds(control, 1, 1)[1][0]
+    os.closerange(0, listener)                                              # also the shell's output: its reader waits for the end
+    os.closerange(listener + 1, os.sysconf('SC_OPEN_MAX'))
+    import fcntl
+    import select
+    ready = select.poll()
+    ready.register(listener, select.POLLIN)
+    while True:
+        if not any(e & select.POLLIN for _, e in ready.poll()):
+            return                                                          # hung up: nobody left inside
+        note = bytearray(80)                                                # struct seccomp_notif
+        try:
+            fcntl.ioctl(listener, _NOTIF_RECV, note)
+        except OSError:                                                     # the caller has gone
+            continue
+        nid = struct.unpack_from('<Q', note)[0]
+        try:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as c:
+                c.setsockopt(socket.SOL_SOCKET, socket.SO_SNDTIMEO, struct.pack('ll', 30, 0))   # waits while the lab's queue is full
+                c.connect('lab.sock')
+                c.setsockopt(socket.SOL_SOCKET, socket.SO_SNDTIMEO, struct.pack('ll', 0, 0))
+                # SECCOMP_ADDFD_FLAG_SEND: the call returns this descriptor; it closes on exec
+                fcntl.ioctl(listener, _NOTIF_ADDFD, struct.pack('<QIIII', nid, 2, c.fileno(), 0, os.O_CLOEXEC))
+        except OSError as e:
+            try:
+                fcntl.ioctl(listener, _NOTIF_SEND, struct.pack('<QqiI', nid, 0, -(e.errno or 111), 0))
+            except OSError:
+                pass
+
+
+def _libraries(programs):
+    """The shared libraries these ELF programs are linked with, wherever the loader may find them (its --list, without starting it)."""
+    places = list(dict.fromkeys(os.path.realpath(d) for d in LIB_DIRS if os.path.isdir(d)))
+    places += [os.path.join(d, 'glibc-hwcaps', x) for d in places if os.path.isdir(os.path.join(d, 'glibc-hwcaps'))
+               for x in os.listdir(os.path.join(d, 'glibc-hwcaps'))]
+    out, seen, todo = set(), set(), [(None, n) for n in LIBS_BY_NAME] + [(p, None) for p in programs]
+    while todo:
+        path, name = todo.pop()
+        if name is not None:
+            if (path, name) in seen:
+                continue
+            seen.add((path, name))
+            for d in places if path is None else [path]:
+                f = os.path.join(d, name)
+                if os.path.isfile(f):
+                    out.add(os.path.realpath(f))
+                    todo.append((os.path.realpath(f), None))
+            continue
+        if path in seen:
+            continue
+        seen.add(path)
+        for where, need in _needed(path):
+            todo.append((where, need))
+    return sorted(out)
+
+
+def _needed(path):
+    """[(folder or None, name)] of the libraries an ELF64 file asks for; [] for a script."""
+    with open(path, 'rb') as f:
+        head = f.read(64)
+        if head[:5] != b'\x7fELF\x02':
+            return []
+        phoff, phsize, phnum = struct.unpack_from('<Q', head, 32)[0], *struct.unpack_from('<HH', head, 54)
+        f.seek(phoff)
+        table = f.read(phsize * phnum)
+        parts = [struct.unpack_from('<IIQQQQ', table, i * phsize) for i in range(phnum)]            # type, flags, offset, vaddr, paddr, filesz
+        dyn = next((x for x in parts if x[0] == 2), None)                   # PT_DYNAMIC
+        if dyn is None:
+            return []
+        f.seek(dyn[2])
+        raw = f.read(dyn[5])
+        tags = [struct.unpack_from('<qQ', raw, i) for i in range(0, len(raw) - 15, 16)]
+        at = next(v for t, v in tags if t == 5)                             # DT_STRTAB, an address
+        base = next(o + at - v for t, _, o, v, _, n in parts if t == 1 and v <= at < v + n)
+
+        def text(k):
+            f.seek(base + k)
+            return f.read(4096).split(b'\0', 1)[0].decode('utf-8', 'surrogateescape')
+        names = [text(v) for t, v in tags if t == 1]                        # DT_NEEDED
+        own = [d.replace('${ORIGIN}', '$ORIGIN').replace('$ORIGIN', os.path.dirname(path)) for t, v in tags if t in (15, 29) for d in text(v).split(':')]
+    return [(d, n) for n in names for d in [None] + [x for x in own if x]]
 
 
 def _exec_rules(bindir):
-    rules = [(p, READ) for p in READ_TREES]
+    rules = [(p, FS['READ_DIR']) for p in LIST_TREES] + [(p, READ) for p in READ_TREES]
     seen = set()
     for name in EXEC_ALLOW:
         path = shutil.which(name, path='/usr/bin:/usr/sbin')
@@ -196,6 +351,7 @@ def _exec_rules(bindir):
             if real not in seen:
                 seen.add(real)
                 rules.append((real, FS['EXECUTE'] | FS['READ_FILE']))
+    rules += [(p, FS['READ_FILE']) for p in _libraries(sorted(seen))]
     rules.append((bindir, FS['EXECUTE'] | READ))
     rules.append(('/dev/null', FS['READ_FILE'] | FS['WRITE_FILE'] | FS['TRUNCATE']))
     rules.append(('/dev/zero', FS['READ_FILE']))
@@ -204,10 +360,17 @@ def _exec_rules(bindir):
 
 
 def enter(workdir, bindir):
-    """Restrict the calling process (irreversible).  Call in the child right before exec."""
+    """Restrict the calling process (irreversible).  Call in the child right before exec.  CHEMLAB_SOCKET (set by the harness)
+    names the lab.sock the client inside will reach."""
     rules = _exec_rules(bindir) + [(workdir, WRITE_TREE)]
+    lab = os.environ.get('CHEMLAB_SOCKET')
+    door = _open_door(lab) if lab else None
     _landlock(rules)
-    _seccomp()
+    listener = _seccomp(door=door is not None)
+    if door is not None:
+        socket.send_fds(door, [b'x'], [listener])
+        os.close(listener)
+        door.close()
 
 
 def sandbox_env(workdir, bindir, extra=None):

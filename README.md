@@ -404,6 +404,6 @@ Our code is under the [MIT](LICENSE) licence. Our instruments, labs and data are
                   Ma, Xiaosong and Chang, Xiaojun and Chen, Xiuying},
   year         = {2026},
   howpublished = {\url{https://github.com/mbzuai-nlp/ChemLab}},
-  note         = {Release 2.0.1}
+  note         = {Release 2.0.2}
 }
 ```

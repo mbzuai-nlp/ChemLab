@@ -2,6 +2,22 @@
 
 Repair versions are listed here only; what a feature version brings stands under News in the [README](README.md).
 
+## 2.0.2
+
+**Sandbox**
+
+- The agent's shell could start programs outside its list, such as Python, in a roundabout way, and could reach other programs of the same user. Both are closed. The shell now reaches its text tools and the lab, nothing else.
+
+**Unknown samples**
+
+- A look at a waste bottle and the messages of some instruments named what a vessel really holds. The lab now shows the label and what you put in.
+- An entry in the waste log may name the vessel the waste came from.
+- Results on tasks with an unknown sample may differ from those of 2.0.0 and 2.0.1. `CHEMLAB_NAME_CONTENTS=1` brings the old messages back.
+
+**Tests**
+
+- New tests for the closed ways out of the sandbox, and for whether the lab names an unknown sample.
+
 ## 2.0.1
 
 **Instruments**

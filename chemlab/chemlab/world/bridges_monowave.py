@@ -40,6 +40,7 @@ import json
 from functools import lru_cache
 
 from . import substances as S
+from . import written as NW
 from . import unitops as U
 from .bridges import BRIDGES, Bridge
 from .world import WorldError
@@ -151,10 +152,10 @@ class MonowaveBridge(Bridge):
         sid = max(part, key=part.get)
         rec = self.library().get(sid)
         if rec is None or not rec.get('runtime_eligible'):
-            raise WorldError('NO_MODEL_DATA', 'the Monowave model has no thermophysical data for the main liquid of %s (%s).' % (c.id, sid),
+            raise WorldError('NO_MODEL_DATA', 'the Monowave model has no thermophysical data for the main liquid of %s%s.' % (c.id, '' if NW.on() else ' (%s)' % sid),
                              'use a solvent its library covers (`chemlab call %s template.read --substance_id ID` shows one).' % self.iid)
         if not ((rec.get('heat_capacity') or {}).get('phase') == 'liquid'):
-            raise WorldError('NO_MODEL_DATA', 'the Monowave model has no liquid heat capacity for %s, the main liquid of %s.' % (sid, c.id),
+            raise WorldError('NO_MODEL_DATA', 'the Monowave model has no liquid heat capacity for %s, the main liquid of %s.' % (NW.said(sid, 'it'), c.id),
                              'use another solvent.')
         best = None
         for f in rec['fits']:
@@ -300,7 +301,7 @@ class MonowaveBridge(Bridge):
         self.loads.append(rec)
         self.note(load=rec)
         if not ok:
-            return 'the reactor did not take %s (%s)' % (c.id, rec['error'])
+            return 'the reactor did not take %s (%s)' % (c.id, NW.why(rec['error']))
         c.info['pressure_rated'] = self.rating_pa(c)
         self.loaded = dict(info, container=c.id, t=rec['t'], load=len(self.loads))
         main, _, _ = c.phases()

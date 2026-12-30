@@ -54,6 +54,7 @@ import math
 import re
 
 from . import substances as S
+from . import written as NW
 from .bridges import BRIDGES, Bridge, _num
 from .ledger import is_organic
 from .world import WorldError
@@ -226,7 +227,7 @@ class DSC2500Bridge(Bridge):
         r = self.ev_invoke('tray.place', {'position': n, 'sample': sample})
         if r.get('status') != 'succeeded':
             self.note(container=c.id, position=n, refused=r.get('error'))
-            return 'the DSC refused the pan: %s' % ((r.get('error') or {}).get('message') or (r.get('error') or {}).get('code'))
+            return 'the DSC refused the pan: %s' % NW.why((r.get('error') or {}).get('message') or (r.get('error') or {}).get('code'))
         self.models[c.id] = m
         sid = self.sample_id(c)
         self.note(container=c.id, position=n, registered=sid, model=m, sample=sample)
@@ -657,7 +658,7 @@ class VarioELBridge(Bridge):
                            evidence='world ledger of %s: formula mass fractions (bridges_thermal.element_fractions)' % c.id, name='sample')
         except Exception as exc:
             self.note(container=c.id, slot=i, refused=str(exc)[:160])
-            return 'the vario EL did not take the capsule: %s' % exc
+            return 'the vario EL did not take the capsule: %s' % NW.why(exc)
         organic = any(is_organic(sid) for sid in c.masses)
         sid = self.sample_id(c)
         args = {'slot_index': i, 'sample_id': sid, 'kind': 'sample', 'sample_class': 'organic' if organic else 'inorganic',

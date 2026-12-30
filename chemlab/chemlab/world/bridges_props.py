@@ -32,6 +32,7 @@ Refusals are what the manuals imply; ``chemlab robot look INST`` gives the slot 
 import math
 
 from . import substances as S
+from . import written as NW
 from .bridges import BRIDGES, Bridge, _num, register_robot_verbs
 from .ledger import Container
 from .world import WorldError
@@ -379,7 +380,7 @@ class OmnisBridge(Bridge):
         self.note(container=c.id, registered=c.id if ok else None, analyte=an, left_out=left, error=err, default=quiet)
         self.push_titrant()
         if not ok:
-            return 'the titrator cannot take this sample (%s)' % err
+            return 'the titrator cannot take this sample (%s)' % NW.why(err)
         return ''
 
     # ---------------------------------------------------------------- questions
@@ -807,7 +808,8 @@ class C6000Bridge(Bridge):
         self._need_open()
         mass = sum(c.masses.values())
         if not C6000_MASS_KG[0] <= mass <= C6000_MASS_KG[1]:
-            raise WorldError('SAMPLE_MASS', '%s holds %.4g g: the C 6000 burns 0.001-5 g of sample (manual 11.5).' % (c.id, mass * 1e3))
+            raise WorldError('SAMPLE_MASS', '%s holds %s: the C 6000 burns 0.001-5 g of sample (manual 11.5).' % (
+                c.id, NW.said('%.4g g' % (mass * 1e3), 'more or less than that')))
 
     def check_remove(self, c, slot):
         if slot == 'vessel':
@@ -860,7 +862,7 @@ class C6000Bridge(Bridge):
         self.note(container=c.id, registered=c.id if ok else None, components=comps, not_combustible=other, mass_kg=mass, form=form,
                   energy_truth_j=truth_j, error=err)
         if not ok:
-            return 'the vessel could not be prepared: %s' % err
+            return 'the vessel could not be prepared: %s' % NW.why(err)
         return 'crucible %s set into the decomposition vessel %s (cotton thread fitted by the operator; screw the pressure vessel back on, then hang it with `chemlab run ' \
                '%s load`)' % (c.id, C6000_RFID, self.iid)
 
@@ -956,7 +958,7 @@ def viscosity_points(liquid):
         return pts, 'Cheng 2008 (water + glycerol, mass fraction %.4f)' % cg, ['doi 10.1021/ie071349z']
     lib = _mcr_lib()
     if not all(s in lib for s in liquid):
-        return None, 'no viscosity data for %s' % ', '.join(sorted(s for s in liquid if s not in lib)), []
+        return None, 'no viscosity data for %s' % ', '.join(NW.said(sorted(s for s in liquid if s not in lib), 'this liquid')), []
     temps = {lib[s]['reference_temperature_K'] for s in liquid}
     if len(temps) != 1:
         return None, 'library points at different temperatures', []
@@ -988,7 +990,7 @@ def tension_model(liquid, T):
         cas = (S.table().get(s) or {}).get('cas')
         rec = lib.get('cas_' + str(cas).replace('-', '_')) if cas else None
         if not rec or rec.get('kind') != 'pure':
-            return None, 'no surface tension data for %s' % s
+            return None, 'no surface tension data for %s' % NW.said(s, 'this liquid')
         v = rec['values']
         lines[s] = (v['a_mn_m'] * 1e-3, v['b_mn_m_k'] * 1e-3, v['temperature_min_k'], v['temperature_max_k'])
     n = {s: kg / S.molar_mass(s) for s, kg in liquid.items()}
@@ -1087,7 +1089,7 @@ class Mcr503Bridge(Bridge):
             self._loaded = {'volume_m3': vol, 'points': pts, 'rule': rule}
         self.note(container=MCR_PLATE_ID, registered='plate' if ok else None, composition=dict(liquid), volume_m3=vol, points=pts, rule=rule,
                   error=err)
-        return '' if ok else 'the rheometer did not take the sample (%s)' % err
+        return '' if ok else 'the rheometer did not take the sample (%s)' % NW.why(err)
 
     def on_fill(self, c, slot):
         return self._load('sample added')
@@ -1258,7 +1260,7 @@ class Sigma700Bridge(Bridge):
             ok, err = False, str(exc)
         self._loaded = c.id if ok else None
         self.note(container=c.id, registered=c.id if ok else None, model=model, rule=rule, density_kg_m3=mass / vol, error=err)
-        return '' if ok else 'the tensiometer did not take the vessel (%s)' % err
+        return '' if ok else 'the tensiometer did not take the vessel (%s)' % NW.why(err)
 
     def on_remove(self, c, slot):
         if self.ev('sample.present').get('sample.present'):
@@ -1407,7 +1409,7 @@ class AquaLabBridge(Bridge):
             ok, err = False, str(exc)
         self._loaded = c.id if ok else None
         self.note(container=c.id, registered=c.id if ok else None, error=err, **truth)
-        return '' if ok else 'the water activity meter did not take the cup (%s)' % err
+        return '' if ok else 'the water activity meter did not take the cup (%s)' % NW.why(err)
 
     def on_remove(self, c, slot):
         if self.ev('sample.loaded').get('sample.loaded'):
@@ -1564,7 +1566,7 @@ class UltrapycBridge(Bridge):
         self._loaded = c.id if ok else None
         self.note(container=c.id, registered=c.id if ok else None, mass_truth_kg=mass, density_truth_kg_m3=rho, bed_voids_m3=voids,
                   composition={s: m for s, m in c.masses.items() if m > 0}, error=err)
-        return '' if ok else 'the pycnometer did not take the cell (%s)' % err
+        return '' if ok else 'the pycnometer did not take the cell (%s)' % NW.why(err)
 
     def on_remove(self, c, slot):
         if self.ev('sample.loaded').get('sample.loaded'):
@@ -1859,7 +1861,7 @@ class UDK159Bridge(Bridge):
         self._loaded = c.id if ok else None
         self.note(container=c.id, registered=c.id if ok else None, n_total_kg=k['n_total_kg'], n_available_kg=k['n_available_kg'],
                   acid_eq_mol=k['acid_eq_mol'], error=err)
-        return '' if ok else 'the unit did not take the tube (%s)' % err
+        return '' if ok else 'the unit did not take the tube (%s)' % NW.why(err)
 
     def on_remove(self, c, slot):
         if self.ev('sample.configured').get('sample.configured'):

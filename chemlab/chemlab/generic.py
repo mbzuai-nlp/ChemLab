@@ -1131,6 +1131,7 @@ class GenericCore:
     def inventory_items(self, key=None):
         """Containers of the lab's inventory; ``key``: an instrument id (what is for it or inside it) or a storage place id."""
         from . import inventory as INV
+        from .world.written import on as written_on
         inv = self.inventory()
         # L6: as the lab shows a record - its label, not contents that changed in storage (INV.as_shown; others as they are)
         recs = [dict(INV.as_shown(r)) for r in (inv.get('containers') or []) + (inv.get('instrument_contents') or [])]
@@ -1151,6 +1152,9 @@ class GenericCore:
                 if pk is not None and r.get('count') is not None:    # a consumables pack: its count now (bridges_packs.py)
                     recs[i] = dict(r, count=pk['count'])
                     continue
+                if INV.is_waste(r) and c is not None and c.info.get('waste') and written_on():     # world/written.py: what was written, no ledger
+                    recs[i] = dict(r, put_in_since=list(c.agent_log))
+                    continue
                 if INV.is_waste(r) and c is not None and c.info.get('waste'):
                     recs[i] = dict(INV.as_shown(dict(r, contents=[{'substance': s, 'amount': {'value': kg, 'unit': 'kg'}}
                                                                     for s, kg in c.masses.items() if kg > 0])))
@@ -1163,7 +1167,8 @@ class GenericCore:
     @staticmethod
     def inventory_line(r):
         from . import inventory as INV
-        return '%-34s %s - %s' % (r['id'], INV.label_text(r), INV.where_text(r))
+        since = ('; since then: ' + ', '.join(r['put_in_since'])) if r.get('put_in_since') else ''      # set by inventory_items (world/written.py)
+        return '%-34s %s%s - %s' % (r['id'], INV.label_text(r), since, INV.where_text(r))
 
     def _list_inventory(self, args):
         inv = self.inventory()

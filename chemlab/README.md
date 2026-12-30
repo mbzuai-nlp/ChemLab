@@ -296,17 +296,20 @@ same time.
 * **Simulation, not hardware.** The runtimes are fast models of the instruments built from published specifications.
   Readings, timings and failure modes follow those models, not a real device. The shell is bridged to PerfectLight equipment, and tests
   on the real machines are under way; the bridge code is coming soon.
-* **Sandbox.** The sandbox uses Landlock and seccomp, not a container. Landlock does not restrict `connect()` on UNIX
-  sockets, so other same-user UNIX sockets stay reachable in principle. A hand-written shared library loaded with
-  `LD_PRELOAD` into an allowed tool would still be confined, but could try those sockets. The shell shares the user id and
-  the PID namespace with the host. For hard isolation, run chemlab inside a container or a separate user account. The
-  seccomp filter is written for x86_64.
+* **Sandbox.** The sandbox uses Landlock and seccomp, not a container. Only the listed text tools, their libraries and the
+  chemlab client can be read or started, and the only socket is a connection to the shell's own lab. Native code that an
+  agent writes itself, byte by byte, can still run, confined like the tools: outside its work folder it can only see whether
+  a path it knows exists, with size and dates, and set the dates of files of the same user. The shell shares the user id and
+  the PID namespace with the host. For hard isolation, run chemlab inside a container or a separate user account. The seccomp
+  filter is written for x86_64.
 * **Compile layer coverage.** Class verbs cover each class's common workflow. Instrument-specific functions stay on
   `chemlab call`. Five one-of-a-kind instruments (thin class) have only the shared verbs. Some world changes (loading a
   sample into an instrument whose loading is not an agent action, swapping cells, placing loads on a balance pan) are done
   by the lab or a robot, not by chemlab commands.
 * **Inventory.** In a lab without the material world, the inventory is the state at the start of the day and does not follow
   containers that are moved. In task labs it does.
+* **Labels.** A vessel shows what was written on it and what went in since, not what it really holds. The waste log of a
+  report may name the vessel the waste came from. `CHEMLAB_NAME_CONTENTS=1` gives the replies of version 2.0.1.
 * **Text.** The English help is generated from the contract structure. Contract descriptions written in Chinese are shown
   as they are, marked `(zh)`.
 * **MCP.** The MCP server exposes the generic commands (list, describe, help, read, call, write, status, cancel, wait,

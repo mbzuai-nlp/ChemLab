@@ -52,6 +52,7 @@ import json
 
 from . import kinetics as K
 from . import substances as S
+from . import written as NW
 from .bridges import BRIDGES, Bridge, _num
 from .ledger import is_organic
 from .world import WorldError
@@ -206,7 +207,7 @@ class TGA5500Bridge(Bridge):
         metals = [sid for sid in c.masses if sid in METALS]
         if metals and 'platinum' in (c.info.get('name') or '').lower():
             raise WorldError('METAL_IN_PLATINUM', '%s holds %s: metals alloy with a platinum pan and ruin it (TGA SOP: metals only in '
-                             'alumina pans).' % (c.id, ', '.join(metals)), 'use a ceramic (alumina) TGA pan for this sample.')
+                             'alumina pans).' % (c.id, ', '.join(NW.said(metals, 'metal'))), 'use a ceramic (alumina) TGA pan for this sample.')
         n = self._pos(slot)
         if self._tray()[n - 1] is not None:
             raise WorldError('TRAY_POSITION_OCCUPIED', 'tray position %d of %s holds a pan already.' % (n, self.iid),
@@ -242,11 +243,11 @@ class TGA5500Bridge(Bridge):
                            maximum_temperature_k=1273.15 if 'platinum' in (c.info.get('name') or '').lower() else 1473.15)
         except Exception as exc:
             self.note(container=c.id, position=n, refused=str(exc)[:160])
-            return 'the TGA did not take the pan: %s' % exc
+            return 'the TGA did not take the pan: %s' % NW.why(exc)
         r = self.ev_invoke('tray.place', {'position': n, 'sample': self._sample(c, rid)})
         if r.get('status') != 'succeeded':
             self.note(container=c.id, position=n, refused=r.get('error'))
-            return 'the TGA did not take the pan: %s' % ((r.get('error') or {}).get('message') or (r.get('error') or {}).get('code'))
+            return 'the TGA did not take the pan: %s' % NW.why((r.get('error') or {}).get('message') or (r.get('error') or {}).get('code'))
         self.refs[c.id] = rid
         self.note(container=c.id, position=n, registered=sid, reference=rid, mass_kg=c.contents_kg())
         return 'the pan is on autosampler tray position %d (`chemlab call %s autosampler.load --position %d` hangs it on the balance)' % (n, self.iid, n)
@@ -384,8 +385,9 @@ class NaberthermL9Bridge(Bridge):
         org = sum(kg for x in self.holding() for sid, kg in x.masses.items() if burnable(sid)) + \
             sum(kg for sid, kg in c.masses.items() if burnable(sid))
         if org > L9_ORGANIC_LIMIT_KG:
-            raise WorldError('ORGANIC_LOAD', 'the charge would hold %.2f g of organic matter: the L 9/11/SKM has no exhaust system for '
-                             'ashing (organic gases must stay below 3 %% of the LEL, manual p.25; this lab allows 1 g per charge).' % (org * 1e3),
+            raise WorldError('ORGANIC_LOAD', 'the charge would hold %s of organic matter: the L 9/11/SKM has no exhaust system for '
+                             'ashing (organic gases must stay below 3 %% of the LEL, manual p.25; this lab allows 1 g per charge).' % NW.said(
+                                 '%.2f g' % (org * 1e3), 'more than 1 g'),
                              'use less sample per crucible or fewer crucibles.')
 
     def check_remove(self, c, slot):

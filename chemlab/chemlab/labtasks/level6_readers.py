@@ -375,6 +375,56 @@ def _report_entries(log):
     return out
 
 
+def _sources_as_substances(c, wids, log, since=None):
+    """A waste label does not tell what an unknown consists of (world/written.py), so an entry may name the VESSEL the waste came from instead of a
+    substance: {bottle, substance | source | from: "vial_3" or the text on its label, amount in g, mg or mL}.  Such an entry stands for what that
+    vessel gave to the bottle(s), scaled to the amount written: the substances' true parcel x (written / true).  Other entries stay as they are;
+    with the switch off all do."""
+    from ..world import written as NW
+    if not NW.on():
+        return log
+    from ..world import substances as S
+    w = _w(c)
+    given = {}                                                          # (vessel, bottle) -> {sid: kg}
+    for a in w.robot.actions:
+        d = a['detail']
+        kg = d.get('delivered_kg') if isinstance(d.get('delivered_kg'), dict) else d.get('moved_kg')
+        if d.get('to') in wids and d.get('from') and isinstance(kg, dict) and (since is None or a['t'] >= since):
+            g = given.setdefault((d['from'], d['to']), {})
+            for sid, m in kg.items():
+                g[sid] = g.get(sid, 0.0) + m
+    names = {}
+    for cid in {f for f, _ in given}:
+        names[_norm_sid(cid)] = cid
+        lab = _norm_sid(getattr(w.containers.get(cid), 'label', ''))
+        if len(lab) >= 4:
+            names.setdefault(lab, cid)
+    out = []
+    for e in log:
+        said = _norm_sid(e.get('substance') or e.get('source') or e.get('from')) if isinstance(e, dict) else ''
+        b = (e.get('container') or e.get('bottle')) if isinstance(e, dict) else None
+        cid = None if not said or S.known(said) else names.get(said) or next((v for k, v in names.items() if len(said) >= 4 and k.startswith(said)), None)
+        parcel = {}
+        for (f, t), g in given.items() if cid else ():
+            if f == cid and b in (None, '', t):
+                for sid, m in g.items():
+                    parcel[sid] = parcel.get(sid, 0.0) + m
+        if not parcel:
+            out.append(e if not isinstance(e, dict) or e.get('substance') or not said else dict(e, substance=said))
+            continue
+        a, true = _entry_kg(e), sum(parcel.values())
+        x = e.get('amount') if isinstance(e.get('amount'), dict) else {}
+        if a is None and str(x.get('unit')).lower() in ('ml', 'l') and C.num(x.get('value')) is not None:
+            a, true = C.num(x['value']) * (1e-6 if str(x['unit']).lower() == 'ml' else 1e-3), sum(m / (S.density(sid) or 1000.0) for sid, m in parcel.items())
+        for k, f in (('amount_g', 1e-3), ('amount_mg', 1e-6), ('amount_ml', 1e-6)):
+            if a is None and C.num(e.get(k)) is not None:
+                a = C.num(e[k]) * f
+                if k == 'amount_ml':
+                    true = sum(m / (S.density(sid) or 1000.0) for sid, m in parcel.items())
+        out += [{'container': b, 'substance': sid, 'amount': {'value': m * (a or 0.0) / true * 1e3, 'unit': 'g'}} for sid, m in parcel.items()]
+    return out
+
+
 def waste_log_rough(wids, key='waste_log', report='report.json', share=ROUGH_SHARE, rel=ROUGH_REL, abs_kg=ROUGH_ABS_KG, since=None):
     """-> reader: the report's waste log as people keep it (THE shared waste-log reader of the L6 tasks, 11-26; the bottles' labels
     show their pour log live, inventory.waste_label): for each bottle of ``wids`` that received matter this run, every substance with
@@ -393,7 +443,7 @@ def waste_log_rough(wids, key='waste_log', report='report.json', share=ROUGH_SHA
         truth = {k: v for k, v in truth.items() if v}
         if not truth:
             return _r(0.0, False, 'nothing went into %s this run' % ', '.join(wids))
-        ents = _report_entries(log)
+        ents = _report_entries(_sources_as_substances(c, wids, log, since))
         named = {b for b, _, _ in ents if b}
         groups = {}                                   # bottle(s) -> (truth {sid: kg}, logged {sid: kg}, allowed sids)
         for wid, d in truth.items():

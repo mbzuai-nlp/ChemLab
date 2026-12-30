@@ -78,6 +78,7 @@ import math
 
 from . import powder as W
 from . import substances as S
+from . import written as NW
 from . import bridges as _B
 from .bridges import BRIDGES, Bridge, _num
 from .world import WorldError
@@ -1019,7 +1020,7 @@ class LeNeoBridge(Bridge):
             bad = [sid for sid in c.masses if sid in METALS]
             if bad:
                 raise WorldError('METAL_IN_PLATINUM', '%s holds %s: fusion dissolves a fully oxidised sample; a metal alloys with the '
-                                 'platinum crucible.' % (c.id, ', '.join(bad)), 'oxidise (ash / calcine) the sample first.')
+                                 'platinum crucible.' % (c.id, ', '.join(NW.said(bad, 'metal'))), 'oxidise (ash / calcine) the sample first.')
             if not any(sid in FLUX_LIQUIDUS_K for sid in c.masses):
                 self.note(container=c.id, no_flux=True)
         if slot == 'mould' and c.masses:

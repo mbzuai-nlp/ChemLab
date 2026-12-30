@@ -31,6 +31,7 @@ import os
 
 from . import layout as L
 from . import substances as S
+from . import written as NW
 from .bridges import BRIDGES, Bridge, GC8890BBridge, _num, register_robot_verbs
 from .world import WorldError
 
@@ -1327,7 +1328,7 @@ class PA800Bridge(Bridge):
                         self.iid, p, s.get('type'), p), look
                 last = next((n for n in reversed(self.notes) if n.get('container') == held[0].id and 'registered' in n), None) or {}
                 why = 'it holds no liquid' if last.get('why') == 'empty' else \
-                    'the instrument did not take it (%s)' % last['error'] if last.get('error') else 'the instrument has no vial there'
+                    'the instrument did not take it (%s)' % NW.why(last['error']) if last.get('error') else 'the instrument has no vial there'
                 return 'the method of %s names %s (%s step); %s stands there, but %s.' % (self.iid, p, s.get('type'), held[0].id, why), look
         return None
 
@@ -2318,7 +2319,7 @@ def tlc_develop(world, robot, verb, pos, opts):
     used = {s for s, f in fr.items() if f > 0.005}
     if other or not any(used <= set(fam) for fam in TLC_FAMILIES):
         raise WorldError('NOT_MODELLED', 'this lab models development in hexane / ethyl acetate, dichloromethane / methanol or hexane / '
-                         'diethyl ether only (the Rf library of the scanner); the chamber holds %s.' % ', '.join(sorted(used)),
+                         'diethyl ether only (the Rf library of the scanner); the chamber holds %s.' % ', '.join(NW.said(sorted(used))),
                          'make the mobile phase from one of these pairs.')
     phase = {s: (fr.get(s, 0.0) if s in used else 0.0) for s in TLC_SOLVENTS}
     tot = sum(phase.values())
@@ -2332,8 +2333,9 @@ def tlc_develop(world, robot, verb, pos, opts):
     robot._spend(t_dev + TLC_DRY_S, verb, {'plate': plate.id, 'chamber': ch.id, 'front_m': front, 'mobile_phase': phase, 'took_s': t_dev})
     robot._hood_rule(ch, 'develop')
     plate.label = 'developed HPTLC plate (front %d mm), dried' % round(front * 1000)
-    return 'developed %s in %s to a front of %d mm from the lower edge (%s, v/v) in %d min, then dried in air' % (
-        plate.id, ch.id, round(front * 1000), ' / '.join('%s %.0f %%' % (s.replace('_', ' '), 100 * v) for s, v in phase.items() if v > 0),
+    return 'developed %s in %s to a front of %d mm from the lower edge (%s) in %d min, then dried in air' % (
+        plate.id, ch.id, round(front * 1000), NW.said(
+            ' / '.join('%s %.0f %%' % (s.replace('_', ' '), 100 * v) for s, v in phase.items() if v > 0) + ', v/v', 'the liquid in the chamber'),
         round(t_dev / 60))
 
 
@@ -2413,7 +2415,7 @@ class CamagTLCBridge(Bridge):
             return 'the stage of %s is empty: no plate is on it.' % self.iid, look
         last = next((n for n in reversed(self.notes) if n.get('container') == held[0].id and 'registered' in n), None) or {}
         return '%s lies on the stage of %s, but the scanner did not take it as its plate%s.' % (
-            held[0].id, self.iid, ' (%s)' % last['error'] if last.get('error') else ''), look
+            held[0].id, self.iid, ' (%s)' % NW.why(last['error']) if last.get('error') else ''), look
 
     def requirement_detail(self, slot):
         """envfix 12-03d: `run` with plate.loaded false - what the world lacks ((message, fix); None: the mapping's own text)."""

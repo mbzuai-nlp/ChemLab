@@ -17,6 +17,7 @@ the bridge says what it did in the note the agent reads and records the rest for
 import json
 
 from . import substances as S
+from . import written as NW
 from .world import WorldError
 
 
@@ -551,7 +552,7 @@ class MP70Bridge(Bridge):
             if 'occupied' not in msg:
                 break
         self.note(container=c.id, refused=r)
-        return 'could not fill a capillary: %s' % (((r or {}).get('error') or {}).get('message') or 'all channels are occupied')
+        return 'could not fill a capillary: %s' % (NW.why(((r or {}).get('error') or {}).get('message')) or 'all channels are occupied')
 
 
 class FTIR4700Bridge(Bridge):

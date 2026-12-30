@@ -14,6 +14,7 @@ import copy
 import math
 
 from . import substances as S
+from . import written as NW
 from .bridges import BRIDGES, Bridge
 from .kinetics import VesselKinetics
 from .ledger import Container
@@ -176,10 +177,10 @@ class SyrrisAsiaBridge(Bridge):
         rec = (self.host.templates or {}).get(carrier)
         if rec is None:
             return ('NO_CARRIER_MODEL', 'the Asia twin has no vapour-pressure model for %s (its flow library %s), so it cannot pump it '
-                                        'as a carrier.' % (carrier.replace('_', ' '), 'syrris_asiadiscovery_flow_library'))
+                                        'as a carrier.' % (NW.said(carrier, 'this liquid').replace('_', ' '), 'syrris_asiadiscovery_flow_library'))
         amb = self.world.ambient_K
         if not any(f['runtime_temperature_range_k'][0] <= amb <= f['runtime_temperature_range_k'][1] for f in rec.get('fits') or []):
-            return ('NO_CARRIER_MODEL', 'the Asia twin\'s vapour-pressure model for %s does not cover room temperature.' % carrier)
+            return ('NO_CARRIER_MODEL', 'the Asia twin\'s vapour-pressure model for %s does not cover room temperature.' % NW.said(carrier, 'this liquid'))
         return None
 
     def _settings(self, rt):
@@ -294,9 +295,10 @@ class SyrrisAsiaBridge(Bridge):
         for i, slot in enumerate(('pump_1', 'pump_2')):
             b = self._at(slot)
             parts.append('P%d: %s' % (i + 1, b.id if b is not None else 'in no bottle (it draws air)'))
-        txt = 'the Asia is set up for %s; carrier %s; 250 uL glass chip' % ('; '.join(parts), load['carrier'].replace('_', ' '))
+        txt = 'the Asia is set up for %s%s; 250 uL glass chip' % ('; '.join(parts), '' if NW.on() else '; carrier %s' % load['carrier'].replace('_', ' '))
         if load.get('other_liquid') and load['other_liquid'] != load['carrier']:
-            txt += ' (the P2 bottle holds mainly %s: the twin runs both lines as %s)' % (load['other_liquid'], load['carrier'])
+            txt += ' (the P2 bottle holds mainly %s: the twin runs both lines as %s)' % (NW.said(load['other_liquid'], 'another liquid'),
+                                                                                       NW.said(load['carrier'], 'the one of P1'))
         if load['lost_settings']:
             txt += '; not kept from before: %s (set again)' % ', '.join(sorted(set(load['lost_settings'])))
         return txt

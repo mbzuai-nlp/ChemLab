@@ -46,6 +46,7 @@ import math
 
 from . import powder as W
 from . import substances as S
+from . import written as NW
 from .bridges import BRIDGES, Bridge
 from .ledger import Container
 from .world import WorldError
@@ -378,7 +379,7 @@ class PSA1190Bridge(Bridge):
             gone = sorted(sid for sid in liquid if (S.table().get(sid) or {}).get('phase') == 'solid')
             if gone:
                 self.note(container=c.id, slot=slot, registered=None, dissolved=gone)
-                return 'the powder dissolved in the tank water (%s): there are no particles left to measure' % ', '.join(gone)
+                return 'the powder dissolved in the tank water (%s): there are no particles left to measure' % ', '.join(NW.said(gone, 'all of it'))
             return ''
         kg = sum(solid.values())
         prev = self._reg if (self._reg and self._reg.get('slot') == slot) else None
@@ -594,7 +595,7 @@ class LitesizerDLSBridge(Bridge):
         main, share, _ = solvent_of(liquid)
         if c.type_id == PS_CUVETTE and (main != 'water' or share < 0.5):
             raise WorldError('CUVETTE_MATERIAL', 'disposable polystyrene cuvettes are for water-based samples only; %s holds %s '
-                             '(manual Table 7-2 p.27).' % (c.id, main), 'use a quartz cuvette for an organic dispersant.')
+                             '(manual Table 7-2 p.27).' % (c.id, NW.said(main, 'another liquid')), 'use a quartz cuvette for an organic dispersant.')
 
     def check_remove(self, c, slot):
         self._open()
@@ -818,7 +819,7 @@ class SAXSpaceBridge(Bridge):
         if main != 'water' or share < 0.9:
             self.note(container=c.id, registered=None, why='solvent', solvent=main)
             return '%s cannot take %s: the instrument here is set up for aqueous samples only (its water background and absolute ' \
-                   'calibration)' % (self.iid, main)
+                   'calibration)' % (self.iid, NW.said(main, 'this sample'))
         pop, kg = colloid_population(c)
         comps, left = [], []
         for sid, (cnt, k, rho) in sorted(pop.items(), key=lambda kv: -kv[1][1]):
@@ -1145,7 +1146,7 @@ class Autosorb6100Bridge(Bridge):
                            label=c.id, source='material world sample %s' % c.id)
         except Exception as exc:                                            # noqa: BLE001
             self.note(container=c.id, station=i, registered=None, refused=str(exc))
-            return '%s did not take the tube: %s' % (self.iid, exc)
+            return '%s did not take the tube: %s' % (self.iid, NW.why(exc))
         self.reg[i] = {'container': c.id, 'sample_id': sid_tag, 'kg': tot, 'solid': dict(solid), 'bet_m2_kg': area,
                        'pore_volume_m3_kg': vp, 'pore_d_m': dp, 'internal_m2_kg': sint}
         self.registered(c, sid_tag)
@@ -1564,7 +1565,7 @@ class DVSResolutionBridge(Bridge):
             self.reg = None
         if iso is None:
             self.note(container=c.id, registered=None, why='no cited water-sorption data', main=main)
-            return 'the pan holds the powder, but this lab has no water-sorption data for %s: the instrument here cannot simulate it' % main
+            return 'the pan holds the powder, but this lab has no water-sorption data for %s: the instrument here cannot simulate it' % NW.said(main, 'it')
         if rt.dry_stock < 1.0:                                   # the house nitrogen line (DVS_N2_TOPUP_MOL)
             if rt.dry_stock > 0:
                 self.ev_invoke('gas.unload', {})
@@ -1578,7 +1579,7 @@ class DVSResolutionBridge(Bridge):
                            label=c.id, source='material world sample %s (%s)' % (c.id, DELIQUESCENCE.get(main, (None, None, 'surface water film'))[2]))
         except Exception as exc:                                            # noqa: BLE001
             self.note(container=c.id, registered=None, refused=str(exc))
-            return '%s did not take the sample: %s' % (self.iid, {'BALANCE_CAPACITY': 'more than the balance takes (1 g in all)'}.get(str(exc), exc))
+            return '%s did not take the sample: %s' % (self.iid, {'BALANCE_CAPACITY': 'more than the balance takes (1 g in all)'}.get(str(exc), NW.why(exc)))
         self.reg = {'container': c.id, 'main': main, 'dry_kg': dry, 'drh': (DELIQUESCENCE.get(main) or (None,))[0]}
         self.registered(c, 'world-%s' % c.id)
         self.note(container=c.id, registered=True, dry_kg=dry, main=main, water_kg=water, drh=self.reg['drh'],
@@ -1719,7 +1720,7 @@ class PoreMaster60Bridge(Bridge):
                            source='material world sample %s' % c.id)
         except Exception as exc:                                            # noqa: BLE001
             self.note(container=c.id, registered=None, refused=str(exc))
-            why = {'CAPACITY': 'too much powder: its bed or the mercury it takes exceeds the bulb (3.2 cm3) or the stem (0.5 cm3)'}.get(str(exc), str(exc))
+            why = {'CAPACITY': 'too much powder: its bed or the mercury it takes exceeds the bulb (3.2 cm3) or the stem (0.5 cm3)'}.get(str(exc), NW.why(str(exc)))
             return '; '.join(msgs + ['%s did not take the sample: %s' % (self.iid, why)])
         self.reg = {'container': c.id, 'kg': m, 'bulk_m3': bulk, 'eps': eps, 'main': main, 'total_m3_kg': curve[-1][1]}
         self.registered(c, sid_tag)
@@ -1823,7 +1824,7 @@ class LitesizerDIABridge(Bridge):
         solid = {k: x for k, x in solid.items() if x > W.TINY_KG}
         if not solid:
             gone = sorted(sid for sid in liquid if (S.table().get(sid) or {}).get('phase') == 'solid')
-            return 'the powder dissolved in the tank water (%s)' % ', '.join(gone) if gone else None
+            return 'the powder dissolved in the tank water (%s)' % ', '.join(NW.said(gone, 'all of it')) if gone else None
         if rt.population:
             if self.reg is None:
                 return 'the tank still holds the previous user\'s particles: drain it (`chemlab call %s liquid.drain`) and refill it ' \
@@ -1840,7 +1841,7 @@ class LitesizerDIABridge(Bridge):
         except Exception as exc:                                            # noqa: BLE001
             self.note(container=c.id, registered=None, refused=str(exc))
             return '%s did not take the particles: %s' % (self.iid, {'SIZE_RANGE': 'outside its 0.5 um - 2.5 mm range (liquid module)',
-                                                                      'LIQUID_LEVEL': 'the tank needs at least 150 mL of water'}.get(str(exc), exc))
+                                                                      'LIQUID_LEVEL': 'the tank needs at least 150 mL of water'}.get(str(exc), NW.why(exc)))
         self.reg = {'container': c.id, 'main': main, 'number_quantiles_m': dq, 'aspect': ar, 'circularity': ci, 'reference_id': out.get('reference_id')}
         self.registered(c, out.get('reference_id'))
         self.note(container=c.id, registered=out.get('reference_id'), **{k: v for k, v in self.reg.items() if k != 'container'})
@@ -2015,7 +2016,7 @@ class FT4PowderBridge(Bridge):
             self.ev_invoke('sample.remove', {})
         if ref is None:
             self.note(container=c.id, registered=None, why='no cited flow record', main=main)
-            return 'the vessel holds the powder, but this lab has no flow data for %s: the instrument here cannot simulate it' % main
+            return 'the vessel holds the powder, but this lab has no flow data for %s: the instrument here cannot simulate it' % NW.said(main, 'it')
         from ..hosts import import_runtime
         ex = dict(import_runtime('asset_runtime.freeman_ft4powder').SAMPLE_EXAMPLE)
         m = sum(solid.values())

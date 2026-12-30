@@ -87,6 +87,7 @@ import copy
 import math
 
 from . import substances as S
+from . import written as NW
 from .bridges import BRIDGES, Bridge
 from .ledger import Container
 from .world import WorldError
@@ -245,13 +246,14 @@ class HCubeBridge(Bridge):
             return None
         if carrier in NOT_RECOMMENDED:
             return ('INCOMPATIBLE_SOLVENT', '%s holds mainly %s, which the maker rules out for the H-Cube Pro: %s (H-Cube Advance/Pro '
-                    'solvent resistance, p.1).' % (c.id, carrier.replace('_', ' '), NOT_RECOMMENDED[carrier]))
+                    'solvent resistance, p.1).' % (c.id, NW.said(carrier, 'a liquid').replace('_', ' '), NW.said(
+                        NOT_RECOMMENDED[carrier], 'it is on the list of solvents to keep out')))
         if carrier in RUNTIME_BANNED:
             return ('INCOMPATIBLE_SOLVENT', '%s holds mainly %s, which this H-Cube does not take as a carrier (wetted-part '
-                    'compatibility).' % (c.id, carrier.replace('_', ' ')))
+                    'compatibility).' % (c.id, NW.said(carrier, 'a liquid').replace('_', ' ')))
         rec = (getattr(self.host, 'templates', {}) or {}).get(carrier)
         if rec is None or rec.get('manufacturer_carrier_not_recommended'):
-            return ('NO_CARRIER_MODEL', 'the H-Cube twin has no vapour-pressure model for %s as a carrier, so it cannot run it.' % carrier,)
+            return ('NO_CARRIER_MODEL', 'the H-Cube twin has no vapour-pressure model for %s as a carrier, so it cannot run it.' % NW.said(carrier, 'this liquid'),)
         return None
 
     def _feed_conc(self, c):
@@ -434,25 +436,26 @@ class HCubeBridge(Bridge):
             return 'the H-Cube did not take the new set-up (%s)' % ', '.join('%s %s' % (c, e) for c, _, e in bad)
         lost = [c for c, st, _ in load['steps'] if c == 'method.configure' and st not in ('succeeded', 'accepted')]
         parts = []
-        parts.append('sample line: %s' % ('%s, %.1f mL, %.3f mol/L cinnamyl alcohol' % (load['feed'], p['feed_volume_m3'] * 1e6,
-                                                                                    p['substrate_concentration_mol_m3'] / 1000.0)
+        parts.append('sample line: %s' % ('%s, %.1f mL%s' % (load['feed'], p['feed_volume_m3'] * 1e6, '' if NW.on() else
+                                                             ', %.3f mol/L cinnamyl alcohol' % (p['substrate_concentration_mol_m3'] / 1000.0))
                                           if not info['feed_dry'] else 'in no bottle (it draws air)'))
         parts.append('solvent line: %s' % ('%s, %.1f mL' % (load['solvent'], p['solvent_volume_m3'] * 1e6) if not info['solvent_dry']
                                            else 'in no bottle (it draws air)'))
-        txt = 'the H-Cube is set up for %s (%s); carrier %s' % ('; '.join(parts), self.catcart['size'] + ' CatCart, ' + self.catcart['catalyst'],
-                                                             info['carrier'])
+        txt = 'the H-Cube is set up for %s (%s)%s' % ('; '.join(parts), self.catcart['size'] + ' CatCart, ' + self.catcart['catalyst'],
+                                                    '' if NW.on() else '; carrier %s' % info['carrier'])
         if info['solvent_carrier'] and info['solvent_carrier'] != info['carrier']:
-            txt += ' (the solvent bottle holds %s: the twin runs both lines as %s)' % (info['solvent_carrier'], info['carrier'])
+            txt += ' (the solvent bottle holds %s: the twin runs both lines as %s)' % (NW.said(info['solvent_carrier'], 'another liquid'),
+                                                                                      NW.said(info['carrier'], 'the one of the sample'))
         if info.get('carrier_substituted'):
-            txt += ' (a line holds mainly %s, which the H-Cube does not take: the twin runs it as %s)' % (info['carrier_substituted'],
-                                                                                                      info['carrier'])
+            txt += ' (a line holds mainly %s, which the H-Cube does not take: the twin runs it as %s)' % (
+                NW.said(info['carrier_substituted'], 'a liquid'), info['carrier'])
         if info['henry'] == 'assumed':
-            txt += '; hydrogen solubility in %s is estimated' % info['carrier']
+            txt += '; hydrogen solubility in %s is estimated' % NW.said(info['carrier'], 'it')
         if info['feed_clipped'] or info['solvent_clipped']:
             txt += '; the twin counts at most 1 L per line'
         if lost:
             txt += ('; the method set before could not be kept (its temperature is outside %.0f-%.0f degC, the range of the %s model): '
-                    'set it again' % (info['fit_range_K'][0] - 273.15, info['fit_range_K'][1] - 273.15, info['carrier']))
+                    'set it again' % (info['fit_range_K'][0] - 273.15, info['fit_range_K'][1] - 273.15, NW.said(info['carrier'], 'liquid')))
         return txt
 
     # ---------------------------------------------------------------- the questions
@@ -505,7 +508,7 @@ class HCubeBridge(Bridge):
             other = [sid for sid, kg in liquid.items() if sid != 'water' and kg > 1e-9 * max(1e-12, sum(liquid.values()))]
             if other or not liquid:
                 raise WorldError('NOT_DEIONISED_WATER', 'the electrolysis cells of %s take deionised water only; %s holds %s.' % (
-                    self.iid, src.id, ', '.join(other) or 'no liquid'), 'use ultrapure water (the bench shelf has a bottle).')
+                    self.iid, src.id, ', '.join(NW.said(other)) or 'no liquid'), 'use ultrapure water (the bench shelf has a bottle).')
 
     def environment(self, c, slot):
         env = {'target_K': self.world.ambient_K}
@@ -614,7 +617,7 @@ class HCubeBridge(Bridge):
             self.world.event('spill', container=RESERVOIR_ID, why='poured onto the closed reservoir lid', spilled_kg=lost)
             return
         if other:                                  # not deionised water: the electrolysis cells are fouled
-            self.out_of_service = 'its water reservoir was filled with something other than deionised water (%s)' % ', '.join(other)
+            self.out_of_service = 'its water reservoir was filled with something other than deionised water (%s)' % ', '.join(NW.said(list(other), 'not named'))
             self.world.event('safety', rule='hcube_reservoir_contaminated', instrument=self.iid, why=self.out_of_service, kg=other)
             drained = dict(c.masses)
             _add(self.spilled, drained)            # the reservoir is drained for service: no hydrogen until then

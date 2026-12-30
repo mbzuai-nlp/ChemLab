@@ -41,6 +41,7 @@ Every refusal says what the manual says; the agent sees the notes in its place /
 import math
 
 from . import substances as S
+from . import written as NW
 from . import unitops as U
 from .bridges import BRIDGES, Bridge, _num
 from .ledger import Container
@@ -495,7 +496,7 @@ class DMA5002Bridge(Bridge):
         self.note(container=c.id, injected_kg=moved, registered=rid if ok else None, how=how, args=args, error=err, density_truth_kg_m3=truth)
         c.agent_log.append('injected into %s' % self.iid)
         if not ok:
-            return 'injected %.2g mL into the U-tube; %s did not take it: %s' % (vol * 1e6, self.iid, (err or {}).get('message') or err)
+            return 'injected %.2g mL into the U-tube; %s did not take it: %s' % (vol * 1e6, self.iid, NW.why((err or {}).get('message') or err))
         return 'injected %.2g mL from %s into the U-tube (`chemlab run %s measure`)' % (vol * 1e6, c.id, self.iid)
 
     def mass_records(self):
@@ -884,7 +885,9 @@ class P4200Bridge(Bridge):
                   error=None if ok else (r.get('error') or {}))
         self.registered(c, sid if ok else None)
         if not ok:
-            return 'the polarimeter cannot take this cell: %s' % (((r.get('error') or {}).get('message')) or (r.get('error') or {}).get('code'))
+            return 'the polarimeter cannot take this cell: %s' % NW.why(((r.get('error') or {}).get('message')) or (r.get('error') or {}).get('code'))
+        if NW.on():
+            return 'the cell lies in the light path'
         return 'the cell lies in the light path (%s solution%s)' % (solvent, '' if active else ', no optically active solute: as a blank it is '
                                                                                   'the zero, measured as a sample it reads about 0 deg')
 

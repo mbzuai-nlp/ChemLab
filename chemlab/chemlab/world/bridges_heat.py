@@ -50,6 +50,7 @@ import math
 
 from . import calorimetry as K
 from . import substances as S
+from . import written as NW
 from .bridges import BRIDGES, Bridge, _num
 from .kinetics import VesselKinetics
 from .ledger import Container
@@ -181,7 +182,7 @@ class RC1Bridge(Bridge):
         bad = sorted(sid for sid in list(liquid) + list(solid) if sid not in lib or sid in solid)
         if bad:
             raise WorldError('NOT_A_LIBRARY_LIQUID', 'the RC1mx twin\'s reaction-mass model holds only the liquids of its library '
-                                                     '(NIST data); %s holds %s.' % (src.id, ', '.join(bad)),
+                                                     '(NIST data); %s holds %s.' % (src.id, ', '.join(NW.said(bad))),
                              'charge library liquids only (water, alcohols, acids, esters, ketones, aromatics ...).')
         self._pending_T = src.temperature_K
 
@@ -481,7 +482,7 @@ class ARCBridge(Bridge):
         other = [sid for sid in cont if sid not in ARC_REACTANTS and sid not in ARC_SOLVENTS]
         if len(react) > 1 or other:
             raise WorldError('NOT_MODELLED', 'the ARC twin tests one peroxide / azo initiator (%s), neat or in toluene; %s holds %s.' % (
-                ', '.join(sorted(ARC_REACTANTS)), c.id, ', '.join(sorted(cont))), 'fill a sphere with such a sample.')
+                ', '.join(sorted(ARC_REACTANTS)), c.id, ', '.join(NW.said(sorted(cont)))), 'fill a sphere with such a sample.')
         return (react[0] if react else None), ('toluene' if cont.get('toluene', 0.0) > 0 else 'none'), cont
 
     def check_place(self, c, slot):
@@ -555,7 +556,7 @@ class ARCBridge(Bridge):
         self.tests.append(rec)
         self.note(loaded=c.id, **{k: v for k, v in rec.items() if k not in ('t',)})
         if r.get('status') != 'succeeded':
-            return 'the operator could not connect %s: %s' % (c.id, rec['error'])
+            return 'the operator could not connect %s: %s' % (c.id, NW.why(rec['error']))
         if c.closure:
             c.cap = 'on'                          # the neck is on the pressure line: sealed
         _world_kinetics_off(c)

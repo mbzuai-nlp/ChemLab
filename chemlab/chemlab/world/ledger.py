@@ -332,7 +332,8 @@ class Container:
         label = self.label
         if self.info.get('waste'):              # L6 (lab inventory on): a waste bottle's label is its pour log as people keep it
             from ..inventory import waste_label
-            label = waste_label(self.masses, (self.info['waste'] or {}).get('label_mark'))
+            from . import written as NW
+            label = NW.label(self) if NW.on() else waste_label(self.masses, (self.info['waste'] or {}).get('label_mark'))
         return {'id': self.id, 'type': self.type_id, 'label': label, 'where': self.where(),
                 'cap': self.cap if self.closure else 'none (open vessel)', 'looks': self.by_eye(),
                 'you_added': list(self.agent_log)}

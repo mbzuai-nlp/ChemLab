@@ -122,6 +122,7 @@ import math
 
 from . import particles as P
 from . import substances as S
+from . import written as NW
 from . import unitops as U
 from . import workup as WU
 from .bridges import BRIDGES, Bridge, _num
@@ -265,7 +266,7 @@ class Centrifuge5910RiBridge(Bridge):
     def on_place(self, c, slot):
         ok, r = self._register(c, slot)
         if not ok:
-            return 'the centrifuge did not take the tube into its loading (%s)' % ((r.get('error') or {}).get('message') or r.get('status'))
+            return 'the centrifuge did not take the tube into its loading (%s)' % NW.why((r.get('error') or {}).get('message') or r.get('status'))
         return 'tube %s is in %s (%.1f g with its cap and contents)' % (c.id, slot, c.gross_kg() * 1e3)
 
     def on_remove(self, c, slot):

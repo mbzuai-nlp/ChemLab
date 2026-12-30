@@ -31,6 +31,7 @@ import math
 import os
 
 from . import substances as S
+from . import written as NW
 from .bridges import BRIDGES, Bridge, _num
 from .ledger import Container
 from .world import WorldError
@@ -184,8 +185,8 @@ class CellBridge(Bridge):
                   substances=truth, left_out=left, liquid_m3=vol, cell=c.type_id, error=err, **extra)
         self.registered(c, sid if ok else None)
         if not ok:
-            return '%s did not take %s: %s' % (self.iid, c.id, err)
-        return 'the cell holder holds %s (%s solution, %.2g mL); close the lid to measure' % (c.id, solvent, vol * 1e6)
+            return '%s did not take %s: %s' % (self.iid, c.id, NW.why(err))
+        return 'the cell holder holds %s (%s%.2g mL); close the lid to measure' % (c.id, '' if NW.on() else '%s solution, ' % solvent, vol * 1e6)
 
     @staticmethod
     def note_components(comps):
@@ -272,7 +273,7 @@ class FP8350Bridge(CellBridge):
         c = held[0]
         last = next((n for n in reversed(self.notes) if n.get('container') == c.id and 'registered' in n), None) or {}
         return ('%s is in the cell holder of %s, but %s did not take it as a sample (sample.loaded is false)%s.' % (
-            c.id, self.iid, self.iid, ': %s' % last['error'] if last.get('error') else ''), look)
+            c.id, self.iid, self.iid, ': %s' % NW.why(last['error']) if last.get('error') else ''), look)
 
     def requirement_detail(self, slot):
         """envfix 12-03c: `blank` / `measure` with sample.loaded false - what the world lacks ((message, fix); None: the mapping's own
@@ -676,7 +677,7 @@ class ESR5000Bridge(Bridge):
         self.registered(c, sid if ok else None)
         if not ok:
             return 'the EPR spectrometer did not take %s: %s' % (c.id, (r.get('error') or {}).get('code'))
-        return 'the tube stands in the resonator (%s solution, %.2g mL); close the lid to measure' % (solvent, vol * 1e6)
+        return 'the tube stands in the resonator (%s%.2g mL); close the lid to measure' % ('' if NW.on() else '%s solution, ' % solvent, vol * 1e6)
 
     def on_place(self, c, slot):
         self._unload('a tube put into the resonator (the previous tube comes out)')
@@ -1124,7 +1125,8 @@ class HeliosBridge(OperatorCellBridge):
             t = rt.templates.get(rec['pcad_id'])
             L = next((x for x in rec['lifetimes'] if x['solvent'] == solvent), None)
             if t is None or t.get('conditions', {}).get('solvent') != solvent or L is None:
-                return None, {}, [sid_], 'no ground-state record or cited excited-state lifetime of %s in %s' % (sid_, solvent)
+                return None, {}, [sid_], 'no ground-state record or cited excited-state lifetime of %s in %s' % (
+                    NW.said(sid_, 'what is in it'), NW.said(solvent, 'this solvent'))
             conc = kg / S.molar_mass(sid_) * rec['fluorophores_per_formula_unit'] / vol
             if not 1e-6 <= conc <= 1.0:
                 return None, {}, [sid_], 'concentration %.3g mol/m3 outside the runtime range 1e-6..1' % conc

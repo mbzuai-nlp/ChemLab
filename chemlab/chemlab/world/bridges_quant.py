@@ -31,6 +31,7 @@ import os
 from . import elements as E
 from . import layout as L
 from . import substances as S
+from . import written as NW
 from .bridges import BRIDGES, Bridge, _num
 from .world import WorldError
 
@@ -275,7 +276,7 @@ class SolutionProbeBridge(Bridge):
         except Exception as exc:                                                # noqa: BLE001
             self.note(container=c.id, refused=str(exc)[:160])
             self.registered(c, None)
-            return 'the %s did not take the solution: %s' % (self.NAME, exc)
+            return 'the %s did not take the solution: %s' % (self.NAME, NW.why(exc))
         args = self.load_args(sid, tid, kind, min(v, 0.1))
         r = self.ev_invoke('sample.load', args)
         if r.get('status') != 'succeeded':
@@ -676,7 +677,7 @@ class TOCLBridge(SolutionProbeBridge):
         except Exception as exc:                                                # noqa: BLE001
             self.note(container=c.id, refused=str(exc)[:160])
             self.registered(c, None)
-            return 'the TOC-L did not take the sample: %s' % exc
+            return 'the TOC-L did not take the sample: %s' % NW.why(exc)
         args = {'sample_id': sid, 'kind': kind, 'template_id': tid, 'template_channel': 'TC', 'volume_m3': min(v, 0.1),
                 'assumed_ic_kg_m3': None, 'assumed_poc_kg_m3': None, 'assumed_npoc_kg_m3': None, 'accept_partition_assumptions': True,
                 'accept_unknown_conditions': True}

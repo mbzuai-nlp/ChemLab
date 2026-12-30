@@ -61,6 +61,7 @@ Eppendorf CryoCube F570n (``CryoCubeBridge``; operating manual 004550117901-00/1
 import math
 
 from . import substances as S
+from . import written as NW
 from . import workup as WU
 from . import layout as L
 from .bridges import BRIDGES, Bridge, _num, register_robot_verbs
@@ -838,12 +839,12 @@ class IkaT25Bridge(_AgitatorBridge):
             kind, d0, ift = 'suspension', WU.CAKE_PARTICLE_M, IFT_DEFAULT_N_M
         main = max(cont, key=cont.get)
         if main not in self._tlib():
-            return None, None, 'the disperser model has no heat-capacity record for %s (the runtime takes 79 liquids)' % main
+            return None, None, 'the disperser model has no heat-capacity record for %s (the runtime takes 79 liquids)' % NW.said(main, 'this liquid')
         if not disp:
             disp = {}
         dm = sum(disp.values())
         args = dict(sample_id=self.sample_id(c), carrier_id=main, carrier_mass_kg=max(1e-6, sum(cont.values())),
-                    carrier_density_kg_m3=min(3000.0, max(100.0, _rho(cont))), dispersed_label='+'.join(sorted(disp)) or 'none',
+                    carrier_density_kg_m3=min(3000.0, max(100.0, _rho(cont))), dispersed_label='+'.join(NW.said(sorted(disp), 'the dispersed phase')) or 'none',
                     dispersed_mass_kg=dm, dispersed_density_kg_m3=min(30000.0, max(100.0, _rho(disp) if dm > 0 else 1000.0)),
                     dispersed_cp_J_kg_K=min(10000.0, max(1.0, _cp_of(disp, T) if dm > 0 else WU.CP_SOLID)), kind=kind,
                     viscosity_Pa_s=min(5.0, max(1e-6, liquid_viscosity(main))), interfacial_tension_N_m=ift,
@@ -925,7 +926,7 @@ class SonicsVcx750Bridge(_AgitatorBridge):
             return None, None, 'no liquid in %s' % c.id
         sm = sum(solid.values())
         args = dict(sample_id=self.sample_id(c), carrier_id='water', carrier_mass_kg=max(1e-6, min(1.0, sum(liquid.values()))),
-                    carrier_density_kg_m3=min(1500.0, max(500.0, _rho(liquid))), solid_label='+'.join(sorted(solid)) or 'none',
+                    carrier_density_kg_m3=min(1500.0, max(500.0, _rho(liquid))), solid_label='+'.join(NW.said(sorted(solid), 'the solid')) or 'none',
                     solid_mass_kg=min(1.0, sm), solid_density_kg_m3=min(30000.0, max(100.0, _rho(solid) if sm > 0 else 2000.0)),
                     solid_cp_J_kg_K=WU.CP_SOLID, initial_size_m=WU.CAKE_PARTICLE_M, temperature_K=min(338.15, max(278.15, T)),
                     material_evidence='chemlab world ledger; aqueous carrier (water Cp of the runtime); solid cp workup.CP_SOLID')
@@ -1043,7 +1044,7 @@ class ThinkyAre310Bridge(_AgitatorBridge):
             return None, None, 'no liquid in %s: the mixer model needs a liquid carrier' % c.id
         main = max(liquid, key=liquid.get)
         if main not in self._alib():
-            return None, None, 'the mixer model has no heat-capacity record for %s (the runtime takes 79 liquids)' % main
+            return None, None, 'the mixer model has no heat-capacity record for %s (the runtime takes 79 liquids)' % NW.said(main, 'this liquid')
         sm = sum(solid.values())
         mu = mixture_viscosity(liquid, T)
         vol = sum(m / (S.density(sid) or 1000.0) for sid, m in liquid.items())
@@ -1053,7 +1054,7 @@ class ThinkyAre310Bridge(_AgitatorBridge):
         if c.info.get('are310_entrained_gas_mol') is not None and since < rise:     # a cup that went through a run keeps what is left
             gas = min(gas, c.info['are310_entrained_gas_mol'])
         args = dict(sample_id=self.sample_id(c), carrier_id=main, carrier_mass_kg=max(1e-6, min(0.25, sum(liquid.values()))),
-                    carrier_density_kg_m3=min(2500.0, max(500.0, _rho(liquid))), solid_label='+'.join(sorted(solid)) or 'none',
+                    carrier_density_kg_m3=min(2500.0, max(500.0, _rho(liquid))), solid_label='+'.join(NW.said(sorted(solid), 'the solid')) or 'none',
                     solid_mass_kg=min(0.25, sm), solid_density_kg_m3=min(30000.0, max(100.0, _rho(solid) if sm > 0 else 2000.0)),
                     solid_cp_J_kg_K=WU.CP_SOLID, viscosity_Pa_s=min(1000.0, max(0.001, mu)), entrained_gas_mol=min(0.001, gas),
                     temperature_K=min(308.15, max(283.15, T)), cup_volume_m3=0.0003,

@@ -94,13 +94,14 @@ class GenericSandboxBypass(unittest.TestCase):
         self.assertEqual(len(self.lab.core.log.entries), n)
         self.assertIn('bad token', self.lab.server.rejected)
 
-    def test_other_labs_socket_refuses_this_token(self):
+    def test_other_labs_socket_is_out_of_reach(self):
         other = GenericLab(os.path.join(self.tmp, 'other'), single(['vaisala_dmt152']), setup=False).start()
         try:
-            r = self.lab.sh('CHEMLAB_SOCKET=%s chemlab list' % other.server.path)
-            self.assertEqual(r.exit_code, 2)
-            self.assertIn('NOT_AUTHORIZED', r.err)
-            self.assertEqual(other.core.log.entries, [])
+            n = len(self.lab.core.log.entries)
+            r = self.lab.sh('CHEMLAB_SOCKET=%s chemlab list' % other.server.path)         # the own lab answers
+            self.assertEqual(r.exit_code, 0, r.err)
+            self.assertEqual(len(self.lab.core.log.entries), n + 1)
+            self.assertEqual((other.core.log.entries, other.server.rejected), ([], []))
         finally:
             other.stop()
 

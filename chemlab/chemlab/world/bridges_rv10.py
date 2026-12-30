@@ -79,6 +79,7 @@ truth is the ledger.
 import math
 
 from . import substances as S
+from . import written as NW
 from . import unitops as U
 from . import workup as WU
 from .bridges import BRIDGES, Bridge, _num
@@ -397,13 +398,13 @@ class RV10Bridge(Bridge):
         ri, ro = _bulb(self.world, c)
         ua = U_ROTATING_W_M2K * 2 * math.pi * ro * IMMERSED_SHARE * 2 * ro
         depth = min(0.3, max(1e-3, IMMERSED_SHARE * 2 * ro))
-        ev_txt = 'chemlab world: flask %s on the rotary joint (%s, %.1f mL)' % (c.id, main, v * 1e6)
+        ev_txt = 'chemlab world: flask %s on the rotary joint (%s, %.1f mL)' % (c.id, NW.said(main, 'its liquid'), v * 1e6)
         try:
             self.host_call('set_charge', instance_id=self.rt_id, solvent_id=main, volume_m3=min(max(v, 1e-7), 3e-3),
                            condensation_efficiency=ETA_CONDENSER, heat_transfer_w_k=ua, evidence=ev_txt, immersion_depth_m=depth)
             self.note(container=c.id, runtime_charge=main, volume_m3=v, ua_w_k=ua, immersion_depth_m=depth)
         except Exception as exc:                                            # noqa: BLE001 - not a library solvent
-            self._clear_charge(ev_txt + ' (no library record for %s)' % main)
+            self._clear_charge(ev_txt + ' (no library record for %s)' % NW.said(main, 'it'))
             self.note(container=c.id, runtime_charge=None, reason=str(exc)[:120])
 
     def _clear_charge(self, why):

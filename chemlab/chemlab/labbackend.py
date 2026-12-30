@@ -25,6 +25,7 @@ from pathlib import Path
 
 from . import recipes as R
 from .hosts import CHEMSIM_ROOT, CatchUp, RuntimeHost, contract_index
+from .world import written as NW            # an instrument does not name what nobody told it
 
 CHEMLAB_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_DIR = CHEMLAB_ROOT / 'configs'
@@ -504,7 +505,7 @@ class LabBackend:
         with self._lock:
             inst = self.instruments[iid]
             try:
-                return inst.host.read(self._principal(caller), state_ids)
+                return NW.masked(iid, inst.host.read(self._principal(caller), state_ids))
             except Exception as exc:                                        # noqa: BLE001
                 return _exc_response(exc, None, 'none')
 
@@ -523,7 +524,7 @@ class LabBackend:
             r = self._invoke_raw(self.instruments[iid], self._principal(caller), cap, args, request_id)
             if world is not None:
                 world.after_invoke(iid, cap, args, r)
-            return r
+            return NW.masked(iid, r)
 
     def write(self, caller, iid, state_id, value, request_id):
         with self._lock:
@@ -543,7 +544,7 @@ class LabBackend:
                 return None
             self._touch(iid)
             try:
-                return inst.host.poll(p, operation_id)
+                return NW.masked(iid, inst.host.poll(p, operation_id))
             except Exception as exc:                                        # noqa: BLE001
                 return _exc_response(exc, None, 'none')
 

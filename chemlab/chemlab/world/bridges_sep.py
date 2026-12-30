@@ -37,6 +37,7 @@ import os
 
 from . import sorption as SP
 from . import substances as S
+from . import written as NW
 from .bridges import BRIDGES, Bridge
 from .world import WorldError
 
@@ -946,7 +947,7 @@ class CPC250Bridge(Bridge):
         main = max(liquid, key=liquid.get)
         if main != mob:
             raise WorldError('SAMPLE_SOLVENT', 'the sample must be dissolved in the mobile phase of the method (%s: %s); %s holds mostly %s.' % (
-                (rt.method or {}).get('direction'), 'the aqueous phase' if mob == 'water' else '1-octanol', c.id, main),
+                (rt.method or {}).get('direction'), 'the aqueous phase' if mob == 'water' else '1-octanol', c.id, NW.said(main, 'another liquid')),
                 'dissolve the sample in the mobile phase (or change the elution mode of the method).')
 
     def on_place(self, c, slot):
