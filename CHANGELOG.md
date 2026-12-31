@@ -2,6 +2,26 @@
 
 Repair versions are listed here only; what a feature version brings stands under News in the [README](README.md).
 
+## 2.0.3
+
+**Instruments**
+
+- Edinburgh FLS1000 (TCSPC): after some hours of lab time a measurement could run for ever, and the whole lab stopped answering. Mended; the counts are the same as before.
+- Bruker minispec mq20: a measurement that used up its RF energy could run for ever, with the same effect on the lab. It now ends as failed with `RF_BUDGET_EXHAUSTED`.
+- Anton Paar TRB tribometer: a back-and-forth or swinging run started after some days of lab time could stop with a program error. Mended.
+- Rigaku MiniFlex 600: a sample with three or more crystalline phases was sometimes refused without a reason, about one mixture in six. Its rounded weight fractions added up to a little more than 1; the largest now gives way.
+- Microtrac Turbiscan LAB: waiting for a long measurement took minutes of real time. The wait is several times shorter; the readings are the same.
+- BUCHI Lyovapor L-250 Pro: the longer the freeze dryer had been switched on, the more slowly the lab answered. The dryer's part of every time step is about three times quicker now; the readings are the same.
+- The tasks and their reference solutions are unchanged.
+
+**Shell**
+
+- A command in the agent's shell had a time limit but no memory limit: one run-away program could take all the memory of the machine. Now a program gets at most 2 GB, and one shell with all its programs at most 4 GB and 64 programs at a time. A program that asks for more gets "cannot allocate memory" from the kernel, and the shell and the lab go on. The three limits are settings (`CHEMLAB_SHELL_PROGRAM_MEM_MB`, `CHEMLAB_SHELL_MEM_MB`, `CHEMLAB_SHELL_PROGRAMS`; 0 = no limit), see "Limits" in `chemlab/README.md`. They need Linux.
+
+**Tests**
+
+- New tests for measurements started late in the lab's day, for the phases of a mixture, and for the memory limits of the shell.
+
 ## 2.0.2
 
 **Sandbox**

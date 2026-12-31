@@ -16,7 +16,7 @@ from pathlib import Path
 from .backend import FastSimFlexBackend
 from .core import CoreService
 from .flex_verbs import FlexInstrument
-from .sandbox import require as require_sandbox, sandbox_argv, sandbox_env
+from .sandbox import require as require_sandbox, sandbox_argv, sandbox_env, watch
 from .server import LabServer
 
 CHEMLAB_ROOT = Path(__file__).resolve().parents[1]
@@ -93,7 +93,8 @@ class Lab:
                              stderr=subprocess.PIPE, start_new_session=True)
         timed_out = False
         try:
-            out, err = p.communicate(timeout=timeout)
+            with watch(p):                                                  # the memory limits of sandbox.py
+                out, err = p.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
             timed_out = True
             os.killpg(p.pid, signal.SIGKILL)                                # our own child's process group

@@ -5,6 +5,11 @@ import numpy as np
 PROTOCOL_VERSION='1.0.0';ASSET_VERSION='1.2.5';SLUG='microtrac_turbiscanlab';CATALOG_ID='CHEM-126';ASSET_TYPE_ID='instrument.'+SLUG  # 1.2.5 (2026-11-02): the Matterix slot sample stands on the fixed seat, no lift (scene only); 1.2.4 (2026-11-02): the scene collides through the URDF primitives (the thermal cage's slats, not its filled convex hull; scene only); 1.2.3 (2026-11-02): the modelled vial and cap are hidden slot occupants in the Matterix scene, sample slot at the vial base (scene only)
 ROOT=Path(__file__).resolve().parents[2];ASSET=ROOT/'assets/expansion_batch03/t4_measure'/SLUG
 DT=.1;G=9.80665;KB=1.380649e-23;WAVELENGTH=880e-9;SCAN_STEP=20e-6;MAX_HEIGHT=.055
+def _profile_copy(p):
+ """A scan's own copy: a flat dict of numbers and lists of numbers (deepcopy went through every point one by one, twice at each look of a waiting command)."""
+ return None if p is None else {k:list(v) if type(v) is list else v for k,v in p.items()}
+def _result_copy(r):
+ return {k:[_profile_copy(p) for p in v] if k=='profiles' else _profile_copy(v) if k=='partial_profile' else copy.deepcopy(v) for k,v in r.items()}
 class ActionRejected(ValueError):pass
 def _rejected(code,message):
  e=ActionRejected(code);e.message=message;return e
@@ -153,8 +158,8 @@ class MicrotracTurbiscanlabRuntime:
   pm,lm=self._masses();pv=pm/self.sample['particle_density_kg_m3'] if self.sample else 0.;stored=self.plant['thermal_capacity_j_k']*(self.temperature-self.initial_temperature) if self.plant else 0.
   return dict(particle_loaded_kg=self.particle_loaded,particle_present_kg=pm,particle_recovered_kg=self.particle_recovered,particle_error_kg=self.particle_loaded-pm-self.particle_recovered,liquid_loaded_kg=self.liquid_loaded,liquid_present_kg=lm,liquid_recovered_kg=self.liquid_recovered,liquid_error_kg=self.liquid_loaded-lm-self.liquid_recovered,sample_volume_m3=self.sample['volume_m3'] if self.sample else 0.,particle_volume_error_m3=pv-self.initial_particle_volume if self.sample else 0.,heater_input_j=self.heater_energy,ambient_heat_loss_j=self.ambient_loss,stored_thermal_energy_j=stored,thermal_error_j=self.heater_energy-self.ambient_loss-stored)
  def _result(self):
-  if self.phase!='running' and self.operation_id in self.records:return copy.deepcopy(self.records[self.operation_id])
-  return dict(operation_id=self.operation_id,phase=self.phase,elapsed_s=self.elapsed,profiles=copy.deepcopy(self.profiles),partial_profile=copy.deepcopy(self.partial),tsi=self.tsi,migration_velocity_m_s=self.velocity,analysis_reasons=list(self.reasons),reference_id=self.result_reference,template_source=self.source,evidence=self.result_evidence or 'No acquired profiles. Optical model and true sample state are separate.',error_code=self.error)
+  if self.phase!='running' and self.operation_id in self.records:return _result_copy(self.records[self.operation_id])
+  return dict(operation_id=self.operation_id,phase=self.phase,elapsed_s=self.elapsed,profiles=[_profile_copy(p) for p in self.profiles],partial_profile=_profile_copy(self.partial),tsi=self.tsi,migration_velocity_m_s=self.velocity,analysis_reasons=list(self.reasons),reference_id=self.result_reference,template_source=self.source,evidence=self.result_evidence or 'No acquired profiles. Optical model and true sample state are separate.',error_code=self.error)
  def _idle(self):
   if self.phase=='running':raise ActionRejected('BUSY')
  def _cool(self):
@@ -438,9 +443,9 @@ class MicrotracTurbiscanlabSession:
  def poll(self,operation_id):
   h=self._host
   if h._owners.get(operation_id)!=self._principal:raise ActionRejected('ACCESS_DENIED')
-  result=h._result() if operation_id==h.operation_id and h.phase=='running' else h.records.get(operation_id)
+  running=operation_id==h.operation_id and h.phase=='running';result=h._result() if running else h.records.get(operation_id)
   if result is None:raise ActionRejected('UNKNOWN_OPERATION')
-  return dict(operation_id=operation_id,status=result['phase'],result=copy.deepcopy(result))
+  return dict(operation_id=operation_id,status=result['phase'],result=result if running else _result_copy(result))
  def cancel(self,operation_id,request_id):
   self.poll(operation_id)
   if operation_id!=self._host.operation_id:raise ActionRejected('NOT_RUNNING')

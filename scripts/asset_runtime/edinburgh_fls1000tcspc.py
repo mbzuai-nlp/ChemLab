@@ -360,7 +360,8 @@ class EdinburghFls1000tcspcRuntime:
   validate(number('s',0,3600),dt_s)
   if not dt_s:return self.read()
   left=dt_s;cursor=self.time_s
-  while left>1e-13 and self.phase=='running':
+  # A rest below one step of the clock's own numbers (3.6e-12 s at 6 h) ends the step: cursor+left would be cursor again, h zero, and the loop endless.
+  while left>max(1e-13,math.ulp(cursor)) and self.phase=='running':
    if self.stage=='moving':
     duration=max(abs(self._target_wave-self.wavelength)/self.plant['wavelength_speed_m_s'],abs(self.method['slit_width_m']-self.slit)/self.plant['slit_speed_m_s']);h=min(left,duration)
     self.wavelength=self._toward(self.wavelength,self._target_wave,h*self.plant['wavelength_speed_m_s']);self.slit=self._toward(self.slit,self.method['slit_width_m'],h*self.plant['slit_speed_m_s'])

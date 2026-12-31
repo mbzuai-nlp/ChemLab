@@ -108,6 +108,11 @@ def main():
     ap.add_argument('--long-tags', default='', help='comma list of training tags that start from scratch (no curriculum start) '
                     'and get the --val-max-turns turn caps')
     ap.add_argument('--cmd-timeout-s', type=float, default=120)
+    ap.add_argument('--shell-program-mem-mb', type=int, help='memory one program of the agent\'s shell may ask for, in megabytes '
+                    '(default 2048; 0 = no limit). A program that asks for more gets "cannot allocate memory" from the kernel')
+    ap.add_argument('--shell-mem-mb', type=int, help='memory one shell and all its programs may use together (default 4096; '
+                    '0 = no limit); above it the largest program is killed')
+    ap.add_argument('--shell-programs', type=int, help='programs one shell may run at the same time (default 64; 0 = no limit)')
     ap.add_argument('--prefix-cmd-timeout-s', type=float, default=0.0,
                     help='per-command wall limit while an expert prefix replays (0 = --cmd-timeout-s; needs --turn-rewards). '
                          'The gold is trusted: a slow gold command under load must not be cut by the limit')
@@ -146,6 +151,10 @@ def main():
     ap.add_argument('--chemlab-root', default='', help='the folder that holds the package chemlab (default: the setting CHEMLAB_ROOT, '
                     'else the folder above this one)')
     args = ap.parse_args()
+    for name, value in (('CHEMLAB_SHELL_PROGRAM_MEM_MB', args.shell_program_mem_mb), ('CHEMLAB_SHELL_MEM_MB', args.shell_mem_mb),
+                        ('CHEMLAB_SHELL_PROGRAMS', args.shell_programs)):
+        if value is not None:                                               # the lab reads them when it starts a shell (chemlab/sandbox.py)
+            os.environ[name] = str(value)
     for a in ('log', 'ladder_init', 'pool', 'curriculum_init'):      # the server works in the lab's folder: paths from here
         if getattr(args, a):
             setattr(args, a, os.path.abspath(getattr(args, a)))

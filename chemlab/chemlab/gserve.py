@@ -16,7 +16,7 @@ import time
 
 from .glab import GenericLab, single
 from .labbackend import CHEMLAB_ROOT, load_config
-from .sandbox import SandboxUnavailable
+from .sandbox import SandboxUnavailable, watch
 
 
 def make_lab(a):
@@ -56,7 +56,8 @@ def main(argv=None):
             sys.stderr.write(r.err)
             code = r.exit_code
         elif a.shell:
-            code = subprocess.call(lab.shell_argv('exec bash --norc --noprofile -i'), env=lab.env())
+            with subprocess.Popen(lab.shell_argv('exec bash --norc --noprofile -i'), env=lab.env()) as p, watch(p):
+                code = p.wait()
         elif a.mcp:
             from .mcp_shell import serve_stdio
             serve_stdio(lab.core, caller='agent')

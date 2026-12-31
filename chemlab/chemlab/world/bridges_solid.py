@@ -459,8 +459,11 @@ def xrd_phases(masses):
         ph = XRD_PHASES.get(sid)
         if ph and ph in lib and kg > 0 and S.ledger_phase(sid, 298.15) == 'solid':
             acc[ph] = acc.get(ph, 0.0) + kg / tot
-    out = [{'phase_id': p, 'weight_fraction': round(min(1.0, w), 6)} for p, w in sorted(acc.items(), key=lambda x: -x[1]) if w >= 1e-4]
-    return out[:8]
+    out = [{'phase_id': p, 'weight_fraction': round(min(1.0, w), 6)} for p, w in sorted(acc.items(), key=lambda x: -x[1]) if w >= 1e-4][:8]
+    over = round(sum(p['weight_fraction'] for p in out) - 1.0, 6)
+    if over > 0:                                    # rounding: the loader takes no phases that add up to more than 1; the largest gives way
+        out[0]['weight_fraction'] = round(out[0]['weight_fraction'] - over, 6)
+    return out
 
 
 class MiniFlex600Bridge(Bridge):

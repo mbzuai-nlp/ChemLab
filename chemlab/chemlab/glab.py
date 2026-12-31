@@ -23,7 +23,7 @@ from . import waitwatch
 from .generic import GenericCore
 from .lab import ShellResult, build_client
 from .labbackend import LabBackend, load_config
-from .sandbox import require as require_sandbox, sandbox_argv, sandbox_env
+from .sandbox import program_limit_prefix, require as require_sandbox, sandbox_argv, sandbox_env, watch
 from .server import LabServer
 
 NO_SANDBOX_WARNING = ('WARNING: chemlab is running WITHOUT the agent sandbox (--no-sandbox). Shell commands run as you, with no '
@@ -85,7 +85,7 @@ class GenericLab:
         if self.sandbox:
             require_sandbox()
             return sandbox_argv(str(self.work), self.bindir, command)
-        return ['/usr/bin/env', 'bash', '-c', 'cd "$HOME" && ' + command]
+        return ['/usr/bin/env', 'bash', '-c', program_limit_prefix() + 'cd "$HOME" && ' + command]
 
     def sh(self, command, caller='agent', timeout=600):
         """Run a bash command inside the sandbox, as an agent would."""
@@ -94,7 +94,8 @@ class GenericLab:
                              stderr=subprocess.PIPE, start_new_session=True)
         timed_out = False
         try:
-            out, err = p.communicate(timeout=timeout)
+            with watch(p):                                                  # the memory limits of sandbox.py
+                out, err = p.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
             timed_out = True
             os.killpg(p.pid, signal.SIGKILL)                                # our own child's process group

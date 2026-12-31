@@ -429,8 +429,10 @@ class AntonpaarTrbRuntime:
    if self.phase=='running':
     phase_time=self.time_s-self.operation_start;interval=.01
     if self.drive['mode']!='rotary':
-     f=self.drive['frequency_hz'];interval=min(interval,1/(64*f));next_turn=(math.floor((phase_time*f-.25)/.5+1e-10)+1)*.5/f+.25/f
+     f=self.drive['frequency_hz'];interval=whole=min(interval,1/(64*f));next_turn=(math.floor((phase_time*f-.25)/.5+1e-10)+1)*.5/f+.25/f
      if next_turn>phase_time+1e-12:interval=min(interval,next_turn-phase_time)
+     # A rest before the turning point below one step of the clock's own numbers (5.8e-11 s at 100 h) cannot be shown by the clock: the step goes over the turn.
+     if self.operation_start+(phase_time+interval)<=self.time_s:interval=whole
     endpoint=min(end-self.operation_start,phase_time+interval,self.method['duration_s']);before=self.time_s;self._advance_motion(endpoint)
     if self.phase=='running' and self.elapsed>=self.method['duration_s']-1e-10:self._finish('succeeded')
     if self.phase=='running' and self.time_s<=before+1e-14:raise RuntimeError('motion integration made no progress')

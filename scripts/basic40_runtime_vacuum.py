@@ -1298,6 +1298,15 @@ class LyovaporSceneSynchronizationError(RuntimeError):
     """Process state is committed; external scene synchronization may be partial."""
 
 
+def _lyo_graph_copy(log):
+    """The live graph's own copy: four curves of [minute, value] points.  A deep copy went through all points one by one (up to 4 x 1440),
+    at every host step and every scene update, also while the dryer only stood there with its power on."""
+    try:
+        return {key: [[t, v] for t, v in points] for key, points in log.items()}
+    except (AttributeError, TypeError, ValueError):
+        return copy.deepcopy(log)
+
+
 class LyovaporHost:
     """Trusted owner of a shared clock; external pressure/thermal boundaries only."""
     def __init__(self, *, scene_adapter=None):
@@ -1329,7 +1338,7 @@ class LyovaporHost:
     def _emit(self, inst):
         if self.scene_adapter:
             # Scene adapters are public observation consumers, never truth sinks.
-            public = {sid: copy.deepcopy(v) for sid, v in inst.state.items() if LYOVAPOR_STATE_SLOTS[sid]["visibility"] == "agent"}
+            public = {sid: _lyo_graph_copy(v) if sid == "graph.log" else copy.deepcopy(v) for sid, v in inst.state.items() if LYOVAPOR_STATE_SLOTS[sid]["visibility"] == "agent"}
             self.scene_adapter(inst.instance_id, public)
 
     @staticmethod
@@ -1542,7 +1551,8 @@ class LyovaporHost:
                 raise ValueError("Host time increment must be finite 0..86400 seconds")
             if dt_s == 0:
                 return
-            candidates = copy.deepcopy(self._instances)
+            graphs = [inst.state["graph.log"] for inst in self._instances.values() if "graph.log" in inst.state]
+            candidates = copy.deepcopy(self._instances, {id(log): _lyo_graph_copy(log) for log in graphs})   # the same copy, the graphs made the quick way
             for inst in candidates.values():
                 self._advance(inst, float(dt_s))
                 self._refresh(inst)

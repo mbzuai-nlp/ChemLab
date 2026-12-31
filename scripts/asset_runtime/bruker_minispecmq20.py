@@ -324,7 +324,7 @@ class BrukerMinispecMq20Runtime:
    due=self._start+self._events[self._index][0] if self.phase=='running' else math.inf
    budget_time=self.time_s+(self.plant['rf_budget_j']-self.rf_delivered)/self.rf if self.rf else math.inf
    stop=min(end,due,budget_time);self._advance(max(0.,stop-self.time_s))
-   if self.rf and self.rf_delivered>=self.plant['rf_budget_j']-1e-12:
+   if self.rf and (self.rf_delivered>=self.plant['rf_budget_j']-1e-12 or budget_time<=self.time_s):
     self.rf_delivered=min(self.rf_delivered,self.plant['rf_budget_j']);self._stop('failed','RF_BUDGET_EXHAUSTED');continue
    if self.phase=='running' and due<=self.time_s+1e-12:
     _,kind,data=self._events[self._index];self._index+=1

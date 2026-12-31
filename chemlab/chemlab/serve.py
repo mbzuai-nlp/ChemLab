@@ -16,7 +16,7 @@ import time
 
 from .flex_tasks import BY_ID, check, make_lab
 from .lab import CHEMLAB_ROOT
-from .sandbox import sandbox_argv
+from .sandbox import sandbox_argv, watch
 
 
 def main(argv=None):
@@ -41,7 +41,8 @@ def main(argv=None):
             sys.stderr.write(r.err)
             code = r.exit_code
         elif a.shell:
-            code = subprocess.call(sandbox_argv(str(lab.work), lab.bindir, 'exec bash --norc --noprofile -i'), env=lab.env())
+            with subprocess.Popen(sandbox_argv(str(lab.work), lab.bindir, 'exec bash --norc --noprofile -i'), env=lab.env()) as p, watch(p):
+                code = p.wait()
         else:
             env = lab.env()
             print('serving; in another shell (no sandbox) use:\n  export CHEMLAB_SOCKET=%s CHEMLAB_TOKEN=%s\n  %s/chemlab describe flex\n'

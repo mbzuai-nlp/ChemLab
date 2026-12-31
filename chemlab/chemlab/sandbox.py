@@ -20,9 +20,23 @@ kernel features an unprivileged process may apply to itself:
 Limits (written in the README): native code that the agent writes itself, byte by byte, as an ELF file can still run - the
 loader maps any file it may read, also one in the work directory (as a program or with LD_PRELOAD), and Landlock does not
 check mmap.  Such code is confined like the tools.  Outside its work directory it can only ask whether a path it knows exists,
-with size and dates, and set the dates of a file of the same user; it can use processor time, memory and disk space.
+with size and dates, and set the dates of a file of the same user; it can use processor time and disk space.
 Processes share the user id and the PID namespace (no user namespaces), so /proc is simply not readable.  Use a separate user
 or a container where that matters.
+
+Memory.  A command has a time limit, and its programs have a memory limit, as on a shared computer:
+
+* one program gets at most CHEMLAB_SHELL_PROGRAM_MEM_MB of address space (default 2048; RLIMIT_AS, what ``ulimit -v`` sets,
+  put on the shell before it starts and inherited by everything it runs).  A program that asks for more is refused by the
+  kernel and says so itself ("cannot allocate memory"); the shell and the lab go on;
+* one shell and all its programs together use at most CHEMLAB_SHELL_MEM_MB (default 4096), with at most
+  CHEMLAB_SHELL_PROGRAMS programs at a time (default 64).  The host looks every 0.25 s while a command runs and kills the
+  largest programs, or the newest, as a kernel short of memory would ("Killed").
+
+The three are environment variables of the host (the process that starts the lab), read when a shell starts; 0 switches
+one off.  A program that only reserves much address space without using it (some runtimes do) needs a higher first limit.
+Between two commands nobody looks: a program left running in the background is held by its own limit only.  The limits
+need Linux; where only the unsandboxed mode runs (macOS), they do nothing.
 
 Requirements: Linux on x86_64 (the seccomp filter uses x86_64 system-call numbers), Landlock ABI >= 3, /usr/bin/bash.
 ``check()`` says what is missing on this machine; ``require()`` raises SandboxUnavailable with that text.  The sandbox is never
@@ -381,8 +395,128 @@ def sandbox_env(workdir, bindir, extra=None):
 
 
 def sandbox_argv(workdir, bindir, command):
-    """argv for subprocess: this module re-executes itself as the launcher, applies the sandbox, then execs bash -c."""
-    return [sys.executable, '-I', '-S', os.path.abspath(__file__), workdir, bindir, command]
+    """argv for subprocess: this module re-executes itself as the launcher, applies the sandbox and the memory limit of one
+    program (megabytes, the last word; 0 = none), then execs bash -c."""
+    return [sys.executable, '-I', '-S', os.path.abspath(__file__), workdir, bindir, command, str(memory_setting(PROGRAM_MEM))]
+
+
+# ---- memory limits of the agent's shell (see the module doc).  Settings of the host: environment variables, read whenever a
+# shell is started or looked at; 0 switches one off.  The shell itself sees none of them.
+PROGRAM_MEM, SHELL_MEM, SHELL_PROGRAMS = 'CHEMLAB_SHELL_PROGRAM_MEM_MB', 'CHEMLAB_SHELL_MEM_MB', 'CHEMLAB_SHELL_PROGRAMS'
+MEMORY_SETTINGS = {PROGRAM_MEM: 2048,       # megabytes of address space for one program (as `ulimit -v`)
+                   SHELL_MEM: 4096,         # megabytes in use by one shell and all its programs together
+                   SHELL_PROGRAMS: 64}      # programs running below one shell at the same time
+LOOK_S = 0.25                               # how often a running command is looked at for the two limits that hold together
+
+
+def memory_setting(name):
+    """The value of one of MEMORY_SETTINGS: the host's environment variable, else the default.  0 = no limit."""
+    raw = os.environ.get(name, '').strip()
+    if not raw:
+        return MEMORY_SETTINGS[name]
+    try:
+        return max(0, int(float(raw)))
+    except ValueError:
+        raise ValueError('%s must be a number (0 = no limit), not %r' % (name, raw)) from None
+
+
+def memory_limits_act():
+    """The limits need Linux (RLIMIT_AS and /proc).  Elsewhere - only the unsandboxed mode runs there - they do nothing."""
+    return sys.platform.startswith('linux')
+
+
+def descendants(pid):
+    """Process ids below pid (children, grand-children ...), from /proc (the host side can read it)."""
+    out, todo = [], [pid]
+    while todo:
+        p = todo.pop()
+        try:
+            tasks = os.listdir('/proc/%d/task' % p)
+        except OSError:
+            continue
+        for t in tasks:
+            try:
+                with open('/proc/%d/task/%s/children' % (p, t)) as f:
+                    kids = [int(x) for x in f.read().split()]
+            except (OSError, ValueError):
+                continue
+            out += kids
+            todo += kids
+    return out
+
+
+def _started_and_size(pid):
+    """(start time in clock ticks, bytes in use) of a process, from /proc/PID/stat; None when it is gone."""
+    try:
+        with open('/proc/%d/stat' % pid) as f:
+            rest = f.read().rsplit(')', 1)[1].split()                       # the fields after the name: state is field 3
+        return int(rest[19]), int(rest[21]) * os.sysconf('SC_PAGE_SIZE')
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def police(pid):
+    """Hold the shell ``pid`` and the programs below it to the two limits for all of them together, as a computer short of
+    memory does: with more than SHELL_PROGRAMS programs the newest are killed, with more than SHELL_MEM in use the largest
+    (the shell itself last).  The shell reports them as "Killed".  Returns how many were killed."""
+    if not memory_limits_act():
+        return 0
+    room, count = memory_setting(SHELL_MEM) << 20, memory_setting(SHELL_PROGRAMS)
+    if not (room or count):
+        return 0
+    seen = {}
+    for q in [pid] + descendants(pid):
+        s = _started_and_size(q)
+        if s is not None:
+            seen[q] = s
+    programs = sorted((q for q in seen if q != pid), key=lambda q: (seen[q][0], q))
+    over = programs[count:] if count else []
+    if room:
+        rest = [q for q in programs if q not in over]
+        total = sum(seen[q][1] for q in rest) + (seen[pid][1] if pid in seen else 0)
+        for q in sorted(rest, key=lambda q: -seen[q][1]) + ([pid] if pid in seen else []):
+            if total <= room:
+                break
+            over.append(q)
+            total -= seen[q][1]
+    for q in over:
+        try:
+            os.kill(q, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+    return len(over)
+
+
+class watch:
+    """``with watch(proc): proc.communicate()`` - police() every LOOK_S while the bash ``proc`` (a Popen) runs.  For the places
+    that start one bash per command; the persistent shell (rl/shell.py) looks from its own loop."""
+
+    def __init__(self, proc):
+        self.proc, self._stop, self._thread = proc, None, None
+
+    def _run(self):
+        while not self._stop.wait(LOOK_S):
+            if self.proc.returncode is None:                                # still ours: the number is not given away before
+                police(self.proc.pid)
+
+    def __enter__(self):
+        if memory_limits_act() and (memory_setting(SHELL_MEM) or memory_setting(SHELL_PROGRAMS)):
+            import threading
+            self._stop = threading.Event()
+            self._thread = threading.Thread(target=self._run, name='chemlab-shell-memory', daemon=True)
+            self._thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        if self._thread is not None:
+            self._stop.set()
+            self._thread.join()
+
+
+def program_limit_prefix():
+    """For a bash that is started without the sandbox's launcher: the limit for one program as the shell's own first words."""
+    mb = memory_setting(PROGRAM_MEM) if memory_limits_act() else 0
+    return 'ulimit -v %d 2>/dev/null; ' % (mb << 10) if mb else ''
 
 
 def _main(argv):
@@ -390,9 +524,16 @@ def _main(argv):
     if os.path.isdir(workdir):
         os.chdir(workdir)
     os.umask(0o077)
+    mb = int(argv[4]) if len(argv) > 4 else 0
     try:
+        if mb > 0:
+            import resource                                                 # before enter(): its file is not readable after
         enter(workdir, bindir)
-    except OSError as e:                                                    # never run the command unconfined
+        if mb > 0:                                                          # for bash and every program it starts; not for the helper
+            hard = resource.getrlimit(resource.RLIMIT_AS)[1]
+            want = mb << 20 if hard == resource.RLIM_INFINITY else min(mb << 20, hard)
+            resource.setrlimit(resource.RLIMIT_AS, (want, want))
+    except (OSError, ValueError) as e:                                      # never run the command unconfined
         sys.stderr.write('chemlab sandbox: cannot confine the shell (%s)\n' % e)
         sys.exit(126)
     os.execve(BASH, ['bash', '-c', command], dict(os.environ))

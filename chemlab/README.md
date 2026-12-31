@@ -302,6 +302,12 @@ same time.
   a path it knows exists, with size and dates, and set the dates of files of the same user. The shell shares the user id and
   the PID namespace with the host. For hard isolation, run chemlab inside a container or a separate user account. The seccomp
   filter is written for x86_64.
+* **Memory of the shell.** A program in the agent's shell gets at most 2 GB, and one shell with all its programs at most
+  4 GB and 64 programs at a time. A program that asks for more is refused by the kernel and says so itself ("cannot allocate
+  memory"); above the common limits the largest or the newest programs are killed. The shell and the lab go on. To change a
+  limit, set `CHEMLAB_SHELL_PROGRAM_MEM_MB`, `CHEMLAB_SHELL_MEM_MB` or `CHEMLAB_SHELL_PROGRAMS` where the lab is started
+  (megabytes; 0 = no limit); the training server takes `--shell-program-mem-mb`, `--shell-mem-mb` and `--shell-programs`.
+  The limits need Linux. On macOS, where only the unsandboxed mode runs, they do nothing.
 * **Compile layer coverage.** Class verbs cover each class's common workflow. Instrument-specific functions stay on
   `chemlab call`. Five one-of-a-kind instruments (thin class) have only the shared verbs. Some world changes (loading a
   sample into an instrument whose loading is not an agent action, swapping cells, placing loads on a balance pan) are done

@@ -35,6 +35,8 @@ may span lines) and runs it with ``eval`` at the top level of the shell::
   command is skipped) and kills the programs the command started; variables and the directory stay (the reply says "timed
   out", exit code 130).  Only when the shell does not come back (the command replaced the trap) is it killed, and the next
   command gets a new one;
+* memory is limited as sandbox.py says: a program that asks for too much is refused by the kernel and reports it itself, and
+  the shell goes on.  When bash itself asks for too much (``x=$(yes)``), it ends as after ``exit``;
 * output is kept up to ``max_bytes`` per stream (the head, and the last ``tail_bytes``); the episode clips what the agent sees
   much earlier (episode.DEFAULT_MAX_OBS_CHARS).
 
@@ -48,6 +50,7 @@ import subprocess
 import time
 
 from ..lab import ShellResult
+from ..sandbox import LOOK_S, descendants, police                    # the memory limits: see the doc of sandbox.py
 
 # The driver: one line, so a command's own line numbers read as in `bash -c` ("bash: line 1: ...").  FD is the status pipe.
 # It keeps its own text in __chemlab_d and re-enters it after `break 99`: the timeout trap (SIGUSR1) breaks out of every loop -
@@ -103,26 +106,6 @@ class _Buf:
             return self.head.decode('utf-8', 'replace')
         mid = '\n[... %d bytes of output not kept ...]\n' % self.dropped if self.dropped else ''
         return self.head.decode('utf-8', 'replace') + mid + self.tail.decode('utf-8', 'replace')
-
-
-def descendants(pid):
-    """Process ids below pid (children, grand-children ...), from /proc (the host side can read it)."""
-    out, todo = [], [pid]
-    while todo:
-        p = todo.pop()
-        try:
-            tasks = os.listdir('/proc/%d/task' % p)
-        except OSError:
-            continue
-        for t in tasks:
-            try:
-                with open('/proc/%d/task/%s/children' % (p, t)) as f:
-                    kids = [int(x) for x in f.read().split()]
-            except (OSError, ValueError):
-                continue
-            out += kids
-            todo += kids
-    return out
 
 
 def _kill_all(pids):
@@ -224,9 +207,13 @@ class PersistentShell:
         cu = getattr(getattr(self.lab, 'backend', None), 'catchup', None)
         cu0 = cu.total() if cu is not None else 0.0
         rc, timed_out, note, killed_at = None, False, '', None
+        look = time.monotonic() + LOOK_S
         try:
             while rc is None:
                 now = time.monotonic()
+                if now >= look:                                             # the limits for the shell's programs together
+                    police(p.pid)
+                    look = now + LOOK_S
                 if deadline is not None and cu is not None and killed_at is None:
                     # the wall time the lab spent catching its simulation up during this command does not count
                     eff = deadline + min(CATCHUP_MAX_S, cu.total() - cu0)
@@ -279,6 +266,8 @@ class PersistentShell:
                     note = 'the shell ended (exit code %s); the next command starts a new shell' % p.returncode
                     rc = p.returncode
                     break
+            if p.poll() is None:
+                police(p.pid)                                               # programs the command left running in the background
             for fd, buf in ((p.stdout.fileno(), out), (p.stderr.fileno(), err)):   # what was written before the status line
                 while True:
                     try:
