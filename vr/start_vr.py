@@ -176,7 +176,7 @@ def check(a):
     try:
         from pxr import Usd, UsdGeom
     except ImportError:
-        raise SystemExit("this python has no OpenUSD (pip install usd-core numpy): the stage itself was not looked at")
+        raise SystemExit("this python has no OpenUSD (python -m pip install usd-core numpy): the stage itself was not looked at")
     stage = Usd.Stage.Open(path)
     n, missing = count(stage)
     print("in it: " + json.dumps(n))

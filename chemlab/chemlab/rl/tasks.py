@@ -21,9 +21,9 @@ VARIANT_RE = re.compile(r'^(?P<pre>l\d+[a-z]*)_(?P<tpl>.+)_s(?P<seed>\d+)$')
 def labtask_modules():
     """The labtasks modules l<N>_*.py (imported; a module that fails to import is skipped, as all_tasks() does)."""
     if 'mods' not in _cache:
-        from .. import labtasks as pkg
-        mods = []
-        for m in sorted(pkgutil.iter_modules(pkg.__path__), key=lambda m: m.name):
+        from .. import additions, labtasks as pkg
+        mods, own = [], additions.task_modules()                             # own: chemlab/additions.py, after the library's
+        for m in sorted(pkgutil.iter_modules(pkg.__path__), key=lambda m: (m.name in own, m.name)):
             if pkg.task_module(m.name):                                     # level-6 modules only with their lab switched on
                 try:
                     mods.append(importlib.import_module('%s.%s' % (pkg.__name__, m.name)))
@@ -64,14 +64,25 @@ def template_modules():
 def resolve(task_id, drop_heldout=True):
     """The task dict of ``task_id`` (raises KeyError).  Training and dev variants (``..._s<seed>``, seed >= 100) come without the
     held-out instruments (held-out classes and makers of rl/data/splits.json) that stand unused in their template's lab
-    (labtasks/lab_filter.drop_instruments); ``drop_heldout=False`` gives the template's lab as it is."""
+    (labtasks/lab_filter.drop_instruments); KeptForTests (a ValueError) when the task needs one of them.  ``drop_heldout=False``
+    gives the template's lab as it is."""
     t = _resolve(task_id)
     m = VARIANT_RE.match(task_id)
     if drop_heldout and m and int(m.group('seed')) >= 100:
         from .registry import heldout_instruments
         from ..labtasks.lab_filter import drop_instruments
-        t = drop_instruments(t, heldout_instruments())
+        try:
+            t = drop_instruments(t, heldout_instruments())
+        except ValueError as exc:
+            fixed = sorted(i for i, x in registered().items() if x.get('template') and x.get('template') == t.get('template') and x['level'] == t['level'])
+            raise KeptForTests('%s: this kind of task is kept for the tests, because it needs an instrument that no training task uses (%s).%s' % (
+                task_id, ', '.join(sorted(set(heldout_instruments()) & set(t['instruments']))),
+                '\nfix: take a fixed one: %s' % ', '.join(fixed) if fixed else '')) from exc
     return t
+
+
+class KeptForTests(ValueError):
+    """A practice variant of a template that cannot do without a held-out instrument."""
 
 
 def _resolve(task_id):

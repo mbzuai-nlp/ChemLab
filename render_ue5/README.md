@@ -25,7 +25,8 @@ plug-ins *USD Importer* and *Python Editor Script Plugin*. `LAB` is the folder w
 [ChemLab dataset](https://huggingface.co/datasets/Ziruibest/ChemLab)).
 
 ```bash
-pip install usd-core numpy pillow
+python3 -m venv env && source env/bin/activate
+env/bin/python -m pip install usd-core numpy pillow
 export UE_ROOT=~/UnrealEngine UE_PROJECT=~/MyProject/MyProject.uproject
 python export_from_usd.py $LAB/rooms/l6/lab2v7phys/lab2v7phys_l6.usda out/balance \
     --center 23.2 2.7 --radius 2.5 --eye 21.9 3.9 1.7 --look 23.5 2.6 1.1
@@ -34,6 +35,9 @@ unreal/ue.sh plugin && unreal/ue.sh import balance && unreal/ue.sh serve balance
 python ue5_client.py out/balance/export.json --out pictures        # after about 15 seconds
 unreal/ue.sh stop
 ```
+
+The two Python steps before Unreal use every processor of the machine. On a machine that others share, `export PXR_WORK_THREAD_LIMIT=8`
+first: it limits the threads of the USD library.
 
 From another machine: `ssh -N -L 18990:127.0.0.1:18990 USER@RENDER_MACHINE`; the server listens on its own machine only. In your own
 loop, make a packet after each physics step (`export_from_usd.packet`) and call `Ue5Frames().render(packet)`.

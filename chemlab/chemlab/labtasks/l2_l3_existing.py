@@ -21,6 +21,8 @@ goal but misses side conditions (a door left open, a report missing) gets partia
 """
 import sys
 
+from ..hosts import say_skipped
+
 # two-instrument tasks -> why they are level 4 (and the level they would have otherwise)
 L4 = {
     'b08_compare_two': ('two balances weighed, their results compared in one report (no matter moves between them)', 2),
@@ -100,7 +102,7 @@ def _tasks():
 try:
     TASKS = _tasks()
 except Exception as exc:                                                    # noqa: BLE001 - never break the world-task listing
-    print('labtasks.l2_l3_existing: class suites not loaded (%s: %s)' % (type(exc).__name__, exc), file=sys.stderr)
+    say_skipped('labtasks.l2_l3_existing: class suites not loaded (%s: %s)' % (type(exc).__name__, exc))
     TASKS = []
 
 

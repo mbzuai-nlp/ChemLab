@@ -1,7 +1,7 @@
 # The Python of the policy server and the trainer (RL_TRAIN_PY); not needed to run or to look at a lab.  Python 3.12, Linux x86-64, CUDA 13.0.  Made from nothing on 25 December 2026, in two steps:
 #   python3.12 -m venv train && source train/bin/activate
-#   pip install -r requirements_train.txt --extra-index-url https://download.pytorch.org/whl/cu130
-#   CUDA_HOME=/path/to/cuda-13 FLASH_ATTN_CUDA_ARCHS=90 pip install --no-deps --no-build-isolation -r requirements_train_2.txt
+#   train/bin/python -m pip install -r requirements_train.txt --extra-index-url https://download.pytorch.org/whl/cu130
+#   CUDA_HOME=/path/to/cuda-13 FLASH_ATTN_CUDA_ARCHS=90 train/bin/python -m pip install --no-deps --no-build-isolation -r requirements_train_2.txt
 # The second step compiles: a quarter of an hour on 24 cores.  90 = H100 and H200; without this word flash-attn is built for four kinds of card, four times the work.
 # Without the activate the build does not find ninja and compiles one file after the other, for hours.
 torch==2.13.0

@@ -1,0 +1,59 @@
+{
+ "_about": "Same records as assets/reactions/reaction_templates.json (field 'reactions').",
+ "reactions": {
+  "citric_acid_bicarbonate_fizz": {
+   "name_zh": "泡腾：柠檬酸 + 3 NaHCO3 → 柠檬酸三钠 + 3 CO2 + 3 H2O",
+   "equation": "C6H8O7(aq) + 3 NaHCO3(aq) -> Na3C6H5O7(aq) + 3 CO2(g) + 3 H2O",
+   "reactants": {
+    "citric_acid": 1,
+    "sodium_bicarbonate": 3
+   },
+   "products": {
+    "trisodium_citrate": 1,
+    "carbon_dioxide": 3,
+    "water": 3
+   },
+   "conditions": {
+    "temperature_K": [
+     273.15,
+     373.15
+    ],
+    "requires_stirring": false,
+    "catalyst": null,
+    "phase": "aqueous"
+   },
+   "rate": {
+    "level": 2,
+    "time_constant_s": 30.0,
+    "reference_temperature_K": 298.15,
+    "q10": 2.0,
+    "max_conversion": null
+   },
+   "enthalpy_J_per_mol": null,
+   "observables": [
+    "gas_evolution",
+    "ph_change"
+   ],
+   "typical_instrument_asset_type_ids": [
+    "instrument.mt_xpr204e"
+   ],
+   "sources": [
+    {
+     "item": "equation",
+     "evidence": "documented",
+     "reference": "a triprotic acid and three equivalents of bicarbonate; atoms and masses balance (test_additions.py)"
+    },
+    {
+     "item": "time constant 30 s at 25 °C, twice as fast per 10 °C",
+     "evidence": "assumption",
+     "reference": "not measured: chosen so that a powder has stopped fizzing after two to three minutes"
+    },
+    {
+     "item": "enthalpy null",
+     "evidence": "assumption",
+     "reference": "no value looked up; null means unknown, and the lab then books no heat"
+    }
+   ]
+  }
+ }
+}

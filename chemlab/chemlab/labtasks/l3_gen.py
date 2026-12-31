@@ -6,6 +6,7 @@ A level-3 generator varies the task parameters and, where the contract and the r
 """
 import sys
 
+from ..hosts import say_skipped
 from . import gen as G
 from .l2_gen import main as _main
 
@@ -27,7 +28,7 @@ def _fixed():
     try:
         return [make(s, 1) for s in G.generators(LEVEL)]
     except Exception as exc:                                                    # noqa: BLE001 - never break the world-task listing
-        print('labtasks.l%d_gen: generators not loaded (%s: %s)' % (LEVEL, type(exc).__name__, exc), file=sys.stderr)
+        say_skipped('labtasks.l%d_gen: generators not loaded (%s: %s)' % (LEVEL, type(exc).__name__, exc))
         return []
 
 

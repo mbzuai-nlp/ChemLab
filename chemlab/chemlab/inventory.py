@@ -653,7 +653,8 @@ def catalog_type(provisional, record_id=None):
 # ------------------------------------------------------------------ shared substance tables
 @lru_cache(maxsize=1)
 def _tables():
-    sub = json.loads((CHEMSIM_ROOT / 'assets' / 'reactions' / 'substances.json').read_text(encoding='utf-8'))['substances']
+    from .world.substances import table
+    sub = table()
     p = CHEMSIM_ROOT / 'assets' / 'reactions' / 'spectral_library' / 'compounds.json'
     comp = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
     comp = comp.get('compounds', comp) if isinstance(comp, dict) else {c.get('id'): c for c in comp}

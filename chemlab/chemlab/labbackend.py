@@ -23,8 +23,9 @@ import shutil
 import threading
 from pathlib import Path
 
+from . import additions
 from . import recipes as R
-from .hosts import CHEMSIM_ROOT, CatchUp, RuntimeHost, contract_index
+from .hosts import CHEMSIM_ROOT, CatchUp, RuntimeHost, contract_index, data_problem
 from .world import written as NW            # an instrument does not name what nobody told it
 
 CHEMLAB_ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +51,8 @@ def load_config(path_or_dict=None):
         p = Path(path_or_dict or DEFAULT_CONFIG)
         cfg = json.loads(p.read_text(encoding='utf-8'))
         cfg.setdefault('source', str(p))
+        if path_or_dict is None:                                            # the default lab also has the instruments of your additions
+            additions.add_instruments(cfg)
     if not isinstance(cfg.get('instruments'), list) or not cfg['instruments']:
         raise ConfigError('the lab config needs a non-empty "instruments" list')
     seen = set()
@@ -167,6 +170,10 @@ class LabBackend:
 
     def __init__(self, config=None, *, run_dir, callers=('agent',), step_s=None, setup=True):
         self.config = load_config(config)
+        from .world import strict
+        why = data_problem() or strict.problem()
+        if why:
+            raise ConfigError(why)
         self.run_dir = Path(run_dir).resolve()
         self.capture_root = self.run_dir / 'captures'
         self.step_s = float(step_s or self.config.get('step_s') or 1.0)
@@ -183,7 +190,8 @@ class LabBackend:
             if atid not in recipes and not e.get('recipe'):
                 raise ConfigError('no Matterix recipe for %s' % atid)
             if atid not in index:
-                raise ConfigError('no contract for %s' % atid)
+                raise ConfigError('no contract for %s: its data are not here; fetch them with `python tools/download_assets.py %s`' % (
+                    atid, atid.split('.', 1)[-1]))
             self.instruments[e['id']] = LabInstrument(e, recipes.get(atid, {}), index[atid], None)
             self.instruments[e['id']].panel = _panel_info(e, self.instruments[e['id']].contract)
         for inst in self.instruments.values():

@@ -5,3 +5,4 @@ pillow>=10
 opencv-python-headless>=4.10
 CoolProp==7.2.0        # sft_sft110 and tousimis_autosamdri815
 psutil>=5.9            # chemlab.rl.pool.EnvPool.memory(), chemlab.rl.bench
+huggingface_hub>=0.24  # ../tools/download_assets.py

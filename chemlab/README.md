@@ -10,7 +10,8 @@ then checks what really happened in the lab and gives a score.
 No graphics card and no language model needed. On Linux, with Python 3.12 and a C compiler:
 
 ```bash
-pip install -r requirements.txt                 # in this folder; from GitHub first: python ../tools/download_assets.py --data-only
+python3.12 -m venv ../.venv && source ../.venv/bin/activate      # a Python of its own; in this folder, like all lines here
+../.venv/bin/python -m pip install -r requirements.txt           # from GitHub next: python ../tools/download_assets.py --data-only
 python -m chemlab.labtasks show l1_agilent_gc8890b__open-lid                       # the question
 echo 'chemlab run agilent_gc8890b open lid' > answer.sh                            # your answer: shell commands
 python -m chemlab.labtasks run l1_agilent_gc8890b__open-lid --solution answer.sh   # PASS, score 1.0
@@ -37,12 +38,9 @@ python -m chemlab.labtasks session check --dir build/try1                       
 | L6 | a day's work in one of five whole laboratories, with its own stock, instruments and gas lines | none | 10 for testing |
 
 Every task comes with its question, its lab, a program that checks the result and a recorded solution. `python -m chemlab.labtasks list
---level 4` lists the fixed ones; `show` and `run` also take a training task, such as `l4_identify_solid_s1000`, the variant with seed 1000. The five laboratories of L6 stand in `configs/l6/`. `show` and `run`
-switch the right one on by themselves; to list one, or to work in it, set `CHEMLAB_INVENTORY`:
-
-```bash
-CHEMLAB_INVENTORY=configs/l6/lab1v2/inventory_lab1v2.json python -m chemlab.labtasks list --level 6
-```
+--level 4` lists the fixed ones; `show` and `run` also take a training task, such as `l4_identify_solid_s1000`, the variant with seed 1000. The five laboratories of L6 stand in `configs/l6/`. `list --level 6`
+names their ten tasks; `show`, `run` and `session start` switch the right laboratory on by themselves. To use one for something else,
+set `CHEMLAB_INVENTORY`, for example to `configs/l6/lab1v2/inventory_lab1v2.json`.
 
 **Test tasks: please do not train on these.** They are public so that everybody can check them. `chemlab/rl/data/splits.md` says for
 every task whether it is for training, for trying things out (dev) or for testing, and the files of the L4 to L6 tasks carry a canary
@@ -57,10 +55,12 @@ Any model behind an OpenAI-compatible address (vLLM, SGLang, a hosted service):
 python -m chemlab.rl.play --url http://localhost:8000/v1 --model NAME --n 20 --workers 8
 ```
 
-It plays 20 tasks of the clean test sets, eight labs at a time, and ends with a table: solved n of N by level, score, turns, minutes
+It plays 20 tasks of L2 and L3 from the clean test sets, eight labs at a time, and ends with a table: solved n of N by level, score, turns, minutes
 a task. A task counts as solved when every check passes. `--split`, `--levels` and `--n 0` (all) choose the tasks;
-`--talks FOLDER` keeps what the model wrote and what the lab answered.
-Start vLLM or SGLang with its tool-call parser (`--tool-call-parser ...`); without it, calls are read out of the model's text.
+`--levels 2,3,4,5` adds whole experiments, which take up to 950 turns each;
+`--tries 4` plays every task four times; `--talks FOLDER` keeps what the model wrote and what the lab answered.
+Start vLLM or SGLang with its tool-call parser (`--tool-call-parser ...`; vLLM also wants `--enable-auto-tool-choice`); without it,
+calls are read out of the model's text.
 
 ## Train on it
 
@@ -184,7 +184,7 @@ handlers use named locations (`plate:A1`, `reservoir:A1-A6`). Verbs that delete 
 only show what they would do.
 
 `chemlab call INST CAP` uses the generic layer. It calls the contract capability as it is: values are given as the
-contract defines them (SI units, e.g. `--temperature_K 353.15`), and nothing is converted or checked beforehand. The
+contract defines them (SI units, e.g. `--temperature_k 353.15`), and nothing is converted or checked beforehand. The
 runtime checks every call itself. Use it for anything a class does not cover. `chemlab describe INST` shows both the
 class verbs and the native capabilities.
 
@@ -201,7 +201,8 @@ class verbs and the native capabilities.
 
 ## Errors
 
-Every error says what is wrong, how to fix it and whether the instrument changed:
+Every error says what is wrong and whether the instrument changed. A command that is written wrongly gets the right form beside it. A
+refusal by the lab states a fact, such as a shut door or a full hand; some name a command that helps, the rest is yours to find.
 
 ```
 $ chemlab run ika_plate_rctdigital set-temp 900C          # exit code 2
@@ -267,6 +268,26 @@ To put your agent on a task, give it the instruction, let it produce `chemlab` c
 drive `shell`). Results go to `build/tasks/<id>/<time>/`: `transcript.json`, `core_log.jsonl`, `check.json` and the work
 dir. The exit code is 0 when the checker passes and 1 when it fails.
 
+## Tasks, substances and instruments of your own
+
+They live in a folder of yours; nothing in the package is changed. Name the folder in one variable and every command knows it: `labtasks`,
+`gserve`, `rl.play`, the training registry and the environment server.
+
+```bash
+export CHEMLAB_ADDITIONS=/path/to/my_lab                # several folders: separated by ":"
+python -m chemlab.additions                             # what was found, or what is wrong with it
+python -m chemlab.labtasks run l4_my_task_s1 --gold     # your task, like any other
+```
+
+| in the folder | what it is |
+|---|---|
+| `tasks/l<level>_<name>.py` | tasks, written like the files in `chemlab/labtasks/` |
+| `data/substances.json`, `data/material_properties.json` | substances: `{"substances": {id: record}}`, records as in `assets/reactions/` |
+| `data/reactions.json` | reactions: `{"reactions": {id: template}}`, as in `assets/reactions/reaction_templates.json` |
+| `<instrument>/asset.contract.json`, `<instrument>/instrument.json` | an instrument: its contract, and which program runs it, with its commands and its places in the lab |
+
+An addition never replaces what the library has: a name that is taken is an error. `chemlab/additions.py` describes `instrument.json`.
+
 ## Adding a class
 
 See [COMPILE_GUIDE.md](COMPILE_GUIDE.md). A class is a module in `chemlab/compile/classes/`, a mapping fragment in
@@ -278,6 +299,7 @@ Run each test module on its own, from the folder it lives in:
 
 ```bash
 cd chemlab/tests_generic && python -m unittest test_generic_core test_generic_sandbox test_mcp_shell test_host_recipes   # under a minute
+cd chemlab/tests_generic && python -m unittest test_first_steps test_additions           # the first hour; a folder of your own, two minutes
 cd chemlab/tests_generic && python -m unittest test_default_world                     # all 203 from the default lab, minutes
 cd chemlab/tests_compile && python -m unittest test_units test_framework test_framework_rules test_shared
 cd chemlab/tests_compile && python -m unittest test_class_balance                      # one class: mappings, lowering, acceptance
@@ -296,6 +318,11 @@ same time.
 * **Simulation, not hardware.** The runtimes are fast models of the instruments built from published specifications.
   Readings, timings and failure modes follow those models, not a real device. The shell is bridged to PerfectLight equipment, and tests
   on the real machines are under way; the bridge code is coming soon.
+* **Two things are more lenient than a real laboratory**, because the recorded results were made that way: the robot reaches through the
+  fume hood's shut sash, and gas builds up pressure only in vessels on a gas line. `CHEMLAB_STRICT_PHYSICS=all` switches both strict rules on;
+  see `chemlab/world/strict.py`. A third rule holds by itself since 2.1.0: the robot does not reach through a balance's closed draft shield,
+  also when it scrapes, pipettes or pours. The variable names all the rules that shall hold, out of `shield,sash,gas`; `0` switches all three
+  off, as in 2.0.3.
 * **Sandbox.** The sandbox uses Landlock and seccomp, not a container. Only the listed text tools, their libraries and the
   chemlab client can be read or started, and the only socket is a connection to the shell's own lab. Native code that an
   agent writes itself, byte by byte, can still run, confined like the tools: outside its work folder it can only see whether

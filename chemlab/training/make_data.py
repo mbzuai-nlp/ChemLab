@@ -74,6 +74,8 @@ def draw_families(R, rng, n_families, per_family):
         gens.setdefault(family(make(tpl, R.TRAIN_SEED_MIN)['id']), (make, tpl))
     names = sorted(gens)
     rng.shuffle(names)
+    own = {family(R._gen_make(name)(tpl, R.TRAIN_SEED_MIN)['id']) for name, tpl in R.trainable_templates(4) if tpl in R.own_templates()}
+    names.sort(key=lambda f: f not in own)                          # your own kinds (CHEMLAB_ADDITIONS) come first
     if n_families > len(names):
         raise SystemExit('--families %d: there are only %d kinds of L4 experiments for training' % (n_families, len(names)))
 

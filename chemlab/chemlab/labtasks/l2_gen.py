@@ -13,6 +13,7 @@ over the generators (a fresh seed per task).  TASKS (the CLI listing) holds one 
 """
 import sys
 
+from ..hosts import say_skipped
 from . import gen as G
 
 LEVEL = 2
@@ -33,7 +34,7 @@ def _fixed():
     try:
         return [make(s, 1) for s in G.generators(LEVEL)]
     except Exception as exc:                                                    # noqa: BLE001 - never break the world-task listing
-        print('labtasks.l%d_gen: generators not loaded (%s: %s)' % (LEVEL, type(exc).__name__, exc), file=sys.stderr)
+        say_skipped('labtasks.l%d_gen: generators not loaded (%s: %s)' % (LEVEL, type(exc).__name__, exc))
         return []
 
 

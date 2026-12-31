@@ -1,3 +1,5 @@
+[English](contract_en.md)
+
 Chemistry Lab Asset Contract 1.0.0 使用 UTF-8 JSON。一种仪器配置一个合同，建议放在 assets/<asset_type_id>/asset.contract.json。Blender 场景、碰撞代理、物理求解代码和证据文件通过 artifacts 关联。文件路径相对资产根目录，不能通过 .. 或符号链接逃出指定根目录。历史版本保存在当前索引扫描目录之外；活动集合中同一 asset_type_id 只保留一个版本。
 
 | 合同字段 | 含义与规则 |

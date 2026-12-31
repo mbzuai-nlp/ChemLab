@@ -257,7 +257,11 @@ def main():
         return
     from PIL import Image
     f = Ue5Frames()
-    out = f.render(pk)
+    try:
+        out = f.render(pk)
+    except FrameError as exc:
+        hint = "  Start it with `unreal/ue.sh serve NAME`, or open the tunnel to its machine." if str(exc).startswith("no renderer") else ""
+        raise SystemExit("%s.%s" % (exc, hint))
     f.close()
     os.makedirs(a.out, exist_ok=True)
     for k, v in out.items():

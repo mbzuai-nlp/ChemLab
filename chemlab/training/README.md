@@ -24,7 +24,8 @@ the lab. Two parts work together, each with its own Python:
 The lab comes first: a Python 3.12 with its packages, and the instruments' data (once, in the top folder of the repository):
 
 ```bash
-pip install -r requirements.txt -r chemlab/requirements.txt
+python3.12 -m venv .venv && source .venv/bin/activate      # .venv/bin/python is LAB_PY below
+.venv/bin/python -m pip install -r requirements.txt -r chemlab/requirements.txt
 python tools/download_assets.py --data-only
 ```
 
@@ -34,7 +35,7 @@ Then, in this folder:
 ./install.sh /path/to/verl              # veRL's Python with our patches, in a new folder; loads 11 GB. The
                                         # last part, a compile, took 40 minutes on a busy machine
 cp settings.example.sh settings.sh      # fill it in: the two Pythons, the model, the folder for big files, the cards
-tests/run_all.sh                        # no graphics card, 1 to 2 minutes; 10 to 20 on a busy machine
+tests/run_all.sh                        # no graphics card, 2 to 3 minutes; 10 to 20 on a busy machine; ends with "all 18 passed"
 
 ./prepare.sh small && ./small.sh look   # one card, 32 tasks: shows that everything is in place
 
@@ -95,14 +96,17 @@ training, and L5. `python -m chemlab.rl.overlap TASK ...` says whether a drawn t
 The server does not know veRL. Start it alone and speak JSON to it:
 
 ```bash
-$LAB_PY env_server.py --port 18911 --n 16 --log /tmp/episodes.jsonl
+mkdir -p ../build
+$LAB_PY env_server.py --port 18911 --n 16 --log ../build/episodes.jsonl &
 curl -s localhost:18911/sample -d '{"split": "train", "levels": [4], "n": 1}'
 curl -s localhost:18911/reset -d '{"task_id": "<a name from sample>", "tag": "train"}'
 curl -s localhost:18911/step -d '{"ep": "<ep from reset>", "action": {"name": "bash", "arguments": {"command": "chemlab list"}}}'
 curl -s localhost:18911/finish -d '{"ep": "<ep from reset>"}'
 ```
 
-With `--turn-rewards --graded` every reply also carries the reward of the turn. `env_server.py --help` explains the rest.
+`/sample` also takes `"templates": ["my_task"]`, to draw only from the ones you name; with `CHEMLAB_ADDITIONS` set these can be your own. An
+episode may last as many turns as its level allows (L1 10, L2 120, L3 80, L4 850); `--max-turns` sets another limit. With
+`--turn-rewards --graded` every reply also carries the reward of the turn. `env_server.py --help` explains the rest.
 
 ## Files
 

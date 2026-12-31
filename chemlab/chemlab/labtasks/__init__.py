@@ -10,27 +10,38 @@ reads the world's truth.  ``score`` (0-1) is the reward of tasks that have one.
 Level 6 (labtasks/level6.py): the modules l6_lab<N>*.py are imported only while lab N's inventory is switched on
 (CHEMLAB_INVENTORY), so with the switch off the task list is as before; ``find`` of an L6 id with the switch off or on another lab
 raises KeyError with what to set (``run`` sets it itself: labtasks/__main__.py).
+
+Tasks of your own: chemlab/additions.py (CHEMLAB_ADDITIONS); their files are found beside the ones here.
 """
+from .. import additions
+
+__path__ += additions.task_folders()
 
 
-def all_tasks():
-    """TASKS of every module labtasks/l<N>_*.py, by level then module name."""
+def all_tasks(only=''):
+    """TASKS of every module labtasks/l<N>_*.py, by level then module name.  ``only``: just the modules whose name begins so."""
     import importlib
     import pkgutil
+    import sys
     from .. import labtasks as pkg
-    out = []
-    for m in sorted(pkgutil.iter_modules(pkg.__path__), key=lambda m: m.name):
-        if task_module(m.name):
+    from ..hosts import say_skipped
+    out, own = [], additions.task_modules()
+    for m in sorted(pkgutil.iter_modules(pkg.__path__), key=lambda m: (m.name in own, m.name)):
+        if m.name.startswith(only) and task_module(m.name):
             try:
                 mod = importlib.import_module('%s.%s' % (pkg.__name__, m.name))
             except Exception as exc:                                        # noqa: BLE001 - one broken module must not hide the rest
-                import sys
-                print('labtasks: skipped module %s (%s: %s)' % (m.name, type(exc).__name__, exc), file=sys.stderr)
+                say_skipped('labtasks: skipped module %s (%s: %s)' % (m.name, type(exc).__name__, exc))
                 continue
             ts = list(getattr(mod, 'TASKS', []))
             if m.name.startswith('l6_'):                    # level 6: only the switched-on lab's tasks (labtasks/level6.py)
                 from . import level6 as L6
                 ts = [t for t in ts if t.get('level') == L6.LEVEL and L6.lab_of_id(t.get('id')) == L6.module_lab(m.name)]
+            if m.name in own:                               # the names of your tasks are your own
+                had = {t['id'] for t in out}
+                for t in [t for t in ts if t.get('id') in had]:
+                    print('labtasks: %s: a task called %s is there already: yours is left out, give it another name' % (own[m.name], t['id']), file=sys.stderr)
+                ts = [t for t in ts if t.get('id') not in had]
             out += ts
     out += _l6_extra()
     from .head_box import rewrite_task          # heads go back into their containers (idempotent, in place)

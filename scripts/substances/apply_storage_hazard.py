@@ -3,6 +3,7 @@ and add the new substances the default-lab inventory needs (new_substances.py).
 
 Inputs: the PubChem records cached by fetch_pubchem_safety.py under references/substance_safety_raw/<id>/ (public data; each
 value keeps its PubChem CID, the depositing source and that source's own reference, e.g. HSDB citing the CRC Handbook page).
+That folder is not distributed: fill it once with fetch_pubchem_safety.py (needs the internet) before you run this script.
 
 Added per substance (all additive; existing keys untouched):
   ghs              {hazard_codes, pictograms, signal_word, basis, source{...}, notified_codes{code: %}, note}

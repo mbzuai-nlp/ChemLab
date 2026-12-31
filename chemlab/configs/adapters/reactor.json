@@ -1187,7 +1187,8 @@
     "flow.measure"
    ],
    "params": {
-    "tolerance_k": 1.0
+    "tolerance_k": 1.0,
+    "set_starts_heat": true
    },
    "notes": {
     "flow": [

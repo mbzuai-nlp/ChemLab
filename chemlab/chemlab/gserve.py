@@ -10,16 +10,21 @@ instrument as its runtime creates it (no world set-up, no bring-up).  --no-sandb
 --shell commands without the agent sandbox, for local, trusted use on machines without Landlock.
 """
 import argparse
+import os
 import subprocess
 import sys
 import time
 
+from . import additions
 from .glab import GenericLab, single
-from .labbackend import CHEMLAB_ROOT, load_config
+from .labbackend import CHEMLAB_ROOT, ConfigError, load_config
 from .sandbox import SandboxUnavailable, watch
 
 
 def make_lab(a):
+    why = additions.problem()
+    if why:
+        raise ConfigError(why)
     cfg = load_config(a.config)
     if a.only:
         cfg = single(a.only, cfg)
@@ -47,14 +52,22 @@ def main(argv=None):
     g.add_argument('--shell', action='store_true', help='interactive bash in the sandbox')
     g.add_argument('--mcp', action='store_true', help='serve the generic commands as MCP tools on stdio')
     a = ap.parse_args(argv)
-    lab = make_lab(a)
+    try:
+        lab = make_lab(a)
+    except (ConfigError, KeyError) as e:                                # no data, or a name that is not in the config
+        print('chemlab: %s' % (e.args[0] if e.args else e), file=sys.stderr)
+        return 2
     code = 0
     try:
         if a.run:
             r = lab.sh(a.run)
-            sys.stdout.write(r.out)
-            sys.stderr.write(r.err)
             code = r.exit_code
+            try:
+                sys.stdout.write(r.out)
+                sys.stdout.flush()
+            except BrokenPipeError:                                     # `--run '...' | head`: the reader has seen enough
+                os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+            sys.stderr.write(r.err)
         elif a.shell:
             with subprocess.Popen(lab.shell_argv('exec bash --norc --noprofile -i'), env=lab.env()) as p, watch(p):
                 code = p.wait()

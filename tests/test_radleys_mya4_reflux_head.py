@@ -28,6 +28,8 @@ LABWARE = ROOT / 'assets/labware'
 MAN = json.loads((ASSET / 'geometry_manifest.json').read_text())
 INFO = MAN['reflux_head_rr40402']
 M = INFO['model']
+if not (ASSET / 'model.urdf').is_file():
+    raise unittest.SkipTest('needs the 3D files: python tools/download_assets.py radleys_mya4')
 URDF = ET.parse(ASSET / 'model.urdf').getroot()
 CONTRACT = json.loads((ASSET / 'asset.contract.json').read_text())
 JOINTS = {j.find('child').get('link'): j for j in URDF.findall('joint')}

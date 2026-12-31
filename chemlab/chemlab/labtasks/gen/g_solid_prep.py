@@ -22,7 +22,7 @@ def sp01(R):
     def check(c):
         e = c.ev(PM)
         k = 1.0 if unit == 's' else 1 / 60.0
-        c.near('%s = grinding time in %s' % (fname, unit), c.number_file(fname), (e.get('cycle.active_s') or -1) * k, 0.5 * k)
+        c.near('%s = grinding time in %s' % (fname, unit), c.number_file(fname), e['cycle.active_s'] * k if e.get('cycle.active_s') else -1, 0.5 * k)
         c.equal('grinding cycle finished', e.get('cycle.phase'), 'succeeded')
         c.near('ground for %d s' % secs, e.get('cycle.active_s'), float(secs), 0.5)
         c.near('at %d rpm' % rpm, max_speed(c), rpm * RPM, 0.05)
@@ -65,7 +65,7 @@ def sp03(R):
         e = c.ev(AS)
         res = ev_call(c, AS, 'sieving.measure') or {}
         k = 1.0 if unit == 's' else 1 / 60.0
-        c.near('%s = driven time in %s' % (fname, unit), c.number_file(fname), (res.get('driven_s') or -1) * k, 0.5 * k)
+        c.near('%s = driven time in %s' % (fname, unit), c.number_file(fname), res['driven_s'] * k if res.get('driven_s') else -1, 0.5 * k)
         c.equal('sieving finished', e.get('cycle.phase'), 'succeeded')
         c.near('sieved %d min' % mins, res.get('driven_s'), mins * 60.0, 0.5)
         c.near('amplitude %s mm' % fmt(amp), e.get('sieving.target_total_lift_m'), amp * 1e-3, 1e-9)

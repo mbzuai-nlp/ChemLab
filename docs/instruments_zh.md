@@ -88,9 +88,10 @@ python examples/preview_menu.py mt_xpr204e tap:Methods tap:Tests tap:Close
 **1. 下载数据**（全部仪器约 1.9 GB，或只下一台加代码）：
 
 ```bash
-pip install -U huggingface_hub
+python3.12 -m venv env && source env/bin/activate
+env/bin/python -m pip install -U huggingface_hub
 hf download Ziruibest/ChemLab --repo-type dataset --local-dir ChemLab --exclude "training_ground/*"
-pip install -r ChemLab/requirements.txt   # NumPy 2.0–2.3, SciPy, Pillow, OpenCV, CoolProp, pytest
+env/bin/python -m pip install -r ChemLab/requirements.txt   # NumPy 2.0–2.3, SciPy, Pillow, OpenCV, CoolProp, pytest
 
 hf download Ziruibest/ChemLab --repo-type dataset --local-dir ChemLab \
     --include "assets/expansion_batch05/t2_vacuum/esco_efa5uduvw/*" --include "scripts/*" \

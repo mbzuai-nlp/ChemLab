@@ -49,7 +49,7 @@ Both models started from released open weights and were trained by reinforcement
 - In 10 of the 190 L4 tasks the test asks for something the text does not say, or an instrument's program is at fault. They are counted; without them L4 goes from 5.8% to 11.9% from the beginning and from 31.1% to 53.6% from halfway.
 - L5 is still open: no try passes from the beginning, and from halfway 2 of 48 do after the training, none before.
 - L1 has no test set. Its row uses 44 development tasks with settings the model was not trained on.
-- Measured on ChemLab 2.0.0. Version 2.0.1 mends 33 of these tasks (texts and tests) and three instruments, so results from 2.0.1 are not directly comparable with this table. Version 2.0.2 changes what the lab says about unknown samples.
+- Measured on ChemLab 2.0.0. Version 2.0.1 mends 33 of these tasks (texts and tests) and three instruments, so results from 2.0.1 are not directly comparable with this table. Version 2.0.2 changes what the lab says about unknown samples. Version 2.1.0 words many error messages anew and no longer lets the robot reach through the closed doors of a balance.
 
 **The course of the training**
 
@@ -132,7 +132,7 @@ Share of single actions done, in brackets the 95% interval. A gain in bold has a
 - Both models were asked the same 312 actions at the same time, in the same simulated rooms, 60 in all and 16 for the four actions asked again: 1,596 tries before, 1,551 after. Four more tries got no answer and are left out. Every action counts the same within its kind, and the kinds count as often as they occur in the ten experiments.
 - The plan and the measure were fixed before the first answer. Two counting programs, written apart, give the same numbers.
 - Four actions were asked again on the same day. In the first count neither model could set a flask into an ice bath, because one rule of the judge was wrong: a flask stands 12 mm up on the packed ice, and the rule allowed 10. The rule was mended, the new plan was written down first, and both models then tried each of the four actions 8 times: 12 of 32 tries succeeded before training, 27 of 32 after. These tries replace the old ones. The first count was 74.7% and 89.5%; without the four actions it is 75.6% and 90.4%.
-- The exam was held on 28 December 2026 with the Unitree G1-D, on a version of the labs newer than the one in 2.0.3.
+- The exam was held on 28 December 2026 with the Unitree G1-D, on a version of the labs newer than the one in 2.1.0.
 - The prompt holds two camera pictures. The trained model knew this kind of prompt from its training, the untrained one met it for the first time, so a part of the gain can come from there.
 - The exam's actions were not kept out of training: the model had practised 218 of the 224 actions in the seven experiments it trained on, and none of the 88 in the three others (a water analysis, copper oxide, spray-dried mannitol). Those three are the test on new experiments. They take place in labs that the training also used.
 - In the picture of the training, about one action in ten, drawn by lot, goes to a copy of the model this training began with, which had already been updated 47 times. The actions change a little from round to round, so the copy's line moves too, partly by chance. The gap opens from both sides: the model gains 6.6 points, the copy loses 9.9. Over the whole training the gap is 9.9 points (95% interval 7.4 to 12.5), in the last eleven rounds 15.6 (10.3 to 20.9). Rounds 1 and 2 are left out, because the model had not changed yet.

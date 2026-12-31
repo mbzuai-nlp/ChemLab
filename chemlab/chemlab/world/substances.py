@@ -1,6 +1,6 @@
 """Substance properties for the material world: the shared table plus the properties the unit operations need.
 
-* assets/reactions/substances.json (shared, 239 substances): molar mass, density, phase at 25 degC, boiling point (65 of them),
+* assets/reactions/substances.json (shared, 305 substances): molar mass, density, phase at 25 degC, boiling point (65 of them),
   GC fingerprint (``gc_7890b_fid`` carries the enthalpy of transfer to the stationary phase, about -dHvap);
 * assets/reactions/material_properties.json (this layer's supplement, every value with its source): normal melting and boiling
   points, enthalpy of vaporization, water solubility against temperature, octanol-water logP, pKa.
@@ -13,6 +13,7 @@ import json
 import math
 from functools import lru_cache
 
+from .. import additions
 from ..hosts import CHEMSIM_ROOT
 
 R_J_MOL_K = 8.314462618
@@ -27,14 +28,14 @@ WORLD_PATCHES_PATH = REACTIONS_DIR / 'world_template_patches.json'
 
 @lru_cache(maxsize=1)
 def table():
-    return json.loads(SUBSTANCES_PATH.read_text(encoding='utf-8'))['substances']
+    return additions.merged(json.loads(SUBSTANCES_PATH.read_text(encoding='utf-8'))['substances'], 'substances', 'substance')
 
 
 @lru_cache(maxsize=1)
 def supplement():
     if not SUPPLEMENT_PATH.exists():
         return {}
-    return json.loads(SUPPLEMENT_PATH.read_text(encoding='utf-8')).get('substances') or {}
+    return additions.merged(json.loads(SUPPLEMENT_PATH.read_text(encoding='utf-8')).get('substances') or {}, 'properties', 'properties of')
 
 
 @lru_cache(maxsize=1)
@@ -80,7 +81,7 @@ def templates():
         for rid, a in (doc.get('add') or {}).items():
             base = out.get(a.get('like')) or {}
             out[rid] = dict(_apply(base, a.get('set') or {}), reaction_id=rid, world_patched=True)
-    return out
+    return additions.merged(out, 'reactions', 'reaction', lambda rid, t: dict(t, reaction_id=rid))
 
 
 def known(sid):

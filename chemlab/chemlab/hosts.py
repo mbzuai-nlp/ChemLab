@@ -16,6 +16,7 @@ import threading
 import time
 from pathlib import Path
 
+from . import additions
 from . import recipes as R
 
 CHEMSIM_ROOT = Path(__file__).resolve().parents[2]
@@ -77,11 +78,37 @@ def import_runtime(module):
         return importlib.import_module(module)
 
 
+def data_problem():
+    """None, or one plain sentence why the instruments' data cannot be used: not fetched, or behind a link out of the package."""
+    assets = CHEMSIM_ROOT / 'assets'
+    if not (assets / 'initial_state.json').is_file():
+        return ("the instruments' data are not here (no %s): fetch them once with `python tools/download_assets.py --data-only` in %s"
+                % (assets / 'initial_state.json', CHEMSIM_ROOT))
+    if CHEMSIM_ROOT not in assets.resolve().parents:
+        return ('%s is a link to %s: the instruments\' programs read only files inside the package, so put the folder itself there, not a link'
+                % (assets, assets.resolve()))
+    return None
+
+
+_SAID = []
+
+
+def say_skipped(text):
+    """``text`` on stderr: a module that did not load.  When the instruments' data are missing that is the reason for them all: it is
+    said once, in one line, instead."""
+    why = data_problem()
+    if why is None:
+        print(text, file=sys.stderr)
+    elif why not in _SAID:
+        _SAID.append(why)
+        print('chemlab: most tasks are left out, because %s' % why, file=sys.stderr)
+
+
 _CONTRACTS = None
 
 
 def contract_index():
-    """{asset_type_id: contract path} over every asset.contract.json in Chemistry-Sim/assets."""
+    """{asset_type_id: contract path} over every asset.contract.json in Chemistry-Sim/assets, and those of your additions."""
     global _CONTRACTS
     if _CONTRACTS is None:
         idx = {}
@@ -91,7 +118,7 @@ def contract_index():
             except Exception:                                               # noqa: BLE001  (a broken file is reported by the caller)
                 continue
             idx.setdefault(atid, f)
-        _CONTRACTS = idx
+        _CONTRACTS = additions.contracts(idx)
     return _CONTRACTS
 
 

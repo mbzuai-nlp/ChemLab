@@ -1,0 +1,75 @@
+{
+ "_about": "Same records as assets/reactions/material_properties.json: what the vessels need beyond the table. Every value with its source.",
+ "substances": {
+  "citric_acid": {
+   "melting_point_K": {
+    "value": 426.15,
+    "unit": "K",
+    "source": "PubChem CID 311, Melting Point, HSDB: '153 °C' (CRC Handbook, 91st ed., p. 3-120)",
+    "evidence": "documented"
+   },
+   "water_solubility_kg_per_kg": {
+    "value": [
+     [
+      283.15,
+      1.174
+     ],
+     [
+      293.15,
+      1.451
+     ],
+     [
+      303.15,
+      1.801
+     ],
+     [
+      313.15,
+      2.185
+     ],
+     [
+      323.15,
+      2.436
+     ],
+     [
+      333.15,
+      2.774
+     ],
+     [
+      343.15,
+      3.202
+     ],
+     [
+      353.15,
+      3.717
+     ],
+     [
+      363.15,
+      4.376
+     ],
+     [
+      373.15,
+      5.25
+     ]
+    ],
+    "unit": "kg solute / kg water",
+    "source": "PubChem CID 311, Solubility, HSDB: '54.0% w/w at 10 °C; 59.2% at 20 °C; 64.3% at 30 °C; ... 84.0% at 100 °C' (The Merck Index, 2013, p. 416)",
+    "evidence": "derived",
+    "note": "x % by weight of the solution = x / (100 - x) kg per kg of water"
+   }
+  },
+  "trisodium_citrate": {
+   "water_solubility_kg_per_kg": {
+    "value": [
+     [
+      298.15,
+      0.425
+     ]
+    ],
+    "unit": "kg solute / kg water",
+    "source": "PubChem CID 6224, Solubility, ILO-WHO International Chemical Safety Card 1218: 'Solubility in water, g/100ml at 25 °C: 42.5'",
+    "evidence": "documented",
+    "note": "one point: used at every temperature"
+   }
+  }
+ }
+}

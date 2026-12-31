@@ -32,6 +32,7 @@ from .contract_text import (KIND_EN, arg_signature, example_call, summary_en, ty
 from .core import REQUEST_ID_RE, AppendLog, Reply
 from .errors import EXIT_DEFINED, EXIT_OK, EXIT_UNDEFINED, EXIT_VALIDATION
 from .hosts import CHEMSIM_ROOT
+from . import __version__
 from . import reply_style as _RS
 
 EXIT_USAGE, EXIT_REFUSED, EXIT_UNEXPECTED, EXIT_UNSUPPORTED = EXIT_VALIDATION, EXIT_DEFINED, EXIT_UNDEFINED, 6
@@ -832,6 +833,8 @@ class GenericCore:
         cmd, args = rest[0], rest[1:]
         if cmd == 'security':                       # the alias of safety
             cmd = 'safety'
+        if cmd == '--version':
+            return {'text': 'ChemLab %s\n' % __version__, 'json': {'version': __version__}}, None
         if cmd not in self.COMMANDS:
             raise usage('UNKNOWN_COMMAND', 'unknown command %r.' % cmd, 'commands: %s (see `chemlab help`).' % ', '.join(self.COMMANDS))
         inst = None
@@ -839,7 +842,7 @@ class GenericCore:
             inst = args[0] if args[0] in self.backend.instruments else None
         if flags.get('help'):
             if cmd == 'robot':
-                return {'text': robot_help()}, None
+                return {'text': robot_help(getattr(self.backend, 'world', None))}, None
             if cmd == 'call' and len(args) >= 2 and inst:
                 return self._help(inst, args[1]), inst
             if cmd == 'run' and inst and inst in self.adapters:          # class verb help (compile layer)
@@ -1042,9 +1045,10 @@ class GenericCore:
         raise usage('UNKNOWN_CAPABILITY', '%s has no capability %r you can call.' % (iid, cap_id),
                     'see `chemlab describe %s` for its capabilities.' % iid)
 
-    def _error_from_response(self, iid, cap_id, response, what='call', caller=None):
+    def _error_from_response(self, iid, cap_id, response, what='call', caller=None, args=None):
         """A non-success protocol response -> CmdError with the runtime code, the contract's text for it and side effects.
-        ``caller``: who called (a refusal without a reason then shows the state slots the capability's declared preconditions read)."""
+        ``caller``: who called (a refusal without a reason then shows the state slots the capability's declared preconditions read).
+        ``args``: the arguments sent (INVALID_ARGUMENT then names the one that does not fit, and what fits)."""
         status = response.get('status')
         err = response.get('error') or {}
         code = err.get('code') or 'NO_CODE'
@@ -1059,30 +1063,44 @@ class GenericCore:
             kind = 'unexpected'
         else:
             kind = 'refused'
-        target = '%s %s' % (cap_id, what) if what != 'call' else cap_id
+        target, fix = '%s %s' % (cap_id, what) if what != 'call' else cap_id, None
         if kind == 'unexpected' and code == 'RUNTIME_EXCEPTION':
             msg = 'the %s runtime raised %s on %s.' % (iid, response.get('raised') or 'an exception', target)
             runtime['message'] = None
         elif kind == 'unexpected':
             msg = '%s answered %s with status %r.' % (iid, target, status)
         elif kind == 'refused' and status == 'rejected':
-            msg = self._refusal_message(iid, cap_id, target, code, err, caller)
+            msg, fix = self._refusal_message(iid, cap_id, target, code, err, caller, args)
         else:
             msg = '%s %s %s (status %s).' % (iid, 'refused' if status == 'rejected' else 'reports' if kind == 'unsupported' else 'failed', target, status)
-        e = CmdError(kind, code, msg, contract=contract_text, side_effects=side, runtime=runtime,
+        e = CmdError(kind, code, msg, fix=fix, contract=contract_text, side_effects=side, runtime=runtime,
                      see='chemlab help %s %s' % (iid, cap_id) if cap_id and cap_id in self._inst(iid).view.capabilities else None)
         e.inst = iid
         return e
 
-    def _refusal_message(self, iid, cap_id, target, code, err, caller):
-        """the headline of a refusal says why, as far as it is known: the instrument's own reason when it gave
-        one; else that it named only the code, and the current values of the state slots its declared preconditions read (contract
-        "preconditions" -> state_ids; agent-visible slots only).  Nothing is inferred beyond that."""
+    def _refusal_message(self, iid, cap_id, target, code, err, caller, args=None):
+        """(headline, fix or None).  The headline of a refusal says why, as far as it is known: for INVALID_ARGUMENT the argument that
+        does not fit the contract; the instrument's own reason when it gave one; else that it named only the code, and the current
+        values of the state slots its declared preconditions read (contract "preconditions" -> state_ids; agent-visible slots only).
+        Nothing is inferred beyond that.  A reason in Chinese is said in English here (the original stays in the lines below)."""
         from .compile.base import STOCK_REFUSAL_RE
+        from .contract_text import argument_problems, code_en, is_chinese, value_text
         said = (err.get('message') or '').strip()
-        if said and said != code and not STOCK_REFUSAL_RE.search(said):
-            return '%s refused %s (%s): %s' % (iid, target, code, said if said.endswith('.') else said + '.')
-        msg = '%s refused %s (%s); the instrument gives no specific reason.' % (iid, target, code)
+        own = said if said and said != code and not STOCK_REFUSAL_RE.search(said) else ''
+        head = '%s refused %s (%s)' % (iid, target, code)
+        if code == 'INVALID_ARGUMENT' and args is not None and cap_id:
+            bad = argument_problems((self._inst(iid).contract['capabilities'].get(cap_id) or {}).get('input_schema'), args)
+            if bad:
+                return '%s: %s.' % (head, '; '.join(b[0] for b in bad)), '; '.join(dict.fromkeys(b[1] for b in bad if b[1])) + '.'
+            if args and (not own or is_chinese(own)):
+                return ('%s: each argument is within its declared range, but the instrument does not take %s.' % (
+                    head, ' '.join('--%s %s' % (k, value_text(v)[:80]) for k, v in args.items()))), None
+        if own and not is_chinese(own):
+            return '%s: %s' % (head, own if own.endswith('.') else own + '.'), None
+        msg = '%s: %s.' % (head, code_en(code)) if own else '%s; the instrument gives no specific reason.' % head
+        return self._with_slots(msg, iid, cap_id, caller), None
+
+    def _with_slots(self, msg, iid, cap_id, caller):
         if not cap_id or caller is None:
             return msg
         v = self._inst(iid).view
@@ -1316,7 +1334,7 @@ class GenericCore:
             raise usage('NO_ROBOT', 'this lab has no robot or container world.', 'use the instruments directly.')
         a = list(req.args)
         if not a or req.flags.get('help'):
-            return {'text': robot_help()}
+            return {'text': robot_help(getattr(self.backend, 'world', None))}
         verb, rest = a[0], a[1:]
         from .world import bridges as WB          # verbs world modules add (bridges.register_robot_verbs)
         WB.load_plugins()
@@ -2050,10 +2068,19 @@ class GenericCore:
         if hooked:
             self._physical_instrument(req, iid, 'after', dict(phys, response=self._physical_response(r)))
         if r.get('status') not in OK_STATUSES:
-            raise self._error_from_response(iid, wv.get('capability_id'), r, what='write')
+            raise self._write_refusal(iid, cid, wv, value, r)
         return {'text': 'ok: %s %s = %s (t = %.1f s)\n' % (iid, cid, _short(value, 100), self.backend.now()),
                 'json': {'instrument': iid, 'state_id': cid, 'value': value, 'status': r.get('status'), 'result': r.get('result')},
                 'notes': self._clock_notes(iid)}
+
+    def _write_refusal(self, iid, cid, wv, value, r):
+        e = self._error_from_response(iid, wv.get('capability_id'), r, what='write')
+        if e.code == 'INVALID_ARGUMENT':                                     # the value is the one argument of a write: say what fits
+            spec = ((self._inst(iid).contract['capabilities'].get(wv.get('capability_id')) or {}).get('input_schema') or {}).get('properties') or {}
+            sch = spec.get(wv.get('argument')) or self._inst(iid).view.slots[cid].get('value_schema') or {}
+            e.message = '%s does not take %s for %s (INVALID_ARGUMENT).' % (iid, _short(value, 100), cid)
+            e.fix = 'give %s.' % type_short(sch)
+        return e
 
     # ================================================================ call
     def _parse_call_args(self, iid, cap_id, c, tokens):
@@ -2114,12 +2141,12 @@ class GenericCore:
         c = self._cap(iid, cap_id)
         args, save = self._parse_call_args(iid, cap_id, c, req.args[2:])
         r = self._invoke(req, iid, cap_id, args)
-        return self._call_result(req, iid, cap_id, r, save)
+        return self._call_result(req, iid, cap_id, r, save, args)
 
-    def _call_result(self, req, iid, cap_id, r, save=None):
+    def _call_result(self, req, iid, cap_id, r, save=None, args=None):
         status = r.get('status')
         if status not in OK_STATUSES:
-            e = self._error_from_response(iid, cap_id, r, caller=req.caller)
+            e = self._error_from_response(iid, cap_id, r, caller=req.caller, args=args)
             e.extra = {'instrument': iid, 'capability': cap_id, 'status': status}
             raise e
         result = copy.deepcopy(r.get('result'))
@@ -2386,7 +2413,7 @@ class GenericCore:
             args['to_y'] = coerce(opts['--to'][-1][1], props['to_y'], 'to_y')
         r = self._invoke(req, iid, cap_id, args)
         if r.get('status') not in OK_STATUSES:
-            e = self._error_from_response(iid, cap_id, r, caller=req.caller)
+            e = self._error_from_response(iid, cap_id, r, caller=req.caller, args=args)
             e.extra = {'instrument': iid, 'capability': cap_id, 'status': r.get('status')}
             raise e
         res = r.get('result') or {}
@@ -2608,13 +2635,18 @@ ROBOT_HELP = ('chemlab robot - the lab robot (one gripper, drives between statio
               'weigh on a balance to know what you have.  Instruments open their doors and lids with their own capabilities.\n')
 
 
-def robot_help():
-    """ROBOT_HELP with the help lines of the verbs world modules registered, before the notes on filtration."""
+def robot_help(world=None):
+    """ROBOT_HELP with the help lines of the verbs world modules registered, before the notes on filtration; in a lab with stations of
+    its own (L6) also ``pipette --volume rest``, which only such a lab takes (world/robot.py pipette)."""
     from .world import bridges as WB
     WB.load_plugins()
+    text = ROBOT_HELP
+    if getattr(world, 'lab_stations', None) is not None:
+        text = text.replace('--volume 2.5mL [--layer', '--volume 2.5mL|rest [--layer').replace(
+            'unless --layer lower\n', 'unless --layer lower;\n' + ' ' * 47 + 'rest = what is there, at most 10 mL\n')
     if not WB.ROBOT_PLUGIN_HELP:
-        return ROBOT_HELP
-    head, sep, tail = ROBOT_HELP.partition('\n\nfiltration:')
+        return text
+    head, sep, tail = text.partition('\n\nfiltration:')
     return head + '\n' + '\n'.join(l.rstrip('\n') for l in WB.ROBOT_PLUGIN_HELP) + sep + tail
 
 

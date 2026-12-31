@@ -85,7 +85,7 @@ On the [website](https://mbzuai-nlp.github.io/ChemLab/research/#examples) you ca
 
 Balances, hotplates, fume hoods, gas chromatographs, electron microscopes, NMR spectrometers: 203 instruments from 119 makers, each modelled on one commercial product. Doors open, keys can be pressed, 106 instruments have working screen menus, and every reading is computed live by the instrument's own behaviour model. Each comes with a machine-readable data sheet (called its contract) that lists every state and function with its source, and keeps what an agent may see apart from what only the judge sees.
 
-With them come 176 models of labware, from bottles and tubes to racks and cabinets, hazard and storage data for 305 substances, reference spectra and chromatography data for 209 compounds, and 115 chemical reactions. Every instrument ships as GLB, URDF and meshes, 201 of them also as Blender source.
+With them come 3D models of 176 kinds of labware, from bottles and tubes to racks and cabinets (the catalogue lists 203; the other 27 belong to two other open projects and come without 3D files), hazard and storage data for 305 substances, reference spectra and chromatography data for 209 compounds, and 115 chemical reactions. Every instrument ships as GLB, URDF and meshes, 201 of them also as Blender source.
 
 <p align="center"><img src="docs/media/banner.jpg" width="820" alt="24 of the 203 instruments"></p>
 
@@ -259,11 +259,14 @@ Training runs beside the labs. The rooms keep working while the robot model lear
 
 ## Quick start
 
+New to ChemLab? The [handbook](docs/handbook/README.md) goes through it step by step, from the first command to your own tasks, models and robots.
+
 Get the code first. The three uses below do not depend on one another; pick one.
 
 ```bash
 git clone https://github.com/mbzuai-nlp/ChemLab && cd ChemLab
-pip install -r requirements.txt          # Python 3.12
+python3.12 -m venv .venv && source .venv/bin/activate      # a Python of its own
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
 ### Run an instrument
@@ -286,7 +289,7 @@ after calibration    reading 0.31 m/s   alarm none
 It runs on Linux with Python and a C compiler; no GPU is needed. Look at a task, write down an answer and let the checker judge it:
 
 ```bash
-pip install -r chemlab/requirements.txt
+.venv/bin/python -m pip install -r chemlab/requirements.txt
 python tools/download_assets.py --data-only                        # the instruments' data, 0.9 GB
 cd chemlab
 python -m chemlab.labtasks show l1_agilent_gc8890b__open-lid       # the question
@@ -299,7 +302,7 @@ PASS lid.closed is False (was True in the default lab)  got False
 score (reward): 1.0
 ```
 
-Now let your model answer, at any address that speaks the OpenAI protocol. It ends with the pass rate at every level:
+Now let your model answer, at any address that speaks the OpenAI protocol. It plays 20 short tasks (L2 and L3) and ends with the pass rate at each level. A whole experiment can cost more than a hundred times as much; `--levels 2,3,4,5` adds them:
 
 ```bash
 python -m chemlab.rl.play --url http://localhost:8000/v1 --model NAME --n 20 --workers 8
@@ -353,6 +356,7 @@ The code is on GitHub, the models and data are on [Hugging Face](https://hugging
 | `chemlab/` | the command line, the tasks and checkers of L1 to L6, the solutions of L2 to L6, the environment for training, the sandbox, the MCP tools |
 | `chemlab/chemlab/world/` | the material world: ledger, reactions, phases, heat, evaporation, and how instruments draw samples from it |
 | `chemlab/training/` | reinforcement learning of the language agent |
+| `docs/handbook/` | the handbook, eleven pages in English and in Chinese, with an example folder for your own task, substances, reaction and instrument |
 | `chemlab/COMPILE_GUIDE.md` | how to teach the command line a new kind of instrument |
 | `training_ground/` | the training ground for robots (code); the five labs are in the folder of the same name on Hugging Face, 2.3 GB |
 | `training_ground/rua/rl_lab/` | reinforcement learning: running many simulators, model server, trainer, exam, the `reset`/`step` environment |
@@ -384,6 +388,7 @@ Is an instrument from your lab missing? [Tell us the maker and model](https://gi
 
 ## News
 
+- **[2027-01-01] v2.1.0:** a handbook in eleven pages, and a folder of your own for tasks, substances, reactions and instruments.
 - **[2026-12-26] v2.0.0:** ChemLab-Assets is now ChemLab. New: a material world that keeps its books, training grounds for language agents and robots, five whole laboratories, training code, results, VR and rendering with Unreal Engine 5; 154 instruments improved, labware grown from 75 to 203 kinds and substances from 239 to 305.
 - **[2026-10-25] v1.5.0:** chemlab, a command line that lets LLM agents run all 203 instruments; plus labware, storage and reagents.
 - **[2026-10-21] v1.4.0:** front-panel menus for 106 instruments.
@@ -404,6 +409,6 @@ Our code is under the [MIT](LICENSE) licence. Our instruments, labs and data are
                   Ma, Xiaosong and Chang, Xiaojun and Chen, Xiuying},
   year         = {2026},
   howpublished = {\url{https://github.com/mbzuai-nlp/ChemLab}},
-  note         = {Release 2.0.3}
+  note         = {Release 2.1.0}
 }
 ```

@@ -84,7 +84,9 @@ same as a test task. We drew 40 variants of every trainable template and compare
 throw such draws away by itself.
 
 `data/task_registry.jsonl` holds one line per task with its split, `data/splits.json` the rules and lists, `data/splits.md` a summary.
-`python -m chemlab.rl.registry build` writes them anew after you add tasks; the choice of the held-out kinds and makers stays.
+`python -m chemlab.rl.registry build` writes them anew after you add tasks to the package; the choice of the held-out kinds and makers stays.
+Tasks in a folder of your own (`CHEMLAB_ADDITIONS`, see `chemlab/README.md`) need no build: the sampler knows them at once, their variants
+from seed 1000 on belong to `train`. `Sampler('train', templates=['my_task'])` draws only variants of the templates you name (the name without its level).
 
 Our own exam of L1 (200 items) is not in this package.
 

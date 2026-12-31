@@ -8,6 +8,10 @@
 /lab/
 # a Python with Isaac Sim, when it is installed here
 /sim/
+# the small Pythons that the pages of these folders make
+/render_ue5/env/
+/vr/env/
+/training_ground/train/
 __pycache__/
 *.pyc
 *.blend1

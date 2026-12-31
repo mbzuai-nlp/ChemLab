@@ -133,6 +133,7 @@ class PersistentShell:
         self.starts = 0
         self.commands = 0
         self._pending = b''
+        self._order = []
 
     # ------------------------------------------------------------------ life cycle
     def _spawn(self):
@@ -197,6 +198,15 @@ class PersistentShell:
         """Send data, collect stdout/stderr until the status line of ``tag``.  Returns {'rc', 'out', 'err', 'timed_out', 'note'}."""
         p = self.proc
         out, err = _Buf(self.max_bytes, self.tail_bytes), _Buf(self.max_bytes, self.tail_bytes)
+        order = self._order = []                                            # [stream (1 or 2), bytes]: as they arrived, for last_pieces()
+
+        def keep(buf, b):
+            buf.add(b)
+            n = 1 if buf is out else 2
+            if order and order[-1][0] == n:
+                order[-1][1] += b
+            else:
+                order.append([n, bytearray(b)])
         sel = selectors.DefaultSelector()
         sel.register(p.stdout.fileno(), selectors.EVENT_READ, out)
         sel.register(p.stderr.fileno(), selectors.EVENT_READ, err)
@@ -261,7 +271,7 @@ class PersistentShell:
                                 except ValueError:
                                     rc = 1
                     else:
-                        key.data.add(b)
+                        keep(key.data, b)
                 if rc is None and p.poll() is not None:                     # the shell ended (exit, exec, a fatal error)
                     note = 'the shell ended (exit code %s); the next command starts a new shell' % p.returncode
                     rc = p.returncode
@@ -276,12 +286,18 @@ class PersistentShell:
                         break
                     if not b:
                         break
-                    buf.add(b)
+                    keep(buf, b)
         finally:
             sel.close()
         if rc is None:
             rc = -9
         return {'rc': rc, 'out': out.text(), 'err': err.text(), 'timed_out': timed_out, 'note': note}
+
+    def last_pieces(self):
+        """What the last command printed, in the order it came: [[1 or 2 (stdout or stderr), text], ...].  The agent's observation is
+        stdout, then stderr, whatever the order; a person reading along wants an error where it happened (labtasks session cmd).  Two lines written within the
+        same millisecond may change places."""
+        return [[n, b.decode('utf-8', 'replace')] for n, b in self._order]
 
     def run(self, command, timeout=600):
         """Run one command (any bash text: one line or several) in the shell; returns a ShellResult (+ restarted, new_shell,

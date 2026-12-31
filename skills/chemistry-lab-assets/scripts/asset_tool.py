@@ -30,6 +30,10 @@ SCHEMA_KEYWORDS = frozenset({
 })
 TYPES = {"object", "array", "string", "integer", "number", "boolean", "null"}
 STATIC_LIMITATION = (
+    "checks the structure of the contract, its references, whether its statements agree and, if asked, its files; calls no function "
+    "and does not check that programs, returned fields and scene objects exist or that the physics and the evidence are right"
+)
+STATIC_LIMITATION_ZH = (
     "仅检查合同结构、引用、声明一致性及可选文件完整性；不执行 API，"
     "不验证入口存在、实际返回字段、场景对象、动力学正确性或验证证据内容真实性。"
 )
@@ -43,25 +47,25 @@ def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:
-            raise ContractError(f"重复 JSON 键: {key}")
+            raise ContractError(f"repeated JSON key: {key}")
         result[key] = value
     return result
 
 
 def load_json(path: Path) -> Any:
     def reject_constant(value: str) -> None:
-        raise ContractError(f"禁止非有限 JSON 数字: {value}")
+        raise ContractError(f"a JSON number must be finite: {value}")
     def finite_float(value: str) -> float:
         parsed = float(value)
         if not math.isfinite(parsed):
-            raise ContractError(f"禁止溢出的 JSON 数字: {value}")
+            raise ContractError(f"JSON number too large: {value}")
         return parsed
     try:
         return json.loads(path.read_text(encoding="utf-8"),
                           object_pairs_hook=_reject_duplicate_keys,
                           parse_constant=reject_constant, parse_float=finite_float)
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        raise ContractError(f"无法读取 {path}: {exc}") from exc
+        raise ContractError(f"cannot read {path}: {exc}") from exc
 
 
 def _is_number(value: Any) -> bool:
@@ -95,15 +99,15 @@ def _equal(left: Any, right: Any) -> bool:
 
 def _resolve_ref(ref: Any, root: dict[str, Any]) -> Any:
     if not isinstance(ref, str) or not ref.startswith("#/$defs/"):
-        raise ContractError(f"只支持当前 schema 的 #/$defs/ 本地引用: {ref!r}")
+        raise ContractError(f"only local references #/$defs/... of this schema are supported: {ref!r}")
     current: Any = root
     for token in ref[2:].split("/"):
         token = token.replace("~1", "/").replace("~0", "~")
         if not isinstance(current, dict) or token not in current:
-            raise ContractError(f"不存在的 schema 引用: {ref}")
+            raise ContractError(f"no such schema reference: {ref}")
         current = current[token]
     if not isinstance(current, (dict, bool)):
-        raise ContractError(f"引用目标不是 schema: {ref}")
+        raise ContractError(f"the reference does not lead to a schema: {ref}")
     return current
 
 
@@ -115,10 +119,10 @@ def lint_schema(schema: Any, root: Any = None, path: str = "$schema") -> list[st
     if isinstance(schema, bool):
         return errors
     if not isinstance(schema, dict):
-        return [f"{path}: schema 必须是对象或布尔值"]
+        return [f"{path}: a schema must be an object or true/false"]
     for key in schema:
         if key not in SCHEMA_KEYWORDS:
-            errors.append(f"{path}.{key}: 静态工具不支持此 JSON Schema 关键词")
+            errors.append(f"{path}.{key}: this tool does not know this JSON Schema keyword")
     if "$ref" in schema:
         try:
             _resolve_ref(schema["$ref"], root)
@@ -127,16 +131,16 @@ def lint_schema(schema: Any, root: Any = None, path: str = "$schema") -> list[st
     if "type" in schema:
         types = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
         if not types or any(not isinstance(t, str) or t not in TYPES for t in types):
-            errors.append(f"{path}.type: 无效类型")
+            errors.append(f"{path}.type: no valid type")
     if "pattern" in schema:
         try:
             re.compile(schema["pattern"])
         except (TypeError, re.error) as exc:
-            errors.append(f"{path}.pattern: 无效正则表达式 {exc}")
+            errors.append(f"{path}.pattern: no valid regular expression: {exc}")
     for key in ("$defs", "properties"):
         if key in schema:
             if not isinstance(schema[key], dict):
-                errors.append(f"{path}.{key}: 必须是对象")
+                errors.append(f"{path}.{key}: must be an object")
             else:
                 for name, child in schema[key].items():
                     errors.extend(lint_schema(child, root, f"{path}.{key}.{name}"))
@@ -146,25 +150,25 @@ def lint_schema(schema: Any, root: Any = None, path: str = "$schema") -> list[st
     for key in ("allOf", "anyOf", "oneOf", "prefixItems"):
         if key in schema:
             if not isinstance(schema[key], list) or (key != "prefixItems" and not schema[key]):
-                errors.append(f"{path}.{key}: 必须是 schema 数组")
+                errors.append(f"{path}.{key}: must be a list of schemas")
             else:
                 for i, child in enumerate(schema[key]):
                     errors.extend(lint_schema(child, root, f"{path}.{key}[{i}]"))
     if "required" in schema and (not isinstance(schema["required"], list) or
                                   any(not isinstance(k, str) for k in schema["required"])):
-        errors.append(f"{path}.required: 必须是字符串数组")
+        errors.append(f"{path}.required: must be a list of strings")
     if "enum" in schema and (not isinstance(schema["enum"], list) or not schema["enum"]):
-        errors.append(f"{path}.enum: 必须是非空数组")
+        errors.append(f"{path}.enum: must be a list with something in it")
     for key in ("minItems", "maxItems", "minProperties", "maxProperties", "minLength", "maxLength"):
         if key in schema and (not isinstance(schema[key], int) or isinstance(schema[key], bool) or schema[key] < 0):
-            errors.append(f"{path}.{key}: 必须是非负整数")
+            errors.append(f"{path}.{key}: must be a whole number, 0 or more")
     for key in ("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf"):
         if key in schema and (not _is_number(schema[key]) or (key == "multipleOf" and schema[key] <= 0)):
-            errors.append(f"{path}.{key}: 无效数值约束")
+            errors.append(f"{path}.{key}: no valid limit for a number")
     if "uniqueItems" in schema and not isinstance(schema["uniqueItems"], bool):
-        errors.append(f"{path}.uniqueItems: 必须是布尔值")
+        errors.append(f"{path}.uniqueItems: must be true or false")
     if "x-unit" in schema and (not isinstance(schema["x-unit"], str) or not schema["x-unit"].strip()):
-        errors.append(f"{path}.x-unit: 必须是非空单位字符串")
+        errors.append(f"{path}.x-unit: must be a unit, for example \"K\"")
     return errors
 
 
@@ -173,11 +177,11 @@ def validate_value(value: Any, schema: Any, root: Any = None, path: str = "$", d
     if root is None:
         root = schema
     if depth > 100:
-        return [f"{path}: schema 递归超过 100 层，可能存在循环引用"]
+        return [f"{path}: the schema is more than 100 levels deep: does it refer to itself?"]
     if schema is True:
         return []
     if schema is False:
-        return [f"{path}: schema 不允许该值"]
+        return [f"{path}: the schema allows no value here"]
     errors: list[str] = []
     if "$ref" in schema:
         try:
@@ -187,11 +191,11 @@ def validate_value(value: Any, schema: Any, root: Any = None, path: str = "$", d
     if "type" in schema:
         types = schema["type"] if isinstance(schema["type"], list) else [schema["type"]]
         if not any(_has_type(value, name) for name in types):
-            return errors + [f"{path}: 类型应为 {types}，实际为 {type(value).__name__}"]
+            return errors + [f"{path}: the type should be {types}, it is {type(value).__name__}"]
     if "const" in schema and not _equal(value, schema["const"]):
-        errors.append(f"{path}: 值应为 {schema['const']!r}")
+        errors.append(f"{path}: the value should be {schema['const']!r}")
     if "enum" in schema and not any(_equal(value, option) for option in schema["enum"]):
-        errors.append(f"{path}: 值不在 enum 中")
+        errors.append(f"{path}: the value is not in the enum")
     for key in ("allOf", "anyOf", "oneOf"):
         if key in schema:
             branches = [validate_value(value, child, root, path, depth + 1) for child in schema[key]]
@@ -199,13 +203,13 @@ def validate_value(value: Any, schema: Any, root: Any = None, path: str = "$", d
             if key == "allOf":
                 errors.extend(error for branch in branches for error in branch)
             elif (key == "anyOf" and passed == 0) or (key == "oneOf" and passed != 1):
-                errors.append(f"{path}: 不满足 {key}")
+                errors.append(f"{path}: does not meet {key}")
     if "not" in schema and not validate_value(value, schema["not"], root, path, depth + 1):
-        errors.append(f"{path}: 命中禁止的 not schema")
+        errors.append(f"{path}: the value fits what \"not\" forbids")
     if isinstance(value, dict):
         for key in schema.get("required", []):
             if key not in value:
-                errors.append(f"{path}.{key}: 缺少必填字段")
+                errors.append(f"{path}.{key}: required, but missing")
         props = schema.get("properties", {})
         for key, child in value.items():
             if "propertyNames" in schema:
@@ -217,21 +221,21 @@ def validate_value(value: Any, schema: Any, root: Any = None, path: str = "$", d
         for key, invalid in (("minProperties", len(value) < schema.get("minProperties", 0)),
                              ("maxProperties", len(value) > schema.get("maxProperties", math.inf))):
             if invalid:
-                errors.append(f"{path}: 不满足 {key}")
+                errors.append(f"{path}: does not meet {key}")
     if isinstance(value, list):
         prefix = schema.get("prefixItems", [])
         for i, child in enumerate(value):
             item_schema = prefix[i] if i < len(prefix) else schema.get("items", True)
             errors.extend(validate_value(child, item_schema, root, f"{path}[{i}]", depth + 1))
         if len(value) < schema.get("minItems", 0) or len(value) > schema.get("maxItems", math.inf):
-            errors.append(f"{path}: 数组长度不满足约束")
+            errors.append(f"{path}: the list is too short or too long")
         if schema.get("uniqueItems") and any(_equal(value[i], value[j]) for i in range(len(value)) for j in range(i)):
-            errors.append(f"{path}: 数组包含重复值")
+            errors.append(f"{path}: the list holds a value twice")
     if isinstance(value, str):
         if len(value) < schema.get("minLength", 0) or len(value) > schema.get("maxLength", math.inf):
-            errors.append(f"{path}: 字符串长度不满足约束")
+            errors.append(f"{path}: the text is too short or too long")
         if "pattern" in schema and re.search(schema["pattern"], value) is None:
-            errors.append(f"{path}: 字符串不满足 pattern")
+            errors.append(f"{path}: the text does not fit the pattern")
     if _is_number(value):
         comparisons = {
             "minimum": lambda bound: value >= bound,
@@ -241,11 +245,11 @@ def validate_value(value: Any, schema: Any, root: Any = None, path: str = "$", d
         }
         for key, compare in comparisons.items():
             if key in schema and not compare(schema[key]):
-                errors.append(f"{path}: 不满足 {key}={schema[key]}")
+                errors.append(f"{path}: does not meet {key}={schema[key]}")
         if "multipleOf" in schema:
             quotient = value / schema["multipleOf"]
             if not math.isclose(quotient, round(quotient), rel_tol=1e-10, abs_tol=1e-10):
-                errors.append(f"{path}: 不满足 multipleOf")
+                errors.append(f"{path}: does not meet multipleOf")
     return errors
 
 
@@ -272,7 +276,7 @@ def _numeric_unit_errors(schema: Any, root: Any, path: str, seen: frozenset[str]
     types = schema.get("type", [])
     types = [types] if isinstance(types, str) else types
     if any(t in ("integer", "number") for t in types) and not schema.get("x-unit"):
-        errors.append(f"{path}: 数值输入参数必须声明 x-unit，无量纲使用 1")
+        errors.append(f"{path}: a number that is given in needs an x-unit; \"1\" for a number without a unit")
     for key in ("properties", "$defs"):
         for name, child in schema.get(key, {}).items():
             errors.extend(_numeric_unit_errors(child, root, f"{path}.{key}.{name}", seen))
@@ -304,12 +308,12 @@ def _has_explicit_type(schema: Any, root: dict[str, Any], seen: frozenset[str] =
 
 def _safe_artifact_path(root: Path, raw: str) -> Path:
     if "\x00" in raw or "\\" in raw or PurePosixPath(raw).is_absolute() or re.match(r"^[A-Za-z]:", raw):
-        raise ContractError("artifact.path 必须是相对 POSIX 路径")
+        raise ContractError("artifact.path must be a relative path with /")
     resolved = (root / raw).resolve()
     try:
         resolved.relative_to(root.resolve())
     except ValueError as exc:
-        raise ContractError("artifact.path 逃出 asset-root，包括符号链接") from exc
+        raise ContractError("artifact.path leads out of asset-root (links count too)") from exc
     return resolved
 
 
@@ -333,15 +337,15 @@ def validate_contract(contract: Any, asset_root: Path | None = None, check_files
     spatial_fields = ("handedness", "up_axis", "frame")
     if coordinates["status"] == "not_applicable":
         if any(coordinates[field] is not None for field in spatial_fields):
-            errors.append("$.coordinate_system: not_applicable 时手性、上轴与参考系必须为 null")
+            errors.append("$.coordinate_system: with not_applicable, handedness, up axis and frame must be null")
         if models or contract["ports"] or any(c["geometry"] for c in components.values()):
-            errors.append("$.coordinate_system: 有几何、模型绑定或空间端口时不能为 not_applicable")
+            errors.append("$.coordinate_system: cannot be not_applicable when there is geometry, a model binding or a port in space")
     elif any(coordinates[field] is None for field in spatial_fields):
-        errors.append("$.coordinate_system: defined/assumed 必须完整声明手性、上轴和参考系")
+        errors.append("$.coordinate_system: defined/assumed needs handedness, up axis and frame")
 
     def ref(identifier: str | None, objects: dict[str, Any], path: str) -> None:
         if identifier is not None and identifier not in objects:
-            errors.append(f"{path}: 悬空引用 {identifier!r}")
+            errors.append(f"{path}: refers to something that is not there: {identifier!r}")
 
     def refs(identifiers: list[str], objects: dict[str, Any], path: str) -> None:
         for i, identifier in enumerate(identifiers):
@@ -350,13 +354,13 @@ def validate_contract(contract: Any, asset_root: Path | None = None, check_files
     def available(identifier: str | None, path: str) -> None:
         ref(identifier, artifacts, path)
         if identifier in artifacts and artifacts[identifier]["status"] != "available":
-            errors.append(f"{path}: 实现或证据引用的 artifact 必须 available")
+            errors.append(f"{path}: an artifact named as implementation or evidence must be available")
 
     def property_sources(properties: dict[str, Any], path: str) -> None:
         for key, prop in properties.items():
             refs(prop["source_ids"], sources, f"{path}.{key}.source_ids")
             if prop["evidence"] in {"documented", "measured", "photo_estimate"} and not prop["source_ids"]:
-                errors.append(f"{path}.{key}: 有依据的物性必须填写 source_ids")
+                errors.append(f"{path}.{key}: a property with evidence needs source_ids")
 
     for cid, component in components.items():
         p = f"$.components.{cid}"
@@ -364,13 +368,13 @@ def validate_contract(contract: Any, asset_root: Path | None = None, check_files
         refs(component["capability_ids"], capabilities, p + ".capability_ids")
         for capid in component["capability_ids"]:
             if capid in capabilities and cid not in capabilities[capid]["component_ids"]:
-                errors.append(f"{p}.capability_ids: 能力与组件引用必须双向一致: {capid}")
+                errors.append(f"{p}.capability_ids: capability and component must name each other: {capid}")
         if not component["capability_ids"] and not component["passive_reason"]:
-            errors.append(f"{p}.passive_reason: 无能力的被动组件必须说明原因")
+            errors.append(f"{p}.passive_reason: a passive component without capabilities must say why")
         if component["geometry_status"] == "bound" and not component["geometry"]:
-            errors.append(f"{p}.geometry: bound 组件必须有几何绑定")
+            errors.append(f"{p}.geometry: a bound component needs a geometry binding")
         if component["geometry_status"] == "absent" and component["geometry"]:
-            errors.append(f"{p}.geometry: absent 组件不能有几何绑定")
+            errors.append(f"{p}.geometry: an absent component cannot have a geometry binding")
         for i, geometry in enumerate(component["geometry"]):
             ref(geometry["artifact_id"], artifacts, f"{p}.geometry[{i}].artifact_id")
             if component["geometry_status"] == "bound":
@@ -382,7 +386,7 @@ def validate_contract(contract: Any, asset_root: Path | None = None, check_files
         current: str | None = cid
         while current in components and current not in finished:
             if current in chain:
-                errors.append(f"$.components.{cid}.parent: 组件父级存在循环")
+                errors.append(f"$.components.{cid}.parent: the parents of the components go round in a circle")
                 break
             chain.add(current)
             current = components[current]["parent"]
@@ -395,61 +399,61 @@ def validate_contract(contract: Any, asset_root: Path | None = None, check_files
         value_errors = lint_schema(slot["value_schema"], path=p + ".value_schema")
         errors.extend(value_errors)
         if not value_errors and not _has_explicit_type(slot["value_schema"], slot["value_schema"]):
-            errors.append(f"{p}.value_schema: 必须明确值类型，不能使用空 schema")
+            errors.append(f"{p}.value_schema: say what type the value has; an empty schema is not allowed")
         if slot["value_schema"].get("x-unit") and slot["value_schema"]["x-unit"] != slot["unit"]:
-            errors.append(f"{p}.value_schema.x-unit: 必须与状态外层 unit 一致")
+            errors.append(f"{p}.value_schema.x-unit: must be the same as the unit of the state")
         if slot["origin"] == "process_truth" and slot["visibility"] == "agent":
-            errors.append(f"{p}.visibility: process_truth 不得作为 agent 默认可见状态")
+            errors.append(f"{p}.visibility: process_truth must not be visible to the agent")
         if slot["access"] == "internal" and slot["visibility"] == "agent":
-            errors.append(f"{p}.visibility: internal 状态不得默认暴露给 agent")
+            errors.append(f"{p}.visibility: an internal state must not be visible to the agent")
         if slot["read_binding"]:
             available(slot["read_binding"]["artifact_id"], p + ".read_binding.artifact_id")
         write = slot["write_via"]
         if slot["access"] == "read_write" and write is None:
-            errors.append(f"{p}.write_via: read_write 必须指定能力及参数映射")
+            errors.append(f"{p}.write_via: read_write needs the capability and the argument it is written through")
         if slot["access"] != "read_write" and write is not None:
-            errors.append(f"{p}.write_via: 只有 read_write 状态可以声明写入映射")
+            errors.append(f"{p}.write_via: only a read_write state can have write_via")
         if write:
             ref(write["capability_id"], capabilities, p + ".write_via.capability_id")
             cap = capabilities.get(write["capability_id"])
             if cap:
                 if slot["visibility"] == "agent" and cap["visibility"] != "agent":
-                    errors.append(f"{p}.write_via: agent 可写状态不得映射到 debug/evaluator 能力")
+                    errors.append(f"{p}.write_via: a state the agent writes must not go through a debug/evaluator capability")
                 input_schema = cap["input_schema"]
                 if not lint_schema(input_schema):
                     expanded_input = _expanded(input_schema, input_schema)
                     props = expanded_input.get("properties", {})
                     argument = write["argument"]
                     if argument not in props:
-                        errors.append(f"{p}.write_via.argument: 能力没有该输入参数 {argument!r}")
+                        errors.append(f"{p}.write_via.argument: the capability takes no such argument: {argument!r}")
                     else:
                         arg_schema = _expanded(props[argument], input_schema)
                         if slot["unit"] != arg_schema.get("x-unit", "1"):
-                            errors.append(f"{p}.write_via.argument: 状态与写入参数单位不一致")
+                            errors.append(f"{p}.write_via.argument: the state and the argument have different units")
                     if argument in write["fixed_arguments"]:
-                        errors.append(f"{p}.write_via.fixed_arguments: 不得覆盖动态写入参数")
+                        errors.append(f"{p}.write_via.fixed_arguments: must not set the argument that carries the value")
                     for name, value in write["fixed_arguments"].items():
                         if name not in props:
-                            errors.append(f"{p}.write_via.fixed_arguments.{name}: 不存在的参数")
+                            errors.append(f"{p}.write_via.fixed_arguments.{name}: no such argument")
                         else:
                             errors.extend(validate_value(value, props[name], input_schema,
                                                          f"{p}.write_via.fixed_arguments.{name}"))
                     missing = set(expanded_input.get("required", [])) - {argument} - set(write["fixed_arguments"])
                     if missing:
-                        errors.append(f"{p}.write_via: 缺少必填固定参数 {sorted(missing)}")
+                        errors.append(f"{p}.write_via: required fixed arguments are missing: {sorted(missing)}")
 
     for capid, cap in capabilities.items():
         p = f"$.capabilities.{capid}"
         refs(cap["component_ids"], components, p + ".component_ids")
         for cid in cap["component_ids"]:
             if cid in components and capid not in components[cid]["capability_ids"]:
-                errors.append(f"{p}.component_ids: 能力与组件引用必须双向一致: {cid}")
+                errors.append(f"{p}.component_ids: capability and component must name each other: {cid}")
         refs(cap["source_ids"], sources, p + ".source_ids")
         refs(cap["observes"], slots, p + ".observes")
         if cap["visibility"] == "agent":
             for sid in cap["observes"]:
                 if sid in slots and slots[sid]["visibility"] != "agent":
-                    errors.append(f"{p}.observes: agent 能力不得观察 debug/evaluator 状态 {sid}")
+                    errors.append(f"{p}.observes: a capability of the agent must not observe the debug/evaluator state {sid}")
         refs(cap["model_effects"]["binding_ids"], models, p + ".model_effects.binding_ids")
         refs(cap["execution"]["completion_state_ids"], slots, p + ".execution.completion_state_ids")
         for i, precondition in enumerate(cap["preconditions"]):
@@ -460,11 +464,11 @@ def validate_contract(contract: Any, asset_root: Path | None = None, check_files
             schema_errors = lint_schema(cap[field], path=f"{p}.{field}")
             errors.extend(schema_errors)
             if not schema_errors and not _has_explicit_type(cap[field], cap[field]):
-                errors.append(f"{p}.{field}: 必须明确值类型，不能使用空 schema")
+                errors.append(f"{p}.{field}: say what type the value has; an empty schema is not allowed")
             if field == "input_schema" and not schema_errors:
                 input_schema = _expanded(cap[field], cap[field])
                 if input_schema.get("type") != "object" or input_schema.get("additionalProperties") is not False:
-                    errors.append(f"{p}.input_schema: 必须是 additionalProperties=false 的 object")
+                    errors.append(f"{p}.input_schema: must be an object with additionalProperties=false")
                 errors.extend(_numeric_unit_errors(cap[field], cap[field], f"{p}.{field}"))
                 errors.extend(validate_value(cap["example_arguments"], cap[field], path=f"{p}.example_arguments"))
         binding = cap["binding"]
@@ -473,50 +477,50 @@ def validate_contract(contract: Any, asset_root: Path | None = None, check_files
         active_layers = {layer for layer, status in cap["implementation"].items() if status in {"implemented", "verified"}}
         if cap["availability"] == "implemented":
             if not binding:
-                errors.append(f"{p}.binding: implemented 能力必须有 backend binding")
+                errors.append(f"{p}.binding: an implemented capability needs a backend binding")
             else:
                 available(binding["artifact_id"], p + ".binding.artifact_id")
                 if binding["backend"] != "composite" and binding["backend"] not in active_layers:
-                    errors.append(f"{p}.implementation: binding.backend 对应层未实现")
+                    errors.append(f"{p}.implementation: the layer of binding.backend is not implemented")
             if not active_layers:
-                errors.append(f"{p}.implementation: implemented 能力至少有一个已实现层")
+                errors.append(f"{p}.implementation: an implemented capability needs at least one implemented layer")
         elif active_layers:
-            errors.append(f"{p}.implementation: declared/unsupported 能力不能声明已实现或 verified 层")
+            errors.append(f"{p}.implementation: a declared/unsupported capability cannot have an implemented or verified layer")
         if cap["availability"] == "unsupported" and binding is not None:
-            errors.append(f"{p}.binding: unsupported 能力不能声明可调用绑定")
+            errors.append(f"{p}.binding: an unsupported capability cannot have a binding to call")
         model_effects = cap["model_effects"]
         if model_effects["mode"] == "none" and model_effects["binding_ids"]:
-            errors.append(f"{p}.model_effects: mode=none 时 binding_ids 必须为空")
+            errors.append(f"{p}.model_effects: with mode=none, binding_ids must be empty")
         if model_effects["mode"] in {"direct", "coupled"} and not model_effects["binding_ids"]:
-            errors.append(f"{p}.model_effects: direct/coupled 必须列出模型绑定")
+            errors.append(f"{p}.model_effects: direct/coupled must list the model bindings")
         if cap["availability"] == "implemented" and model_effects["mode"] in {"direct", "coupled"} and "scene" not in active_layers:
-            errors.append(f"{p}.model_effects: 声明已实现的模型变化需要 scene 已实现层")
+            errors.append(f"{p}.model_effects: an implemented change of the model needs the layer scene implemented")
         if cap["availability"] == "implemented" and model_effects["mode"] == "coupled":
             for mid in model_effects["binding_ids"]:
                 if mid in models and models[mid]["sync_status"] not in {"implemented", "verified"}:
-                    errors.append(f"{p}.model_effects: coupled 使用了未实现同步的模型绑定 {mid}")
+                    errors.append(f"{p}.model_effects: coupled uses a model binding whose synchronisation is not implemented: {mid}")
         seen_verifications: set[str] = set()
         for i, verification in enumerate(cap["verification"]):
             vp = f"{p}.verification[{i}]"
             if verification["id"] in seen_verifications:
-                errors.append(f"{vp}.id: 同一能力内验证 ID 重复")
+                errors.append(f"{vp}.id: this verification id stands twice in the capability")
             seen_verifications.add(verification["id"])
             ref(verification["evidence_artifact_id"], artifacts, vp + ".evidence_artifact_id")
             if verification["status"] == "passed":
                 if not verification["evidence_artifact_id"]:
-                    errors.append(f"{vp}: passed 验证必须有可定位证据 artifact")
+                    errors.append(f"{vp}: a passed verification needs an evidence artifact")
                 else:
                     available(verification["evidence_artifact_id"], vp + ".evidence_artifact_id")
                 if not verification["environment"] or not verification["checked_at"]:
-                    errors.append(f"{vp}: passed 验证必须记录环境与检查时间")
+                    errors.append(f"{vp}: a passed verification needs the environment and the time of the check")
                 if verification["layer"] != "contract" and cap["availability"] != "implemented":
-                    errors.append(f"{vp}: declared/unsupported 不能伪装运行层验证通过")
+                    errors.append(f"{vp}: a declared/unsupported capability cannot have passed a verification of a running layer")
         for layer, status in cap["implementation"].items():
             if status == "verified" and not any(v["layer"] == layer and v["status"] == "passed" and
                                                 v["evidence_artifact_id"] in artifacts and
                                                 artifacts[v["evidence_artifact_id"]]["status"] == "available"
                                                 for v in cap["verification"]):
-                errors.append(f"{p}.implementation.{layer}: verified 缺少同层 passed 验证与证据")
+                errors.append(f"{p}.implementation.{layer}: verified needs a passed verification with evidence in the same layer")
 
     authority = {"none": "none", "process_to_scene": "process", "scene_to_process": "scene", "host_to_both": "host"}
     for mid, model in models.items():
@@ -526,13 +530,13 @@ def validate_contract(contract: Any, asset_root: Path | None = None, check_files
         ref(model["state_id"], slots, p + ".state_id")
         refs(model["source_ids"], sources, p + ".source_ids")
         if model["limits"] and model["limits"][0] > model["limits"][1]:
-            errors.append(f"{p}.limits: 下限不能大于上限")
+            errors.append(f"{p}.limits: the lower limit is above the upper limit")
         if model["authority"] != authority[model["direction"]]:
-            errors.append(f"{p}.authority: 与同步 direction 不一致")
+            errors.append(f"{p}.authority: does not go with the direction of the synchronisation")
         if model["sync_status"] == "unbound" and model["direction"] != "none":
-            errors.append(f"{p}.direction: unbound 同步必须为 none")
+            errors.append(f"{p}.direction: must be none when unbound")
         if model["sync_status"] != "unbound" and (model["direction"] == "none" or model["state_id"] is None):
-            errors.append(f"{p}: 声明或实现同步必须给出 direction 及 state_id")
+            errors.append(f"{p}: a declared or implemented synchronisation needs direction and state_id")
         if model["sync_status"] in {"implemented", "verified"}:
             available(model["artifact_id"], p + ".artifact_id")
         if model["sync_status"] == "verified":
@@ -541,7 +545,7 @@ def validate_contract(contract: Any, asset_root: Path | None = None, check_files
                        v["evidence_artifact_id"] in artifacts and
                        artifacts[v["evidence_artifact_id"]]["status"] == "available"
                        for c in referencing for v in c["verification"]):
-                errors.append(f"{p}.sync_status: verified 模型同步缺少引用它的能力的 scene 验证证据")
+                errors.append(f"{p}.sync_status: a verified synchronisation needs scene evidence in a capability that uses it")
     for pid, port in contract["ports"].items():
         ref(port["component_id"], components, f"$.ports.{pid}.component_id")
     for mid, mechanism in contract["mechanisms"].items():
@@ -553,7 +557,7 @@ def validate_contract(contract: Any, asset_root: Path | None = None, check_files
 
     if check_files:
         if asset_root is None:
-            errors.append("--check-files 需要 asset-root")
+            errors.append("--check-files needs --asset-root")
         else:
             for aid, artifact in artifacts.items():
                 p = f"$.artifacts.{aid}.path"
@@ -561,14 +565,14 @@ def validate_contract(contract: Any, asset_root: Path | None = None, check_files
                     file = _safe_artifact_path(Path(asset_root), artifact["path"])
                     if artifact["status"] == "available":
                         if not file.is_file():
-                            errors.append(f"{p}: available 文件不存在或不是普通文件: {artifact['path']}")
+                            errors.append(f"{p}: the available file is missing or not a plain file: {artifact['path']}")
                         elif artifact["sha256"]:
                             digest = hashlib.sha256()
                             with file.open("rb") as stream:
                                 for block in iter(lambda: stream.read(1024 * 1024), b""):
                                     digest.update(block)
                             if digest.hexdigest() != artifact["sha256"]:
-                                errors.append(f"{p}: sha256 不匹配")
+                                errors.append(f"{p}: sha256 does not match")
                 except (ContractError, OSError, RuntimeError) as exc:
                     errors.append(f"{p}: {exc}")
     return errors
@@ -600,7 +604,7 @@ def build_index(root: Path, output: Path | None = None) -> dict[str, Any]:
         relative = path.relative_to(root).as_posix()
         try:
             if not path.resolve().is_relative_to(root):
-                errors.append(f"{relative}: 合同符号链接逃出扫描根目录")
+                errors.append(f"{relative}: the contract is a link that leads out of the scanned folder")
                 continue
             contract = load_json(path)
             local_errors = validate_contract(contract)
@@ -609,7 +613,7 @@ def build_index(root: Path, output: Path | None = None) -> dict[str, Any]:
                 continue
             identifier = contract["asset_type_id"]
             if identifier in seen:
-                errors.append(f"重复 asset_type_id {identifier}: {seen[identifier]} 与 {relative}")
+                errors.append(f"asset_type_id {identifier} stands twice: {seen[identifier]} and {relative}")
             else:
                 seen[identifier] = relative
             description = describe_contract(contract)
@@ -668,7 +672,7 @@ def render_table(contract: dict[str, Any]) -> str:
     intro = (f"{contract['name_zh']} API 与模型变化检查表，资产类型 `{contract['asset_type_id']}`，"
              f"版本 `{contract['asset_version']}`，覆盖范围 `{contract['coverage']}`。\n\n"
              "`lab.invoke` 是统一规范入口的设计签名，本工具不提供运行 SDK。真实入口见后端调用列；"
-             "表内的实现和验证状态来自合同声明。" + STATIC_LIMITATION + "\n\n")
+             "表内的实现和验证状态来自合同声明。" + STATIC_LIMITATION_ZH + "\n\n")
     return intro + _table(["功能", "lab.invoke 调用", "真实 backend invocation", "组件", "状态变化", "3D 变化",
                           "前提", "完成反馈", "实现状态", "验证情况"], rows) + "\n\n" + (
         f"全部 {len(component_rows)} 个组件及其能力对应关系如下。\n\n") + _table(
@@ -683,23 +687,23 @@ def _write(path: Path, content: str) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    validate = commands.add_parser("validate", help="静态校验合同及可选本地文件")
+    validate = commands.add_parser("validate", help="check a contract and, if asked, its files")
     validate.add_argument("contract", type=Path)
     validate.add_argument("--asset-root", type=Path)
     validate.add_argument("--check-files", action="store_true")
-    table = commands.add_parser("table", help="生成中文 API 与组件 Markdown 表")
+    table = commands.add_parser("table", help="write the tables of functions and components (Markdown; the headings are Chinese)")
     table.add_argument("contract", type=Path)
     table.add_argument("--output", type=Path, required=True)
-    describe = commands.add_parser("describe", help="只读输出静态发现元数据")
+    describe = commands.add_parser("describe", help="print what the contract says about itself")
     describe.add_argument("contract", type=Path)
-    index = commands.add_parser("index", help="扫描 *.contract.json 并生成静态索引")
+    index = commands.add_parser("index", help="scan *.contract.json and write an index")
     index.add_argument("root", type=Path)
     index.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "index":
             if not args.root.is_dir():
-                raise ContractError(f"索引根目录不存在: {args.root}")
+                raise ContractError(f"no such folder: {args.root}")
             result = build_index(args.root, args.output)
             _write(args.output, json.dumps(result, ensure_ascii=False, indent=2) + "\n")
             print(json.dumps({"valid": result["valid"], "asset_count": result["asset_count"],

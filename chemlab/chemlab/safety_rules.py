@@ -16,19 +16,18 @@ WORLD_DIR = Path(__file__).resolve().parent / 'world'
 
 # rules raised outside a bridge class: the place / container the test at that spot looks at (module:function in the comment)
 PLACES = {
-    'closed_vessel_overpressure': 'any closed container without a high enough pressure rating, wherever it stands (gas.py)',
+    'closed_vessel_overpressure': 'any closed container on a gas line without a high enough pressure rating',   # gas.py (strict_gas: all)
     'closed_vessel_heated_above_boiling': 'any capped container without a pressure rating on a heat source, past its boiling '
-                                          'point (world.py clock step)',
-    'gas_released_outside_hood': 'any gas outlet or vent outside the fume hood (gas.py)',
-    'container_broken': 'any glass container handled by the physical robot (embodied mode, executor.py)',
+                                          'point',   # world.py clock step
+    'gas_released_outside_hood': 'any gas outlet or vent outside the fume hood',   # gas.py
+    'container_broken': 'any glass container handled by the physical robot',   # executor.py
     'open_corrosive_or_toxic_outside_hood': 'any open container of a corrosive or toxic chemical (or a mixture with 5 % or more of '
                                             'them) that does not stand inside the fume hood - inside are its pads, shelf, clamp, ice '
                                             'bath and the instruments in it; the racks, trays and drawers listed at the fume_hood '
-                                            'station stand beside the hood, outside it (world.py clock step, robot.py)',
-    'open_corrosive_or_toxic_in_hood_not_protecting': 'the fume hood, while it does not protect (sash too high, no flow) '
-                                                      '(world.py, robot.py)',
-    'open_container_stored': 'storage: cabinets, fridges and shelves (robot.py place)',
-    'separatory_funnel_not_vented': 'separatory funnels shaken stoppered (robot.py swirl)',
+                                            'station stand beside the hood, outside it',   # world.py clock step, robot.py
+    'open_corrosive_or_toxic_in_hood_not_protecting': 'the fume hood, while it does not protect (sash too high, no flow)',   # world.py, robot.py
+    'open_container_stored': 'storage: cabinets, fridges and shelves',   # robot.py place
+    'separatory_funnel_not_vented': 'separatory funnels shaken stoppered',   # robot.py swirl
 }
 
 SEVERITY_TEXT = {
@@ -39,6 +38,12 @@ COMMON = ('any safety event (severe or minor) or spill fails the task, unless th
           'minor; a rule not listed here counts as minor.')
 
 _cache = {}
+
+
+def strict_gas():
+    """world/strict.py: pressure is watched in every capped vessel, not only on the gas lines."""
+    from .world import strict
+    return strict.on('gas')
 
 
 def _rule_sites():
@@ -93,6 +98,9 @@ def rules(lab_instruments=None):
     sites, classes = _rule_sites(), _bridge_classes()
     lab = set(lab_instruments) if lab_instruments is not None else None
     out = []
+    places = dict(PLACES)
+    if strict_gas():
+        places['closed_vessel_overpressure'] = 'any closed container without a high enough pressure rating, wherever it stands'
     for sev, table in (('severe', SAFETY.SEVERE), ('minor', SAFETY.MINOR)):
         for name, text in table.items():
             iids, general = [], False
@@ -105,7 +113,7 @@ def rules(lab_instruments=None):
             here = [i for i in iids if lab is None or i in lab]
             out.append({'rule': name, 'severity': sev, 'text': text, 'instruments': here,
                         'instruments_elsewhere': [i for i in iids if i not in here],
-                        'where': PLACES.get(name) if general or not iids else None})
+                        'where': places.get(name) if general or not iids else None})
     return out
 
 
@@ -131,10 +139,10 @@ def view(inst=None, lab_instruments=None):
     if inst is not None:
         mine = [r for r in rs if inst in r['instruments']]
         shown = mine
-        head = 'safety rules of %s: %d (world/safety.py; where each is checked: world/*.py)\n' % (inst, len(mine))
+        head = 'safety rules of %s: %d\n' % (inst, len(mine))
     else:
         shown = rs
-        head = 'lab safety rules: %d severe, %d minor (world/safety.py)\n' % (
+        head = 'lab safety rules: %d severe, %d minor\n' % (
             sum(1 for r in rs if r['severity'] == 'severe'), sum(1 for r in rs if r['severity'] == 'minor'))
     js = {'instrument': inst, 'rules': shown, 'severity': SEVERITY_TEXT, 'note': COMMON}
     if inst is not None:

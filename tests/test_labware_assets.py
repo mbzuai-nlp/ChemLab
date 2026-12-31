@@ -62,12 +62,14 @@ class TestClosureRule(unittest.TestCase):
 
 class TestCatalog(unittest.TestCase):
     def test_built_entries_point_at_files(self):
+        built = [e for s in ("types", "furniture") for e in CATALOG[s].values() if e.get("source") == "chemistry_sim"]
+        models = () if not any((ROOT / e["model_glb"]).exists() for e in built) else ("model_urdf", "model_glb")     # none: --data-only
         for section in ("types", "furniture"):
             for tid, e in CATALOG[section].items():
                 if e.get("source") != "chemistry_sim":
                     continue
                 with self.subTest(type=tid):
-                    for key in ("contract", "manifest", "model_urdf", "model_glb"):
+                    for key in ("contract", "manifest", *models):
                         self.assertTrue((ROOT / e[key]).exists(), f"{tid}: {key} {e[key]}")
                     self.assertIn("frames", e)
 

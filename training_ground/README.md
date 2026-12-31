@@ -63,13 +63,16 @@ The walks between the stations are steps too, but the model is not asked for the
 The code comes with the GitHub repository. Of the dataset you need only the folder `training_ground/`: 2.3 GB in about 7,000 files.
 ```bash
 git clone --depth 1 https://github.com/mbzuai-nlp/ChemLab
-pip install -U huggingface_hub
+python3.12 -m venv env && source env/bin/activate
+env/bin/python -m pip install -U huggingface_hub
 hf download Ziruibest/ChemLab --repo-type dataset --include "training_ground/*" --local-dir labs
 mv labs/training_ground ChemLab/lab                 # the labs lie beside this folder and are called lab
 cd ChemLab/training_ground
 ```
 Do not download the labs into the repository itself: both halves are called `training_ground/`, and the files that both have (`LICENSE`, `NOTICE`, `README.md`) would overwrite each other.
 Is every file there and whole? `(cd ../lab && awk -F'\t' '{print $1"  "$3}' FILES.tsv | sha256sum --quiet -c) && echo whole`
+
+**No card at hand?** With the labs and any Python 3.12 that has `numpy` and `pyyaml` you can play a whole job against a made-up lab in which every action succeeds: `rua/GUIDE.md`, section 3, "A whole task without simulator, card and model". It takes two to four minutes and shows the steps, the questions to the model and the records.
 
 ## Quick start: one card, one room, one step
 All commands are given from this folder, `ChemLab/training_ground/`.
@@ -84,14 +87,14 @@ export PYTHONDONTWRITEBYTECODE=1
 The first start asks once whether you accept NVIDIA's Omniverse licence. To answer beforehand, or where nobody sits at the terminal: read it, then `export OMNI_KIT_ACCEPT_EULA=YES`.
 `$PY rua/where.py` shows which folders will be used and what is missing. All settings that are meant for you: `rua/docs/SWITCHES.md`.
 
-**2. Open a room.** This takes one to two minutes and wants 4 GB free on the card; the room then holds about 0.7 GB (other limits: `RUA_GUARD_MIN_FREE_MB`, `RUA_GUARD_FLOOR_MB`).
+**2. Start the simulator.** It is up after one to two minutes; the room itself is opened by the first job, in step 3. It wants 4 GB free on the card and then holds about 0.7 GB (other limits: `RUA_GUARD_MIN_FREE_MB`, `RUA_GUARD_FLOOR_MB`).
 ```bash
 RL_LAB=room:lab1 rua/rl_lab/host_up.sh 1 0 19101     # slot 1, card 0, port 19101
 cat $RL_ROOT/logs/start_slot1.json                    # "healthy": true; if not, the reason stands there and in start_slot1.err
 curl -s http://127.0.0.1:19101/rua/health
 ```
 
-**3. Let the job run without a model.** Every step ends at once and the helper does the work. The very first opening of a room takes longest, up to ten minutes, and prints nothing meanwhile: Isaac Sim prepares the shapes of the lab once and keeps them. Later openings take two to five. At the end stands `"end": "max_commands"`; the steps read `ABSTAINED` and the score is 0, because no model was asked.
+**3. Let the job run without a model.** Every step ends at once and the helper does the work. The first job after a start opens the room and prints nothing meanwhile. The very first time this takes up to ten minutes, because Isaac Sim prepares the shapes of the lab once and keeps them; later two to five. At the end stands `"end": "max_commands"`; the steps read `ABSTAINED` and the score is 0, because no model was asked.
 ```bash
 $PY -m rua.host2.wholetask labtask --port 19101 --task l6_lab1_gc_monitored_ester --model nothing --on-fail assist --max-commands 12 --out $RL_ROOT/try
 ```

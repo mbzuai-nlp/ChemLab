@@ -11,6 +11,7 @@ severe accident) or until /finish.
                                               appends one line to episodes.jsonl, frees the worker -> {"reward": float, ...}
     GET  /health, GET /tools (the lab's own tools bash and submit, OpenAI format)
     POST /sample {"split": "train|dev", "levels": [1,2,3,4], "n": 32, "seed": 0} -> {"task_ids": [...]}
+                 ("templates": ["two_bottles"]: variants of these templates only, for example your own)
 
 Only tasks for training (train) and for development (dev) are served; every other task, and a name nobody knows, is refused, so
 training can never touch a test.  It listens on this machine only (127.0.0.1).  In the options below the "gold" is the task's recorded
@@ -63,7 +64,8 @@ def main():
     ap.add_argument('--port', type=int, default=18911)
     ap.add_argument('--n', type=int, default=64, help='env worker processes (max concurrent episodes)')
     ap.add_argument('--log', required=True, help='episodes.jsonl (one line per finished episode)')
-    ap.add_argument('--max-turns', default='24', help='env turn cap: N, or per level "1:24,2:52,3:52,4:52" (the agent loop caps '
+    ap.add_argument('--max-turns', default='', help='env turn cap: N, or per level "1:24,2:52,3:52,4:52"; default: the limits of '
+                    'ChemLabEnv (L1 10, L2 120, L3 80, L4 850, L5 950) (the agent loop caps '
                     'assistant turns too; after a curriculum prefix the cap counts from the take-over)')
     ap.add_argument('--curriculum-ladder', default='', help='with --curriculum: start fractions to spread the groups of a '
                     'level-4/5 task over, e.g. "0,0.25,0.5,0.75" (uniform among the allowed ones). Once a group at start f>0 is '
@@ -158,6 +160,9 @@ def main():
     for a in ('log', 'ladder_init', 'pool', 'curriculum_init'):      # the server works in the lab's folder: paths from here
         if getattr(args, a):
             setattr(args, a, os.path.abspath(getattr(args, a)))
+    own = os.environ.get('CHEMLAB_ADDITIONS') or ''               # your own tasks and instruments (chemlab/additions.py)
+    if own.strip():
+        os.environ['CHEMLAB_ADDITIONS'] = os.pathsep.join(os.path.abspath(os.path.expanduser(p)) for p in own.split(os.pathsep) if p.strip())
     args.prefix_cut_table = ','.join(os.path.abspath(p) for p in args.prefix_cut_table.split(',') if p)
 
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -165,11 +170,14 @@ def main():
     args.chemlab_root = lab_path.chemlab_root(args.chemlab_root)
     sys.path.insert(0, args.chemlab_root)
     os.chdir(args.chemlab_root)
+    from chemlab import additions
+    if additions.problem():
+        raise SystemExit('error: %s' % additions.problem())
     from chemlab.rl import registry, tools as T
     from chemlab.rl.pool import EnvPool
 
     mt = ({int(a): int(b) for a, b in (x.split(':') for x in args.max_turns.split(','))} if ':' in args.max_turns
-          else int(args.max_turns))
+          else int(args.max_turns) if args.max_turns else None)
     from chemlab.rl.curriculum import StartCurriculum
     from chemlab.rl.tasks import resolve
     cur = StartCurriculum()
@@ -678,7 +686,7 @@ def main():
                     levels = tuple(req.get('levels') or (1, 2, 3, 4))
                     if any(lv not in (1, 2, 3, 4) for lv in levels):
                         return self._send(403, {'error': 'levels 1-4 only (L5/L6 are test-only)'})
-                    s = registry.Sampler(split, levels=levels)
+                    s = registry.Sampler(split, levels=levels, templates=req.get('templates'))
                     rng = random.Random(int(req.get('seed', 0)))
                     out, tries = [], 0
                     while len(out) < int(req.get('n', 32)) and tries < 50 * int(req.get('n', 32)):

@@ -1,0 +1,65 @@
+{
+ "_about": "Same records as assets/reactions/substances.json (field 'substances'). The lab reads them when CHEMLAB_ADDITIONS names this folder.",
+ "substances": {
+  "citric_acid": {
+   "name_zh": "柠檬酸",
+   "formula": "C6H8O7",
+   "cas": "77-92-9",
+   "molar_mass_kg_mol": 0.192123,
+   "phase": "solid",
+   "density_kg_m3": 1665.0,
+   "fid_visible": false,
+   "evidence": "documented",
+   "source": "molar mass from the formula and the IUPAC atomic weights (PubChem CID 311: 192.12 g/mol); density: PubChem CID 311, Density, HSDB: '1.665 g/cu cm at 20 °C' (CRC Handbook of Chemistry and Physics, 86th ed., p. 3-120)",
+   "ghs": {
+    "hazard_codes": [
+     "H319",
+     "H335"
+    ],
+    "pictograms": [
+     "GHS07"
+    ],
+    "signal_word": "Warning",
+    "basis": "echa_cl_notifications_ge10pct",
+    "source": {
+     "database": "PubChem",
+     "cid": 311,
+     "url": "https://pubchem.ncbi.nlm.nih.gov/compound/311",
+     "heading": "Safety and Hazards > GHS Classification"
+    }
+   },
+   "storage_class": "general",
+   "storage": {
+    "class": "general",
+    "flags": [],
+    "rule": "8 no storage-relevant hazard",
+    "temperature_c": null
+   }
+  },
+  "trisodium_citrate": {
+   "name_zh": "柠檬酸三钠",
+   "formula": "Na3C6H5O7",
+   "cas": "68-04-2",
+   "molar_mass_kg_mol": 0.258068,
+   "phase": "solid",
+   "density_kg_m3": null,
+   "fid_visible": false,
+   "evidence": "documented",
+   "source": "molar mass from the formula and the IUPAC atomic weights (PubChem CID 6224: 258.07 g/mol); density: no value for the water-free salt found, so none is given (null)",
+   "ghs": {
+    "hazard_codes": [],
+    "pictograms": [],
+    "signal_word": null,
+    "not_classified": true,
+    "note": "not classified by 1117 of 1184 notifying companies (PubChem CID 6224)"
+   },
+   "storage_class": "general",
+   "storage": {
+    "class": "general",
+    "flags": [],
+    "rule": "8 no storage-relevant hazard",
+    "temperature_c": null
+   }
+  }
+ }
+}

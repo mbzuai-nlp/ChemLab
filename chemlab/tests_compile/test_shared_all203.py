@@ -39,7 +39,7 @@ class SharedLayer(unittest.TestCase):
 
     def test_1_all_203_covered(self):
         slugs = {e['asset_type_id'].split('.', 1)[1] for e in load_config()['instruments']}
-        self.assertEqual(len(slugs), 203)
+        self.assertGreaterEqual(len(slugs), 203)
         covered = set(self.shared['members']) | set(self.frags['thin']['members'])
         self.assertEqual(covered, slugs)
         self.assertFalse(set(self.shared['members']) & set(self.frags['thin']['members']))
@@ -106,7 +106,7 @@ class SharedLayer(unittest.TestCase):
                     hits = _hidden_hits(lab.backend.instruments[iid].view, r.out + r.err, lab.backend.global_view)
                     self.assertEqual(hits, [], c % iid)
                     self.assertNotRegex(r.out + r.err, host_path_re(), c % iid)
-            self.assertEqual(len(lab.core.adapters), 203)
+            self.assertGreaterEqual(len(lab.core.adapters), 203)
         finally:
             lab.stop()
             shutil.rmtree(tmp, ignore_errors=True)

@@ -15,9 +15,11 @@ Made by the lab backend when the lab config has a ``"world"`` entry (``{}`` = th
 ``step(dt)`` runs on the lab clock (LabBackend.advance): for every container that is doing something, the bridge it stands in
 sets its temperature, stirring and drives, then reactions (kinetics.py), evaporation, venting and cooling (unitops.py) run.
 """
+import difflib
 import math
 import os as _os
 import random
+import re
 
 from . import layout as L
 from . import substances as S
@@ -52,6 +54,15 @@ class WorldError(Exception):
     def __init__(self, code, message, fix=None, changed='no'):
         super().__init__(message)
         self.code, self.message, self.fix, self.changed = code, message, fix, changed
+
+
+def nearest_type(name, known):
+    """' (did you mean X?)' for a vessel type that is not there: the type with the most words in common, then the most similar one."""
+    def words(s):
+        return set(re.split(r'[^a-z0-9]+|_', s.lower())) - {'labware', ''}
+    like, n, best = max(((difflib.SequenceMatcher(None, name, t).ratio(), len(words(name) & words(t)), t) for t in sorted(known)),
+                        key=lambda x: (x[1], x[0]), default=(0.0, 0, None))
+    return ' (did you mean %s?)' % best if n or like >= 0.6 else ''
 
 
 def amount_kg(sid, amount):
@@ -130,7 +141,8 @@ class LabWorld:
     def type_info(self, type_id):
         t = self.catalog().get(type_id)
         if t is None:
-            raise WorldError('UNKNOWN_CONTAINER_TYPE', 'no labware type %r in the catalog' % type_id)
+            raise WorldError('UNKNOWN_CONTAINER_TYPE', 'the lab has no vessel type %r%s; all types stand in assets/labware/catalog.json'
+                             % (type_id, nearest_type(str(type_id), self.catalog())))
         return t
 
     def _load_places(self, inv):
@@ -547,10 +559,14 @@ class LabWorld:
             c.info['wall_K'] = c.temperature_K
 
     def step(self, dt):
+        from . import strict
+        strict_gas = strict.gas_step if strict.on('gas') else None
         for b in self.bridges.values():
             b.pre_step(dt)
         for c in list(self.containers.values()):
             if not self._lively(c):
+                if strict_gas:                  # (a vessel at rest may still hold gas)
+                    strict_gas(self, c, dt)
                 continue
             if not c.masses:
                 self._relax_empty(c, dt)
@@ -591,6 +607,8 @@ class LabWorld:
             if self.freezing:
                 U.freeze_thaw(c)
             c.vent()
+            if strict_gas:                      # off by default: pressure in every capped vessel (world/strict.py)
+                strict_gas(self, c, dt)
             if c.family == 'buchner_funnel':
                 WU.filter_step(self, c, dt)
             if c.closure and c.cap == 'on' and env.get('source_K') is not None:

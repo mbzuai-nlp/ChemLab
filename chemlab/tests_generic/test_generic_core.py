@@ -22,12 +22,12 @@ IDS = ['ika_plate_rctdigital', 'retsch_as200', 'vaisala_dmt152', 'mt_xpr204e', '
 class Pure(unittest.TestCase):
     def test_recipes_and_default_config(self):
         rec = all_recipes()
-        self.assertEqual(len(rec), 203)
+        self.assertGreaterEqual(len(rec), 203)          # instruments of your own may be there too
         self.assertTrue(all(r.get('advance') in ADVANCE_MODES for r in rec.values()))
         cfg = load_config()
-        self.assertEqual(len(cfg['instruments']), 203)
-        self.assertEqual(len({e['id'] for e in cfg['instruments']}), 203)
-        self.assertEqual(sum(1 for e in cfg['instruments'] if 'panel' in e), 106)
+        self.assertGreaterEqual(len(cfg['instruments']), 203)
+        self.assertEqual(len({e['id'] for e in cfg['instruments']}), len(cfg['instruments']))
+        self.assertGreaterEqual(sum(1 for e in cfg['instruments'] if 'panel' in e), 106)
 
     def test_coerce_by_schema(self):
         self.assertEqual(coerce('373.15', {'type': 'number'}, 'x'), 373.15)

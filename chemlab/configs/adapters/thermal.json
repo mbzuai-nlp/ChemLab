@@ -147,7 +147,8 @@
    },
    "params": {
     "tolerance_k": 1.0,
-    "limit_margin_k": 0.0
+    "limit_margin_k": 0.0,
+    "rounds_c": 1.0
    },
    "notes": {
     "safety-limit": [
@@ -211,7 +212,8 @@
     "remote": "no remote mode"
    },
    "params": {
-    "tolerance_k": 1.0
+    "tolerance_k": 1.0,
+    "rounds_c": 1.0
    },
    "notes": {
     "door": [
@@ -304,6 +306,11 @@
      "code": "UNDER_VACUUM",
      "message": "{inst} keeps its door shut: the chamber is not at atmospheric pressure (or the vacuum valve is open) - the door opens only after venting (manual 6.4.2-6.4.3, p.53).",
      "fix": "vent it first: switch pressure control off (`chemlab call {inst} pressure.set_control --enabled false`: the chamber is ventilated, BINDER VD manual 8.6, p.64) or set the pressure set-point to atmospheric (`chemlab call {inst} pressure.set_setpoint --pressure_Pa 101325`: the ventilation valve opens, manual 6.4.2, p.53); then wait until `chemlab read {inst} pressure.indicated_pressure_pa` is within 1 mbar (100 Pa) of the room pressure (about 1013 mbar): from 20 mbar that takes about 2 minutes (`chemlab wait 2min`; the chamber backfills exponentially, 1004 or 1012 mbar is not yet enough); then `chemlab run {inst} door open`."
+    },
+    "thermal.set_temperature:INVALID_ARGUMENT": {
+     "code": "TOO_CLOSE_TO_ROOM",
+     "message": "{inst} cannot hold that set point: it has no cooling, and its lowest one is 9 °C above the room.",
+     "fix": "give a set point at least 9 °C above the room (the lab is at 22 °C: 31C or more)."
     }
    }
   },
@@ -687,7 +694,8 @@
    },
    "params": {
     "tolerance_k": 1.0,
-    "stir_word": "shaking"
+    "stir_word": "shaking",
+    "step_c": 0.1
    },
    "requires": {
     "safety-limit": [

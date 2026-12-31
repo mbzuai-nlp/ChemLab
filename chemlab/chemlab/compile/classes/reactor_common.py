@@ -479,7 +479,7 @@ class SetpointAdapter(ClassAdapter):
             'set-temp': Verb('set-temp', 'set the temperature set point', self.h_set_temp, positionals=[temp], options=so,
                              preconditions=['set point within the instrument range (contract)', 'power on', 'the member\'s own conditions',
                                             'not above the safety limit where the instrument has one'],
-                             errors=['OUT_OF_RANGE (usage)', 'POWER_OFF, ABOVE_SAFETY_LIMIT and member codes (refused)'],
+                             errors=['OUT_OF_RANGE (usage)', 'POWER_OFF, ABOVE_SAFETY_LIMIT and member codes (refused)', 'HEATING_OFF (refused, with --wait)'],
                              example='chemlab run INST set-temp 60C', reference=reference),
             'heat': Verb('heat', heat_summary, lambda ctx, p: self.h_knob(ctx, p, 'heat', None),
                          positionals=[Arg('on|off', 'on or off', choices=['on', 'off'])], options=dict(self.target_opts(verb='heat')),
@@ -539,6 +539,8 @@ class SetpointAdapter(ClassAdapter):
             if allowed and c not in allowed:
                 ctx.fail(invalid('BAD_CHOICE', '--controller %s is not one of %s.' % (c, ', '.join(allowed)), 'use one of: %s.' % ', '.join(allowed)))
             step.setdefault('args', {})[m['controller_arg']] = c
+        if p.get('wait') and not p.get('jacket') and not self.param('set_starts_heat'):    # (a set point switches it on by itself)
+            self.need_heating(ctx, k, self.tol(), tg, hint=False)                           # asked before anything is set, as wait-temp asks it
         before = self.si(ctx, m.get('set_slot') or 'set', tg)
         self.run_steps(ctx, steps, k, tg, 'set the set point to %s%s' % (self.c(k), where))
         set_now = self.si(ctx, m.get('set_slot') or 'set', tg)
@@ -548,9 +550,7 @@ class SetpointAdapter(ClassAdapter):
         notes = []
         hs = self.has_role('heat') and self.raw(ctx, 'heat', tg)
         if self.has_role('heat') and not hs and self.supported('heat') and not p.get('jacket'):
-            tgt = (self.map.get('targets') or {})
-            opts = ''.join(' --%s %s' % (kk, lab) for kk, (lab, _) in tg.items() if tgt.get(kk, {}).get('verbs') is None or 'heat' in tgt[kk]['verbs'])
-            notes.append('temperature control is off - start it with `chemlab run %s heat on%s`.' % (inst, opts))
+            notes.append('temperature control is off - start it with `chemlab run %s heat on%s`.' % (inst, self.heat_opts(tg)))
         text = 'ok: set point %s%s%s (was %s)%s\n' % (self.c(k), where, (', ramping over %s' % units.fmt_s(ramp)) if ramp else '',
                                                     self.c(before), ('; now %s' % self.c(self.si(ctx, self.ctl_role(ctx, tg), tg))) if self.has_role('temp') else '')
         js = {'set_point_k': k, 'set_point_c': k - 273.15, 'was_k': before, 'temperature_k': self.si(ctx, 'temp', tg),
@@ -694,6 +694,22 @@ class SetpointAdapter(ClassAdapter):
             'json': {'reached': True, 'temperature_k': tk, 'target_k': target, 'waited_s': ctx.now() - t0, 'controlled': role,
                      'liquid_boiling_k': state['boiling']}, 'notes': notes}
 
+    def heat_opts(self, tg):
+        """The target options `heat` takes on this member, e.g. ' --zone 2' (one switch for all zones: none)."""
+        tgt = self.map.get('targets') or {}
+        return ''.join(' --%s %s' % (kk, lab) for kk, (lab, _) in tg.items() if tgt.get(kk, {}).get('verbs') is None or 'heat' in tgt[kk]['verbs'])
+
+    def need_heating(self, ctx, target, within, tg, hint=True):
+        """A wait for ``target`` with the temperature control switched off would only move the clock: refused."""
+        if not (self.has_role('heat') and self.supported('heat')) or self.raw(ctx, 'heat', tg):
+            return
+        tk = self.si(ctx, self.ctl_role(ctx, tg), tg)
+        if finite(tk) and tk >= target - within:                                # cooling down with the heater off is fine
+            return
+        ctx.fail(refused('HEATING_OFF', 'temperature control of %s%s is off, so it will not reach %s (now %s).' % (
+            self.instrument_id, ''.join(' %s %s' % (kk, lab) for kk, (lab, _) in tg.items()), self.c(target), self.c(tk)),
+            'start it: `chemlab run %s heat on%s`, then wait.' % (self.instrument_id, self.heat_opts(tg)) if hint else None))
+
     def h_wait_temp(self, ctx, p):
         inst = self.instrument_id
         self.need_power(ctx)
@@ -708,12 +724,7 @@ class SetpointAdapter(ClassAdapter):
         if not finite(target):
             ctx.fail(refused('NO_SET_POINT', '%s has no set point to wait for.' % inst, 'set one (`set-temp`) or give --to T.'))
         within = p.get('within') if p.get('within') is not None else self.tol()
-        if self.has_role('heat') and self.supported('heat') and not self.raw(ctx, 'heat', tg):
-            tk = self.si(ctx, self.ctl_role(ctx, tg), tg)
-            if not (finite(tk) and tk >= target - within):                     # cooling down with the heater off is fine
-                ctx.fail(refused('HEATING_OFF', 'temperature control of %s%s is off, so it will not reach %s (now %s).' % (
-                    inst, ''.join(' %s %s' % (kk, lab) for kk, (lab, _) in tg.items()), self.c(target), self.c(tk)),
-                    'start it: `chemlab run %s heat on%s`, then wait.' % (inst, ''.join(' --%s %s' % (kk, lab) for kk, (lab, _) in tg.items()))))
+        self.need_heating(ctx, target, within, tg)
         max_s = p.get('max') or 3600.0
         hold = p.get('hold') or 0.0
         if ctx.dry_run:

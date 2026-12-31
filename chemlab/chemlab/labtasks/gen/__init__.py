@@ -24,8 +24,9 @@ import json
 import math
 import pkgutil
 import random
-import sys
 from pathlib import Path
+
+from ...hosts import say_skipped
 
 HERE = Path(__file__).resolve().parent
 REG = {}                 # source id -> {'fn': fn(R) -> dict, 'axes': str}
@@ -123,7 +124,7 @@ def load():
             try:
                 importlib.import_module('%s.%s' % (__name__, m.name))
             except Exception as exc:                                          # noqa: BLE001
-                print('labtasks.gen: skipped %s (%s: %s)' % (m.name, type(exc).__name__, exc), file=sys.stderr)
+                say_skipped('labtasks.gen: skipped %s (%s: %s)' % (m.name, type(exc).__name__, exc))
     _cache['loaded'] = True
 
 

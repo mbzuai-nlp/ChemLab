@@ -338,7 +338,7 @@ class BalanceAdapter(ClassAdapter):
         tare = ctx.v(self.slot('tare'))
         js = {'net_kg': net, 'gross_kg': gross, 'tare_kg': tare, 'stable': bool(stable),
               'net_g': None if not finite(net) else net * 1e3, 'net_mg': None if not finite(net) else net * 1e6,
-              'readability_kg': self.readability_kg(), 'display_unit': ctx.v(self.slot('unit'))}
+              'gross_g': None if not finite(gross) else gross * 1e3, 'readability_kg': self.readability_kg(), 'display_unit': ctx.v(self.slot('unit'))}
         text = '%s %s%s · gross %s · tare %s\n' % ('net', self.g(net), '' if stable else ' (NOT stable - use --stable for a stable value)',
                                                     self.g(gross), self.g(tare))
         return {'text': text, 'json': js}

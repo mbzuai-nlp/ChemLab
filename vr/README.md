@@ -9,14 +9,23 @@ rails, bottles have weight, screw caps come off by turning. It runs in Isaac Sim
   which you install yourself under NVIDIA's terms.
 - A Meta Quest 3 with its controllers, the Meta Horizon Link program on the PC, connected by a USB 3 cable or by Air Link, and Meta
   Horizon Link chosen as the OpenXR runtime (its settings, General).
-- The labs: `training_ground/` (2.3 GB) from the [ChemLab dataset](https://huggingface.co/datasets/Ziruibest/ChemLab), in a folder with a
-  short path, for example `C:\chemlab\lab`. Windows stops at paths of 260 characters.
+- The labs: the folder `training_ground/` (2.3 GB) of the [ChemLab dataset](https://huggingface.co/datasets/Ziruibest/ChemLab), in a folder
+  with a short path, because Windows stops at paths of 260 characters. Start where this page lies, with a Python of its own:
+
+  ```bat
+  python -m venv env
+  env\Scripts\python -m pip install -U huggingface_hub
+  env\Scripts\hf download Ziruibest/ChemLab --repo-type dataset --include "training_ground/*" --local-dir C:\chemlab
+  ren C:\chemlab\training_ground lab
+  ```
+
+  Take all of it: the rooms in `rooms/` use the instruments in `snapshot/`. If something is missing, `--check` below names it.
 
 ## Start
 
 ```bat
-pip install usd-core numpy
-python start_vr.py --check --lab lab2 --guide lab2_open_a_bottle --labs-dir C:\chemlab\lab
+env\Scripts\python -m pip install usd-core numpy
+env\Scripts\python start_vr.py --check --lab lab2 --guide lab2_open_a_bottle --labs-dir C:\chemlab\lab
 
 C:\isaacsim\python.bat start_vr.py --precook --lab lab2 --labs-dir C:\chemlab\lab
 C:\isaacsim\python.bat start_vr.py --lab lab2 --guide lab2_open_a_bottle --labs-dir C:\chemlab\lab
@@ -24,6 +33,7 @@ C:\isaacsim\python.bat start_vr.py --lab lab2 --guide lab2_open_a_bottle --labs-
 
 The first two lines look at the files without a simulator. The third prepares the collision shapes once (about 7 minutes); after that a
 start takes less than a minute. Start Link in the headset before the last line. If it stays dark: Window, XR, Start VR in Isaac Sim.
+The check takes every processor of the PC; `set PXR_WORK_THREAD_LIMIT=8` before it leaves some for you.
 
 | Control | What it does |
 |---|---|

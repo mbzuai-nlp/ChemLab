@@ -51,6 +51,7 @@ import re
 import sys
 from pathlib import Path
 
+from .. import additions
 from ..labtasks.lab_filter import drop_instruments
 
 HERE = Path(__file__).resolve().parent
@@ -155,11 +156,11 @@ def generator_sources():
     return out
 
 
-def template_used(seeds=(1000, 1001, 1002), levels=(4,)):
+def template_used(seeds=(1000, 1001, 1002), levels=(4,), names=None):
     """{(generator, template): instruments its gold uses over a few training seeds} (default: the L4 templates)."""
     out = {}
     for g in generator_sources():
-        if g['level'] not in levels:
+        if g['level'] not in levels or names is not None and g['name'] not in names:
             continue
         for n in g['templates']:
             used = set()
@@ -352,6 +353,8 @@ def build(resplit=False, write=True, force=False):
         raise L6SwitchError('registry build with CHEMLAB_INVENTORY set (%s): the training registry is built with the lab-inventory '
                             'switch off, so no L6 task and no lab version enters it (test_l6 guard).  Unset it and build again.'
                             % os.environ['CHEMLAB_INVENTORY'])
+    if write:
+        additions.no_write('registry build')
     if resplit and not force:
         raise FrozenSplitError('the class / maker split is frozen (rl/data/splits.json, drawn 2026-10-26; see the module doc): '
                                '--resplit would reshuffle every split.  Add --force only if that is really wanted.')
@@ -501,7 +504,38 @@ def load():
             build()
         rows = [json.loads(x) for x in REGISTRY_FILE.read_text(encoding='utf-8').splitlines() if x.strip()]
         _cache['reg'] = ({r['id']: r for r in rows}, json.loads(SPLITS_FILE.read_text()))
+        if additions.task_modules():
+            _with_own(*_cache['reg'])
     return _cache['reg']
+
+
+def _with_own(reg, splits):
+    """The tasks of your additions beside the shipped ones, by the same rules, in memory only: a fixed task (TASKS) is a test instance, or a
+    training item at L1; variants of a template train from seed 1000 on."""
+    import importlib
+    names = sorted(additions.task_modules())
+    mods = [importlib.import_module('chemlab.labtasks.' + n) for n in names]
+    cs, ms = splits['class_split'], splits['maker_split']
+    for mod, name in zip(mods, names):
+        for t in getattr(mod, 'TASKS', []):
+            split, why, extra = classify(t, cs, ms)
+            reg[t['id']] = dict({'id': t['id'], 'level': t['level'], 'kind': t.get('kind'), 'source': 'tasks/%s.py' % name, 'task_class': t.get('class'),
+                                 'template': t.get('template'), 'instruments': list(t['instruments']), 'time_budget_s': t.get('time_budget_s'),
+                                 'world': bool(t.get('lab_config')), 'split': split, 'why': why}, **extra)
+            splits['sets'].setdefault(split, {}).setdefault('L%d' % t['level'], []).append(t['id'])
+    own = {g['name']: g for g in generator_sources() if g['name'] in names}
+    used = template_used(levels=(2, 3, 4), names=set(own))
+    held_c, held_i = set(cs['heldout']), set(ms['instruments'])
+    for name, g in sorted(own.items()):
+        splits['generators'].append({'module': name, 'level': g['level'], 'id_pattern': '%s_<template>_s<seed>' % g['prefix'], 'test_fixed': g['fixed'],
+                                     'templates': {n: template_entry(g['make'], n, used.get((name, n), []), instruments(), held_c, held_i, g['level'])
+                                                   for n in g['templates']}})
+
+
+def own_templates():
+    """Names of the templates in the task files of your additions."""
+    names = additions.task_modules()
+    return sorted({n for g in load()[1]['generators'] if g['module'] in names for n in g['templates']})
 
 
 def split_of(task_id, source=None):
@@ -584,6 +618,7 @@ def _time_job(args):
 def measure_template_times(n_seeds=3, levels=(2, 3, 4), workers=16, log=print, missing_only=False):
     """Run the gold (shell form) of n_seeds training variants per trainable template; merge into data/template_lab_times.json
     (missing_only: only the templates not in it yet)."""
+    additions.no_write('registry template-times')
     import concurrent.futures as cf
     import multiprocessing as mp
     import statistics
@@ -632,12 +667,12 @@ def _gen_make(name):
     raise KeyError(name)
 
 
-def draw_variant(rng, level, dev=False, tries=50):
+def draw_variant(rng, level, dev=False, tries=50, templates=None):
     """A trainable (or dev) variant id of a level's generators: a trainable template, a fresh seed, the concrete variant checked
-    with trainable_task (a generator may pick an instrument of a held-out maker for some seeds)."""
-    pool = trainable_templates(level)
+    with trainable_task (a generator may pick an instrument of a held-out maker for some seeds).  ``templates``: only these."""
+    pool = [x for x in trainable_templates(level) if templates is None or x[1] in templates]
     if not pool:
-        raise ValueError('no trainable generator templates at level %d' % level)
+        raise ValueError('no trainable generator templates at level %d%s' % (level, '' if templates is None else ' named %s' % ', '.join(templates)))
     for _ in range(tries):
         name, tpl = rng.choice(pool)
         seed = rng.randint(*DEV_SEEDS) if dev else rng.randint(TRAIN_SEED_MIN, 10 ** 9)
@@ -667,18 +702,21 @@ def train_variant_ids(level_prefix, n_per_template, seed=0, dev=False):
 class Sampler:
     """Draws task ids for training: sampler(rng) -> id.  split 'train' (default) or 'dev' (L1 items of the split; L2/L3/L4 fresh
     variants of the trainable generator templates, seeds >= 1000 for train, 100-999 for dev), or any test split (its fixed ids).
-    level_weights: {level: weight} (default 1 each)."""
+    level_weights: {level: weight} (default 1 each).  templates: draw variants of these templates only, for example your own
+    (own_templates())."""
 
-    def __init__(self, split='train', levels=(1, 2, 3, 4), level_weights=None):
+    def __init__(self, split='train', levels=(1, 2, 3, 4), level_weights=None, templates=None):
         if split not in SPLIT_NAMES:
             raise ValueError(split)
         reg, splits = load()
-        self.split = split
+        self.split, self.templates = split, templates
         self.pools = {}
         for lv in levels:
             if split in ('train', 'dev') and lv in (2, 3, 4):
-                if trainable_templates(lv):
+                if any(templates is None or n in templates for _, n in trainable_templates(lv)):
                     self.pools[lv] = ('gen', None)
+                continue
+            if templates is not None:
                 continue
             ids = sorted(splits['sets'].get(split, {}).get('L%d' % lv, []))
             if ids:
@@ -693,7 +731,7 @@ class Sampler:
         kind, pool = self.pools[lv]
         if kind == 'ids':
             return rng.choice(pool)
-        return draw_variant(rng, lv, dev=self.split == 'dev')
+        return draw_variant(rng, lv, dev=self.split == 'dev', templates=self.templates)
 
 
 def main(argv=None):
@@ -712,6 +750,9 @@ def main(argv=None):
     p.add_argument('--levels', default='2,3,4')
     p.add_argument('--missing-only', action='store_true', help='only templates not measured yet')
     a = ap.parse_args(argv)
+    if a.cmd != 'show' and additions.folders():
+        print('registry: the files of the package are written from the library alone: unset %s first' % additions.ENV, file=sys.stderr)
+        return 2
     if a.cmd == 'template-times':
         out, bad = measure_template_times(a.seeds, tuple(int(x) for x in a.levels.split(',')), a.workers, missing_only=a.missing_only)
         for tid, err in bad:

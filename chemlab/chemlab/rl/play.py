@@ -1,12 +1,13 @@
 """How well does a model work in the lab?  Any model behind an OpenAI-compatible address (vLLM, SGLang, a hosted service) does tasks.
 
-    python -m chemlab.rl.play --url http://localhost:8000/v1 --model NAME                          # 20 tasks of the clean test sets
+    python -m chemlab.rl.play --url http://localhost:8000/v1 --model NAME                          # 20 clean tasks of level 2 and 3
+    python -m chemlab.rl.play --url URL --model NAME --levels 2,3,4,5                              # whole experiments too, up to 950 turns each
     python -m chemlab.rl.play --url URL --model NAME --split test_heldout_class test_l5 --levels 4,5 --n 0 --workers 16
     python -m chemlab.rl.play --url URL --model NAME --task l1_agilent_gc8890b__open-lid l4_identify_solid_1
 
 The model gets the task and two tools, ``bash`` (its terminal in the lab) and ``submit``, one call a turn.  A key, when the address needs one,
 is read from the environment variable OPENAI_API_KEY (another name: --key-env).  --out FILE gets one JSON line per task; tasks that this
-model has finished there are not played again, tasks that broke off are.  At the end a table: solved n of N by level.  Solved = every
+model has finished there are not played again, tasks that broke off are.  Every line names the version of ChemLab that played it.  --tries K plays every task K times.  At the end a table: solved n of N by level.  Solved = every
 check of the task's own checker passed; score (0 to 1) also counts partial results, and at L5 it is the yield times the purity.
 
 With --split train the tasks are drawn as training draws them: at L1 from its list, at L2 to L4 as new variants of the templates."""
@@ -31,6 +32,7 @@ SYSTEM = ('You are a laboratory agent working at a terminal connected to a simul
           'chemlab commands (e.g. `chemlab wait`).  Be concise.')
 NO_CALL = 'Nothing was run: call the tool `bash` with a command, or `submit` when the task is done.'
 CLEAN = ('test_heldout_class', 'test_heldout_maker', 'test_l5')
+FIRST = {2, 3}                                                                    # the levels without --levels: at most 120 turns a task
 
 
 def ask(a, messages, tools, tries=5):
@@ -123,10 +125,11 @@ def try_server(a):
         sys.exit('error: %s\nfix: check --url (it ends in /v1), --model and the key in %s; nothing was played' % (exc, a.key_env))
 
 
-def play(a, task_id):
+def play(a, task_id, k=1):
+    from .. import __version__
     from .env import ChemLabEnv
     t0, used = time.time(), collections.Counter()
-    out = {'task_id': task_id, 'model': a.model, 'passed': False, 'score': 0.0, 'reward': 0.0, 'turns': 0}
+    out = {'task_id': task_id, 'try': k, 'model': a.model, 'version': __version__, 'passed': False, 'score': 0.0, 'reward': 0.0, 'turns': 0}
     env, messages = ChemLabEnv(max_turns=a.max_turns or None), []
     try:
         messages = [{'role': 'system', 'content': SYSTEM}, {'role': 'user', 'content': env.reset(task_id)}]
@@ -176,7 +179,7 @@ def play(a, task_id):
         env.close()
     if a.talks:
         os.makedirs(a.talks, exist_ok=True)
-        with open(os.path.join(a.talks, re.sub(r'[^\w.-]', '_', '%s__%s' % (a.model, task_id)) + '.json'), 'w', encoding='utf-8') as f:
+        with open(os.path.join(a.talks, re.sub(r'[^\w.-]', '_', '%s__%s' % (a.model, task_id)) + ('__try%d' % k if k > 1 else '') + '.json'), 'w', encoding='utf-8') as f:
             json.dump(messages, f, ensure_ascii=False, indent=1)
     out.update(wall_s=round(time.time() - t0, 1), tokens=dict(used))
     return out
@@ -187,7 +190,7 @@ def choose(a):
     reg, _ = load()
     if a.task:
         return a.task
-    lv = {int(x) for x in a.levels.split(',')}
+    lv = {int(x) for x in a.levels.split(',')} if a.levels else FIRST
     if a.split == ['train']:
         from .registry import Sampler
         if not a.n:
@@ -202,6 +205,8 @@ def choose(a):
     if 'train' in a.split:
         sys.exit('error: ask for the split train alone')
     ids = sorted(i for i, r in reg.items() if r['split'] in a.split and r['level'] in lv)
+    if not (ids or a.levels):                                                     # a split without these levels (test_l5): all of it
+        ids = sorted(i for i, r in reg.items() if r['split'] in a.split)
     random.Random(a.seed).shuffle(ids)
     return ids[:a.n] if a.n else ids
 
@@ -219,6 +224,11 @@ def table(rows, reg):
     for (l, s), v in sorted(by.items()):
         print('%-6s %-20s %4d of %3d %8.2f %8.0f %12.1f' % (l, s, sum(r['passed'] for r in v), len(v), sum(r['score'] for r in v) / len(v),
                                                         sum(r['turns'] for r in v) / len(v), sum(r['wall_s'] for r in v) / len(v) / 60))
+    best = collections.defaultdict(bool)
+    for r in rows:
+        best[r['task_id']] |= r['passed']
+    if len(best) < len(rows):
+        print('%d of %d tasks were solved in at least one try' % (sum(best.values()), len(best)))
     bad = [r for r in rows if r.get('error')]
     if bad:
         print('%d tasks ended with an error and count as not solved; the first: %s: %s' % (len(bad), bad[0]['task_id'], bad[0]['error']))
@@ -231,8 +241,9 @@ def main(argv=None):
     p.add_argument('--key-env', default='OPENAI_API_KEY')
     p.add_argument('--task', nargs='*', help='these task ids')
     p.add_argument('--split', nargs='*', default=list(CLEAN), help='default: %s' % ' '.join(CLEAN))
-    p.add_argument('--levels', default='2,3,4,5')
+    p.add_argument('--levels', help='default: 2,3; all clean tasks: 2,3,4,5 (a whole experiment is up to 950 turns)')
     p.add_argument('--n', type=int, default=20, help='so many tasks drawn from them (0: all)')
+    p.add_argument('--tries', type=int, default=1, help='play every task so many times')
     p.add_argument('--seed', type=int, default=0)
     p.add_argument('--workers', type=int, default=8, help='labs at the same time, about one processor each')
     p.add_argument('--out', default='build/play.jsonl')
@@ -243,28 +254,35 @@ def main(argv=None):
     p.add_argument('--context-chars', type=int, default=160000, help='longer talks are shortened from the old end (about 3 characters a token); shorter by itself when the server says that a talk is too long')
     p.add_argument('--timeout', type=int, default=600)
     a = p.parse_args(argv)
+    from .. import additions, hosts
     from .registry import load
+    why = hosts.data_problem() or additions.problem()
+    if why:
+        sys.exit('error: %s' % why)
     ids = choose(a)
     rows = []
     if os.path.exists(a.out):
         rows = [r for r in map(json.loads, open(a.out, encoding='utf-8')) if r['task_id'] in set(ids) and r.get('model') == a.model and not r.get('error')]
-        rows = list({r['task_id']: r for r in rows}.values())
-    left = [i for i in ids if i not in {r['task_id'] for r in rows}]
+        rows = list({(r['task_id'], r.get('try', 1)): r for r in rows if r.get('try', 1) <= a.tries}.values())
+    had = {(r['task_id'], r.get('try', 1)) for r in rows}
+    left = [(i, k) for k in range(1, a.tries + 1) for i in ids if (i, k) not in had]
     reg = load()[0]
     n = collections.Counter(level_of(i, reg) for i in ids)
-    print('%d tasks (%s), %d of them done already in %s' % (len(ids), ', '.join('L%s: %d' % x for x in sorted(n.items())), len(rows), a.out), flush=True)
+    rest = '' if a.task or a.levels or set(n) - FIRST else '; only L2 and L3: for all levels add --levels %s' % ('1,2,3,4' if a.split == ['train'] else '2,3,4,5')
+    print('%d tasks (%s)%s, %d of them done already in %s%s' % (len(ids), ', '.join('L%s: %d' % x for x in sorted(n.items())),
+                                                           ', %d tries each: %d' % (a.tries, a.tries * len(ids)) if a.tries > 1 else '', len(rows), a.out, rest), flush=True)
     if left:
         try_server(a)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, 'a', encoding='utf-8') as f, cf.ProcessPoolExecutor(min(a.workers, max(1, len(left))), mp_context=mp.get_context('spawn')) as ex:
-        jobs = [ex.submit(play, a, i) for i in left]
+        jobs = [ex.submit(play, a, i, k) for i, k in left]
         for j in cf.as_completed(jobs):
             r = j.result()
             r['level'] = level_of(r['task_id'], reg)
             rows.append(r)
             f.write(json.dumps(r) + '\n')
             f.flush()
-            print('%-44s %-10s score %.2f  %3d turns  %5.0f s  %s' % (r['task_id'][:44], 'solved' if r['passed'] else 'not solved', r['score'],
+            print('%-44s %-10s score %.2f  %3d turns  %5.0f s  %s' % (r['task_id'][:44 if a.tries == 1 else 38] + ('' if a.tries == 1 else ' try %d' % r['try']), 'solved' if r['passed'] else 'not solved', r['score'],
                                                                      r['turns'], r['wall_s'], (r.get('error') or r.get('stopped') or ('' if r['passed'] else (r.get('failed') or [r.get('end')])[0]))[:160]), flush=True)
     if rows:
         table(rows, reg)

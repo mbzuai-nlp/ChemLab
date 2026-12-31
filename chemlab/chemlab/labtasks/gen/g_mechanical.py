@@ -206,7 +206,7 @@ def me06(R):
 
     def check(c):
         e = c.ev(H5)
-        c.near('%s = friction torque in %s' % (fname, unit), c.number_file(fname), (e.get('calibration.friction_torque_nm') or -1) * k, 1e-6 * k)
+        c.near('%s = friction torque in %s' % (fname, unit), c.number_file(fname), e['calibration.friction_torque_nm'] * k if e.get('calibration.friction_torque_nm') else -1, 1e-6 * k)
         c.add('friction calibration valid', e.get('calibration.valid'))
     gold = ('job=$(chemlab run zwick_hit5p calibrate --json | jq -r .job)\nchemlab wait "$job" --max 2min\n'
             "chemlab run zwick_hit5p status --json | jq -r '.state.friction_torque_n_m * {k}' > {f}\ncat {f}").format(k=fmt(k), f=fname)
@@ -228,7 +228,7 @@ def me07(R):
         if what == 'energy':
             c.near('%s = absorbed (corrected) energy in J (±0.001)' % fname, c.number_file(fname), en if en is not None else -1, 0.001)
         else:
-            want = (en or -1) / (b * h * 1e-6) / 1000.0
+            want = en / (b * h * 1e-6) / 1000.0 if en else -1
             c.near('%s = impact strength in kJ/m² for %d x %d mm (±0.5 %%)' % (fname, b, h), c.number_file(fname), want, abs(want) * 0.005 + 1e-6)
         c.add('the bar was struck', e.get('sample.spent'))
         c.equal('impact swing valid', (res.get('mode'), res.get('validity')), ('impact', 'valid'))
@@ -290,7 +290,7 @@ def me09(R):
         e = c.ev(MCR)
         res = ev_call(c, MCR, 'acquisition.result') or {}
         eta = res.get('mean_apparent_viscosity_pa_s')
-        c.near('%s = mean viscosity in %s' % (fname, unit), c.number_file(fname), (eta or -1) * k, 0.01 if unit == 'mPa s' else 1e-5)
+        c.near('%s = mean viscosity in %s' % (fname, unit), c.number_file(fname), eta * k if eta else -1, 0.01 if unit == 'mPa s' else 1e-5)
         c.equal('rotation measurement finished', res.get('phase'), 'succeeded')
         rows = res.get('rows') or []
         c.add('shear rate %d 1/s' % rate, bool(rows) and all(abs((r.get('shear_rate_s_inv') or 0) - rate) < 1e-6 * rate for r in rows), rows[:1])

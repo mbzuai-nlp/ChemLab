@@ -85,7 +85,7 @@ Zirui Song · Jiadong Zhang · Xiaosong Ma · Xiaojun Chang · Xiuying Chen
 
 天平、加热板、通风柜、气相色谱、电子显微镜、核磁共振仪……203 台仪器来自 119 个厂家，每台都照着一款具体的商用产品做。门能开，按键能按，106 台的屏幕菜单能翻，读数由仪器自己的行为模型实时算出。每台都有一份机器可读的规格表，写明每个状态、每项功能和它的依据，并把智能体看得到的和只有判定程序看得到的分开。
 
-配套的有 176 个器具模型，从瓶子、试管到架子和柜子；305 种物质的危险性和储存数据，209 种化合物的参考谱图和色谱数据，115 个化学反应。每台仪器带 GLB、URDF 和网格，其中 201 台带 Blender 源文件。
+配套的有 176 种器具的 3D 模型，从瓶子、试管到架子和柜子（目录里共 203 种，另外 27 种出自另外两个开源项目，这里不带 3D 文件）；305 种物质的危险性和储存数据，209 种化合物的参考谱图和色谱数据，115 个化学反应。每台仪器带 GLB、URDF 和网格，其中 201 台带 Blender 源文件。
 
 <p align="center"><img src="docs/media/banner.jpg" width="820" alt="203 台仪器中的 24 台"></p>
 
@@ -259,11 +259,14 @@ L4 是完整的实验，通常要用 2 到 4 台仪器，一次要下近两百�
 
 ## 快速上手
 
+第一次用 ChemLab？[手册](docs/handbook/README_zh.md)一步一步带你做：从第一条命令，到自己的任务、模型和机器人。
+
 先取代码。下面几种用法互不依赖，挑一种就行。
 
 ```bash
 git clone https://github.com/mbzuai-nlp/ChemLab && cd ChemLab
-pip install -r requirements.txt          # Python 3.12
+python3.12 -m venv .venv && source .venv/bin/activate      # 给它一个独立的 Python 环境
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
 ### 运行一台仪器
@@ -286,7 +289,7 @@ after calibration    reading 0.31 m/s   alarm none
 有 Linux、Python 和 C 编译器就能跑，不需要显卡。先看一道题，写下答案，让检查程序判定：
 
 ```bash
-pip install -r chemlab/requirements.txt
+.venv/bin/python -m pip install -r chemlab/requirements.txt
 python tools/download_assets.py --data-only                        # 仪器的数据，不含 3D 模型，0.9 GB
 cd chemlab
 python -m chemlab.labtasks show l1_agilent_gc8890b__open-lid       # 题目
@@ -299,7 +302,7 @@ PASS lid.closed is False (was True in the default lab)  got False
 score (reward): 1.0
 ```
 
-再换成你的模型来答，任何兼容 OpenAI 接口的地址都行，最后给出每一级的通过率：
+再换成你的模型来答，任何兼容 OpenAI 接口的地址都行。它会做 20 道短题（L2 和 L3），最后给出每一级的通过率。完整实验的花费可能高出一百倍以上，加上 `--levels 2,3,4,5` 才会抽到：
 
 ```bash
 python -m chemlab.rl.play --url http://localhost:8000/v1 --model NAME --n 20 --workers 8
@@ -353,6 +356,7 @@ rua/rl_lab/host_down.sh 1
 | `chemlab/` | 命令行，L1 到 L6 的任务和检查程序，L2 到 L6 的参考解法，训练用的环境，沙箱，MCP 工具 |
 | `chemlab/chemlab/world/` | 物质世界：账本、反应、相态、传热、蒸发，以及仪器怎么从中取样 |
 | `chemlab/training/` | 语言智能体的强化学习 |
+| `docs/handbook/` | 手册，中英文各十一页，附一个示例文件夹：自己的任务、物质、反应和仪器 |
 | `chemlab/COMPILE_GUIDE.md` | 怎样让命令行认识一类新仪器 |
 | `training_ground/` | 机器人的训练场（代码）；五间实验室在 HF 的同名文件夹里，2.3 GB |
 | `training_ground/rua/rl_lab/` | 强化学习：仿真器调度、模型服务、训练器、考试、`reset`/`step` 环境接口 |
@@ -384,6 +388,7 @@ rua/rl_lab/host_down.sh 1
 
 ## 更新动态
 
+- **[2027-01-01] v2.1.0：** 新增十一页的手册；自己的任务、物质、反应和仪器可以放在自己的文件夹里。
 - **[2026-12-26] v2.0.0：** ChemLab-Assets 改名为 ChemLab。新增会记账的物质世界、语言智能体和机器人的训练场、五间完整的实验室、训练代码、训练结果、VR 和虚幻引擎 5 渲染；154 台仪器有改进，器具从 75 种增加到 203 种，物质从 239 种增加到 305 种。
 - **[2026-10-25] v1.5.0：** 新增 chemlab：LLM 智能体用命令行操作全部 203 台仪器；新增实验器具、储存柜和试剂。
 - **[2026-10-21] v1.4.0：** 106 台仪器有了前面板菜单。
@@ -404,6 +409,6 @@ rua/rl_lab/host_down.sh 1
                   Ma, Xiaosong and Chang, Xiaojun and Chen, Xiuying},
   year         = {2026},
   howpublished = {\url{https://github.com/mbzuai-nlp/ChemLab}},
-  note         = {Release 2.0.3}
+  note         = {Release 2.1.0}
 }
 ```

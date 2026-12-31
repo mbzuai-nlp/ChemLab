@@ -249,6 +249,8 @@ EXTRA_PLACES['watch_glass_tray'] = {
 # (the aliquots are taken in the hood), and go back there after the measurement.  Capped and free standing on its 2 mm base the tube tips over.  R1-R10 are the rack's every-other-hole robot seats.  As for the
 # watch glasses, their cabinet positions stay empty, so every other item keeps its G position.
 import os as _os
+
+from .. import additions as _additions
 NMR_RACK = _os.environ.get('EB_NMR_RACK', '1') == '1'
 if NMR_RACK:
     NMR_RACK_POSITIONS = ['R%d' % _k for _k in range(1, 11)]
@@ -463,6 +465,11 @@ if BENCH_RACK13:
                                         'about': 'Nalgene Unwire test tube rack for 13 mm tubes on the weighing bench, behind the vial rack '
                                                  '(10 mm NMR / minispec tubes, 13 mm test tubes: they do not stand on a flat pad); A1 ... A11 '
                                                  'are holes of its front row'}
+
+
+for _iid, _own in _additions.instruments().items():            # instruments of your additions (chemlab/additions.py) that name a station
+    if _own['station'] in STATIONS:
+        STATIONS[_own['station']]['instruments'].append(_iid)
 
 
 def station_of_place(place):

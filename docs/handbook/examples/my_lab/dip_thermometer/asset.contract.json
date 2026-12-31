@@ -1,0 +1,363 @@
+{
+ "schema_version": "1.0.0",
+ "asset_type_id": "instrument.handbook_dip_thermometer",
+ "asset_version": "1.0.0",
+ "name_zh": "Dip thermometer on a stand (浸入式温度计)",
+ "category": "example",
+ "asset_kind": "instrument",
+ "coverage": "full",
+ "description_zh": "An invented thermometer for the ChemLab handbook: a probe that hangs into an open vessel and a display. Not a product.",
+ "coordinate_system": {
+  "status": "not_applicable",
+  "length_unit": "m",
+  "angle_unit": "rad",
+  "handedness": null,
+  "up_axis": null,
+  "frame": null
+ },
+ "artifacts": {
+  "runtime": {
+   "path": "runtime.py",
+   "format": "py",
+   "status": "available",
+   "sha256": null
+  }
+ },
+ "sources": {
+  "handbook": {
+   "kind": "assumption",
+   "reference": "ChemLab handbook, page 7",
+   "locator": "section 3",
+   "note": "An invented device: every number is an assumption."
+  }
+ },
+ "components": {
+  "housing": {
+   "name_zh": "Housing",
+   "function_zh": "switch, display and electronics",
+   "physical_meaning_zh": "a small box on a stand",
+   "parent": null,
+   "geometry_status": "absent",
+   "geometry": [],
+   "capability_ids": [
+    "power.set"
+   ],
+   "passive_reason": null,
+   "properties": {
+    "resolution": {
+     "value": 0.1,
+     "unit": "K",
+     "meaning_zh": "smallest step of the display",
+     "evidence": "assumption",
+     "source_ids": [
+      "handbook"
+     ],
+     "uncertainty": null
+    },
+    "accuracy": {
+     "value": 0.5,
+     "unit": "K",
+     "meaning_zh": "largest error of the display",
+     "evidence": "assumption",
+     "source_ids": [
+      "handbook"
+     ],
+     "uncertainty": null
+    }
+   }
+  },
+  "probe": {
+   "name_zh": "Probe",
+   "function_zh": "takes on the temperature of what it hangs in",
+   "physical_meaning_zh": "a thin steel tube, 100 mm",
+   "parent": "housing",
+   "geometry_status": "absent",
+   "geometry": [],
+   "capability_ids": [],
+   "passive_reason": "it only follows its surroundings",
+   "properties": {
+    "time_constant_liquid": {
+     "value": 4.0,
+     "unit": "s",
+     "meaning_zh": "in a liquid 63 % of a temperature step is shown after this time",
+     "evidence": "assumption",
+     "source_ids": [
+      "handbook"
+     ],
+     "uncertainty": null
+    },
+    "time_constant_air": {
+     "value": 40.0,
+     "unit": "s",
+     "meaning_zh": "the same in air",
+     "evidence": "assumption",
+     "source_ids": [
+      "handbook"
+     ],
+     "uncertainty": null
+    }
+   }
+  }
+ },
+ "state_slots": {
+  "power.enabled": {
+   "component_ids": [
+    "housing"
+   ],
+   "value_schema": {
+    "type": "boolean"
+   },
+   "unit": "1",
+   "reference_conditions": null,
+   "meaning_zh": "switched on or off",
+   "origin": "setpoint",
+   "access": "read_write",
+   "visibility": "agent",
+   "read_binding": {
+    "backend": "host",
+    "artifact_id": "runtime",
+    "accessor": "DipThermometerRuntime.values()"
+   },
+   "write_via": {
+    "capability_id": "power.set",
+    "argument": "enabled",
+    "fixed_arguments": {}
+   },
+   "sampling": {
+    "mode": "instant",
+    "time_domain": "simulation",
+    "window_description": null
+   },
+   "source_ids": [
+    "handbook"
+   ]
+  },
+  "display.temperature_k": {
+   "component_ids": [
+    "housing",
+    "probe"
+   ],
+   "value_schema": {
+    "anyOf": [
+     {
+      "type": "number",
+      "x-unit": "K",
+      "minimum": 223.15,
+      "maximum": 573.15
+     },
+     {
+      "type": "null"
+     }
+    ]
+   },
+   "unit": "K",
+   "reference_conditions": null,
+   "meaning_zh": "what the display shows, in steps of 0.1 K; null when switched off",
+   "origin": "sensor",
+   "access": "read_only",
+   "visibility": "agent",
+   "read_binding": {
+    "backend": "host",
+    "artifact_id": "runtime",
+    "accessor": "DipThermometerRuntime.values()"
+   },
+   "write_via": null,
+   "sampling": {
+    "mode": "instant",
+    "time_domain": "simulation",
+    "window_description": null
+   },
+   "source_ids": [
+    "handbook"
+   ]
+  },
+  "probe.temperature_k": {
+   "component_ids": [
+    "probe"
+   ],
+   "value_schema": {
+    "type": "number",
+    "x-unit": "K",
+    "minimum": 223.15,
+    "maximum": 573.15
+   },
+   "unit": "K",
+   "reference_conditions": null,
+   "meaning_zh": "the true temperature of the probe, for checkers only",
+   "origin": "process_truth",
+   "access": "read_only",
+   "visibility": "evaluator",
+   "read_binding": {
+    "backend": "host",
+    "artifact_id": "runtime",
+    "accessor": "DipThermometerRuntime.values()"
+   },
+   "write_via": null,
+   "sampling": {
+    "mode": "instant",
+    "time_domain": "simulation",
+    "window_description": null
+   },
+   "source_ids": [
+    "handbook"
+   ]
+  }
+ },
+ "capabilities": {
+  "power.set": {
+   "function_zh": "switch the thermometer on or off",
+   "kind": "device_command",
+   "visibility": "agent",
+   "component_ids": [
+    "housing"
+   ],
+   "availability": "implemented",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "enabled": {
+      "type": "boolean",
+      "description": "true = on"
+     }
+    },
+    "required": [
+     "enabled"
+    ],
+    "additionalProperties": false
+   },
+   "output_schema": {
+    "type": "object",
+    "properties": {
+     "enabled": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "enabled"
+    ],
+    "additionalProperties": false
+   },
+   "implementation": {
+    "process": "verified",
+    "scene": "absent",
+    "robot": "absent",
+    "hardware": "absent",
+    "host": "implemented"
+   },
+   "binding": {
+    "backend": "host",
+    "artifact_id": "runtime",
+    "entrypoint": "DipThermometerRuntime.set_power",
+    "invocation": "session.invoke(instance_id='dip_thermometer', capability_id='power.set', arguments={'enabled': True}, request_id='r1')"
+   },
+   "preconditions": [],
+   "state_effects": [
+    {
+     "state_id": "power.enabled",
+     "description_zh": "takes the value",
+     "timing": "immediate"
+    },
+    {
+     "state_id": "display.temperature_k",
+     "description_zh": "the display lights up or goes dark",
+     "timing": "immediate"
+    }
+   ],
+   "observes": [],
+   "model_effects": {
+    "mode": "none",
+    "description_zh": "no 3D model yet",
+    "binding_ids": []
+   },
+   "execution": {
+    "mode": "synchronous",
+    "time_domain": "simulation",
+    "completion_criterion": "the call returns",
+    "completion_state_ids": [
+     "power.enabled"
+    ],
+    "timeout_s": null,
+    "cancellation": "unsupported",
+    "retry": "safe_repeat",
+    "resources": [],
+    "partial_failure_zh": "a refused call changes nothing"
+   },
+   "errors": [
+    {
+     "code": "INVALID_ARGUMENT",
+     "meaning_zh": "enabled is missing or not true / false",
+     "side_effects": "none"
+    }
+   ],
+   "example_arguments": {
+    "enabled": true
+   },
+   "verification": [
+    {
+     "id": "process_check",
+     "layer": "process",
+     "status": "passed",
+     "method": "test_additions.py",
+     "environment": "Python 3.12",
+     "checked_at": "2026-12-31T00:00:00Z",
+     "evidence_artifact_id": "runtime",
+     "evidence_note": "switched on and off, read in both states"
+    }
+   ],
+   "limitations": [],
+   "source_ids": [
+    "handbook"
+   ]
+  }
+ },
+ "model_bindings": {},
+ "ports": {},
+ "mechanisms": {
+  "probe_lag": {
+   "component_ids": [
+    "probe"
+   ],
+   "state_ids": [
+    "probe.temperature_k",
+    "display.temperature_k"
+   ],
+   "meaning_zh": "the probe follows its surroundings with a delay",
+   "implementation": "lumped",
+   "equations": [
+    "T_probe += (T_surroundings - T_probe) * (1 - exp(-dt / tau))"
+   ],
+   "parameters": {
+    "tau_liquid": {
+     "value": 4.0,
+     "unit": "s",
+     "meaning_zh": "time constant in a liquid",
+     "evidence": "assumption",
+     "source_ids": [
+      "handbook"
+     ],
+     "uncertainty": null
+    },
+    "tau_air": {
+     "value": 40.0,
+     "unit": "s",
+     "meaning_zh": "time constant in air",
+     "evidence": "assumption",
+     "source_ids": [
+      "handbook"
+     ],
+     "uncertainty": null
+    }
+   },
+   "source_ids": [
+    "handbook"
+   ],
+   "limitations": [
+    "the probe takes no heat out of the vessel"
+   ]
+  }
+ },
+ "limitations": [
+  "Invented for teaching; no 3D model, no real device behind it."
+ ],
+ "extensions": {}
+}

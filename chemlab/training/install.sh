@@ -15,6 +15,7 @@ git checkout f4fb2b6
 uv sync --extra sglang --extra fsdp
 VERL_PY=$PWD/.venv/bin/python
 # faster short convolutions of Qwen3.5 in the update; without it transformers takes its own slower ones, so a failure is no end
+echo "now compiling causal-conv1d: 15 to 40 minutes without a word, please let it run"
 uv pip install --python "$VERL_PY" --no-build-isolation causal-conv1d || echo "causal-conv1d could not be built: training works, slower"
 VERL_PY=$VERL_PY "$HERE/patches/apply.sh"
 echo "done: set VERL_PY=$VERL_PY in settings.sh"

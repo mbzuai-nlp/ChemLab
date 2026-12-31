@@ -16,6 +16,7 @@ the bridge says what it did in the note the agent reads and records the rest for
 """
 import json
 
+from .. import additions
 from . import substances as S
 from . import written as NW
 from .world import WorldError
@@ -695,6 +696,10 @@ def load_plugins():
             except Exception as exc:                                        # noqa: BLE001
                 PLUGIN_ERRORS[m.name] = '%s: %s' % (type(exc).__name__, exc)
                 print('chemlab.world: skipped bridge module %s (%s)' % (m.name, PLUGIN_ERRORS[m.name]), file=sys.stderr)
+    for iid, own in additions.instruments().items():                        # the instruments of your additions
+        if own['bridge'] and iid not in BRIDGES:
+            mod, _, cls = own['bridge'].partition(':')
+            BRIDGES[iid] = getattr(importlib.import_module(mod), cls)
 
 
 def make_bridges(world):

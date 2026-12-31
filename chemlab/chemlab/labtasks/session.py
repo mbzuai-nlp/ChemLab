@@ -35,6 +35,7 @@ Python:
 import argparse
 import json
 import os
+import shlex
 import signal
 import socket
 import subprocess
@@ -46,6 +47,8 @@ from pathlib import Path
 CHEMLAB_ROOT = Path(__file__).resolve().parents[2]
 CTL = 'ctl.sock'
 DEFAULT_IDLE_S = 4 * 3600
+SUBMIT = ((' When you are done, submit (the `submit` tool, or the word submit alone); the task is then checked.', ''),
+          (', `submit` (you are done; the task is then checked).', '.'))     # how rl/episode.py says it (TOOLS_HINT), one for each kind of shell
 _DETACHED = []
 
 
@@ -136,7 +139,7 @@ def serve(task_id, d, *, sandbox=True, world_seed=None, idle_s=DEFAULT_IDLE_S, i
     from ..rl.env import budget_for
     from ..rl.episode import Episode
     from ..rl.reward import RewardConfig, compute
-    from ..rl.tasks import resolve
+    from ..rl.tasks import KeptForTests, resolve
     d = Path(d).resolve()
     meta_p = d / 'session.json'
     meta = {'task': task_id, 'pid': os.getpid(), 'state': 'starting', 'sandbox': bool(sandbox), 'world_seed': world_seed, 'shell': shell,
@@ -160,7 +163,7 @@ def serve(task_id, d, *, sandbox=True, world_seed=None, idle_s=DEFAULT_IDLE_S, i
                      'load_wall_s': round(ep.load_wall_s, 3), 'lab_start_clock_s': ep.t0_lab})
         _write_json(meta_p, meta)
     except Exception as exc:                                                 # noqa: BLE001 - report the failure to `start`
-        meta.update({'state': 'failed', 'error': '%s: %s' % (type(exc).__name__, exc)})
+        meta.update({'state': 'failed', 'error': str(exc) if isinstance(exc, KeptForTests) else '%s: %s' % (type(exc).__name__, exc)})
         _write_json(meta_p, meta)
         traceback.print_exc()
         if ep is not None:
@@ -194,6 +197,10 @@ def serve(task_id, d, *, sandbox=True, world_seed=None, idle_s=DEFAULT_IDLE_S, i
                         turns_f.write(json.dumps(turn, ensure_ascii=False) + '\n')
                         turns_f.flush()
                         rep = {'ok': True, 'turn': turn}
+                        if req['action'].get('tool') == 'bash' and hasattr(ep.shell, 'last_pieces'):
+                            pieces = ep.shell.last_pieces()
+                            if [''.join(t for n, t in pieces if n == k) for k in (1, 2)] == [turn['stdout'], turn['stderr']]:
+                                rep['pieces'] = pieces                      # (else: shortened or masked; then stdout first)
                     elif op == 'status':
                         rep = {'ok': True, 'status': {'task': task_id, 'level': task['level'], 'turns': len(ep.turns),
                                                        'lab_time_s': round(ep.lab_time(), 3), 'budget_s': ep.budget_s,
@@ -249,7 +256,7 @@ def serve(task_id, d, *, sandbox=True, world_seed=None, idle_s=DEFAULT_IDLE_S, i
 # ---------------------------------------------------------------------------------------------- the client
 class Session:
     def __init__(self, d):
-        self.dir = Path(d).resolve()
+        self.dir, self.pieces = Path(d).resolve(), None
         self.intro = (self.dir / 'intro.txt').read_text() if (self.dir / 'intro.txt').exists() else ''
 
     def meta(self):
@@ -278,6 +285,15 @@ class Session:
         if shell != 'persistent':
             argv += ['--shell', shell]
         env = dict(os.environ)
+        from . import level6 as L6
+        from .. import additions, hosts
+        why = hosts.data_problem() or additions.problem()
+        if why:
+            raise SessionError(why)
+        try:
+            L6.ensure_switch(task_id, env=env)                              # level 6: the server gets the task's own lab
+        except L6.SwitchError as exc:
+            raise SessionError(str(exc))
         env['PYTHONPATH'] = str(CHEMLAB_ROOT) + (os.pathsep + env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
         for k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
             env.setdefault(k, '1')                                          # one lab needs no BLAS thread pool
@@ -301,7 +317,9 @@ class Session:
             time.sleep(0.1)
 
     def act(self, action, timeout=None):
-        return request(self.dir, {'op': 'act', 'action': action}, timeout=timeout)['turn']
+        rep = request(self.dir, {'op': 'act', 'action': action}, timeout=timeout)
+        self.pieces = rep.get('pieces')                                     # what it printed, in the order it came
+        return rep['turn']
 
     def cmd(self, command, timeout_s=600):
         """One command typed into the session's terminal (a persistent bash in the agent sandbox; --no-sandbox sessions: a plain
@@ -334,15 +352,15 @@ class Session:
 
 
 # ---------------------------------------------------------------------------------------------- CLI
-def _print_turn(t, as_json):
+def _print_turn(t, as_json, pieces=None):
     if as_json:
         print(json.dumps(t, ensure_ascii=False, indent=1))
         return
-    if t.get('stdout'):
-        sys.stdout.write(t['stdout'] if t['stdout'].endswith('\n') else t['stdout'] + '\n')
-        sys.stdout.flush()
-    if t.get('stderr'):
-        sys.stderr.write(t['stderr'] if t['stderr'].endswith('\n') else t['stderr'] + '\n')
+    for n, text in pieces or [(1, t.get('stdout')), (2, t.get('stderr'))]:
+        if text:
+            f = sys.stdout if n == 1 else sys.stderr
+            f.write(text if text.endswith('\n') else text + '\n')
+            f.flush()
     sys.stderr.write(t['observation'].rsplit('\n', 1)[-1] + '\n')
 
 
@@ -363,6 +381,15 @@ def _print_result(res, as_json):
         ', '.join('%s %s' % (k, res['reward_parts'][k]) for k in ('passed', 'partial', 'time_penalty', 'invalid_penalty', 'safety')),
         res['turns'], res['requests'], res['refused'], res['lab_time_s'], res['budget_s'],
         ('; safety events: %s' % res['safety_events'][:2]) if res.get('safety_events') else ''))
+
+
+def hand_in(intro, d):
+    """The first observation for somebody at the session's command line: there a lab is handed in with ``session check``, not with the
+    word submit.  Only what ``start`` prints; Session.intro, the training server and the exams keep the text of rl/episode.py."""
+    for said, end in SUBMIT:
+        intro = intro.replace(said, '%s When you are done, hand in with `python -m chemlab.labtasks session check --dir %s`; the task is '
+                                    'then checked.' % (end, shlex.quote(str(d))), 1)
+    return intro
 
 
 def main(argv=None):
@@ -416,7 +443,7 @@ def main(argv=None):
             if a.json:
                 print(json.dumps({'meta': s.meta(), 'intro': s.intro}, ensure_ascii=False, indent=1))
             else:
-                print(s.intro, end='', flush=True)
+                print(hand_in(s.intro, a.dir), end='', flush=True)
                 m = s.meta()
                 print('[session ready: %s, lab loaded in %.1f s, server pid %s; next: python -m chemlab.labtasks.session cmd --dir %s -- '
                       "'chemlab ...'; to hand in: the same with check in place of cmd ...]" % (m.get('task'), m.get('load_wall_s') or 0, m.get('pid'), s.dir), file=sys.stderr)
@@ -436,7 +463,7 @@ def main(argv=None):
                     ap.error('cmd needs a command line')
                 line = a.words[0] if len(a.words) == 1 else ' '.join(a.words)
                 t = s.act({'tool': 'bash', 'command': line, 'timeout_s': a.timeout})
-            _print_turn(t, a.json)
+            _print_turn(t, a.json, s.pieces)
             return t['exit'] if isinstance(t['exit'], int) and 0 <= t['exit'] < 256 else 1
         if a.cmd == 'status':
             m = s.meta()

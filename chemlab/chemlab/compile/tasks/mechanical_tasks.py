@@ -146,7 +146,7 @@ def c_viscosity(c):
     c.add('shear rate 100 1/s', bool(rows) and all(abs((r.get('shear_rate_s_inv') or 0) - 100.0) < 1e-6 for r in rows), rows[:1])
     c.near('gap 1 mm', e.get('geometry.gap_m'), 0.001, 1e-9)
     eta = res.get('mean_apparent_viscosity_pa_s')
-    c.near('eta.txt = mean viscosity in mPa s (±0.01)', c.number_file('eta.txt'), (eta or -1) * 1000, 0.01)
+    c.near('eta.txt = mean viscosity in mPa s (±0.01)', c.number_file('eta.txt'), eta * 1000 if eta else -1, 0.01)
     c.near('at 25 °C', e.get('thermal.target_k'), 298.15, 1e-6)
     m = last_args(c, MCR, 'method.configure', before='acquisition.start') or {}
     c.add('2 s at 10 ms sampling', near(m.get('duration_s'), 2.0, 1e-9) and near(m.get('sample_interval_s'), 0.01, 1e-12),

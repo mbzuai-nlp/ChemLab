@@ -1,0 +1,10 @@
+{
+ "name": "Dip thermometer on a stand",
+ "brand": "ChemLab handbook",
+ "model": "example",
+ "domain": "example",
+ "recipe": {"module": "dip_thermometer.runtime", "cls": "DipThermometerRuntime", "instance_in_ctor": true, "advance": "step_dt"},
+ "adapter": "dip_thermometer.commands:DipThermometerCommands",
+ "bridge": "dip_thermometer.bridge:DipThermometerBridge",
+ "station": "bench"
+}

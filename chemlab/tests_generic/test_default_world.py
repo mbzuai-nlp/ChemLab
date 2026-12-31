@@ -86,7 +86,7 @@ class DefaultWorld(unittest.TestCase):
 
     def test_0_every_instrument_has_a_workflow(self):
         ids = [e['id'] for e in self.cfg['instruments']]
-        self.assertEqual(len(ids), 203)
+        self.assertGreaterEqual(len(ids), 203)
         self.assertEqual(sorted(set(ids) - set(self.spec)), [], 'instruments without a default-lab workflow')
         self.assertEqual(sorted(set(self.spec) - set(ids)), [])
 

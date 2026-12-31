@@ -25,6 +25,17 @@ class Near(unittest.TestCase):
         self.assertFalse(self.ok(20.6, 20.0, 0.5))
         self.assertFalse(self.ok(1e-9, 0.0, 1e-12))
 
+    def test_nothing_to_compare_with_is_said(self):
+        for want in (None, -1e9):                                           # the lab never made the thing that is asked for
+            c = Check({}, None)
+            self.assertFalse(c.near('flow', 0.0, want, 1e4))
+            self.assertIn('no value to compare with', str(c.items[-1]))
+        c = Check({}, None)
+        c.near('density', None, -1, 0.2)                                    # -1: the class tasks' word for "nothing was measured"
+        self.assertIn('no value to compare with', c.items[-1]['detail'])
+        c.near('temperature in degC', None, -1.0, 0.2)                      # a real value of -1
+        self.assertEqual(c.items[-1]['detail'], 'got None, want -1.0 ± 0.2')
+
 
 if __name__ == '__main__':
     unittest.main()

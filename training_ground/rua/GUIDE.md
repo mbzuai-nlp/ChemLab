@@ -96,7 +96,7 @@ and all of it `tr '\0' '\n' < /proc/$(cat $RL_ROOT/hosts/slot$SLOT/host.pid)/env
 | **is it the environment's fault and not the model's?** | `python3 -I -B rua/docs/own_faults.py` with `said`, `named`, `dips`, `starts` or `acts` and `$RUN`: section 13, "The environment's own faults first" |
 | which verbs, which starts | `$PY -B rua/rl_lab/curriculum.py show --run $RUN` (from the first round on; before it: `FileNotFoundError .. gate/rest.json`), `$PY -B rua/rl_lab/nearstart.py show --run $RUN` |
 | change a setting between rounds | write it into `$RUN/control.json`, e.g. `{"lr": 2e-5, "quota_verbs": 6}`; names: head of `rl_lab/loop.py`; `{"stop": true}` ends after the round |
-| what a body can do, per task | `$PY -B rua/rl_lab/curriculum.py tasks` (in `RUN/code`, with the pairs of `RUN/fleet.json: host_env` in the environment: the lists depend on them) |
+| what a body can do, per task | `$PY -B rua/rl_lab/curriculum.py tasks` (in `RUN/code`, with the pairs of `RUN/fleet.json: host_env` in the environment: the lists depend on them). It counts kinds of steps (1,983 of 2,158 are of a kind that worked at least once); `KNOWN_LIMITS.md` counts the steps themselves (2,147) |
 
 **The smallest training that is one** (four simulators, one task, two rounds with one update between them; one card each for simulators, server and trainer; an hour or more, estimated):
 ```bash
@@ -128,8 +128,8 @@ rua/rl_lab/start_run.sh $RUN
     HOST2_FTIR_LID=1 HOST2_DR6000_LID=1 HOST2_DR6000_WIDE=2 HOST2_TURBISCAN_LID=1"
   env $STEPS $PY -B -m rua.host2.labtask.standin_run --task l6_lab1_gc_monitored_ester --out DIR
   ```
-  plays the driver against a made-up lab in which every verb succeeds (the ester: 354 verbs in about four minutes, score 1.0; `--max-commands 12`: 8 seconds; `--fail pick` and more: its head). `STEPS` is what `host_up.sh` starts every simulator with and what decides which steps a task has. Without it the made-up lab has other steps than the task's list (the ester 397) and the end says "next places: N steps asked differ from the task's list": harmless, one line each in `DIR/host/next_places.log`. It shows how a task runs and what a driver
-  writes, nothing about hands.
+  plays the driver against a made-up lab in which every verb succeeds (the ester: 354 verbs in two to four minutes, score 1.0; `--max-commands 12`: 8 seconds; `--fail pick` and more: its head). `STEPS` is what `host_up.sh` starts every simulator with and what decides which steps a task has. Without it the made-up lab has other steps than the task's list (the ester 397) and the end says "next places: N steps asked differ from the task's list": harmless, one line each in `DIR/host/next_places.log`. It shows how a task runs and what a driver
+  writes, nothing about hands. It needs no simulator and no card: any Python 3.12 with `numpy` and `pyyaml` will do for `$PY`.
 
 **From one training to the next**
 1. The loop ends by itself (`UNTIL`) or by `{"stop": true}` in `control.json`. The exam goes first: it uses the old run's simulators and servers.
@@ -301,7 +301,7 @@ One episode at a time (`BUSY` 409 otherwise); one nobody asks for is closed afte
 ## 6. Adding a robot body
 1. **The pack** `bodies/<body>/`: `__init__.py` with `BODY = _base.Body(...)` (arms, hands, base, `offers`, ...); `spec.py` (every number with its source); `session.py` (the controls of `bodies/_twohand/contract.py`: `act()`, `observe()`);
    `manual.py`; `terms.py` (words for its hand parts); `checks/primitives_check.py` and its result. Put an ability under `offers` only when the check shows it.
-2. **The adapter** in `host2/bodies.py`: a class with every method of `HandBody` (its docstring lists them); the name in `NAMES` and `get()` there and in `NAMES` of `bodies/__init__.py`.
+2. **The adapter** in `host2/bodies.py`: a class with every method of `HandBody` (its docstring lists them); the name in `NAMES` and `get()` there, in `NAMES` of `bodies/__init__.py` and in `TWO_HANDED` of `host2/manual.py`.
 3. **What training needs on top.** Without an optional piece the body still trains, with the loss named.
 
    | piece | for | without it |

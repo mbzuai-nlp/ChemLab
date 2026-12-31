@@ -1,20 +1,36 @@
 """Draw the text panels of a guide: guide/<NAME>.json -> guide/<NAME>_<step>.png (1200 x 600).  Needs Pillow.
 
     python make_panels.py lab2_open_a_bottle [--font FILE.ttf]      (another font for text outside Latin, e.g. Chinese)
+
+Without --font it takes the first of FONTS that the computer has.
 """
 import argparse
 import json
 import os
 
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "guide")
+FONTS = ("DejaVuSans.ttf", "arial.ttf", "Arial.ttf", "LiberationSans-Regular.ttf")      # Linux, Windows, macOS, other Linux
+
+
+def find_font(name=""):
+    """The font file to use: `name`, or the first of FONTS that Pillow finds; SystemExit with one sentence when there is none."""
+    from PIL import ImageFont
+    for f in ([name] if name else FONTS):
+        try:
+            ImageFont.truetype(f, 20)
+            return f
+        except OSError:
+            pass
+    raise SystemExit("no font: %s not found.  Name a font file of this computer with --font FILE.ttf" % (name or ", ".join(FONTS)))
 
 
 def main():
     ap = argparse.ArgumentParser(description="Draw the text panels of a guide (guide/<NAME>.json) as pictures.")
     ap.add_argument("name")
-    ap.add_argument("--font", default="DejaVuSans.ttf")
+    ap.add_argument("--font", default="", help="a .ttf file (default: the first of %s)" % ", ".join(FONTS))
     a = ap.parse_args()
     from PIL import Image, ImageDraw, ImageFont
+    a.font = find_font(a.font)
     with open(os.path.join(DIR, a.name + ".json"), encoding="utf-8") as fh:
         steps = json.load(fh)["steps"]
 

@@ -116,9 +116,10 @@ arm pressed a key or tapped the screen on 97 of them.
 **1. Get the data.** All instruments (about 1.9 GB), or one instrument plus the code:
 
 ```bash
-pip install -U huggingface_hub
+python3.12 -m venv env && source env/bin/activate
+env/bin/python -m pip install -U huggingface_hub
 hf download Ziruibest/ChemLab --repo-type dataset --local-dir ChemLab --exclude "training_ground/*"
-pip install -r ChemLab/requirements.txt   # NumPy 2.0–2.3, SciPy, Pillow, OpenCV, CoolProp, pytest
+env/bin/python -m pip install -r ChemLab/requirements.txt   # NumPy 2.0–2.3, SciPy, Pillow, OpenCV, CoolProp, pytest
 
 hf download Ziruibest/ChemLab --repo-type dataset --local-dir ChemLab \
     --include "assets/expansion_batch05/t2_vacuum/esco_efa5uduvw/*" --include "scripts/*" \
@@ -198,8 +199,8 @@ The contract is the centre of each asset. It names every functional **component*
 lists **state slots** with type, unit, range, origin (setpoint, sensor, derived, process truth) and visibility (agent,
 evaluator, debug); defines **capabilities** with JSON-Schema arguments, preconditions, state effects, declared errors and
 a verification level for process, host, scene, robot and hardware; and records **mechanisms**, **ports**, **sources** and
-**limitations**. The specification is in [`skills/chemistry-lab-assets/references/contract.md`](../skills/chemistry-lab-assets/references/contract.md)
-and the call protocol in [`protocol.md`](../skills/chemistry-lab-assets/references/protocol.md) (both in Chinese); the
+**limitations**. The specification is in [`skills/chemistry-lab-assets/references/contract_en.md`](../skills/chemistry-lab-assets/references/contract_en.md)
+and the call protocol in [`protocol.md`](../skills/chemistry-lab-assets/references/protocol.md) (in Chinese); the
 validator is `skills/chemistry-lab-assets/scripts/asset_tool.py`.
 
 ## Sources and limits

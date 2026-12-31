@@ -1178,7 +1178,8 @@
     "value_label": "water activity",
     "value_decimals": 4,
     "tolerance_k": 0.1,
-    "ready_word": "warmed up"
+    "ready_word": "warmed up",
+    "step_c": 0.1
    },
    "notes": {
     "calibrate": [

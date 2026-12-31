@@ -23,6 +23,7 @@ REF = ('JULABO CORIO operating manual: set point, remote control (rOn, OUT/IN co
        'set points and safety controller class 3.1; Nabertherm B510 and Carbolite 3216 controller manuals: set point; '
        'Eppendorf CellXpert C170i and CryoCube F570n manuals: set point')
 ON_OFF = ['on', 'off']
+ROOM_K = 295.15                 # the room of the labs (world.ambient_K): where a switched-off instrument ends up
 
 
 class ThermalAdapter(ClassAdapter):
@@ -65,6 +66,22 @@ class ThermalAdapter(ClassAdapter):
         if s:
             ctx.check(bool(ctx.v(s)), 'POWER_OFF', '%s is switched off.' % self.instrument_id,
                       'switch it on: `chemlab run %s power on`.' % self.instrument_id, label='power on')
+
+    def rounds_k(self):
+        """The step (K) the member rounds a set point to by itself (params.rounds_c: a knob or menu in whole degrees), or 0."""
+        return float(self.param('rounds_c', 0.0) or 0.0)
+
+    def need_heating(self, ctx, target, within, hint=True):
+        """A wait for ``target`` with the heating switched off would only move the clock: refused, unless the temperature is there or
+        gets there by itself (switched off, the instrument drifts to the temperature of the room)."""
+        if self.heating_active(ctx) is not False or not self.supported('heat'):
+            return
+        tk = self.t(ctx, 'temp')
+        if finite(tk) and min(tk, ROOM_K) - within <= target <= max(tk, ROOM_K) + within:
+            return
+        ctx.fail(refused('HEATING_OFF', '%s %s is off, so it will not reach %s (now %s).' % (
+            self.instrument_id, self.param('heat_word', 'heating'), self.c(target), self.c(tk)),
+            'start it: `chemlab run %s heat on`, then wait.' % self.instrument_id if hint else None))
 
     def heating_active(self, values):
         s = self.slot('heat')
@@ -139,7 +156,7 @@ class ThermalAdapter(ClassAdapter):
                                       'max': Opt('with --wait: the longest wait (default 1 h)', kind='duration', metavar='TIME')},
                              preconditions=['set point within the instrument range (contract)', 'power on', 'the member\'s own mode (e.g. remote on)',
                                             'not above the safety limit'],
-                             errors=['OUT_OF_RANGE (usage)', 'POWER_OFF, REMOTE_OFF, ABOVE_SAFETY_LIMIT (refused)'],
+                             errors=['OUT_OF_RANGE (usage)', 'POWER_OFF, REMOTE_OFF, ABOVE_SAFETY_LIMIT (refused)', 'HEATING_OFF (refused, with --wait)'],
                              example='chemlab run INST set-temp 80C', reference=REF),
             'heat': Verb('heat', 'start or stop temperature control (heating / cooling / circulation)', self.h_heat,
                          positionals=[Arg('on|off', 'on or off', choices=ON_OFF)], preconditions=['power on', 'the member\'s own mode'],
@@ -213,19 +230,27 @@ class ThermalAdapter(ClassAdapter):
                                                                                  ', minus %g K margin' % margin if margin else ''),
                       'set a lower temperature, or raise the limit first (`chemlab run %s safety-limit T`) if the sample and the vessel '
                       'allow it.' % self.instrument_id, label='below the safety limit')
+        if p.get('wait'):                                               # asked before anything is set, as wait-temp asks it
+            self.need_heating(ctx, k, self.tolerance_k(), hint=False)
         before = self.t(ctx, 'set')
         args = dict(m.get('args') or {})
         args[m['arg']] = units.sig(self.arg_value(m['cap'], m['arg'], k))
-        set_spec = self.slot('set')
+        set_spec, step = self.slot('set'), self.rounds_k()
         ctx.call(m['cap'], args, 'set the set point to %s' % self.c(k),
-                 readback=(lambda v: None if not finite(self.t(ctx, 'set')) or abs(self.t(ctx, 'set') - k) < 0.051
+                 readback=(lambda v: None if not finite(self.t(ctx, 'set')) or abs(self.t(ctx, 'set') - k) < max(0.051, 0.5 * step + 1e-6)
                            else 'set point %s' % self.c(self.t(ctx, 'set'))) if set_spec else None)
         notes = []
+        asked = k
+        if step and not ctx.dry_run and finite(self.t(ctx, 'set')) and abs(self.t(ctx, 'set') - k) > 0.001:       # what counts from here on is what it took
+            k = self.t(ctx, 'set')
+            notes.append('%s takes set points in steps of %g °C: %s was rounded to %s.' % (self.instrument_id, step, p.raw['TEMP'], self.c(k)))
         heat = self.heating_active(ctx)
         if heat is False and self.supported('heat'):
             notes.append('%s is off - start it with `chemlab run %s heat on`.' % (self.param('heat_word', 'heating'), self.instrument_id))
         text = 'ok: set point %s (was %s); now %s\n' % (self.c(k), self.c(before), self.c(self.t(ctx, 'temp')))
         js = {'set_point_k': k, 'set_point_c': k - 273.15, 'was_k': before, 'temperature_k': self.t(ctx, 'temp')}
+        if k != asked:
+            js['asked_k'] = asked
         if p.get('wait') and not ctx.dry_run:
             r = self.wait_for(ctx, k, self.tolerance_k(), p.get('max') or 3600.0, 0.0)
             text += r['text']
@@ -291,12 +316,7 @@ class ThermalAdapter(ClassAdapter):
         if not finite(target):
             ctx.fail(refused('NO_SET_POINT', '%s has no set point to wait for.' % self.instrument_id, 'set one (`set-temp`) or give --to T.'))
         within = p.get('within') if p.get('within') is not None else self.tolerance_k()
-        if self.heating_active(ctx) is False and self.supported('heat'):
-            tk = self.t(ctx, 'temp')
-            if not (finite(tk) and abs(tk - target) <= within):
-                ctx.fail(refused('HEATING_OFF', '%s %s is off, so it will not reach %s (now %s).' % (
-                    self.instrument_id, self.param('heat_word', 'heating'), self.c(target), self.c(tk)),
-                    'start it: `chemlab run %s heat on`, then wait.' % self.instrument_id))
+        self.need_heating(ctx, target, within)
         max_s = p.get('max') or 3600.0
         hold = p.get('hold') or 0.0
         if ctx.dry_run:
@@ -341,8 +361,12 @@ class ThermalAdapter(ClassAdapter):
             _ = r
         elif not (on_slot and ctx.v(on_slot)):
             ctx.call(m['on_cap'], {m['on_arg']: True}, 'start %s' % self.param('stir_word', 'stirring'))
+        notes, took = [], self.slot_si(ctx, self.slot('stir_speed')) if self.slot('stir_speed') and not ctx.dry_run else None
+        if finite(took) and abs(took - w) > 0.01:                       # the knob moves in steps: say what it took
+            notes.append('%s rounded %s to %s.' % (self.instrument_id, text, units.fmt(took, 'rotation')))
+            w = took
         return {'text': 'ok: %s %s at %s\n' % (self.instrument_id, self.param('stir_word', 'stirring'), units.fmt(w, 'rotation')),
-                'json': {'stir': True, 'speed_rad_s': w, 'speed_rpm': w * 60 / (2 * 3.141592653589793)}}
+                'json': {'stir': True, 'speed_rad_s': w, 'speed_rpm': w * 60 / (2 * 3.141592653589793)}, 'notes': notes}
 
     def h_limit(self, ctx, p):
         m = self.vmap('safety-limit')
@@ -360,8 +384,12 @@ class ThermalAdapter(ClassAdapter):
         args[m['arg']] = units.sig(self.arg_value(m['cap'], m['arg'], k))
         before = self.t(ctx, 'limit')
         ctx.call(m['cap'], args, 'set the safety limit to %s' % self.c(k))
+        now, notes = self.t(ctx, 'limit') if self.slot('limit') and not ctx.dry_run else None, []
+        if finite(now) and 0.001 < abs(now - k) <= 0.5 * self.rounds_k() + 1e-6:
+            notes.append('%s rounded %s to %s.' % (self.instrument_id, p.raw['TEMP'], self.c(now)))
+            k = now
         return {'text': 'ok: safety limit of %s %s (was %s); set point %s\n' % (self.instrument_id, self.c(k), self.c(before), self.c(self.t(ctx, 'set'))),
-                'json': {'safety_limit_k': k, 'was_k': before}}
+                'json': {'safety_limit_k': k, 'was_k': before}, 'notes': notes}
 
     # ------------------------------------------------------------------ doors
     @staticmethod

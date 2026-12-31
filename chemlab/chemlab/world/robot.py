@@ -185,6 +185,8 @@ class Robot:
         if getattr(self.world, 'lab_stations', None) is not None:   # L6 doors: a container behind a shut storage door
             from . import part_moves_world as _PMW
             _PMW.check_door(self.world, c.location, doing, what=c.id)
+        from . import strict
+        strict.check_hand(self.world, c.location, doing)             # a closed draft shield, a shut sash (world/strict.py)
 
     def _all_unmet(self, verb, checks, containers):
         """Compact replies (CHEMLAB_REPLY_STYLE=compact, chemlab/reply_style.py): run the verb's own checks in their order (none
@@ -457,6 +459,8 @@ class Robot:
         elif getattr(self.world, 'lab_stations', None) is not None:          # L6 doors: a shut storage door
             from . import part_moves_world as _PMW
             _PMW.check_door(self.world, loc, 'place')
+        from . import strict
+        strict.check_hand(self.world, loc, 'place')
         self._support_rules(c, loc)
         self._carry_rule(c, loc, 'place')
         if loc.get('instrument'):
@@ -1210,7 +1214,9 @@ class Robot:
                              'pour larger volumes; pipette several times for 10-20 mL.')
         have = src.liquid_volume_phase_m3()
         if have < want:
-            raise WorldError('NOT_ENOUGH_LIQUID', '%s holds less liquid than %g mL.' % (frm, round(want * 1e6, 3)))
+            some = getattr(self.world, 'lab_stations', None) is not None and have >= PIPETTE_RANGE_M3[0]     # there --volume rest works
+            raise WorldError('NOT_ENOUGH_LIQUID', '%s holds less liquid than %g mL.' % (frm, round(want * 1e6, 3)),
+                             'draw what is there: --volume rest' if some else None)
         if layer not in (None, 'upper', 'lower'):
             raise WorldError('BAD_LAYER', 'layer %r: the pipette tip goes into the upper or the lower layer.' % layer, '--layer upper | lower.')
         delivered = want * (1.0 + self.world.rng.gauss(0.0, PIPETTE_REL_SD)) if not rest else want

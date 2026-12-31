@@ -12,7 +12,7 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 export CHEMLAB_UE5_HOME=${CHEMLAB_UE5_HOME:-$HERE/../work}
 FLAGS="-RenderOffscreen -unattended -nosplash -nopause -NoSound -stdout"
-usage() { sed -n '2,11p' "$0" | cut -c3-; }
+usage() { sed -n '2,10p' "$0" | cut -c3-; }
 need() { : "${UE_ROOT:?set UE_ROOT to the folder that holds Engine/}" "${UE_PROJECT:?set UE_PROJECT to your .uproject file}"; ED=$UE_ROOT/Engine/Binaries/Linux/UnrealEditor
   [ -x "$ED" ] || { echo "$ED is missing" >&2; exit 1; }; }
 R=$CHEMLAB_UE5_HOME

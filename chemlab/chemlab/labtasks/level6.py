@@ -140,21 +140,23 @@ def switch_message(task_id, n):
     cur = os.environ.get('CHEMLAB_INVENTORY')
     return ('%s is a level-6 task of lab %d (%s): it runs only with that lab inventory switched on, CHEMLAB_INVENTORY=%s; %s'
             % (task_id, n, lab_id_of(n), inventory_of(n),
-               'the switch is off (python -m chemlab.labtasks run sets it for you)' if not cur
+               'the switch is off (python -m chemlab.labtasks show, run and session start set it for you)' if not cur
                else 'CHEMLAB_INVENTORY is %s (lab %s)' % (cur, active_lab())))
 
 
-def ensure_switch(task_id, log=None):
+def ensure_switch(task_id, log=None, env=None):
     """Before anything of the world is imported: an L6 task id with the switch off sets CHEMLAB_INVENTORY to its lab's inventory
-    (returns the path set); with the switch on another lab: SwitchError.  Not an L6 id, or the switch already on its lab: None."""
+    (returns the path set); with the switch on another lab: SwitchError.  Not an L6 id, or the switch already on its lab: None.
+    ``env``: the environment of a program about to be started is set instead of our own."""
+    env = os.environ if env is None else env
     n = lab_of_id(task_id)
     if n is None:
         return None
-    if not os.environ.get('CHEMLAB_INVENTORY'):
+    if not env.get('CHEMLAB_INVENTORY'):
         p = str(inventory_of(n))
         if not Path(p).is_file():
             raise SwitchError('%s: lab %d inventory %s is missing' % (task_id, n, p))
-        os.environ['CHEMLAB_INVENTORY'] = p
+        env['CHEMLAB_INVENTORY'] = p
         if log is not None:
             log('level 6: CHEMLAB_INVENTORY set to lab %d (%s): %s' % (n, lab_id_of(n), p))
         return p

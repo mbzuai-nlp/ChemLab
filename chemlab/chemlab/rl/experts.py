@@ -38,6 +38,7 @@ import sys
 import time
 from pathlib import Path
 
+from .. import additions
 from .episode import DEFAULT_MAX_OBS_CHARS, Episode, clip_text, fmt_hms
 from .reward import compute
 from .tools import action_text, tool_schema
@@ -496,6 +497,8 @@ def collect_ids(levels, l1_pool=False, l4_variants=0, seed=0, l23_variants=0):
 def record_all(ids, out_dir=None, workers=16, sandbox=True, log=print, merge=False, mode='bash'):
     import concurrent.futures as cf
     import multiprocessing as mp
+    if out_dir is None:
+        additions.no_write('recording into the package')
     out_dir = Path(out_dir or TRAJ_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
     run_root = RUN_ROOT / time.strftime('%Y%m%d-%H%M%S')

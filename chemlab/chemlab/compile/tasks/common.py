@@ -48,8 +48,13 @@ class Check:
         return ok
 
     def near(self, name, got, want, tol):
+        none = 'got %r, no value to compare with: the lab has none' % (got,)
+        if want is None or want == -1e9:                                    # (-1e9: "none" in the generated tasks) nothing was measured or made
+            return self.add(name, False, none)
         tol = max(tol, 1e-5 * abs(want))                                    # a value typed as the lab prints it (six digits) is right
         ok = isinstance(got, (int, float)) and not isinstance(got, bool) and math.isfinite(got) and abs(got - want) <= tol
+        if not ok and type(want) is int and want in (-1, -999):             # (these whole numbers: "none" in the class tasks)
+            return self.add(name, False, none)
         return self.add(name, ok, 'got %r, want %r ± %r' % (got, want, tol))
 
     def equal(self, name, got, want):
