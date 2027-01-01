@@ -377,7 +377,7 @@ dialog.lb { border: 0; padding: 0; background: transparent; max-width: none; max
       ChemLab
     </a>
     <nav class="topnav" aria-label="Sections">
-      <a href="../">Home</a><a href="#examples">Examples</a><a href="#parts">What is in it</a><a href="#results">Results</a><a href="#infrastructure">Infrastructure</a><a href="#vr">VR</a><a href="#instruments">Instruments</a><a href="#quickstart">Quick start</a><a href="#cite">Cite</a>
+      <a href="../">Home</a><a href="#examples">Examples</a><a href="#parts">What is in it</a><a href="#results">Results</a><a href="../leaderboard/">Leaderboard</a><a href="#infrastructure">Infrastructure</a><a href="#vr">VR</a><a href="#instruments">Instruments</a><a href="#quickstart">Quick start</a><a href="#cite">Cite</a>
     </nav>
     <span class="spacer"></span>
     <a class="btn small" data-link="dataset" href="#">Dataset</a>
@@ -800,7 +800,7 @@ obs, reward, done, info = env.step('chemlab list')</pre>
   <section class="wrap wide sec" id="results">
     <div class="sec-head"><div class="eyebrow">Results</div><h2>The simulated laboratory is the teacher</h2></div>
     <div class="sec-body"><div class="aside"><a href="https://github.com/mbzuai-nlp/ChemLab/blob/main/docs/results.md">Method and full numbers</a></div>
-    <div class="main"><div class="prose"><p>Two models started from released open weights and were trained by reinforcement learning alone. The model tries an experiment, a program scores what was really done, and the scores update the model.</p></div></div></div>
+    <div class="main"><div class="prose"><p>Two models started from released open weights and were trained by reinforcement learning alone. The model tries an experiment, a program scores what was really done, and the scores update the model. How other models do stands on the <a href="../leaderboard/">leaderboard</a>.</p></div></div></div>
     <div class="tri-wrap"><table class="tri">
 <caption>What reinforcement learning in ChemLab adds</caption>
 <thead><tr><th scope="col">Test set</th><th scope="col">Tasks</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Gain</th></tr></thead>

@@ -18,7 +18,7 @@ Zirui Song · Jiadong Zhang · Xiaosong Ma · Xiaojun Chang · Xiuying Chen
 
 **English** · [中文](README_zh.md)
 
-[Quick start](#quick-start) · [What is in it](#what-is-in-it) · [Results](#results) · [Real instruments](#real-instruments) · [Infrastructure](#infrastructure) · [Pictures and VR](#pictures-and-vr) · [In the repository](#what-is-in-the-repository) · [Documents](#documents) · [Citation](#citation)
+[Quick start](#quick-start) · [What is in it](#what-is-in-it) · [Results](#results) · [Leaderboard](https://mbzuai-nlp.github.io/ChemLab/leaderboard/) · [Real instruments](#real-instruments) · [Infrastructure](#infrastructure) · [Pictures and VR](#pictures-and-vr) · [In the repository](#what-is-in-the-repository) · [Documents](#documents) · [Citation](#citation)
 
 </div>
 
@@ -190,6 +190,8 @@ Both models started from released open weights and were trained by reinforcement
 <!-- end of table -->
 
 Agentic mode: the same open model before and after 370 training steps in ChemLab, on the same tasks, four tries each (two at L4 and L5; halfway means that a recorded solution does the first half). RUA: the same open model before and after training in ChemLab; a task is a single hand action, asked one by one and judged by the simulator. In brackets: 95% intervals. Gains are computed before rounding.
+
+**[Leaderboard](https://mbzuai-nlp.github.io/ChemLab/leaderboard/)**: how other models do. Two boards, language agents on chemistry jobs and robots on single actions; we run every model ourselves. To enter yours, [open an issue](https://github.com/mbzuai-nlp/ChemLab/issues).
 
 ### The language agent, at the command line
 
@@ -388,6 +390,7 @@ Is an instrument from your lab missing? [Tell us the maker and model](https://gi
 
 ## News
 
+- **[2027-01-01] [Leaderboard](https://mbzuai-nlp.github.io/ChemLab/leaderboard/):** two boards, for language agents and for robots; every model is run by us.
 - **[2027-01-01] v2.1.0:** a handbook in eleven pages, and a folder of your own for tasks, substances, reactions and instruments.
 - **[2026-12-26] v2.0.0:** ChemLab-Assets is now ChemLab. New: a material world that keeps its books, training grounds for language agents and robots, five whole laboratories, training code, results, VR and rendering with Unreal Engine 5; 154 instruments improved, labware grown from 75 to 203 kinds and substances from 239 to 305.
 - **[2026-10-25] v1.5.0:** chemlab, a command line that lets LLM agents run all 203 instruments; plus labware, storage and reagents.
